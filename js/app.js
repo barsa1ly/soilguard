@@ -1134,7 +1134,7 @@
     $("#panelBody").scrollTop = 0;
     fitTabRow();
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
-    if (["rain", "temp", "forecast", "drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(name)) && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name)));
+    if (WG.weather.RENDER[wx(name)] && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name))); // a tab drawn by js/weather.js or a theme module (soil maps, field plan)
     if (name === "download" && state.site) WG.datasheet.show();
   }
   /* A tab row wider than the panel (tablets; some themes on phones) scrolls under the sticky DOWNLOAD at its right end.
@@ -2505,7 +2505,7 @@
     if (state.wind && !state.wind.error) renderWind();
     renderSoilSummary(); renderSoilDetail(); renderPractices();
     const tab = $(".tabs button.active"); // a weather tab on show is drawn again in the new units, from the data read for this location
-    if (tab && ["rain", "temp", "forecast", "drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(tab.dataset.tab))) WG.weather.show(wx(tab.dataset.tab), $("#tab-" + wx(tab.dataset.tab)));
+    if (tab && WG.weather.RENDER[wx(tab.dataset.tab)]) WG.weather.show(wx(tab.dataset.tab), $("#tab-" + wx(tab.dataset.tab)));
     const { lat, lon } = state.site;
     try { history.replaceState(null, "", `?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`); } catch (e) { /* file:// */ }
   });

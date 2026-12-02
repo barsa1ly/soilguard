@@ -1340,7 +1340,7 @@ WG.weather = (function () {
 
   /* Spoken status (WG.say, js/util.js) once a section has finished drawing, if it is still on show: ready, or how many
      of its parts could not be read. Drought's History is drawn with Drought, so its reload buttons count too. */
-  const SAY = { rain: "Rain", temp: "Temperature", forecast: "Forecast", drought: "Drought", soiloverview: "Soil overview", soilmaps: "Soil maps", soilbasin: "Basin", soilmoist: "Soil moisture" };
+  const SAY = { rain: "Rain", temp: "Temperature", forecast: "Forecast", drought: "Drought", soiloverview: "Soil overview", soilmaps: "Soil maps", soilbasin: "Basin", soilmoist: "Soil moisture", fieldplan: "Field plan" };
   function sayDone(tab, el) {
     const boxes = [el, tab === "drought" ? document.getElementById("tab-droughthist") : null].filter(Boolean);
     if (!boxes.some(b => !b.hidden)) return;

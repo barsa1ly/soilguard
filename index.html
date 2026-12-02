@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=118">
+  <link rel="stylesheet" href="css/app.css?v=119">
 </head>
 <body>
 <div id="app" class="app">
@@ -145,7 +145,8 @@
       <button role="tab" data-tab="soilmaps" data-for="soilmaps" data-detail hidden>Soil</button>
       <button role="tab" data-tab="soilmoist" data-for="soilmaps" data-detail hidden><span class="full">Soil moisture</span><span class="short">Moisture</span></button>
       <button role="tab" data-tab="soilbasin" data-for="soilmaps" data-detail hidden>Basin</button>
-      <button role="tab" data-tab="download" data-for="erosion drought soilmaps" class="tab-dl" title="Soil and weather files for crop and watershed models, tables and series" aria-label="Download data for models">
+      <button role="tab" data-tab="fieldplan" data-for="fieldplan" hidden>Field plan</button>
+      <button role="tab" data-tab="download" data-for="erosion drought soilmaps fieldplan" class="tab-dl" title="Soil and weather files for crop and watershed models, tables and series" aria-label="Download data for models">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg><span class="tab-dl-text"><b>DOWNLOAD</b><small>data for models</small></span></button>
     </nav>
 
@@ -366,6 +367,8 @@
       <!-- SOIL MOISTURE: filled by js/soilmoisture.js (Wx.RENDER.soilmoist) when shown -->
       <section class="tab" id="tab-soilmoist" role="tabpanel" hidden></section>
       <!-- DOWNLOAD MODEL DATA: the data sheet (js/datasheet.js) -->
+      <!-- FIELD PLAN: filled by js/fieldplan.js when shown -->
+      <section class="tab" id="tab-fieldplan" role="tabpanel" hidden></section>
       <section class="tab" id="tab-download" role="tabpanel" hidden>
         <div class="dl-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg>
           <div><h3>Download data for models</h3><p class="fine">Soil and weather files for crop and watershed models, with tables and series, for this location.</p></div></div>
@@ -412,6 +415,7 @@
       <button data-sec="m-states">States</button>
       <button data-sec="m-live">Drought &amp; weather</button>
       <button data-sec="m-soilmaps">Soil maps</button>
+      <button data-sec="m-fieldplan">Field plan</button>
       <button data-sec="m-files">Model files</button>
     </nav>
     <div class="sheet-body" id="methodsBody"></div>
@@ -492,39 +496,40 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=118"></script>
-<script src="data/states.js?v=118"></script>
-<script src="js/util.js?v=118"></script>
-<script src="js/units.js?v=118"></script>
-<script src="js/export.js?v=118"></script>
-<script src="js/soil.js?v=118"></script>
-<script src="js/wind.js?v=118"></script>
-<script src="js/charts.js?v=118"></script>
-<script src="js/practices.js?v=118"></script>
-<script src="js/methods.js?v=118"></script>
-<script src="js/timemap.js?v=118"></script>
-<script src="js/h5range.js?v=118"></script>
-<script src="js/weather.js?v=118"></script>
-<script src="js/soilmaps.js?v=118"></script>
-<script src="js/soilmoisture.js?v=118"></script>
-<script src="js/basins.js?v=118"></script>
-<script src="js/landcover.js?v=118"></script>
-<script src="js/shares.js?v=118"></script>
-<script src="js/timeslider.js?v=118"></script>
-<script src="js/places.js?v=118"></script>
-<script src="js/app.js?v=118"></script>
-<script src="js/fold.js?v=118"></script>
-<script src="js/downloads.js?v=118"></script>
-<script src="js/models.js?v=118"></script>
-<script src="js/writers.js?v=118"></script>
-<script src="js/century.js?v=118"></script>
-<script src="js/daycent.js?v=118"></script>
-<script src="js/preview.js?v=118"></script>
-<script src="js/templates.js?v=118"></script>
-<script src="js/datasheet.js?v=118"></script>
-<script src="js/area.js?v=118"></script>
-<script src="js/gridfiles.js?v=118"></script>
-<script src="js/grid.js?v=118"></script>
-<script src="js/stats.js?v=118"></script>
+<script src="js/config.js?v=119"></script>
+<script src="data/states.js?v=119"></script>
+<script src="js/util.js?v=119"></script>
+<script src="js/units.js?v=119"></script>
+<script src="js/export.js?v=119"></script>
+<script src="js/soil.js?v=119"></script>
+<script src="js/wind.js?v=119"></script>
+<script src="js/charts.js?v=119"></script>
+<script src="js/practices.js?v=119"></script>
+<script src="js/methods.js?v=119"></script>
+<script src="js/timemap.js?v=119"></script>
+<script src="js/h5range.js?v=119"></script>
+<script src="js/weather.js?v=119"></script>
+<script src="js/soilmaps.js?v=119"></script>
+<script src="js/soilmoisture.js?v=119"></script>
+<script src="js/basins.js?v=119"></script>
+<script src="js/fieldplan.js?v=119"></script>
+<script src="js/landcover.js?v=119"></script>
+<script src="js/shares.js?v=119"></script>
+<script src="js/timeslider.js?v=119"></script>
+<script src="js/places.js?v=119"></script>
+<script src="js/app.js?v=119"></script>
+<script src="js/fold.js?v=119"></script>
+<script src="js/downloads.js?v=119"></script>
+<script src="js/models.js?v=119"></script>
+<script src="js/writers.js?v=119"></script>
+<script src="js/century.js?v=119"></script>
+<script src="js/daycent.js?v=119"></script>
+<script src="js/preview.js?v=119"></script>
+<script src="js/templates.js?v=119"></script>
+<script src="js/datasheet.js?v=119"></script>
+<script src="js/area.js?v=119"></script>
+<script src="js/gridfiles.js?v=119"></script>
+<script src="js/grid.js?v=119"></script>
+<script src="js/stats.js?v=119"></script>
 </body>
 </html>

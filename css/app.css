@@ -1649,3 +1649,36 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .dr-past .link { font-size: 13px; font-weight: 600; }
 .so-gh .so-gd { font-weight: 500; letter-spacing: 0; text-transform: none; }
 .so-gh .so-gd .link { margin-left: 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* ---------- Field plan (js/fieldplan.js) ---------- */
+.fp-kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fp-kv th { text-align: left; font-weight: 600; color: var(--muted); padding: 5px 10px 5px 0; vertical-align: top; width: 34%; }
+.fp-kv td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.fp-kv tr:last-child td { border-bottom: 0; }
+.fp-kv small, .fp-y small, .fp-list small { color: var(--muted); }
+.fp-gl { margin: 10px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.seg.fp-crops { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg.fp-crops button small { font-weight: 400; opacity: .8; }
+.seg.fp-irr { display: flex; gap: 6px; margin-bottom: 8px; }
+.fp-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+.fp-row label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.fp-row select, .fp-row input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px; }
+.fp-list { margin: 0 0 6px; padding-left: 18px; font-size: 13px; }
+.fp-list li { margin: 3px 0; }
+.fp-y { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fp-y th { text-align: left; font-weight: 600; background: var(--surface-2); padding: 6px 8px; }
+.fp-y td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.fp-say { font-size: 14px; line-height: 1.5; margin: 4px 0 10px; }
+.fp-bar { position: relative; height: 26px; border-radius: 8px; background: var(--surface-2); overflow: hidden; margin: 8px 0 2px; }
+.fp-bar .fp-st { position: absolute; top: 0; bottom: 0; }
+.fp-st.s0 { background: #e9e4cf; } .fp-st.s1 { background: #c8dcae; } .fp-st.s2 { background: #7fb069; } .fp-st.s3 { background: #d9b56a; }
+.fp-bar .fp-cr { position: absolute; top: 5px; bottom: 5px; border-radius: 4px; background: repeating-linear-gradient(135deg, #c8372d 0 4px, #e5675c 4px 8px); box-shadow: 0 0 0 1px #fff; }
+.fp-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.fp-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin: 6px 0; }
+.fp-leg span { display: inline-flex; align-items: center; gap: 5px; }
+.fp-leg i, .fp-leg b { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.fp-leg b.fp-cr { background: repeating-linear-gradient(135deg, #c8372d 0 3px, #e5675c 3px 6px); }
+.fp-bar .fp-cr.r2, .fp-leg b.fp-cr.r2 { background: repeating-linear-gradient(135deg, #e7a33a 0 4px, #f1c27a 4px 8px); }
+.fp-note { background: var(--surface-2); box-shadow: none; }
+/* the Cropland Data Layer's legend is one tall image: shown in a box that scrolls */
+#legend .rows:has(img[src*="CropScapeService"]) { max-height: 240px; overflow-y: auto; }
