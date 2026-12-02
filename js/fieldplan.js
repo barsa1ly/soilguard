@@ -80,12 +80,60 @@ WG.fieldplan = (function () {
     key: `cdl${year}`, name: `Crops grown in ${year}`, sub: "USDA NASS Cropland Data Layer, field by field", def: year === 2025,
     layer: L.tileLayer.wms(CDL, { layers: `cdl_${year}`, format: "image/png", transparent: true, pane: "thematic", maxZoom: 19, crs: L.CRS.EPSG4326, attribution: "USDA NASS Cropland Data Layer" }),
     legend: { title: `Crops grown in ${year} (Cropland Data Layer)`, img: `${CDL}?version=1.1.1&service=WMS&request=GetLegendGraphic&layer=cdl_${year}&format=image/png&STYLE=default` },
+    // the legend's "% of area" column: NASS's own acres by class (CropScape cannot be read from a browser: no CORS)
+    shares: { id: `cdl${year}`, none: null, classes: () => data("cdl/classes.json").then(C => (C ? Object.entries(C).map(([, [n, c]]) => [c, n]) : [])), exact: A => cdlShares(A, String(year)) },
     note: `USDA NASS Cropland Data Layer ${year}: the crop or land cover of each field from satellite images and farm records (public domain), through NASS's CropScape map service. Its legend lists every class; the field plan lists this county's crops by acres.`,
   });
-  Wx.THEMES.push({ key: "fieldplan", name: "Field plan", short: "Plan", icon: ICON, layersTitle: "Field plan",
+  /* the crops' shares of the chosen states, or of a boundary, for the Cropland Data Layer's legend: the acres of each
+     class from NASS's statistics (data/fieldplan/cdl/<ST>.json, tools/build_cdl_stats.py), summed over the states; for
+     a boundary, each county under it (Census TIGERweb) adds its acres by class in proportion to its part of the
+     boundary (as if the county's crops were spread evenly over it). The largest classes are rows, the rest one row. */
+  const inRings = (x, y, rings) => { let inside = false; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside; } return inside; };
+  async function countyParts(A) {
+    const [w, s, e, n] = A.box;
+    const q = new URLSearchParams({ geometry: `${w},${s},${e},${n}`, geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects", outFields: "GEOID", returnGeometry: "true", outSR: "4326", maxAllowableOffset: String(Math.max(0.0005, (e - w) / 2000)), f: "json" });
+    const j = await fetchJSON(`${TIGER_Q}?${q}`, {}, 30000), C = (j.features || []).map(f => { const rings = (f.geometry && f.geometry.rings) || [], xs = rings.flat();
+      return { fips: f.attributes.GEOID, rings, bb: [Math.min(...xs.map(p => p[0])), Math.min(...xs.map(p => p[1])), Math.max(...xs.map(p => p[0])), Math.max(...xs.map(p => p[1]))] }; });
+    if (!C.length) throw new Error("no county found under the boundary");
+    const N = 160, dx = (e - w) / N, dy = (n - s) / N, part = new Map();
+    for (let r = 0; r < N; r++) { const y = s + (r + 0.5) * dy, wt = Math.cos((y * Math.PI) / 180);
+      for (let k = 0; k < N; k++) { const x = w + (k + 0.5) * dx;
+        if (!inRings(x, y, A.rings)) continue;
+        const c = C.find(c => x >= c.bb[0] && x <= c.bb[2] && y >= c.bb[1] && y <= c.bb[3] && inRings(x, y, c.rings));
+        if (c) part.set(c.fips, (part.get(c.fips) || 0) + wt); } }
+    if (!part.size) throw new Error("the boundary is too small for this estimate");
+    return part;
+  }
+  async function cdlShares(A, year) {
+    const [C, idx] = await Promise.all([data("cdl/classes.json"), data("cdl/index.json")]);
+    if (!C || !idx) throw new Error("the crop statistics are not on this site yet");
+    const acc = new Map(), add = (list, k) => list.forEach(([v, a]) => acc.set(v, (acc.get(v) || 0) + a * k));
+    let note;
+    if (A.recs) {
+      for (const r of A.recs) { const f = await data(`cdl/${r.code}.json`), y = f && f.years && f.years[year]; if (!y) throw new Error(`no ${year} crop statistics for ${r.name || r.code} yet`); add(y.state, 1); }
+      note = `NASS's own count of the Cropland Data Layer's ${year} pixels by class (CropScape statistics) for ${A.of}: shares of the whole area, all land and water included.`;
+    } else {
+      const part = await countyParts(A);
+      let used = 0, all = 0;
+      for (const [fips, wpart] of part) {
+        all += wpart;
+        const st = idx[fips.slice(0, 2)], f = st ? await data(`cdl/${st}.json`) : null, list = f && f.years && f.years[year] && f.years[year].counties ? f.years[year].counties[fips] : null;
+        const tot = list ? list.reduce((t, x) => t + x[1], 0) : 0;
+        if (tot > 0) { add(list, wpart / tot); used += wpart; }
+      }
+      if (!used) throw new Error(`no ${year} crop statistics for these counties yet`);
+      note = `Estimated from NASS's ${year} Cropland Data Layer acres of the ${part.size} count${part.size > 1 ? "ies" : "y"} under your boundary, each in proportion to its part of the boundary, as if each county's crops were spread evenly over it${used < all * 0.999 ? ` (${Math.round((100 * used) / all)}% of the boundary covered by counties with statistics)` : ""}; your fields' own mix can differ a good deal.`;
+    }
+    const tot = [...acc.values()].reduce((a, b) => a + b, 0), sorted = [...acc.entries()].sort((a, b) => b[1] - a[1]);
+    const top = sorted.filter(([, a], i) => i < 14 && a / tot >= 0.005), rest = tot - top.reduce((t, [, a]) => t + a, 0);
+    const classes = top.map(([v]) => [(C[v] || ["", "#999999"])[1], (C[v] || [`Class ${v}`])[0]]), km2 = top.map(([, a]) => a);
+    if (rest > 0) { classes.push(["#d9d9d9", "All other classes"]); km2.push(rest); }
+    return { km2, classes, note };
+  }
+  Wx.THEMES.push({ key: "fieldplan", name: "Field plan", short: "Plan", icon: ICON, layersTitle: "Field plan", startOff: true,
     title: "Field plan: when to plant, the water a crop needs, the irrigation on top of the rain, and when water matters most",
     hint: "to plan a crop: when to plant, the water it needs, the irrigation on top of the rain in a typical and a dry year, and when water matters most.",
-    note: "The crops grown across the state (USDA Cropland Data Layer). The panel's Field plan: choose a crop, a planting date and irrigated or dryland; it gives the planting windows here, the crop's water use, the rain it can use, the irrigation needed and the dates of its critical stages.",
+    note: "The crops grown field by field (USDA Cropland Data Layer): off until you turn it on in Layers, as it is slow to draw. The panel's Field plan: choose a crop, a planting date and irrigated or dryland; it gives the planting windows here, the crop's water use, the rain it can use, the irrigation needed and the dates of its critical stages.",
     layersNote: "A planning estimate from published methods and 30 years of weather here; your county Extension agent and your groundwater district's rules come first." });
   Wx.layers.fieldplan = [cdl(2025), cdl(2024)];
 
@@ -408,7 +456,7 @@ WG.fieldplan = (function () {
 
   Wx.RENDER.fieldplan = async (el, live) => {
     const { lat, lon } = WG.state.site, tok = WG.state.token;
-    el.innerHTML = `<div id="fpPlace">${Wx.wait("this place's county and crops")}</div><div id="fpChoose"></div><div id="fpTest"></div><div id="fpOut"></div><div id="fpFert"></div>${NOTE}`;
+    el.innerHTML = `<div id="fpPlace">${Wx.wait("this place's county and crops")}</div><div id="fpChoose"></div><div id="fpTest"></div><div id="fpFert"></div><div id="fpBuy"></div><div id="fpOut"></div>${NOTE}`;
     const put = (id, html) => { const x = el.querySelector(`#${id}`); if (x && live()) x.innerHTML = html; return x; };
     let P, here;
     try { [P, here] = await Promise.all([CROPS(), place(lat, lon)]); }
@@ -471,41 +519,74 @@ WG.fieldplan = (function () {
       ${h.failed ? `<p class="fine">${h.failed} of this state's crop and planting files could not be read just now. ${RETRY}</p>` : !h.crops ? `<p class="fine">This state's crop lists and planting dates are not built yet: the crops below are all those in the crop table, and the water and stages still work here.</p>` : ""}</div>`;
   }
 
+  // a small (i) that opens a note in place: the longer explanations, out of the way
+  const info = html => `<details class="fp-i"><summary title="More about this" aria-label="More about this">i</summary><div class="fp-i-box">${html}</div></details>`;
+  /* numbered sources: cite(id) gives [n] for a ref id (the first time it is cited, the next number), list() the
+     sources folded under a Sources summary, each with its link */
+  function citer(refs) {
+    const ids = [];
+    const cite = src => [].concat(src || []).filter(id => id && refs && refs[id]).map(id => { let i = ids.indexOf(id); if (i < 0) { ids.push(id); i = ids.length - 1; } return `<sup class="fp-cn">[${i + 1}]</sup>`; }).join("");
+    const list = (extra = "") => (ids.length || extra ? `<details class="fp-more fp-srcs"><summary>Sources${ids.length ? ` (${ids.length})` : ""}</summary>${ids.length ? `<ol class="fp-src">${ids.map(id => { const r = refs[id]; return `<li>${esc(r[0])}${r[1] ? ` <a href="${esc(r[1])}" target="_blank" rel="noopener">link</a>` : ""}</li>`; }).join("")}</ol>` : ""}${extra}</details>` : "");
+    return { cite, list };
+  }
+  // a NASS yield unit as a short one ("BU / ACRE" -> "bu/ac")
+  const yUnit = u => String(u || "").toLowerCase().replace(/\s*\/\s*acre/, "/ac").replace(/^tons/, "t").replace(/\s+/g, " ").trim();
+
   function drawChoose() {
     const v = view, el = v && v.el.querySelector("#fpChoose");
     if (!el || !v.live()) return;
     const { P, here } = v, soil = soilModel(), L = cropList(P, here, soil), c = P.crops[S.crop];
-    const chip = k => { const a = L.cc[k]; return `<button type="button" class="${k === S.crop ? "on" : ""}" data-fp-crop="${k}" aria-pressed="${k === S.crop}">${esc(P.crops[k].name)}${a && ok(a.acres) ? ` <small title="${a.h ? `acres harvested, ${a.yrs} Census of Agriculture` : `acres planted, mean of ${a.yrs}`}">${fmt(a.acres, 0)} ac</small>` : a && a.d ? ' <small title="grown here; NASS withholds the acres">grown</small>' : ""}</button>`; };
-    const group = (title, list) => (list.length ? `<p class="fp-gl">${title}</p><div class="seg fp-crops">${list.map(chip).join("")}</div>` : "");
+    // 1. the crop: a list to choose from (the county's crops first, by acres), and the county's crops as a table
+    const acresOf = k => { const a = L.cc[k]; return a && ok(a.acres) ? a.acres : null; };
+    const opt = k => { const a = L.cc[k], ac = acresOf(k); return `<option value="${k}" ${k === S.crop ? "selected" : ""}>${esc(P.crops[k].name)}${ok(ac) ? ` · ${fmt(ac, 0)} ac` : a && a.d ? " · grown" : ""}</option>`; };
+    const og = (title, list) => (list.length ? `<optgroup label="${esc(title)}">${list.map(opt).join("")}</optgroup>` : "");
+    const county = here.cc ? `${titleCase(here.cc.name)} County` : "";
+    const tot = L.grown.reduce((s, k) => s + (acresOf(k) || 0), 0);
+    const rowsC = L.grown.map(k => { const a = L.cc[k], ac = acresOf(k);
+      return `<tr class="${k === S.crop ? "on" : ""}"><td>${esc(P.crops[k].name)}</td><td>${ok(ac) ? fmt(ac, 0) : a && a.d ? "withheld" : "—"}</td><td>${ok(ac) && tot ? (ac / tot < 0.0005 ? "<0.1%" : `${fmt((100 * ac) / tot, ac / tot < 0.1 ? 1 : 0)}%`) : "—"}</td><td>${a && ok(a.y) ? `${fmt(a.y, a.y < 100 ? 1 : 0)} <small>${esc(yUnit(a.yUnit))}</small>` : "—"}</td></tr>`; }).join("");
     const ys = yieldsHere(S.crop, here, soil);
-    const W = windows(S.crop, here), plantISO = (() => { const y = new Date().getUTCFullYear(); return `${y}-${mdStr(S.plant)}`; })();
-    const agri = W.agrilife.map(a => `<li>${lateOf(a, W.refs) ? "<i>After a failed crop (late planting):</i> " : ""}<b>${a.from && !a.to ? `From ${mdText(a.from)}` : !a.from && a.to ? `By ${mdText(a.to)}` : a.from ? `${mdText(a.from)} – ${mdText(a.to)}` : "When to plant"}</b>${a.optimum ? a.optimum[0] === a.optimum[1] ? `, best about ${mdText(a.optimum[0])}` : `, best ${mdText(a.optimum[0])} – ${mdText(a.optimum[1])}` : ""}${a.latest ? `; latest for good yields ${mdText(a.latest)}` : ""}${a.region || a.variant ? ` <small>(${esc([a.region, a.variant].filter(Boolean).join(", "))})</small>` : ""}${a.note ? `. ${esc(a.note)}` : ""} <small>(${esc((W.refs[a.src] || [a.src])[0])}${a.where ? `, ${esc(a.where)}` : ""})</small>${a.soilTemp ? `<br><small>${esc(a.soilTemp)}</small>` : ""}</li>`).join("");
-    // RMA's rows: type "" and practice "" mean every type and practice in the county; sub: an area of the county drawn on RMA's map
-    const rma = W.rma.map(r => { const who = [r.type && !/no type/i.test(r.type) ? r.type : "", r.practice ? r.practice.toLowerCase() : ""].filter(Boolean).join(", ");
-      return `<li>${who ? `${esc(who.charAt(0).toUpperCase() + who.slice(1))}${r.sub ? " (part of the county)" : ""}: ` : r.sub ? "Part of the county: " : ""}${r.early ? `earliest ${mdText(r.early)}, ` : ""}final ${mdText(r.final)}${r.late ? `, late planting to ${mdText(r.late)}` : ""}</li>`; }).join("");
-    el.innerHTML = `<div class="card"><div class="card-h"><h3>1. Crop</h3></div>
-        ${group(here.cc ? `Grown in ${esc(titleCase(here.cc.name))} County (acres, USDA NASS)` : "Crops", L.grown.length ? L.grown : L.other)}
-        ${group("Rated for this soil by the soil survey", L.surveyed)}
-        ${L.grown.length ? group("Other crops", L.other) : ""}
-        ${ys.length ? `<table class="fp-y"><thead><tr><th>Yields here</th><th>Dryland</th><th>Irrigated</th><th>All fields</th></tr></thead><tbody>${ys.map(r => `<tr><td>${esc(r[0])}${r[5] ? `<br><small>${esc(r[5])}</small>` : ""}</td>${[r[1], r[2], r[3]].map(x => `<td>${ok(x) ? `${fmt(x, x < 100 ? 1 : 0)} <small>${esc(r[4])}</small>` : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table>
-          <p class="fine">The soil survey's yields assume a high level of management at the time of the survey; NASS's are recent averages over all the farms (it stopped splitting dryland and irrigated after 2018). Your own fields' records are the best guide.</p>` : ""}
-      </div>
-      <div class="card"><div class="card-h"><h3>2. Water</h3></div>
-        ${S.crop === "rice" ? `<p class="fine">Rice is grown flooded: the answer is the water the crop itself uses on top of the rain. Filling the field and keeping the flood (seepage, percolation) take more, and are not worked out here.</p>` : `<div class="seg fp-irr"><button type="button" data-fp-irr="1" class="${S.irr ? "on" : ""}" aria-pressed="${S.irr}">Irrigated</button><button type="button" data-fp-irr="0" class="${!S.irr ? "on" : ""}" aria-pressed="${!S.irr}">Dryland (rain only)</button></div>`}
-        <div class="fp-row">${S.irr && S.crop !== "rice" ? `<label>Irrigation system<select data-fp="sys">${SYSTEMS.map(s => `<option value="${s[0]}" ${s[0] === S.sys ? "selected" : ""}>${esc(s[1])} (${Math.round(s[2] * 100)}%)</option>`).join("")}</select></label>` : ""}
-          <label>Soil water at planting<select data-fp="start">${START.map(s => `<option value="${s[0]}" ${s[0] === S.start ? "selected" : ""}>${esc(s[1])}</option>`).join("")}</select></label></div>
-        ${hasTx(v, c) ? `<p class="fp-gl">Crop water curve</p><div class="seg fp-kc"><button type="button" data-fp-kc="tx" class="${S.kc !== "fao" ? "on" : ""}" aria-pressed="${S.kc !== "fao"}">TexasET (Texas A&amp;M AgriLife)</button><button type="button" data-fp-kc="fao" class="${S.kc === "fao" ? "on" : ""}" aria-pressed="${S.kc === "fao"}">FAO-56</button></div>
-          <p class="fine">TexasET's crop coefficients by days after planting (the Grower's Guide, North High Plains; within about 10% elsewhere in Texas, it says) or FAO-56's four stages with its Texas or US row and the wind and dryness of each season here. They can differ a good deal: FAO-56's season is longer and starts higher.</p>` : ""}
-        ${S.irr && S.crop !== "rice" ? `<p class="fine">The percent is the share of the water pumped that the crop's roots get (application efficiency, a planning value: ${esc(SYS[S.sys].src)}). Sources differ; the range is shown with the answer.</p>` : ""}
-      </div>
-      <div class="card"><div class="card-h"><h3>3. Planting date</h3></div>
-        <div class="fp-row"><label>${HAY.has(S.crop) ? "Green-up (growth starts)" : "Planting date"}<input type="date" data-fp="plant" value="${plantISO}"></label></div>
-        ${S.crop === "bermuda" && here.st && here.st !== "TX" ? `<p class="fine">NASS's "other hay" here can be any hay but alfalfa; its water is worked out as bermudagrass hay, a warm-season grass (FAO-56). A cool-season grass hay grows and uses water on another calendar.</p>` : ""}
-        ${c.season && c.season.why ? `<p class="fine">The crop table's ${HAY.has(S.crop) ? "hay season" : "season"} (${esc(c.season.region || "Texas")}) and its basis: ${esc(c.season.why)}</p>` : ""}
-        ${agri ? `<p class="fp-gl">${HAY.has(S.crop) ? "Establishing a new stand" : "Recommended here"} (${esc(here.win.org || "Texas A&M AgriLife Extension")}${here.asd && here.crops ? `, ${esc(titleCase(here.crops.asds[here.asd] || ""))}` : ""})</p><ul class="fp-list">${agri}</ul>` : here.win ? `<p class="fine">${esc(here.win.org || "Texas A&M AgriLife Extension")} gives no window for ${esc(c.name.toLowerCase())} in this district (in this app); the crop insurance dates below and your county agent can guide the date.</p>` : ""}
-        ${rma ? `<p class="fp-gl">Crop insurance dates, ${esc(here.county ? here.county.name : "this county")} (USDA RMA ${esc(String((here.rma.source || {}).year || ""))})</p><ul class="fp-list">${rma}</ul><p class="fine">Insurance dates say when a crop is still insurable, not when it yields best; planting after the final date reduces or ends the coverage.</p>` : ""}
-        ${S.plant.why === "table" && !HAY.has(S.crop) && !c.season && !W.agrilife.some(a => !lateOf(a, W.refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
+    const cropCard = `<div class="card"><div class="card-h"><h3>1. Crop</h3>${info("The county's crops come from USDA NASS: acres planted, the mean of its latest 3 survey years, else the 2022 Census of Agriculture's acres harvested; “withheld” where NASS keeps a few farms' acres private. The share is of these crops' acres. Yields: NASS's recent mean over all the county's fields, and the soil survey's for this soil (a high level of management when the survey was made). Your own fields' records are the best guide.")}</div>
+        <div class="fp-row"><label>Crop<select data-fp="crop">${og(county ? `Grown in ${county}` : "Crops", L.grown.length ? L.grown : L.other)}${og("Rated for this soil by the soil survey", L.surveyed)}${L.grown.length ? og("Other crops", L.other) : ""}</select></label></div>
+        ${rowsC ? `<table class="fp-y fp-cropstat"><thead><tr><th>Grown in ${esc(county || "the county")}</th><th>Acres</th><th>Share</th><th>Yield</th></tr></thead><tbody>${rowsC}</tbody></table>` : ""}
+        ${ys.length ? `<table class="fp-y"><thead><tr><th>${esc(c.name)}: yields here</th><th>Dryland</th><th>Irrigated</th><th>All fields</th></tr></thead><tbody>${ys.map(r => `<tr><td>${esc(r[0])}${r[5] ? `<br><small>${esc(r[5])}</small>` : ""}</td>${[r[1], r[2], r[3]].map(x => `<td>${ok(x) ? `${fmt(x, x < 100 ? 1 : 0)} <small>${esc(yUnit(r[4]))}</small>` : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}
       </div>`;
+    // 2. the water: lists, the longer notes behind the (i)
+    const sel = (k, label, opts, on) => `<label>${label}<select data-fp="${k}">${opts.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const rice = S.crop === "rice", irr = S.irr && !rice;
+    const waterNote = [rice ? "Rice is grown flooded: the answer is the water the crop itself uses on top of the rain. Filling the field and keeping the flood (seepage, percolation) take more, and are not worked out here." : "",
+      irr ? `The percent after each system is the share of the water pumped that the crop's roots get (application efficiency, a planning value: ${esc(SYS[S.sys].src)}). Sources differ; the range is shown with the answer.` : "",
+      hasTx(v, c) ? "Crop water curve: TexasET's crop coefficients by days after planting (the Grower's Guide, North High Plains; within about 10% elsewhere in Texas, it says) or FAO-56's four stages with its Texas or US row and the wind and dryness of each season here. They can differ a good deal: FAO-56's season is longer and starts higher." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
+    const waterCard = `<div class="card"><div class="card-h"><h3>2. Water</h3>${waterNote ? info(waterNote) : ""}</div>
+        <div class="fp-row">${rice ? sel("irr", "Water", [["1", "Flooded (irrigated)"]], "1") : sel("irr", "Water", [["1", "Irrigated"], ["0", "Dryland (rain only)"]], S.irr ? "1" : "0")}
+          ${irr ? sel("sys", "Irrigation system", SYSTEMS.map(s => [s[0], `${s[1]} (${Math.round(s[2] * 100)}%)`]), S.sys) : ""}
+          ${sel("start", "Soil water at planting", START.map(s => [s[0], s[1]]), S.start)}
+          ${hasTx(v, c) ? sel("kc", "Crop water curve", [["tx", "TexasET (Texas A&M AgriLife)"], ["fao", "FAO-56"]], S.kc === "fao" ? "fao" : "tx") : ""}</div>
+      </div>`;
+    // 3. the planting date: the date to plan with, the guide's windows (plant from, best, latest) and the insurance dates
+    const W = windows(S.crop, here), refs = W.refs || {}, C = citer(refs), plantISO = `${new Date().getUTCFullYear()}-${mdStr(S.plant)}`;
+    const winRows = W.agrilife.map(a => {
+      const label = lateOf(a, refs) ? "After a failed crop" : [a.variant, a.region].filter(Boolean).join(", ") || "Recommended";
+      const best = a.optimum ? (a.optimum[0] === a.optimum[1] ? `about ${mdText(a.optimum[0])}` : `${mdText(a.optimum[0])} – ${mdText(a.optimum[1])}`) : "—";
+      const end = a.latest || a.to;
+      return `<tr><td>${esc(label)}${C.cite(a.src)}</td><td>${a.from ? mdText(a.from) : "—"}</td><td>${best}</td><td>${end ? mdText(end) : "—"}</td></tr>`; }).join("");
+    // RMA's rows: type "" and practice "" mean every type and practice in the county; sub: an area of the county drawn on RMA's map
+    const rmaRows = W.rma.map(r => { const who = [r.type && !/no type/i.test(r.type) ? r.type : "", r.practice ? r.practice.toLowerCase() : ""].filter(Boolean).join(", ");
+      return `<tr><td>${who ? esc(who.charAt(0).toUpperCase() + who.slice(1)) : "All"}${r.sub ? " <small>(part of the county)</small>" : ""}</td><td>${r.early ? mdText(r.early) : "—"}</td><td>${mdText(r.final)}</td><td>${r.late ? mdText(r.late) : "—"}</td></tr>`; }).join("");
+    const org = here.win ? here.win.org || "Texas A&M AgriLife Extension" : "";
+    const dateNote = [S.crop === "bermuda" && here.st && here.st !== "TX" ? "NASS's “other hay” here can be any hay but alfalfa; its water is worked out as bermudagrass hay, a warm-season grass (FAO-56). A cool-season grass hay grows and uses water on another calendar." : "",
+      c.season && c.season.why ? `The crop table's ${HAY.has(S.crop) ? "hay season" : "season"} (${esc(c.season.region || "Texas")}) and its basis: ${esc(c.season.why)}` : "",
+      winRows ? "Plant from: the first day of the guide's window. Best yields: the guide's best dates; yields usually fall after them. Latest: the last planting date the guide gives (for good yields, or the last practical one, when yields are already well down), else the end of its window." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
+    const dateCard = `<div class="card"><div class="card-h"><h3>3. Planting date</h3>${dateNote ? info(dateNote) : ""}</div>
+        <div class="fp-row"><label>${HAY.has(S.crop) ? "Green-up (growth starts)" : "Target planting date"}<input type="date" data-fp="plant" value="${plantISO}"></label></div>
+        ${winRows ? `<p class="fp-gl">${HAY.has(S.crop) ? "Establishing a new stand" : "Recommended here"} (${esc(org)}${here.asd && here.crops ? `, ${esc(titleCase(here.crops.asds[here.asd] || ""))}` : ""})</p>
+          <table class="fp-y fp-dates"><thead><tr><th></th><th>Plant from</th><th>Best yields</th><th>Latest</th></tr></thead><tbody>${winRows}</tbody></table>`
+        : here.win ? `<p class="fine">This app has no ${esc(org)} window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}; the crop insurance dates below and your county agent can guide the date.</p>` : ""}
+        ${rmaRows ? `<p class="fp-gl">Crop insurance dates, ${esc(here.county ? here.county.name : "this county")} (USDA RMA ${esc(String((here.rma.source || {}).year || ""))}) ${info("<p class=\"fine\">Insurance dates say when a crop is still insurable, not when it yields best; planting after the final date reduces or ends the coverage.</p>")}</p>
+          <table class="fp-y fp-dates"><thead><tr><th></th><th>Earliest</th><th>Final</th><th>Late planting to</th></tr></thead><tbody>${rmaRows}</tbody></table>` : ""}
+        ${S.plant.why === "table" && !HAY.has(S.crop) && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
+        ${C.list()}
+      </div>`;
+    el.innerHTML = cropCard + waterCard + dateCard;
     drawTest();
   }
   // the soil test card, drawn into its own box: not while one of its fields has the focus (the soil or the weather arriving)
@@ -688,7 +769,8 @@ WG.fieldplan = (function () {
     for (const all of [false, true]) for (const r of rows) {
       const v = all ? r[3] : S.irr || crop === "rice" ? r[2] : r[1];
       const g = toGoal(crop, v, r[4], want);
-      if (ok(g)) return { g: crop === "cotton" || crop === "bermuda" || crop === "alfalfa" ? Math.round(g * 10) / 10 : Math.round(g), from: r[0], all };
+      // a soil the survey gives no yield (0, e.g. Udorthents) falls through to NASS
+      if (ok(g) && g > 0) return { g: crop === "cotton" || crop === "bermuda" || crop === "alfalfa" ? Math.round(g * 10) / 10 : Math.round(g), from: r[0], all };
     }
     return null;
   }
@@ -863,7 +945,15 @@ WG.fieldplan = (function () {
     const given = { goal, irrigated: S.irr };
     (R.inputs || []).forEach(inp => { given[inp.key] = F.has ? rInput(inp.key) : null; });
     (R.choices || []).forEach(ch => { given[ch.key] = rChoice(R, ch).id; });
-    return recipeRun(R, crop, given);
+    return { ...recipeRun(R, crop, given), given };
+  }
+  /* whether an empty input changes a result: the rule run again with it set to each value the guide's own examples
+     (the recipe's checks) give it; an input none of them changes is not named on the tile (an "or" its other side
+     decided, a maintenance rate that ignores it). With no example values, it is taken to matter. */
+  function matters(R, crop, res, k, input) {
+    const vals = [...new Set((R.checks || []).map(ck => ck.given && ck.given[input]).filter(x => ok(num(x))).map(Number))].slice(0, 8);
+    if (!vals.length) return true;
+    return vals.some(x => recipeRun(R, crop, { ...res.given, [input]: x }).out[k] !== res.out[k]);
   }
   // a recipe's own checks run through the app's evaluator (for testing in the browser: the same as tools/fert_eval.py)
   function checkRecipe(R) {
@@ -871,11 +961,13 @@ WG.fieldplan = (function () {
       const g = got[k], pass = (g === null || g === undefined) ? want === null : want !== null && Math.abs(g - want) <= (ck.tol ?? 0.5);
       return { crop: ck.crop, k, got: g, want, pass }; }); }).flat();
   }
+  // a crop's name on a state guide's cards: "other hay" is that state's grass hay guidance, not bermudagrass
+  const recipeCropName = (v, crop) => (crop === "bermuda" ? "Other hay (grass)" : v.P.crops[crop].name);
   // the soil test card for a state with its own guide: its inputs and choices as the guide names them
   function recipeCard(v) {
     const R = v.here.recipe, crop = S.crop, c = R.crops[crop];
     if (F.tok !== v.tok) { F.v = {}; F.tok = v.tok; }
-    if (!c) return `<div class="card"><div class="card-h"><h3>4. Soil test and fertilizer</h3></div><p class="fine">${esc(R.org || "This state's guide")} in this app has no fertilizer rule for ${esc(v.P.crops[crop].name.toLowerCase())}; your state's soil lab gives one with its test.</p></div>`;
+    if (!c) return `<div class="card"><div class="card-h"><h3>4. Soil test and fertilizer</h3></div><p class="fine">${esc(R.org || "This state's guide")} in this app has no fertilizer rule for ${esc(recipeCropName(v, crop).toLowerCase())}; your state's soil lab gives one with its test.</p></div>`;
     const inp = i => `<label>${esc(i.label)}<input type="number" inputmode="decimal" min="0" step="any" data-fp-f="i:${esc(i.key)}" value="${esc(F.v[`i:${i.key}`] ?? "")}"></label>`;
     const sel = ch => `<label>${esc(ch.label)}<select data-fp-f="c:${esc(ch.key)}">${ch.options.map(o => `<option value="${esc(o.id)}" ${rChoice(R, ch).id === o.id ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>`;
     const unit = c.goalUnit, dg = goalDefault(crop, v.here, soilModel()), forCrop = x => !x.crops || x.crops.includes(crop); // an input or choice may name its crops
@@ -887,10 +979,10 @@ WG.fieldplan = (function () {
     </div>`;
   }
   function drawFertRecipe(v, el) {
-    const R = v.here.recipe, crop = S.crop, c = R.crops[crop], name = v.P.crops[crop].name;
-    if (!c) { el.innerHTML = ""; return; }
+    const R = v.here.recipe, crop = S.crop, c = R.crops[crop], name = recipeCropName(v, crop);
+    if (!c) { el.innerHTML = ""; drawBuy(null); return; }
     const unit = c.goalUnit, typed = fv(`goal:${crop}`), dg = goalDefault(crop, v.here, soilModel()), goal = ok(typed) ? typed : dg ? dg.g : null;
-    const res = runRecipe(R, crop, goal), refs = R.refs || {}, cite = ids => (ids || []).map(id => (refs[id] ? refs[id][0] : id)).filter(Boolean).join("; ");
+    const res = runRecipe(R, crop, goal), refs = R.refs || {}, C = citer(refs);
     const lb = x => UN.as("massArea", x, "lb/ac", 0);
     // "I have a soil test" with nothing typed yet gives the guide's no-test rates: say so
     // the soil test values this crop's card shows ("optional" inputs, such as a deeper sample or the irrigation water, are not)
@@ -900,22 +992,93 @@ WG.fieldplan = (function () {
     // an output that fell back on an empty input (the guide's rate without it) names that input
     const short = k => { const i = (R.inputs || []).find(q => q.key === k); const t = (i ? i.label : k).split(/[(:]/)[0].trim().replace(/,$/, ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
     const subOf = (k, spec, x) => { if (!ok(x)) return "needs the soil test's value"; if (spec.crit && x === 0) return "none needed at this soil test level";
-      if (!fromTest) return how0; const miss = ((res.miss || {})[k] || []).filter(n => tests.some(i => i.key === n));
+      if (!fromTest) return how0; const miss = ((res.miss || {})[k] || []).filter(n => tests.some(i => i.key === n) && matters(R, crop, res, k, n));
       return miss.length ? `no ${esc(short(miss[0]))} entered: the rate without it` : "from your soil test"; };
-    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k]; return stat(esc(spec.label || k), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `<b>${subOf(k, spec, x)}</b> ${spec.where ? `${esc(spec.where)}; ` : ""}${esc(cite(spec.src))}`); });
-    const parts = Object.entries(res.specs).filter(([k]) => ok(res.out[k])).map(([k, spec]) => (res.out[k] > 0 ? `<b>${lb(res.out[k])}</b> of ${esc((spec.label || k).replace(/\s*\(.*\)$/, "").toLowerCase())}` : `no ${esc((spec.label || k).replace(/\s*\(.*\)$/, "").toLowerCase())}`));
+    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k]; return stat(esc(spec.label || k), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `<b>${subOf(k, spec, x)}</b>${C.cite(spec.src)}`); });
+    const works = Object.entries(res.specs).filter(([, sp]) => sp.where).map(([k2, sp]) => `<li><b>${esc(sp.label || k2)}:</b> ${esc(sp.where)}${C.cite(sp.src)}</li>`);
+    // in the sentence a result is named by its label's first words ("Sulfur (S), sulfate, up to" -> sulfur), "up to" before the amount
+    const word = spec => (spec.label || "").split(/\s*[(,]/)[0].trim().toLowerCase() || "?", upTo = spec => /\bup to\b/i.test(spec.label || "");
+    const parts = Object.entries(res.specs).filter(([k]) => ok(res.out[k])).map(([k, spec]) => (res.out[k] > 0 ? `${upTo(spec) ? "up to " : ""}<b>${lb(res.out[k])}</b> of ${esc(word(spec))}` : `no ${esc(word(spec))}`));
     const say = `For ${esc(name.toLowerCase())}${unit && ok(goal) ? ` at ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(unit)}` : ""}: ${parts.length ? parts.join(", ").replace(/, ([^,]*)$/, " and $1") : "the soil test's values are needed"}.`;
-    const steps = [...new Set(Object.values(res.specs).map(sp => sp.round ?? R.round ?? 1))], rnd = steps.length === 1 ? `to ${steps[0]} lb` : `(most to ${R.round || 1} lb; ${Object.entries(res.specs).filter(([, sp]) => (sp.round ?? R.round ?? 1) !== (R.round || 1)).map(([k2, sp]) => `${esc((sp.label || k2).replace(/\s*\(.*\)$/, "").toLowerCase())} to ${sp.round ?? 1} lb`).join(", ")})`;
-    const how = [...(c.notes || []), ...((R.timing || {})[crop] || [])].map(t => `${esc(t.text)}${t.src ? ` <small>(${esc(cite(t.src))}${t.nonState ? ", from another state's guide" : ""})</small>` : ""}`);
-    const warn = (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)).map(t => `${esc(t.text)}${t.src ? ` <small>(${esc(cite(t.src))})</small>` : ""}`);
+    const steps = [...new Set(Object.values(res.specs).map(sp => sp.round ?? R.round ?? 1))], rnd = steps.length === 1 ? `to ${steps[0]} lb` : `(most to ${R.round || 1} lb; ${Object.entries(res.specs).filter(([, sp]) => (sp.round ?? R.round ?? 1) !== (R.round || 1)).map(([, sp]) => `${esc(word(sp))} to ${sp.round ?? 1} lb`).join(", ")})`;
+    const how = [...(c.notes || []), ...((R.timing || {})[crop] || [])].map(t => `${esc(t.text)}${C.cite(t.src)}${t.nonState ? " <small>(another state's guide)</small>" : ""}`);
+    const warn = (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)).map(t => `${esc(t.text)}${C.cite(t.src)}`);
     el.innerHTML = `<div class="card fp-ans"><div class="card-h"><h3>Fertilizer for ${esc(name.toLowerCase())}</h3><span class="tag">${how0}</span></div>
         <p class="fp-say" data-nofold>${say}${!ok(typed) && dg && dg.all && S.irr && unit ? ` The yield goal is the all-fields average here, mostly dryland; set your irrigated goal in the soil test card.` : ""}${F.has && !fromTest ? " Enter your soil test's values above; until then these are the guide's rates without a test." : ""}</p>
         ${res.err ? `<p class="fine">This state's rule could not be worked out (${esc(res.err)}).</p>` : ""}
         <div class="stat-grid">${tiles.join("")}</div>
-        ${how.length ? `<p class="fp-gl">How and when</p><ul class="fp-list">${how.slice(0, 5).map(h => `<li>${h}</li>`).join("")}</ul>${how.length > 5 ? `<details class="fp-more"><summary>More advice (${how.length - 5})</summary><ul class="fp-list">${how.slice(5).map(h => `<li>${h}</li>`).join("")}</ul></details>` : ""}` : ""}
-        ${warn.length ? `<ul class="fp-list fp-warn">${warn.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}
+        ${how.length ? `<p class="fp-gl">How and when</p><ul class="fp-list">${how.slice(0, 3).map(h => `<li>${h}</li>`).join("")}</ul>${how.length > 3 ? `<details class="fp-more"><summary>More advice (${how.length - 3})</summary><ul class="fp-list">${how.slice(3).map(h => `<li>${h}</li>`).join("")}</ul></details>` : ""}` : ""}
+        ${warn.length ? `<ul class="fp-list fp-warn">${warn.slice(0, 3).map(h => `<li>${h}</li>`).join("")}</ul>${warn.length > 3 ? `<details class="fp-more"><summary>More cautions (${warn.length - 3})</summary><ul class="fp-list fp-warn">${warn.slice(3).map(h => `<li>${h}</li>`).join("")}</ul></details>` : ""}` : ""}
         <p class="fine">Rates in pounds an acre, rounded down ${rnd}, by ${esc(R.guide || R.org || "the state's guide")}${R.org ? ` (${esc(R.org)})` : ""}. A planning figure: your soil lab's own recommendation and your county Extension agent come first.</p>
+        ${C.list(works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : "")}
       </div>`;
+    const o = res.out || {};
+    drawBuy(res.err ? null : { N: (ok(o.N) ? o.N : 0) + (ok(o.Nfall) ? o.Nfall : 0), P: ok(o.P2O5) ? o.P2O5 : 0, K: ok(o.K2O) ? o.K2O : 0, upP: !fromTest, upK: !fromTest });
+  }
+
+  /* ---------- fertilizer to buy (#fpBuy): products for the N, P2O5 and K2O, your prices, the cost ----------
+     Common products by their grade (% N, P2O5, K2O by weight); the phosphate product's N counts toward the N. Prices
+     are the farmer's own, per lb of product (per kg in metric units), kept on this device with the products chosen
+     and the field's size; the cheapest source of each nutrient at those prices is marked. */
+  const PRODUCTS = {
+    N: [["urea", "Urea", "46-0-0", 46, 0, 0], ["nh3", "Anhydrous ammonia", "82-0-0", 82, 0, 0], ["uan32", "UAN solution, 32%", "32-0-0", 32, 0, 0], ["uan28", "UAN solution, 28%", "28-0-0", 28, 0, 0],
+      ["an", "Ammonium nitrate", "34-0-0", 34, 0, 0], ["as", "Ammonium sulfate (24% S)", "21-0-0-24S", 21, 0, 0]],
+    P: [["dap", "Diammonium phosphate (DAP)", "18-46-0", 18, 46, 0], ["map", "Monoammonium phosphate (MAP)", "11-52-0", 11, 52, 0], ["tsp", "Triple superphosphate", "0-46-0", 0, 46, 0], ["app", "Ammonium polyphosphate, liquid", "10-34-0", 10, 34, 0]],
+    K: [["mop", "Muriate of potash (potassium chloride)", "0-0-60", 0, 0, 60], ["sop", "Potassium sulfate (17% S)", "0-0-50-17S", 0, 0, 50]],
+  };
+  const NUT = { N: ["Nitrogen", "N", 3], P: ["Phosphate", "P₂O₅", 4], K: ["Potash", "K₂O", 5] }, KG = 0.45359237, HA = 2.4710538;
+  let buyNeed = null;
+  const metric = () => !isIn();
+  const priceLb = id => { const x = num((mem.price || {})[id]); return ok(x) && x > 0 ? x : null; }; // $ per lb of product
+  const prodOf = g => { const id = (mem.prod || {})[g]; return PRODUCTS[g].find(p => p[0] === id) || PRODUCTS[g][0]; };
+  const money = x => `$${fmt(x, x < 100 ? 2 : 0)}`;
+  const perArea = x => (metric() ? `${money(x * HA)}/ha` : `${money(x)}/ac`); // x: $ an acre
+  const mass = lb => UN.as("massArea", lb, "lb/ac", 0);
+  // the nutrient each group's product must supply: the N less what the chosen phosphate product brings
+  const needOf = (g, need) => (g === "P" ? need.P : g === "K" ? need.K : Math.max(0, need.N - (need.P > 0 ? (need.P / (prodOf("P")[4] / 100)) * (prodOf("P")[3] / 100) : 0)));
+  function drawBuy(need, force) {
+    const v = view, el = v && v.el.querySelector("#fpBuy");
+    if (!el || !v.live()) return;
+    buyNeed = need && (need.N > 0 || need.P > 0 || need.K > 0) ? need : null;
+    if (!buyNeed) { el.innerHTML = ""; return; }
+    if (!force && el.contains(document.activeElement) && document.activeElement.matches("input")) { buyNumbers(); return; }
+    const pu = metric() ? "$/kg" : "$/lb", groups = ["N", "P", "K"].filter(g => buyNeed[g] > 0);
+    const shown = id => { const x = priceLb(id); return x === null ? "" : String(+(metric() ? x / KG : x).toFixed(4)); };
+    const table = g => `<p class="fp-gl">${NUT[g][0]} (${NUT[g][1]}): <span data-buy-need="${g}"></span></p>
+      <table class="fp-y fp-buy"><thead><tr><th>Product</th><th>Price, ${pu}</th><th>Per ${metric() ? "kg" : "lb"} of ${NUT[g][1]}</th><th>Amount</th><th>Cost</th></tr></thead><tbody>${PRODUCTS[g].map(p => `<tr data-buy-row="${p[0]}">
+        <td><label class="fp-pick"><input type="radio" name="fpProd${g}" data-fp-prod="${g}:${p[0]}" ${prodOf(g)[0] === p[0] ? "checked" : ""}> ${esc(p[1])} <small>${p[2]}</small></label></td>
+        <td><input type="number" inputmode="decimal" min="0" step="0.01" data-fp-price="${p[0]}" value="${shown(p[0])}" placeholder="—" aria-label="Price of ${esc(p[1])}, ${pu}"></td>
+        <td data-buy-unit="${p[0]}">—</td><td data-buy-lb="${p[0]}">—</td><td data-buy-cost="${p[0]}">—</td></tr>`).join("")}</tbody></table>`;
+    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${info(`<p class="fine">Common products by their grade (% N, P₂O₅ and K₂O by weight). Choose one product for each nutrient: the phosphate product's nitrogen (DAP, MAP, 10-34-0) counts toward the nitrogen. Type your own prices per ${metric() ? "kg" : "lb"} of product (a price per ${metric() ? "tonne ÷ 1,000" : "ton ÷ 2,000"}); they stay on this device. “Per lb of …” is the price of the nutrient itself, so the products can be compared; the cheapest at your prices is marked. Amounts are rounded to 5 lb; spreading or application costs are not included.</p>`)}</div>
+      ${groups.map(table).join("")}
+      <div class="fp-row"><label>Field size (${metric() ? "hectares" : "acres"}, optional)<input type="number" inputmode="decimal" min="0" step="any" data-fp-acres value="${esc(mem.acres ?? "")}"></label></div>
+      <p class="fp-say" data-nofold id="fpBuySay"></p></div>`;
+    buyNumbers();
+  }
+  // the numbers of the buy card, filled in place (typing a price keeps the field's focus)
+  function buyNumbers() {
+    const v = view, el = v && v.el.querySelector("#fpBuy");
+    if (!el || !buyNeed) return;
+    const put = (sel, html) => { const x = el.querySelector(sel); if (x) x.innerHTML = html; };
+    const parts = [], buy = [];
+    let total = 0, priced = true;
+    ["N", "P", "K"].filter(g => buyNeed[g] > 0).forEach(g => {
+      const need = needOf(g, buyNeed), frac = p => p[NUT[g][2]] / 100;
+      put(`[data-buy-need="${g}"]`, `${(g === "P" && buyNeed.upP) || (g === "K" && buyNeed.upK) ? "up to " : ""}${mass(buyNeed[g])}${g === "N" && need < buyNeed.N ? ` <small>(${mass(buyNeed.N - need)} of it from the ${esc(prodOf("P")[1].replace(/ \(.*$/, ""))})</small>` : ""}`);
+      const unit = PRODUCTS[g].map(p => (priceLb(p[0]) !== null ? priceLb(p[0]) / frac(p) : null)), best = Math.min(...unit.filter(ok));
+      PRODUCTS[g].forEach((p, i) => {
+        const lb = Math.round(need / frac(p) / 5) * 5, pr = priceLb(p[0]);
+        put(`[data-buy-unit="${p[0]}"]`, ok(unit[i]) ? `${money(metric() ? unit[i] / KG : unit[i])}${unit[i] === best && unit.filter(ok).length > 1 ? " <b>cheapest</b>" : ""}` : "—");
+        put(`[data-buy-lb="${p[0]}"]`, need > 0 ? mass(lb) : "none");
+        put(`[data-buy-cost="${p[0]}"]`, need > 0 && pr !== null ? perArea(lb * pr) : "—");
+        if (p[0] === prodOf(g)[0] && need > 0) { buy.push([p, lb]); if (pr === null) priced = false; else total += lb * pr; }
+      });
+    });
+    buy.forEach(([p, lb]) => parts.push(`<b>${mass(lb)}</b> of ${esc(p[1].replace(/ \(.*$/, "").toLowerCase())} (${p[2]})`));
+    const s = buy.filter(([p]) => /S$/.test(p[2])).map(([p, lb]) => lb * (+(/(\d+)S$/.exec(p[2]) || [0, 0])[1] / 100)).reduce((a, b) => a + b, 0);
+    const ac = num(mem.acres), fieldN = ok(ac) && ac > 0 ? ac : null, field = fieldN && (metric() ? fieldN * HA : fieldN); // in acres
+    const tons = lb => (metric() ? `${fmt((lb * KG) / 1000, 1)} t` : `${fmt(lb / 2000, lb < 2000 ? 2 : 1)} tons`);
+    put("#fpBuySay", buy.length ? `Buy ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}${s > 0 ? `, which also gives ${mass(s)} of sulfur` : ""}${(buyNeed.upP && buyNeed.P > 0) || (buyNeed.upK && buyNeed.K > 0) ? ` (the ${[buyNeed.upP && buyNeed.P > 0 ? "phosphate" : "", buyNeed.upK && buyNeed.K > 0 ? "potash" : ""].filter(Boolean).join(" and ")} the most the crop could need until a soil test says how much)` : ""}: ${priced ? `<b>${perArea(total)}</b>` : "type the prices to see the cost"}${field ? `. For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([p, lb]) => `${tons(lb * field)} of ${esc(p[1].replace(/ \(.*$/, "").toLowerCase())}`).join(", ")}${priced ? `, ${money(total * field)} in all` : ""}` : ""}.` : "No fertilizer to buy for these rates.");
   }
 
   /* the fertilizer answer card (#fpFert), drawn again with every change of the soil test or the crop */
@@ -923,12 +1086,12 @@ WG.fieldplan = (function () {
     const v = view, el = v && v.el.querySelector("#fpFert");
     if (!el || !v.live()) return;
     const FT = v.here.fert, NG = v.here.ng || {}, crop = S.crop, name = v.P.crops[crop].name;
-    if (!FT) { if (v.here.recipe) drawFertRecipe(v, el); else el.innerHTML = ""; return; }
+    if (!FT) { if (v.here.recipe) drawFertRecipe(v, el); else { el.innerHTML = ""; drawBuy(null); } return; }
     const ci = v.el.querySelector('#fpTest [data-fp-f="cuts"]');
     if (ci && !ci.value) ci.placeholder = String(cutsNow());
     const R = fertilize(FT, crop, v.here);
-    if (!R) { el.innerHTML = `<div class="card"><p class="fine">The Texas A&amp;M soil lab's recommendations have no row for ${esc(name.toLowerCase())}.</p></div>`; return; }
-    const lb = x => UN.as("massArea", x, "lb/ac", 0), refs = NG.refs || {}, cite = ids => (ids || []).map(id => (refs[id] ? refs[id][0] : id)).filter(Boolean).join("; ");
+    if (!R) { el.innerHTML = `<div class="card"><p class="fine">The Texas A&amp;M soil lab's recommendations have no row for ${esc(name.toLowerCase())}.</p></div>`; drawBuy(null); return; }
+    const lb = x => UN.as("massArea", x, "lb/ac", 0), refs = NG.refs || {}, C = citer(refs);
     const has = F.has, m3 = F.method === "m3", P = fv("p"), K = fv("k"), soil = soilModel(), sv = WG.state.soil && !WG.state.soil.error ? WG.state.soil.surface : null;
     const ph = has ? fv("ph") : null, phSurvey = sv && ok(sv.ph) ? sv.ph : null, phUse = ok(ph) ? ph : phSurvey;
     const stat = (k, val, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
@@ -942,14 +1105,14 @@ WG.fieldplan = (function () {
     const goalTxt = ok(R.goal) && GOAL_UNIT[crop] ? `${fmt(R.goal, crop === "cotton" || crop === "bermuda" || crop === "alfalfa" ? 1 : 0)} ${GOAL_UNIT[crop]}` : "";
     const rowName = R.row.crop.replace(/\s+/g, " ").replace(/ ,/g, ",").replace(/ \)/g, ")"); // as the lab prints it
     const say = R.nText ? `For ${esc(name.toLowerCase())}: ${ok(R.P) ? `${lb(R.P)} of phosphate (P₂O₅)` : `up to ${lb(R.maxP)} of phosphate (P₂O₅)`} and ${ok(R.K) ? `${lb(R.K)} of potash (K₂O)` : `up to ${lb(R.maxK)} of potash (K₂O)`}${!has ? " until a soil test says how much" : ""}; nitrogen by the Texas Rice Production Guidelines.`
-      : `For ${esc(name.toLowerCase())}${goalTxt ? ` at ${esc(goalTxt)}` : ""}${R.beyond ? ` (${esc(R.beyond)})` : ""}: ${[R.N > 0 ? `about <b>${lb(R.N)}</b> of nitrogen` : "<b>no nitrogen</b>", has && m3 && ok(R.P) ? (R.P > 0 ? `<b>${lb(R.P)}</b> of phosphate (P₂O₅)` : "<b>no phosphate</b>") : "", has && m3 && ok(R.K) ? (R.K > 0 ? `<b>${lb(R.K)}</b> of potash (K₂O)` : "<b>no potash</b>") : ""].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " and $1")}${!has ? `; and up to ${lb(R.maxP)} of phosphate and ${lb(R.maxK)} of potash until a soil test says how much` : ""}.`;
+      : `For ${esc(name.toLowerCase())}${goalTxt ? ` at ${esc(goalTxt)}` : ""}${R.beyond ? ` (${esc(R.beyond)})` : ""}: ${[R.N > 0 ? `about <b>${lb(R.N)}</b> of nitrogen` : "<b>no nitrogen</b>", has && m3 && ok(R.P) ? (R.P > 0 ? `<b>${lb(R.P)}</b> of phosphate (P₂O₅)` : "<b>no phosphate</b>") : "", has && m3 && ok(R.K) ? (R.K > 0 ? `<b>${lb(R.K)}</b> of potash (K₂O)` : "<b>no potash</b>") : ""].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " and $1")}${(() => { const t = [!(has && m3 && ok(R.P)) ? `${lb(R.maxP)} of phosphate` : "", !(has && m3 && ok(R.K)) ? `${lb(R.maxK)} of potash` : ""].filter(Boolean); return t.length ? `; and up to ${t.join(" and ")} until a soil test says how much` : ""; })()}.`;
     // how and when: the lab's own note on its row, then AgriLife's timing for the crop
     const how = [];
     if (R.row.comment) how.push(`${esc(R.row.comment)} <small>(the lab's note)</small>`);
     if (R.nText) how.push(`${esc(R.nText.split("---")[0].trim())}.`);
-    ((NG.timing || {})[crop] || []).forEach(t => how.push(`${esc(t.text)}${t.src ? ` <small>(${esc(cite(t.src))}${t.nonTexas ? ", outside Texas" : ""})</small>` : ""}`));
-    if (has && m3 && (R.P > 0 || R.K > 0)) (NG.placement || []).slice(0, 2).forEach(t => how.push(`${esc(t.text)} <small>(${esc(cite(t.src))})</small>`));
-    if (!R.nText && R.N > 0) (NG.tillage || []).slice(0, 3).filter((t, i) => i !== 1).forEach(t => how.push(`${esc(t.text)} <small>(${esc(cite(t.src))})</small>`));
+    ((NG.timing || {})[crop] || []).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}${t.nonTexas ? " <small>(outside Texas)</small>" : ""}`));
+    if (has && m3 && (R.P > 0 || R.K > 0)) (NG.placement || []).slice(0, 2).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
+    if (!R.nText && R.N > 0) (NG.tillage || []).slice(0, 3).filter((t, i) => i !== 1).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
     if (R.waterWait) how.push("The irrigation water's nitrate is counted once the water plan above has its typical irrigation.");
     // cautions: soil pH (lime, calcareous soils), zinc, peanut calcium, high P
     const warn = [];
@@ -970,39 +1133,29 @@ WG.fieldplan = (function () {
         rowName = crop === "peanut" ? (cls === 0 ? "sand or loamy sand" : "sandy loam or loam") : ["sands and loamy sands", "sandy loams", "clays and clay loams (loams and silts read here)"][cls];
         if (bin && rowv) t = rowv[bin.k];
       }
-      warn.push(`<b>Acid soil (pH ${fmt(phUse, 1)}${ok(ph) ? "" : ", the soil survey's"}${range ? `; ${esc(name.toLowerCase())} does best at ${range[0]}–${range[1]}` : ""}):</b> lime may pay before fertilizer${ok(t) && t > 0 ? `: ${below ? "at least" : "about"} ${fmt(t, 1)} t/A of 100% ECCE limestone for this pH on ${esc(rowName)} (${esc(tab.note.replace(/^Minimum suggested limestone, t\/A of 100% ECCE limestone, |^Suggested limestone, t\/A, /, ""))})` : cls === null ? " (the soil survey's texture is not read, so no rate from AgriLife's table)" : ""}. A buffer-pH (lime requirement) test gives a better rate; divide by the limestone's ECCE (as a fraction) for the product rate. <small>(${esc(cite(["scs2001_05", "scs2013_11"].filter(k => refs[k])) || "Texas A&M AgriLife")})</small>`);
+      warn.push(`<b>Acid soil (pH ${fmt(phUse, 1)}${ok(ph) ? "" : ", the soil survey's"}${range ? `; ${esc(name.toLowerCase())} does best at ${range[0]}–${range[1]}` : ""}):</b> lime may pay before fertilizer${ok(t) && t > 0 ? `: ${below ? "at least" : "about"} ${fmt(t, 1)} t/A of 100% ECCE limestone for this pH on ${esc(rowName)} (${esc(tab.note.replace(/^Minimum suggested limestone, t\/A of 100% ECCE limestone, |^Suggested limestone, t\/A, /, ""))})` : cls === null ? " (the soil survey's texture is not read, so no rate from AgriLife's table)" : ""}. A buffer-pH (lime requirement) test gives a better rate; divide by the limestone's ECCE (as a fraction) for the product rate.${C.cite(["scs2001_05", "scs2013_11"])}`);
     }
     if (ok(phUse) && phUse >= 7.8) warn.push(`<b>Alkaline or calcareous soil (pH ${fmt(phUse, 1)}${ok(ph) ? "" : ", the soil survey's"}):</b> the Mehlich III P test can read off on these soils, and iron or zinc can run short. ${esc((((NG.micro || {}).iron || {}).text) || "")}`);
     const zn = has ? fv("zn") : null, znG = (NG.micro || {}).zinc || {}, zc = znG.critical || {};
-    if (ok(zn)) { const corn = crop === "corn" || crop === "sorghum", crit = (corn ? zc.cornSorghum : zc.otherCrops) ?? (corn ? 0.8 : 0.27); warn.push(`<b>Zinc ${fmt(zn, 2)} ppm (DTPA):</b> ${zn < crit ? `below ${crit} ppm, where AgriLife expects a response${corn ? " in corn and sorghum" : ""}. ${esc(znG.rate || "")}` : `at or above ${crit} ppm: no zinc needed.`} <small>(${esc(cite(znG.src) || "SCSC-PU-280")})</small>`); }
+    if (ok(zn)) { const corn = crop === "corn" || crop === "sorghum", crit = (corn ? zc.cornSorghum : zc.otherCrops) ?? (corn ? 0.8 : 0.27); warn.push(`<b>Zinc ${fmt(zn, 2)} ppm (DTPA):</b> ${zn < crit ? `below ${crit} ppm, where AgriLife expects a response${corn ? " in corn and sorghum" : ""}. ${esc(znG.rate || "")}` : `at or above ${crit} ppm: no zinc needed.`} ${C.cite(znG.src)}`); }
     const pn = ((NG.legumes || {}).peanut) || {};
-    if (crop === "peanut" && pn.calcium) warn.push(`<b>Calcium and inoculation for peanuts:</b> ${esc(pn.calcium.soilTest || "")} ${esc(pn.calcium.gypsum || "")} ${esc(pn.inoculation || "")} <small>(${esc(cite(pn.calcium.src || pn.src))})</small>`);
-    if (has && m3 && ok(P) && P >= 200) warn.push(`<b>Phosphorus ${fmt(P, 0)} ppm:</b> above 200 ppm, Texas NRCS's nutrient management standard (590) starts to limit P from manure, effluent and biosolids (350 or 500 ppm by county and distance to water). <small>(${esc(cite(["tx590app"].filter(k => refs[k])) || "NRCS Texas 590")})</small>`);
+    if (crop === "peanut" && pn.calcium) warn.push(`<b>Calcium and inoculation for peanuts:</b> ${esc(pn.calcium.soilTest || "")} ${esc(pn.calcium.gypsum || "")} ${esc(pn.inoculation || "")}${C.cite(pn.calcium.src || pn.src)}`);
+    if (has && m3 && ok(P) && P >= 200) warn.push(`<b>Phosphorus ${fmt(P, 0)} ppm:</b> above 200 ppm, Texas NRCS's nutrient management standard (590) starts to limit P from manure, effluent and biosolids (350 or 500 ppm by county and distance to water).${C.cite(["tx590app"])}`);
     const src = [FT.calculator && FT.calculator.formulas ? `Texas A&amp;M AgriLife Soil, Water and Forage Testing Laboratory, <a href="${esc(FT.calculator.formulas.recommendations.url)}" target="_blank" rel="noopener">Soil Fertility Recommendation Calculator</a> (2023; ${crop === "cotton" ? "for cotton its P and K run higher than the lab's 2012 printed tables, and the calculator is used" : "the same lines as its 2012 tables"})` : "",
       crop === "cotton" && FT.calculator.formulas.cottonN ? `AgriLife <a href="${esc(FT.calculator.formulas.cottonN.url)}" target="_blank" rel="noopener">Cotton N Calculator</a>` : ""].filter(Boolean).join("; ");
-    el.innerHTML = `<div class="card fp-ans"><div class="card-h"><h3>Fertilizer for ${esc(name.toLowerCase())}</h3><span class="tag">${has ? "from your soil test" : "no soil test"}</span></div>
+    el.innerHTML = `<div class="card fp-ans"><div class="card-h"><h3>Fertilizer for ${esc(name.toLowerCase())}</h3><span class="tag">${has ? (["no3", "p", "k", "ph", "zn", "no3d"].some(k => ok(fv(k))) ? "from your soil test" : "no values entered yet") : "no soil test"}</span></div>
         <p class="fp-say" data-nofold>${say}</p>
         <div class="stat-grid">${nTile}${pk("Phosphate (P₂O₅)", "P", R.P, R.maxP, R.pCrit, P)}${pk("Potash (K₂O)", "K", R.K, R.maxK, R.kCrit, K)}</div>
-        ${how.length ? `<p class="fp-gl">How and when</p><ul class="fp-list">${how.slice(0, 5).map(h => `<li>${h}</li>`).join("")}</ul>${how.length > 5 ? `<details class="fp-more"><summary>More advice (${how.length - 5})</summary><ul class="fp-list">${how.slice(5).map(h => `<li>${h}</li>`).join("")}</ul></details>` : ""}` : ""}
+        ${how.length ? `<p class="fp-gl">How and when</p><ul class="fp-list">${how.slice(0, 3).map(h => `<li>${h}</li>`).join("")}</ul>${how.length > 3 ? `<details class="fp-more"><summary>More advice (${how.length - 3})</summary><ul class="fp-list">${how.slice(3).map(h => `<li>${h}</li>`).join("")}</ul></details>` : ""}` : ""}
         ${warn.length ? `<ul class="fp-list fp-warn">${warn.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}
         <p class="fine">The lab's row used: ${esc(rowName)}${R.goalFrom && R.goalFrom !== "you" ? ` (the yield goal from ${esc(R.goalFrom.replace(/ \(.*$/, ""))})` : ""}. Rates in pounds of N, P₂O₅ and K₂O an acre, rounded down to 5 lb, as the lab does; 0 at and above the critical level. Source: ${src}. A planning figure: your lab's own recommendation with your soil test, and your county Extension agent, come first.</p>
+        ${C.list()}
       </div>`;
+    drawBuy(R.nText && !(R.P > 0 || R.K > 0 || !has) ? null : { N: R.nText ? 0 : R.N || 0, P: has && m3 && ok(R.P) ? R.P : R.maxP || 0, K: has && m3 && ok(R.K) ? R.K : R.maxK || 0, upP: !(has && m3 && ok(R.P)), upK: !(has && m3 && ok(R.K)) });
   }
 
   /* ---------- the choices ---------- */
   function redraw(choose) { if (!view) return; if (choose) drawChoose(); drawOut(); drawFert(); }
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-fp-crop], [data-fp-irr], [data-fp-kc]");
-    if (!b || !view || !view.el.contains(b)) return;
-    if (b.dataset.fpCrop) { S.crop = b.dataset.fpCrop; mem.crop = S.crop; S.plant = null; }
-    if (b.dataset.fpIrr) { S.irr = b.dataset.fpIrr === "1"; mem.irr = S.irr; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
-    if (b.dataset.fpKc) { S.kc = b.dataset.fpKc; mem.kc = S.kc; }
-    keepMem();
-    if (!S.plant || S.plantFor !== `${view.tok}|${S.crop}|${S.irr}`) {
-      S.plant = defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`;
-    }
-    redraw(true);
-  });
   // the soil test: its toggle, its numbers (as typed: only the answer is drawn again, so the field keeps its focus) and its choices
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-fp-test]");
@@ -1017,6 +1170,20 @@ WG.fieldplan = (function () {
     F.v[k] = t.value;
     drawFert();
   });
+  // the buy card: prices (kept per lb of product), the field's size, the product chosen for each nutrient
+  document.addEventListener("input", e => {
+    const t = e.target.closest && e.target.closest("input[data-fp-price], input[data-fp-acres]");
+    if (!t || !view || !view.el.contains(t)) return;
+    if (t.hasAttribute("data-fp-acres")) mem.acres = t.value;
+    else { const x = num(t.value); mem.price = mem.price || {}; mem.price[t.dataset.fpPrice] = ok(x) && x > 0 ? (metric() ? x * KG : x) : null; }
+    keepMem(); buyNumbers();
+  });
+  document.addEventListener("change", e => {
+    const t = e.target.closest && e.target.closest("input[data-fp-prod]");
+    if (!t || !view || !view.el.contains(t)) return;
+    const [g, id] = t.dataset.fpProd.split(":");
+    mem.prod = mem.prod || {}; mem.prod[g] = id; keepMem(); buyNumbers();
+  });
   document.addEventListener("change", e => {
     const t = e.target.closest && e.target.closest("select[data-fp-f]");
     if (!t || !view || !view.el.contains(t)) return;
@@ -1028,6 +1195,16 @@ WG.fieldplan = (function () {
     const t = e.target.closest && e.target.closest("[data-fp]");
     if (!t || !view || !view.el.contains(t)) return;
     const k = t.dataset.fp;
+    // the crop, the water and the crop curve: a new crop starts from its own windows; a date typed stays across irrigated and dryland
+    if (k === "crop" || k === "irr" || k === "kc") {
+      if (k === "crop") { S.crop = t.value; mem.crop = S.crop; S.plant = null; }
+      if (k === "irr") { S.irr = t.value === "1"; mem.irr = S.irr; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
+      if (k === "kc") { S.kc = t.value; mem.kc = S.kc; }
+      keepMem();
+      if (!S.plant || S.plantFor !== `${view.tok}|${S.crop}|${S.irr}`) { S.plant = defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
+      redraw(true);
+      return;
+    }
     if (k === "sys") { S.sys = t.value; mem.sys = S.sys; }
     if (k === "start") { S.start = t.value; mem.start = S.start; }
     if (k === "plant") { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(t.value); if (!m) return; S.plant = { m: +m[1] - 1, d: +m[2], why: "you" }; }

@@ -287,10 +287,14 @@ WG.weather = (function () {
     if (acc.some(a => a.p.length < 25 || a.tx.length < 25)) throw new Error("PRISM has fewer than 25 of the 30 years at this point");
     return acc.map(a => ({ p: mean(a.p), tx: mean(a.tx), tn: mean(a.tn), n: a.p.length }));
   });
-  // PRISM's days at the point, one calendar year (to yesterday in the current one)
-  const yearData = y => once(`py:${y}`, async () => {
+  /* the days at the point, one calendar year (to yesterday in the current one), from the source chosen on the Period
+     card: PRISM through ACIS, or gridMET (University of Idaho, its rain and daily highs and lows, read as the model files
+     read it). Both tabs and the comparisons use the one source; the normal stays PRISM's (gridMET publishes none). */
+  const SRC = { prism: "PRISM (Oregon State University, through ACIS)", gridmet: "gridMET (University of Idaho)" };
+  const SRC_SHORT = { prism: "PRISM", gridmet: "gridMET" };
+  const yearData = (y, src) => once(`${src === "gridmet" ? "gy" : "py"}:${y}`, async () => {
     const { lat, lon } = WG.state.site, a = Wd.epochDay(y, 0, 1), b = Math.min(Wd.epochDay(y, 11, 31), Wd.today() - 1);
-    const w = await Wd.dailyWeather(lat, lon, a, b, "prism", null, true);
+    const w = await Wd.dailyWeather(lat, lon, a, b, src, null, src === "gridmet" ? ["pr", "tmmx", "tmmn"] : true);
     return { a, prcp: w.prcp, tmax: w.tmax, tmin: w.tmin };
   });
   // a normal on each day: rain as the month's normal spread evenly over its days; temperature linear between mid-months
@@ -300,14 +304,17 @@ WG.weather = (function () {
     const o = before ? (m + 11) % 12 : (m + 1) % 12, oLen = mdays(before && m === 0 ? y - 1 : !before && m === 11 ? y + 1 : y, o);
     return N[m][k] + (N[o][k] - N[m][k]) * (Math.abs(pos - len / 2) / (len / 2 + oLen / 2));
   }
-  const prismSource = () => `PRISM daily at this 4 km cell, read through ACIS: ${Wd.prismCredit()}. Normals: PRISM's own monthly values at the cell, ${NORM[0]}–${NORM[1]}, averaged. The last six months are provisional.`;
+  const prismSource = () => (per.src === "gridmet"
+    ? `gridMET daily at this 4 km cell (Abatzoglou 2013, University of Idaho; rain and the day's high and low), read directly from its server. Normals: PRISM's own monthly values at the cell, ${NORM[0]}–${NORM[1]}, averaged (gridMET publishes no normals): ${Wd.prismCredit()}.`
+    : `PRISM daily at this 4 km cell, read through ACIS: ${Wd.prismCredit()}. Normals: PRISM's own monthly values at the cell, ${NORM[0]}–${NORM[1]}, averaged. The last six months are provisional.`);
 
   /* the period: dates, steps, average years, the normal, and the years to compare (each keeps its colour while shown) */
   const STEP_AUTO = [[120, "day"], [731, "week"], [3653, "month"], [Infinity, "year"]]; // daily to 120 days, weekly to 2 years, monthly to 10, then yearly
   const STEP_WORD = { day: ["Daily", "day"], week: ["Weekly", "week"], month: ["Monthly", "month"], year: ["Yearly", "year"] };
   const PRESETS = [["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last 12 months"], ["ytd", "Since 1 January"], ["lastyear", "Last calendar year"], ["5y", "Last 5 years"], ["20y", "Last 20 years"], ["custom", "Chosen dates"]];
   const YEAR_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]; // a validated categorical order, by slot
-  const per = { preset: "90", d0: null, d1: null, step: "auto", avg: "10", ay0: null, ay1: null, normal: true, years: null, slot: new Map(), cmp: "tmax", ver: 0 };
+  const per = { preset: "90", d0: null, d1: null, step: "auto", avg: "10", ay0: null, ay1: null, normal: true, years: null, slot: new Map(), cmp: "tmax", ver: 0,
+    src: (() => { try { return localStorage.getItem("fg.wxsrc") === "gridmet" ? "gridmet" : "prism"; } catch (e) { return "prism"; } })() }; // the data source, kept on this device
   const lastFull = () => ymd(Wd.prismLast())[0] - 1; // the last whole year PRISM has
   function setPreset(p) {
     const L = Wd.prismLast(), [y, m, d] = ymd(L);
@@ -398,15 +405,16 @@ WG.weather = (function () {
     const steps = [["auto", `Follow the period (${STEP_WORD[STEP_AUTO.find(([n]) => len <= n)[1]][0].toLowerCase()})`], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]].filter(([k]) => stepOk(k, len));
     return `<div class="card"><div class="card-h"><h3>Period</h3><span class="tag">${STEP_WORD[s][0]} steps</span></div>
       <div class="form-grid">
+        <label>Data<select id="wxSrc">${Object.entries(SRC).map(([k, n]) => `<option value="${k}" ${k === per.src ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Show<select id="wxPreset">${PRESETS.map(([k, n]) => `<option value="${k}" ${k === per.preset ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>From<input type="date" id="wxFrom" min="${Wd.isoDay(DAY0)}" max="${Wd.isoDay(L)}" value="${Wd.isoDay(per.d0)}"></label>
         <label>To<input type="date" id="wxTo" min="${Wd.isoDay(DAY0)}" max="${Wd.isoDay(L)}" value="${Wd.isoDay(per.d1)}"></label>
         <label>Steps<select id="wxStep">${steps.map(([k, n]) => `<option value="${k}" ${k === per.step ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Average over<select id="wxAvg">${[["5", "5 years"], ["10", "10 years"], ["15", "15 years"], ["20", "20 years"], ["custom", "Chosen years"], ["0", "No average"]].map(([k, n]) => `<option value="${k}" ${k === per.avg ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         ${per.avg === "custom" ? `<label>Average from<select id="wxAy0">${yearOpts(per.ay0)}</select></label><label>Average to<select id="wxAy1">${yearOpts(per.ay1)}</select></label>` : ""}
-        <label class="check"><input type="checkbox" id="wxNorm" ${per.normal ? "checked" : ""}>${NORM[0]}–${NORM[1]} normal</label>
+        <label class="check"><input type="checkbox" id="wxNorm" ${per.normal ? "checked" : ""}>${NORM[0]}–${NORM[1]} normal${per.src === "gridmet" ? " (PRISM's)" : ""}</label>
       </div>
-      <p class="fine">${len} days, ${Wd.dayLabel(per.d0)} to ${Wd.dayLabel(per.d1)}. ${A.length ? `Average: the same calendar days in ${A[0]}–${A[A.length - 1]} (${A.length} year${A.length > 1 ? "s" : ""}).` : per.avg === "0" ? "No average chosen." : "No whole years before this period in PRISM's record (from 1981): choose the average's years."}
+      <p class="fine">${len} days, ${Wd.dayLabel(per.d0)} to ${Wd.dayLabel(per.d1)}. ${A.length ? `Average: the same calendar days in ${A[0]}–${A[A.length - 1]} (${A.length} year${A.length > 1 ? "s" : ""}).` : per.avg === "0" ? "No average chosen." : "No whole years before this period in the record here (from 1981): choose the average's years."}
         Steps follow the period unless chosen: daily up to 120 days, weekly to 2 years, monthly to 10 years, then yearly. <button class="link" id="wxMap">Show this period on the map</button>: the time slider at the map's foot then steps or plays through it.</p>
       <p class="fine" id="wxProg"></p></div>`;
   }
@@ -435,10 +443,10 @@ WG.weather = (function () {
     const mine = live; // false once the location, the units or the period change
     const q = sel => el.querySelector(sel); // the Rain and Temperature tabs hold the same ids: each looks in its own
     const s = stepOf(), B = binsOf(per.d0, per.d1, s), many = ymd(per.d0)[0] !== ymd(per.d1)[0], xs = B.map(b => binLabel(b, s, many && s !== "month" && s !== "year"));
-    const plan = cmpPlan(), rain = kind === "rain", u = UN.sym(rain ? "precip" : "temp"), sub = `${siteLine()} · PRISM through ACIS`;
+    const plan = cmpPlan(), rain = kind === "rain", u = UN.sym(rain ? "precip" : "temp"), sub = `${siteLine()} · ${per.src === "gridmet" ? "gridMET" : "PRISM through ACIS"}`;
     const P = rain ? "rain" : "temperature";
     el.innerHTML = `${periodCard()}
-      <div class="card"><div class="card-h"><h3>${rain ? "Rain" : "Highs and lows"} in the period</h3><span class="tag">${Wd.dayLabel(per.d0)} – ${Wd.dayLabel(per.d1)}</span></div><div class="wx-kv" id="wxKv"><p class="fine"><span class="skeleton" style="width:60%"></span> Reading PRISM's daily ${P}…</p></div></div>
+      <div class="card"><div class="card-h"><h3>${rain ? "Rain" : "Highs and lows"} in the period</h3><span class="tag">${Wd.dayLabel(per.d0)} – ${Wd.dayLabel(per.d1)}</span></div><div class="wx-kv" id="wxKv"><p class="fine"><span class="skeleton" style="width:60%"></span> Reading ${SRC_SHORT[per.src]}'s daily ${P}…</p></div></div>
       ${card(`${kind}Steps`, rain ? `${STEP_WORD[s][0]} rain, against the average and normal` : `${STEP_WORD[s][0]} highs and lows, against the average and normal`, 240, { file: `${kind}_${s}`, x: "Date", sub, foot: `Click a ${STEP_WORD[s][1]} to see it on the map.` })}
       ${rain ? card("rainCum", "Running total over the period", 220, { file: "rain_running_total", x: "Date", sub }) : ""}
       ${cmpCard(kind)}
@@ -449,6 +457,7 @@ WG.weather = (function () {
 
     // the controls: any change draws the tab again from the years already read
     const redo = () => { per.ver++; el.dataset.key = ""; show(kind, el); };
+    q("#wxSrc").onchange = e => { per.src = e.target.value === "gridmet" ? "gridmet" : "prism"; try { localStorage.setItem("fg.wxsrc", per.src); } catch (x) { /* storage off */ } Y.clear(); redo(); };
     q("#wxPreset").onchange = e => { setPreset(e.target.value); if (e.target.value !== "custom") redo(); };
     const dates = () => {
       const a = q("#wxFrom").value, b = q("#wxTo").value;
@@ -481,7 +490,7 @@ WG.weather = (function () {
       const got = need.filter(y => Y.has(y)).length, p = q("#wxProg");
       if (!p) return;
       const left = need.length - got - failed.length;
-      p.textContent = `${left > 0 ? `Reading PRISM: ${got} of ${need.length} years in. ` : ""}${failed.length ? `PRISM gave no answer for ${failed.join(", ")}; change the period or pick the location again to retry. ` : ""}${per.normal && nErr ? `The ${NORM[0]}–${NORM[1]} normal could not be read (${nErr.message || nErr}). ` : per.normal && !N ? "The normal is still loading (ACIS takes 10–20 s for its 30 years). " : ""}`;
+      p.textContent = `${left > 0 ? `Reading ${SRC_SHORT[per.src]}: ${got} of ${need.length} years in. ` : ""}${failed.length ? `${SRC_SHORT[per.src]} gave no answer for ${failed.join(", ")}; change the period or pick the location again to retry. ` : ""}${per.normal && nErr ? `The ${NORM[0]}–${NORM[1]} normal could not be read (${nErr.message || nErr}). ` : per.normal && !N ? "The normal is still loading (ACIS takes 10–20 s for its 30 years). " : ""}`;
     };
     const aLabel = A => `Average ${A[0]}–${A[A.length - 1]}`;
     const stepTitle = (it, bins) => binText(bins[it[0].dataIndex], s);
@@ -594,7 +603,8 @@ WG.weather = (function () {
     draw();
     if (per.normal) normals(WG.state.site.lat, WG.state.site.lon).then(x => { N = x; later(); }, e => { console.warn("normals", e); nErr = e; later(); });
     const tok = WG.state.token;
-    await WG.util.pool(need, 4, y => (!mine() ? null : yearData(y).then(r => { if (WG.state.token === tok) Y.set(y, r); later(); }, e => { console.warn("PRISM", y, e); failed.push(y); later(); })));
+    const src = per.src; // a year read for one source is not kept once the other is chosen
+    await WG.util.pool(need, 4, y => (!mine() ? null : yearData(y, src).then(r => { if (WG.state.token === tok && per.src === src) Y.set(y, r); later(); }, e => { console.warn(src, y, e); failed.push(y); later(); })));
     if (mine()) draw();
   }
   RENDER.rain = (el, live) => periodTab("rain", el, live);

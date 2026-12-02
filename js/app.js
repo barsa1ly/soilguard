@@ -440,7 +440,8 @@
   // the group each Drought & weather tab is about, and the layer last chosen in each group (showTab's mapFollows)
   const TAB_GRP = { rain: "Rain", temp: "Temperature", drought: "Drought", droughthist: "Drought" }, lastIn = {};
   const choice = { erosion: Object.keys(themes).find(k => themes[k].on) || null,
-    ...Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, (list.find(x => x.def) || list[0] || {}).key || null])) };
+    // a theme marked startOff opens with none of its layers on (the Field plan's crop map is slow to draw: on by choice)
+    ...Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, (WG.weather.THEMES.find(T => T.key === t) || {}).startOff ? null : (list.find(x => x.def) || list[0] || {}).key || null])) };
   const groups = { refs, themes, soilLayers, live: new Proxy({}, { get: (_, k) => live[state.theme] && live[state.theme][k] }) };
   const showItem = (it, v) => { [it.layer, it.extra].filter(Boolean).forEach(l => (v ? l.addTo(map) : map.removeLayer(l))); };
   /* Wind erosion and Soil maps open on their Overview: their other tabs (data-detail in index.html) are the details.

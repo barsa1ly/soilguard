@@ -25,7 +25,9 @@ Per county and crop:
   irr    census acres harvested under PRODN_PRACTICE IRRIGATED in the latest census, "irrPct" their share of the census
          acres harvested; "irrD" if withheld; absent if not published (often none irrigated). Where the census withholds
          upland cotton or winter wheat but publishes all cotton or all wheat (it hides one farm's Pima or spring wheat
-         that way), the census figures are for all cotton or all wheat, flagged "cAll": 1.
+         that way), the census figures are for all cotton or all wheat, flagged "cAll": 1; for wheat only where spring and
+         durum wheat are under 5% of the state's census wheat acres (else the winter wheat stays withheld, {"d": true}:
+         in Minnesota or the Dakotas all wheat is mostly spring wheat).
   y      SURVEY county yield, mean of the latest 5 years with a number within the last 15 finished years, and only if
          there are at least 3: all practices "y" and, where published, IRRIGATED "yIrr" and NON-IRRIGATED "yNon" (NASS
          ended that split in 2018, wheat 2019); "yUnit" (BU / ACRE, LB / ACRE, TONS / ACRE) and "yYrs" ("yIrrYrs"/
@@ -94,7 +96,12 @@ CENSUS_ALL = {"cotton": ("COTTON - ACRES HARVESTED", "COTTON, IRRIGATED - ACRES 
               "wheat": ("WHEAT - ACRES HARVESTED", "WHEAT, IRRIGATED - ACRES HARVESTED")}
 PRACTICES = {"y": "", "yIrr": ", IRRIGATED", "yNon": ", NON-IRRIGATED"}
 YIELD_DESC = {f"{c[4]}{pr} - YIELD, MEASURED IN {c[5]}" for c in CROPS.values() for pr in PRACTICES.values()}
-WANTED = YIELD_DESC | {c[i] for c in CROPS.values() for i in (1, 2, 3)} | {d for p in CENSUS_ALL.values() for d in p}
+# the other classes in the census's all-wheat figure: where a county grows any (or hides them), all wheat is not winter
+# wheat, so a withheld winter wheat figure stays withheld ({"d": true}) rather than taking all wheat's acres
+CENSUS_OTHER = {"wheat": ("WHEAT, SPRING, (EXCL DURUM) - ACRES HARVESTED", "WHEAT, SPRING, DURUM - ACRES HARVESTED")}
+SURVEY_ALL = {"wheat": "WHEAT - ACRES PLANTED"}  # the state's survey of all wheat, when the census withholds its classes
+WANTED = (YIELD_DESC | {c[i] for c in CROPS.values() for i in (1, 2, 3)} | {d for p in CENSUS_ALL.values() for d in p}
+          | {d for p in CENSUS_OTHER.values() for d in p} | set(SURVEY_ALL.values()))
 LEVELS = {"COUNTY": "c", "AGRICULTURAL DISTRICT": "a", "STATE": "s"}
 DIGITS = {"BU / ACRE": 1, "LB / ACRE": 0, "TONS / ACRE": 2}
 POOLED_ASD = {"98"}  # OTHER DISTRICTS, ALL COUNTIES
@@ -223,13 +230,40 @@ def yields(vals, lvl, area, crop, min_year):
     return out
 
 
+OTHER_MAX = 0.05  # the most the other classes may make of the state's census acres for all wheat to stand for winter
+
+
+def other_share(vals, crop, census_year):
+    """The state's census acres of the other classes (spring, durum wheat) as a share of all of the crop; where the census
+    withholds them, 1 - the state's winter share (census, else the survey's planted acres); 0 for a crop without other
+    classes; 1 when none of these is published (so all wheat does not stand for winter)."""
+    if crop not in CENSUS_OTHER:
+        return 0.0
+    tot = vals.get(("s", "", "CENSUS", CENSUS_ALL[crop][0]), {}).get(census_year)
+    if not isinstance(tot, float) or tot <= 0:
+        return 1.0
+    oth = [vals.get(("s", "", "CENSUS", d), {}).get(census_year) for d in CENSUS_OTHER[crop]]
+    if not any(o == "D" for o in oth):
+        return sum(o for o in oth if isinstance(o, float)) / tot
+    # the other classes withheld (to hide a few farms): 1 - the state's winter share, from the census, else the survey
+    win = vals.get(("s", "", "CENSUS", CROPS[crop][2]), {}).get(census_year)
+    if isinstance(win, float) and win > 0:
+        return max(0.0, 1 - win / tot)
+    sw = vals.get(("s", "", "SURVEY", CROPS[crop][1]), {}).get(census_year)
+    sa = vals.get(("s", "", "SURVEY", SURVEY_ALL[crop]), {}).get(census_year)
+    if isinstance(sw, float) and isinstance(sa, float) and sa > 0:
+        return max(0.0, 1 - sw / sa)
+    return 1.0
+
+
 def county_crop(vals, fips, crop, census_year, yield_from):
     c = CROPS[crop]
     rec = {}
     sv = vals.get(("c", fips, "SURVEY", c[1]), {})
     tot, irr = c[2], c[3]
     cv = vals.get(("c", fips, "CENSUS", tot), {}).get(census_year)
-    if cv == "D" and crop in CENSUS_ALL:  # withheld, not absent (no upland row beside all cotton: Pima only)
+    if cv == "D" and crop in CENSUS_ALL and other_share(vals, crop, census_year) < OTHER_MAX:
+        # withheld, not absent (no upland row beside all cotton: Pima only; spring and durum wheat a small share)
         av = vals.get(("c", fips, "CENSUS", CENSUS_ALL[crop][0]), {}).get(census_year)
         if isinstance(av, float) and av > 0:
             tot, irr = CENSUS_ALL[crop]

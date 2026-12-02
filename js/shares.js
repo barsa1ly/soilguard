@@ -9,7 +9,8 @@
      tiles: { url, zmin, zmax } the XYZ tiles of the box at a low zoom, put together (Web Mercator)
      png: key                   the statewide images (data/states/XX/*.png, Web Mercator rows), one per chosen state
      frames()                   images the app drew itself ([{ url, bounds }], Web Mercator rows: the past-date maps)
-     exact(area)                the classes' km2 counted by their own file instead (land cover), or { km2, note }
+     exact(area)                the classes' km2 counted by their own file instead (land cover), or { km2, note }, or
+                                { km2, note, classes }: its own rows for this area (the crop map's largest classes)
      classes(it, tag)           the classes, when the legend is a picture: [[colour, label]] or [{ label, colors }];
                                 legendJSON: { url, id } reads them from an ArcGIS service's legend; else the legend's
                                 own rows, or its colour scale cut at its ticks (SMAP, temperature, SoilGrids N)
@@ -194,8 +195,11 @@ WG.shares = (function () {
     const noneLabel = sh.none === null ? null : pick(sh.none) || (noneC && noneC.label) || "No data";
     const answer = (pcts, nonePct, note) => ({ of: A.of, rows: cls.map((c, k) => ({ label: c.label, color: c.color, pct: pcts[k] })), none: noneLabel === null ? null : { label: noneLabel, pct: nonePct }, note });
     if (sh.exact) {
-      const x = await sh.exact(A), km2 = Array.isArray(x) ? x : x.km2, tot = km2.reduce((a, v) => a + v, 0); // the km2 by class, or { km2, note }
+      const x = await sh.exact(A), km2 = Array.isArray(x) ? x : x.km2, tot = km2.reduce((a, v) => a + v, 0); // the km2 by class, or { km2, note, classes }
       if (!(tot > 0)) throw new Error("nothing counted inside");
+      // its own classes for this area ([colour, label], one for each km2), e.g. the largest few and the rest as one row
+      const own = !Array.isArray(x) && x.classes ? x.classes.map(norm) : null;
+      if (own) return { of: A.of, rows: own.map((c, k) => ({ label: c.label, color: c.color, pct: (100 * km2[k]) / tot })), none: null, note: x.note || sh.note || "" };
       return answer(km2.map(v => (100 * v) / tot), 0, (!Array.isArray(x) && x.note) || sh.note || "");
     }
     const from = sh.png ? SRC.png : sh.tiles ? SRC.tiles : sh.frames ? SRC.frames : SRC.one;

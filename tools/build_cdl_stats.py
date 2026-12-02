@@ -1,0 +1,116 @@
+"""Build the Field plan's Cropland Data Layer statistics: the acres of each CDL class in each state and county, so the
+map legend's "% of area" column can give the crops' shares of the chosen states (exactly, from NASS's own counts) or of
+a boundary (estimated from the counties it covers). The browser cannot ask CropScape itself: its services send no CORS
+header.
+
+Source: USDA NASS CropScape web service GetCDLStat (https://nassgeodata.gmu.edu/CropScape/; public domain), one request
+per state or county FIPS and year; its answer names a JSON file of the pixel counts and acres by class, read next.
+Writes (in data/fieldplan/cdl/ unless another folder is given):
+  <ST>.json      {"source": ..., "years": {"2025": {"state": [[class, acres], ...], "counties": {"48027": [[class, acres], ...]}}}}
+                 acres rounded to 1 (classes under 0.5 acre left out)
+  classes.json   {"1": ["Corn", "#FFD400"], ...}  the class names and colours met (merged with any earlier file)
+  index.json     {"48": "TX", ...}               state FIPS -> code
+Run:  python -I tools/build_cdl_stats.py [TX KS ...|ALL] [--years 2024 2025] [--no-counties] [--force] [--out DIR]
+      ALL = every state with data/fieldplan/<ST>/county_crops.json (the counties come from there). A state already in
+      the output folder with the years asked is skipped unless --force, so an interrupted run picks up where it stopped.
+Standard library only; 3 requests at a time, each retried twice."""
+import json, os, re, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SVC = "https://nassgeodata.gmu.edu/axis2/services/CDLService/GetCDLStat"
+ROW = re.compile(r'\{value:(\d+),\s*count:(\d+),\s*category:"([^"]*)",\s*color:"(#[0-9A-Fa-f]{6})",\s*acreage:([\d.]+)\}')
+UA = {"User-Agent": "field-plan-data-builder/1.0 (static web app; CropScape statistics)"}
+
+
+def get(url, tries=3):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:  # network or server: wait and try again
+            if k == tries - 1:
+                raise
+            time.sleep(3 * (k + 1))
+
+
+def stat(year, fips):
+    """[(class, name, colour, acres)] for a state or county FIPS and year, or None when CropScape has none."""
+    xml = get(f"{SVC}?year={year}&fips={fips}&format=json")
+    m = re.search(r"<returnURL>([^<]+)</returnURL>", xml)
+    if not m:
+        return None
+    txt = get(m.group(1))
+    return [(int(v), n, c.upper(), float(a)) for v, _, n, c, a in ROW.findall(txt)]
+
+
+def main():
+    args = sys.argv[1:]
+    years = ["2024", "2025"]
+    out = os.path.join(ROOT, "data", "fieldplan", "cdl")
+    if "--years" in args:
+        i = args.index("--years"); years = []
+        for a in args[i + 1:]:
+            if not a.isdigit(): break
+            years.append(a)
+        del args[i:i + 1 + len(years)]
+    if "--out" in args:
+        i = args.index("--out"); out = args[i + 1]; del args[i:i + 2]
+    counties = "--no-counties" not in args
+    force = "--force" in args
+    states = [a.upper() for a in args if not a.startswith("--")]
+    base = os.path.join(ROOT, "data", "fieldplan")
+    if not states or states == ["ALL"]:
+        states = sorted(d for d in os.listdir(base) if len(d) == 2 and os.path.exists(os.path.join(base, d, "county_crops.json")))
+    os.makedirs(out, exist_ok=True)
+    cpath, ipath = os.path.join(out, "classes.json"), os.path.join(out, "index.json")
+    classes = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
+    index = json.load(open(ipath, encoding="utf-8")) if os.path.exists(ipath) else {}
+    for st in states:
+        p = os.path.join(out, f"{st}.json")
+        if not force and os.path.exists(p):
+            have = json.load(open(p, encoding="utf-8"))
+            if all(y in have.get("years", {}) and (not counties or have["years"][y].get("counties")) for y in years):
+                print(st, "already built"); continue
+        cc = json.load(open(os.path.join(base, st, "county_crops.json"), encoding="utf-8"))
+        fips = sorted(cc["counties"])
+        sf = fips[0][:2]
+        index[sf] = st
+        doc = {"source": {"name": "USDA NASS Cropland Data Layer statistics (CropScape GetCDLStat)", "url": "https://nassgeodata.gmu.edu/CropScape/",
+                          "built": time.strftime("%Y-%m-%d"), "note": "acres by CDL class, rounded; classes under 0.5 acre left out"}, "years": {}}
+        t0 = time.time()
+        for y in years:
+            def one(f):
+                try:
+                    return f, stat(y, f)
+                except Exception as e:
+                    print("  failed", y, f, e); return f, None
+            S = stat(y, sf)
+            if S is None:
+                print(st, y, "no statistics"); continue
+            yr = {"state": []}
+            jobs = fips if counties else []
+            with ThreadPoolExecutor(3) as ex:
+                res = list(ex.map(one, jobs))
+            for v, n, c, a in S:
+                classes.setdefault(str(v), [n, c])
+            yr["state"] = [[v, round(a)] for v, n, c, a in sorted(S, key=lambda r: -r[3]) if a >= 0.5]
+            if counties:
+                yr["counties"] = {}
+                for f, R in res:
+                    if not R: continue
+                    for v, n, c, a in R:
+                        classes.setdefault(str(v), [n, c])
+                    yr["counties"][f] = [[v, round(a)] for v, n, c, a in sorted(R, key=lambda r: -r[3]) if a >= 0.5]
+                miss = len(fips) - len(yr["counties"])
+                if miss: print(f"  {st} {y}: {miss} counties without statistics")
+            doc["years"][y] = yr
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(doc, fh, separators=(",", ":"))
+        json.dump(dict(sorted(classes.items(), key=lambda kv: int(kv[0]))), open(cpath, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
+        json.dump(dict(sorted(index.items())), open(ipath, "w", encoding="utf-8", newline="\n"), separators=(",", ":"))
+        print(st, f"{os.path.getsize(p):,} bytes", f"{time.time() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
