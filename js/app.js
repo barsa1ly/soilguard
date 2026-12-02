@@ -35,12 +35,14 @@
   WG.state = state;
   const KEEP_Q = Wd.wtmTrial ? "&wtm=1" : ""; // a local mesonet test survives a reload (the public site ignores ?wtm=1)
   const START_Q = new URLSearchParams(location.search); // the link as opened, before anything rewrites it
+  let startTab = null; // a link to a theme that is now a tab (map=rain, map=temp): Drought & weather opens on it
   {
     const q = new URLSearchParams(location.search);
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("from") || "") && /^\d{4}-\d{2}-\d{2}$/.test(q.get("to") || "")) state.period = { from: q.get("from"), to: q.get("to") };
     else if (["5", "10", "20"].includes(q.get("period"))) state.period = { n: +q.get("period") };
     if (q.get("model") === "ecmwf") state.gridModel = "ecmwf"; // checked against the dates with the period controls below
-    const mq = q.get("map") === "soil" ? "soilmaps" : q.get("map"); // a hand-typed ?map=soil opens Soil maps
+    let mq = q.get("map") === "soil" ? "soilmaps" : q.get("map"); // a hand-typed ?map=soil opens Soil maps
+    if (mq === "rain" || mq === "temp") { startTab = mq; mq = "drought"; } // the old Rain and Temperature themes: their tabs under Drought & weather
     state.theme = WG.weather.THEMES.some(t => t.key === mq) ? mq : "erosion";
   }
   const L48 = SI.list.filter(x => x.l48).map(x => x.c); // the 48 contiguous states and DC: the picker's Whole US
@@ -328,6 +330,7 @@
     $("#hintWhere").textContent = `Tap anywhere in ${regionName()}`;
     renderLegend();
     document.dispatchEvent(new Event("wg-states")); // the Soil tab's Land cover card counts the new states (js/landcover.js)
+    if (WG.timemap) WG.timemap.setStates(recs);
     try { localStorage.setItem("fg.states", statesQ(codes)); } catch (e) { /* storage off */ }
     if (state.site && !stateAt(state.site.lat, state.site.lon)) $("#closePanelBtn").click(); // the location's state was taken off
     if (state.site) { try { history.replaceState(null, "", `?lat=${state.site.lat.toFixed(5)}&lon=${state.site.lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`); } catch (e) { /* file:// */ } }
@@ -424,15 +427,18 @@
     $("#liveBox").hidden = th === "erosion";
     if (th !== "erosion") {
       $("#liveTitle").textContent = T.layersTitle;
-      $("#liveToggles").innerHTML = Object.entries(live[th]).map(([k, it]) => toggle("live", k, it, it.swatch ? `<i class="sw2" style="background:${it.swatch}"></i>` : "")).join("")
+      $("#liveToggles").innerHTML = Object.entries(live[th]).map(([k, it]) => (it.head ? `<h5 class="lv-head">${esc(it.head)}</h5>` : "") + toggle("live", k, it, it.swatch ? `<i class="sw2" style="background:${it.swatch}"></i>` : "")).join("")
         + (T.controls ? T.controls() : ""); // a theme's own choices under its layers (the soil maps' depths and element)
       $("#liveNote").textContent = T.layersNote || "";
     }
   }
   /* ---------- themes: what the map shows ----------
-     Wind erosion, drought or soil maps. A theme puts its overlay on the map (one at a time, the last chosen) and
+     Wind erosion, soil maps, or drought and weather. A theme puts its overlay on the map (one at a time, the last chosen) and
      gives the panel its tabs; the live layers and the tabs' data are in js/weather.js. */
-  const live = Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, Object.fromEntries(list.map(x => [x.key, { ...x, on: false }]))]));
+  // grp: the group a layer is in (Drought, Rain, Temperature: its own head, else the last one above it)
+  const live = Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => { let g = null; return [t, Object.fromEntries(list.map(x => [x.key, { ...x, on: false, grp: (g = x.head || g) }]))]; }));
+  // the group each Drought & weather tab is about, and the layer last chosen in each group (showTab's mapFollows)
+  const TAB_GRP = { rain: "Rain", temp: "Temperature", drought: "Drought", droughthist: "Drought" }, lastIn = {};
   const choice = { erosion: Object.keys(themes).find(k => themes[k].on) || null,
     ...Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, (list.find(x => x.def) || list[0] || {}).key || null])) };
   const groups = { refs, themes, soilLayers, live: new Proxy({}, { get: (_, k) => live[state.theme] && live[state.theme][k] }) };
@@ -540,6 +546,7 @@
     if (cb) cb.checked = on;
     if (group === "themes") choice.erosion = on ? key : null;
     if (group === "live") choice[state.theme] = on ? key : null;
+    if (group === "live" && on && item.grp) lastIn[item.grp] = key; // the layer a tab of its group brings back (showTab)
     const set = group === "themes" ? themes : group === "live" ? live[state.theme] : null;
     if (set && on) {
       // one thematic overlay at a time keeps the map readable
@@ -767,7 +774,7 @@
       c.classList.remove("so-flash"); void c.offsetWidth; c.classList.add("so-flash");
     }, big ? 450 : 0);
   });
-  setTheme(state.theme); // the theme in the link, or wind erosion: its overlay, legend, hint and tabs
+  setTheme(state.theme, startTab); // the theme in the link, or wind erosion: its overlay, legend, hint and tabs (and Rain or Temperature for an old link to them)
 
   /* ============ SEARCH / COORDINATES ============ */
   const input = $("#searchInput"), results = $("#searchResults");
@@ -1099,6 +1106,7 @@
     setLayout("none");
     if (marker) { map.removeLayer(marker); marker = null; }
     state.site = null;
+    if (WG.timemap) WG.timemap.refresh(); // the past-date map's line no longer gives the closed pin's value
     bareUrl(); // a reload or a shared link no longer opens the closed location
   });
   window.addEventListener("resize", U.debounce(() => { map.invalidateSize(); Ch.resizeAll(); }, 150));
@@ -1106,15 +1114,27 @@
   /* ---------- tabs ---------- */
   // the weather tab a panel tab is drawn with: Drought's History with Drought's own (js/weather.js RENDER.drought)
   function wx(n) { return n === "droughthist" ? "drought" : n; }
+  /* Drought & weather: the map follows the tab to its group. Rain shows a rain layer and Temperature a temperature
+     layer, Overview and History a drought layer: the one last chosen in that group, else its first. Only a layer of
+     another group is swapped; with no layer on, or on Forecast (rain and temperature both), the map stays as it is. */
+  function mapFollows(name) {
+    const g = TAB_GRP[name], set = live[state.theme];
+    if (!g || !set) return;
+    const on = Object.values(set).find(t => t.on);
+    if (!on || !on.grp || on.grp === g) return;
+    const k = lastIn[g] && set[lastIn[g]] ? lastIn[g] : (Object.entries(set).find(([, t]) => t.grp === g) || [])[0];
+    if (k) setToggle("live", k, true);
+  }
   function showTab(name) {
     if (!details && isDetail(name)) { details = true; tabRow(); } // a step to a detail tab brings the details out with it (until the theme changes)
+    mapFollows(name);
     $$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
     $$('.tabs [role="tab"]').forEach(b => { const on = b.dataset.tab === name; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     $$(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
     $("#panelBody").scrollTop = 0;
     fitTabRow();
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
-    if (["drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(name)) && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name)));
+    if (["rain", "temp", "forecast", "drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(name)) && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name)));
     if (name === "download" && state.site) WG.datasheet.show();
   }
   /* A tab row wider than the panel (tablets; some themes on phones) scrolls under the sticky DOWNLOAD at its right end.
@@ -1171,7 +1191,7 @@
   map.on("mousemove", e => map.getContainer().classList.toggle("off-tx", !inRegion(e.latlng.lat, e.latlng.lng)));
   map.on("mouseout", () => map.getContainer().classList.remove("off-tx"));
 
-  // for the area tool and the model files: the chosen states and the location's own
+  // for the area tool, the past-date map and the model files: the chosen states and the location's own
   /* A county's C on the state's maps (tools/build_layers.py), by SSURGO's county symbol ("KS055"): { C, est } with est
      true where SSURGO gives the county no usable value and C is the estimate; null where the symbol or the state's table is missing. */
   function countyC(sym) {
@@ -1245,6 +1265,7 @@
     try { history.replaceState(null, "", `?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`); } catch (e) { /* file:// */ }
     renderHeader();
     resetPanels();
+    WG.timemap.refresh();
     const on = $(".tabs button.active"), keep = on && !on.hidden && !["overview", "wind", "soil", "practices"].includes(on.dataset.tab);
     showTab(keep ? on.dataset.tab : $(".tabs button[data-tab]:not([hidden])").dataset.tab);
     analyzeSite(state.token);
@@ -2484,7 +2505,7 @@
     if (state.wind && !state.wind.error) renderWind();
     renderSoilSummary(); renderSoilDetail(); renderPractices();
     const tab = $(".tabs button.active"); // a weather tab on show is drawn again in the new units, from the data read for this location
-    if (tab && ["drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(tab.dataset.tab))) WG.weather.show(wx(tab.dataset.tab), $("#tab-" + wx(tab.dataset.tab)));
+    if (tab && ["rain", "temp", "forecast", "drought", "soilmaps", "soiloverview", "soilbasin", "soilmoist"].includes(wx(tab.dataset.tab))) WG.weather.show(wx(tab.dataset.tab), $("#tab-" + wx(tab.dataset.tab)));
     const { lat, lon } = state.site;
     try { history.replaceState(null, "", `?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`); } catch (e) { /* file:// */ }
   });
@@ -2505,6 +2526,6 @@
         if (!stateAt(lat, lon) && region.codes.length) await ensureState(lat, lon);
         if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13 }); // else ensureState's toast says why, and the link keeps the location
       }
-    } finally { booted = true; if (!has && START_Q.has("map") && START_Q.get("map") !== state.theme) bareUrl(); } // a link to a theme this copy has not: the address drops it
+    } finally { booted = true; if (!has && START_Q.has("map") && START_Q.get("map") !== state.theme) bareUrl(); } // a link to a theme this copy has not (or an old one, map=rain): the address names the theme shown
   })();
 })();

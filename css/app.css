@@ -1021,6 +1021,10 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .wx-kv > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .wx-kv b { display: block; font-size: 18px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .wx-kv span { color: var(--muted); font-size: 12px; }
+.wx-days { display: grid; gap: 6px; }
+.wx-day { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.wx-day:last-child { border-bottom: 0; }
+.wx-day small { color: var(--muted); }
 .usdm-now { display: flex; align-items: center; gap: 10px; }
 .usdm-now i { width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, .15); flex: none; }
 
@@ -1047,7 +1051,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .app.has-site:not(.map-big) .theme-bar button .short { display: inline; }
 }
 
-/* a past week of the Drought Monitor on the map (js/timemap.js): under the theme bar on wide screens, along the bottom on phones */
+/* a past date on the map (js/timemap.js): under the theme bar on wide screens, along the bottom on phones */
 .time-bar {
   position: absolute;
   z-index: 1000;
@@ -1064,11 +1068,13 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .time-bar .tb-top b { font-size: 12.5px; }
 .time-bar .tb-row { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .time-bar select, .time-bar input { height: 30px; border: 1px solid var(--line); border-radius: 7px; padding: 0 6px; font: inherit; background: var(--surface); color: var(--ink); min-width: 0; }
+.time-bar input[type=date] { flex: 1; }
 .time-bar .tb-nav button { height: 30px; min-width: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
 .time-bar .tb-nav button:disabled { opacity: .4; }
 .time-bar .tb-nav .tb-play { padding: 0 10px; }
 .time-bar .tb-label { flex: 1; text-align: center; font-weight: 600; line-height: 1.2; }
 .time-bar .tb-note { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.leaflet-pane .tm-grid { image-rendering: pixelated; }
 .chip .yr-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .chip button.link { font-size: 12px; margin-left: 2px; }
 @media (max-width: 767px) {
@@ -1616,6 +1622,15 @@ table.weg-table .here { font-size: 11px; }
 @media (max-width: 767px) {
   .dt-card .btn { min-height: 44px; }
 }
+/* Drought & weather: the Overview's last card, History, Rain, Temperature and Forecast side by side (js/weather.js MORE),
+   and the group headings in the Layers sheet (js/app.js buildLayerSheet) */
+.card.cta.dr-more { flex-direction: column; align-items: stretch; gap: 10px; container-type: inline-size; }
+.dr-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dr-btns .btn { padding: 0 4px; min-width: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 350px) { .dr-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .dr-btns .btn { min-height: 44px; } }
+.lv-head { margin: 10px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lv-head:first-child { margin-top: 0; }
 
 /* ---------- keyboard focus and reduced motion ---------- */
 /* a ring on each control that draws none of its own, white inside so it shows on the dark bars and over the map; in the

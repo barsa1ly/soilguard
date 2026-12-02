@@ -222,6 +222,8 @@ def checks():
           has_text("Dataset"), flaky="known flaky: down for days at times (out 11 to 13 Nov 2026); the app then reads the Idaho file server"),
         C("gridMET file server (Univ. of Idaho)", "8 bytes of a NetCDF file (Range)", f"https://www.northwestknowledge.net/metdata/data/pr_{DAY(40):%Y}.nc",
           starts(b"\x89HDF"), headers={"Range": "bytes=0-7"}, ok=(206,)),
+        C("NWS API (api.weather.gov)", "the forecast office at a point", f"https://api.weather.gov/points/{LAT},{LON}", has_keys("properties"),
+          headers={"Accept": "application/geo+json"}),
         # drought
         C("NDMC Drought Monitor (WMS)", "GetCapabilities of the current map", usdm + "&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities", has_text("WMS_Capabilities")),
         C("Esri Living Atlas, US Drought Intensity", "1 record", "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer/2/query?" + urlencode(
@@ -233,6 +235,8 @@ def checks():
         C("NOAA map services (NWM land analysis)", "the latest hour (1 field)", "https://mapservices.weather.noaa.gov/raster/rest/services/obs/NWM_Land_Analysis/MapServer/2/query?" + urlencode(
             {"where": "1=1", "outFields": "idp_validtime", "returnGeometry": "false", "f": "json"}), has_keys("features")),
         C("NOAA National Water Model files (AWS S3)", "1 byte of the latest hour's file", None, starts(b"\x89"), headers={"Range": "bytes=0-0"}, ok=(206,)),
+        C("NOAA nowCOAST (radar WMS)", "16 x 16 px radar map", wms_map("https://nowcoast.noaa.gov/geoserver/ows", "weather_radar:conus_base_reflectivity_mosaic"),
+          ctype("image/png"), cors=False),
         C("USDA NASS Crop-CASMA (SMAP)", "1 day at a 9 km cell", casma, has_text(".csv"), flaky="known flaky: slow (up to 30 s) and down at times"),
         C("USDA NRCS AWDB (SCAN)", "1 station, 1 day of soil moisture", "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?" + urlencode(
             {"stationTriplets": "2006:TX:SCAN", "elements": "SMS:*", "duration": "DAILY", "beginDate": f"{d3}", "endDate": f"{d3}"}), json_list),

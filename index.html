@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1f2a24">
   <title>SoilGuard</title>
-  <meta name="description" content="Wind erosion, soils, soil chemistry maps and drought for any field, Texas first, with model-ready soil and weather files.">
+  <meta name="description" content="Wind erosion, soils, soil chemistry maps, drought and weather (rain, temperature, the forecast) for any field, Texas first, with model-ready soil and weather files.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4532a'/%3E%3Cpath d='M6 12h13a3 3 0 1 0-3-3M6 17h18a3 3 0 1 1-3 3M6 22h9' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=117">
+  <link rel="stylesheet" href="css/app.css?v=118">
 </head>
 <body>
 <div id="app" class="app">
@@ -88,7 +88,7 @@
 
     <div id="legend" class="legend" hidden></div>
 
-    <!-- a past week of the Drought Monitor on the map: the week shown and the steps through them (js/timemap.js) -->
+    <!-- a past date on the map: the frame shown and the steps through them (js/timemap.js) -->
     <div id="timeBar" class="time-bar" hidden aria-label="Map date"></div>
 
     <!-- the time slider: a dated map's frames since its first, played, stepped and saved as a GIF (js/timeslider.js) -->
@@ -135,6 +135,9 @@
       <button role="tab" data-tab="practices" data-for="erosion" data-detail>Practices</button>
       <button role="tab" data-tab="drought" data-for="drought" hidden>Overview</button>
       <button role="tab" data-tab="droughthist" data-for="drought" data-detail hidden>History</button>
+      <button role="tab" data-tab="rain" data-for="drought" data-detail hidden>Rain</button>
+      <button role="tab" data-tab="temp" data-for="drought" data-detail hidden><span class="full">Temperature</span><span class="short">Temp.</span></button>
+      <button role="tab" data-tab="forecast" data-for="drought" data-detail hidden>Forecast</button>
       <button role="tab" data-tab="soiloverview" data-for="soilmaps" hidden>Overview</button>
       <!-- Soil: the dominant soil, its horizons and chemistry (js/soilmaps.js with js/app.js's profile); Soil moisture:
            js/soilmoisture.js; Basin, last: js/basins.js's watershed, runoff and soil loss. Phones: the theme already says
@@ -348,7 +351,10 @@
         <div id="planBox"></div>
       </section>
 
-      <!-- DROUGHT: filled by js/weather.js when shown -->
+      <!-- RAIN, TEMPERATURE, FORECAST, DROUGHT: filled by js/weather.js when shown -->
+      <section class="tab" id="tab-rain" role="tabpanel" hidden></section>
+      <section class="tab" id="tab-temp" role="tabpanel" hidden></section>
+      <section class="tab" id="tab-forecast" role="tabpanel" hidden></section>
       <section class="tab" id="tab-drought" role="tabpanel" hidden></section>
       <!-- Drought › History: the Drought Monitor week by week and the indices between years, drawn with the tab above (js/weather.js) -->
       <section class="tab" id="tab-droughthist" role="tabpanel" hidden></section>
@@ -404,7 +410,7 @@
       <button data-sec="m-wind">Wind &amp; climate</button>
       <button data-sec="m-soil">Soil water</button>
       <button data-sec="m-states">States</button>
-      <button data-sec="m-live">Drought</button>
+      <button data-sec="m-live">Drought &amp; weather</button>
       <button data-sec="m-soilmaps">Soil maps</button>
       <button data-sec="m-files">Model files</button>
     </nav>
@@ -486,39 +492,39 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=117"></script>
-<script src="data/states.js?v=117"></script>
-<script src="js/util.js?v=117"></script>
-<script src="js/units.js?v=117"></script>
-<script src="js/export.js?v=117"></script>
-<script src="js/soil.js?v=117"></script>
-<script src="js/wind.js?v=117"></script>
-<script src="js/charts.js?v=117"></script>
-<script src="js/practices.js?v=117"></script>
-<script src="js/methods.js?v=117"></script>
-<script src="js/timemap.js?v=117"></script>
-<script src="js/h5range.js?v=117"></script>
-<script src="js/weather.js?v=117"></script>
-<script src="js/soilmaps.js?v=117"></script>
-<script src="js/soilmoisture.js?v=117"></script>
-<script src="js/basins.js?v=117"></script>
-<script src="js/landcover.js?v=117"></script>
-<script src="js/shares.js?v=117"></script>
-<script src="js/timeslider.js?v=117"></script>
-<script src="js/places.js?v=117"></script>
-<script src="js/app.js?v=117"></script>
-<script src="js/fold.js?v=117"></script>
-<script src="js/downloads.js?v=117"></script>
-<script src="js/models.js?v=117"></script>
-<script src="js/writers.js?v=117"></script>
-<script src="js/century.js?v=117"></script>
-<script src="js/daycent.js?v=117"></script>
-<script src="js/preview.js?v=117"></script>
-<script src="js/templates.js?v=117"></script>
-<script src="js/datasheet.js?v=117"></script>
-<script src="js/area.js?v=117"></script>
-<script src="js/gridfiles.js?v=117"></script>
-<script src="js/grid.js?v=117"></script>
-<script src="js/stats.js?v=117"></script>
+<script src="js/config.js?v=118"></script>
+<script src="data/states.js?v=118"></script>
+<script src="js/util.js?v=118"></script>
+<script src="js/units.js?v=118"></script>
+<script src="js/export.js?v=118"></script>
+<script src="js/soil.js?v=118"></script>
+<script src="js/wind.js?v=118"></script>
+<script src="js/charts.js?v=118"></script>
+<script src="js/practices.js?v=118"></script>
+<script src="js/methods.js?v=118"></script>
+<script src="js/timemap.js?v=118"></script>
+<script src="js/h5range.js?v=118"></script>
+<script src="js/weather.js?v=118"></script>
+<script src="js/soilmaps.js?v=118"></script>
+<script src="js/soilmoisture.js?v=118"></script>
+<script src="js/basins.js?v=118"></script>
+<script src="js/landcover.js?v=118"></script>
+<script src="js/shares.js?v=118"></script>
+<script src="js/timeslider.js?v=118"></script>
+<script src="js/places.js?v=118"></script>
+<script src="js/app.js?v=118"></script>
+<script src="js/fold.js?v=118"></script>
+<script src="js/downloads.js?v=118"></script>
+<script src="js/models.js?v=118"></script>
+<script src="js/writers.js?v=118"></script>
+<script src="js/century.js?v=118"></script>
+<script src="js/daycent.js?v=118"></script>
+<script src="js/preview.js?v=118"></script>
+<script src="js/templates.js?v=118"></script>
+<script src="js/datasheet.js?v=118"></script>
+<script src="js/area.js?v=118"></script>
+<script src="js/gridfiles.js?v=118"></script>
+<script src="js/grid.js?v=118"></script>
+<script src="js/stats.js?v=118"></script>
 </body>
 </html>
