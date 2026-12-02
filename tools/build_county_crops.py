@@ -263,7 +263,9 @@ def build(S, meta, last_year):
     vals = S["vals"]
     # the latest Census of Agriculture with county rows (the state-level "CENSUS" of 2023 is the Irrigation and Water
     # Management Survey, with no counties)
-    census_year = max(y for (lvl, area, src, desc), s in vals.items() if lvl == "c" and src == "CENSUS" for y in s)
+    census_year = max((y for (lvl, area, src, desc), s in vals.items() if lvl == "c" and src == "CENSUS" for y in s), default=None)
+    if census_year is None:  # no county census rows at all (DC): nothing to build
+        return None
     yield_from = last_year - YIELD_SPAN + 1
     counties = {}
     for fips in sorted(S["cty"]):
@@ -321,6 +323,9 @@ def main():
     }
     for st in states:
         res = build(data[st], meta, last_year)
+        if res is None:
+            print(f"{st}: no county crop data in the file; skipped")
+            continue
         d = OUT / st
         d.mkdir(parents=True, exist_ok=True)
         p = d / "county_crops.json"
