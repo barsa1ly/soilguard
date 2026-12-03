@@ -215,6 +215,7 @@
 
   let baseKey = "plain"; // Plain (no base map) under the data layers by default; Satellite and the others are in Layers
   let autoImg = false; // Satellite put under the outlines by wholeView while no data layer is on (below)
+  let basePicked = false; // a base chosen in Layers: kept when the theme or its layers change (baseFill)
   bases[baseKey].layer.addTo(map);
   if (!bases[baseKey].labels) refs.labels.on = false; // the names overlay comes with the bases that carry it (setBase)
   Object.values(refs).forEach(r => r.on && r.layer.addTo(map));
@@ -502,6 +503,7 @@
     renderLegend();
     renderThemeBar();
     baseFollow();
+    baseFill();
     if (!$("#layerSheet").hidden) buildLayerSheet();
     const T = WG.weather.THEMES.find(x => x.key === state.theme);
     $("#hintText").textContent = T.hint;
@@ -557,11 +559,12 @@
     }
     renderLegend();
     baseFollow();
+    baseFill();
   }
 
   $("#layerSheet").addEventListener("click", e => {
     const b = e.target.closest("[data-base]");
-    if (b) { autoImg = false; setBase(b.dataset.base); } // a base chosen here stays: the reset swaps only Plain, and only while no data layer is on
+    if (b) { autoImg = false; basePicked = true; setBase(b.dataset.base); } // a base chosen here stays: the reset swaps only Plain, and only while no data layer is on
     const t = e.target.closest("[data-theme]");
     if (t) setTheme(t.dataset.theme);
   });
@@ -577,6 +580,10 @@
      brings Plain back (baseFollow), unless a base was chosen in Layers meanwhile. */
   const dataOn = () => Object.values(themes).some(t => t.on) || Object.values(live[state.theme] || {}).some(t => t.on) || soilLayers.nlcd.on;
   function baseFollow() { if (autoImg && baseKey === "sat" && dataOn()) { autoImg = false; setBase("plain"); } }
+  /* no data layer on show (a theme whose layer starts off, as the Field plan's crop map, or the last one turned off):
+     Satellite rather than the blank Plain base, unless a base was chosen in Layers; the next data layer brings Plain
+     back (baseFollow) */
+  function baseFill() { if (!basePicked && !dataOn() && bases[baseKey].blank) { setBase("sat"); autoImg = true; } }
   function wholeView() {
     pickSeq++; map.getContainer().classList.remove("checking"); // a tap still being checked (buildings, roads, water) is dropped
     const open = !!state.site, resizes = open && (!app.classList.contains("map-big") || phone());
