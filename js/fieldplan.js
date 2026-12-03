@@ -496,7 +496,7 @@ WG.fieldplan = (function () {
     const h = v.here, soil = soilModel();
     const asdName = h.asd && h.crops && h.crops.asds ? h.crops.asds[h.asd] : null;
     const rows = [];
-    rows.push(["County", h.county ? `${esc(h.county.name)}${h.county.from === "survey" ? " <small>(the soil survey's county; the Census map did not answer)</small>" : ""}` : `<span class="fine">not found ${RETRY}</span>`]);
+    if (!h.county || h.county.from === "survey") rows.push(["County", h.county ? `${esc(h.county.name)}${h.county.from === "survey" ? " <small>(the soil survey's county; the Census map did not answer)</small>" : ""}` : `<span class="fine">not found ${RETRY}</span>`]);
     if (asdName) rows.push(["Crop district", `${esc(titleCase(asdName))} <small>(USDA NASS)</small>`]);
     if (soil.ok) {
       const z = Math.min(soil.depth, 150);
@@ -518,7 +518,7 @@ WG.fieldplan = (function () {
       }
     }
     const z = mem.zoom || 0, size = `<span class="fp-zoom" role="group" aria-label="Text size">${["normal", "larger", "largest"].map((t, k) => `<button type="button" class="z${k}${z === k ? " on" : ""}" data-fp-zoom="${k}" aria-pressed="${z === k}" title="Text size: ${t}">A</button>`).join("")}</span>`;
-    el.innerHTML = `<div class="card"><div class="card-h"><h3>Your field</h3>${h.st ? `<span class="tag">${esc(h.stName || h.st)}</span>` : ""}${size}</div>
+    el.innerHTML = `<div class="risk-card fp-hero fp-field"><div class="fp-hero-top"><div><div class="eyebrow">Your field${h.st ? ` · ${esc(h.stName || h.st)}` : ""}</div><div class="risk-level">${h.county ? esc(h.county.name) : "This place"}</div></div>${size}</div>
       <table class="fp-kv">${rows.map(([k, x]) => `<tr><th>${k}</th><td>${x}</td></tr>`).join("")}</table>
       ${h.failed ? `<p class="fine">${h.failed} of this state's crop and planting files could not be read just now. ${RETRY}</p>` : !h.crops ? `<p class="fine">This state's crop lists and planting dates are not built yet: the crops below are all those in the crop table, and the water and stages still work here.</p>` : ""}</div>`;
   }
@@ -725,8 +725,12 @@ WG.fieldplan = (function () {
     const sub = `${Wx.siteLine()} · ${name}, planted ${md(plantDay)}, ${irrd ? sys.name : "dryland"}`;
     const figTable = () => ({ header: ["Season (planted)", `Crop water use, full water (${UN.sym("precip")})`, `Season rain (${UN.sym("precip")})`, `Irrigated: rain used (${UN.sym("precip")})`, `Irrigated: soil water drawn (${UN.sym("precip")})`, `Irrigation, net (${UN.sym("precip")})`, `Irrigation pumped at ${Math.round(sys.ea * 100)}% (${UN.sym("precip")})`, `Dryland: water used (${UN.sym("precip")})`, `Dryland: runoff (${UN.sym("precip")})`, `Dryland: drained below the roots (${UN.sym("precip")})`, "Dryland: share of needs met (%)"],
       rows: all.map(s => [Wd.isoDay(s.d), depN(s.irr.etc), depN(s.irr.rain), depN(s.irr.rainUse), depN(s.irr.soil), depN(s.irr.irr), depN(s.irr.irr / sys.ea), depN(s.dry.eta), depN(s.dry.ro), depN(s.dry.dp), Math.round((100 * s.dry.eta) / s.dry.etc)]) });
-    el.innerHTML = `<div class="card fp-ans"><div class="card-h"><h3>Water for ${esc(name.toLowerCase())}</h3><span class="tag">${y0}–${y1}, ${all.length} seasons</span></div>
-        <p class="fp-say" data-nofold>${sentence}</p>
+    // the share of the crop's water the rain and the stored soil water meet in the typical season: the headline's colour
+    const met = irrd ? (etc > 0 ? (100 * (used + soilUse)) / etc : null) : shareT, wc = !ok(met) ? 0 : met >= 75 ? 1 : met >= 50 ? 2 : met >= 25 ? 3 : 4;
+    const head = rice ? `Add about ${dep(net)} of water` : S.irr ? `Irrigation: about ${dep(net)}` : `Rain meets about ${pctTxt(shareT)}`;
+    el.innerHTML = `<div class="risk-card fp-hero w${wc}"><div class="eyebrow">Water for ${esc(name.toLowerCase())} · ${y0}–${y1}, ${all.length} seasons</div>
+        <div class="risk-level">${head}</div><p class="risk-text" data-nofold>${sentence}</p></div>
+      <div class="card fp-ans"><div class="card-h"><h3>How the water adds up</h3></div>
         <div class="stat-grid">${tiles.join("")}</div>
         <p class="fine">How: the crop's water use is its crop coefficient × grass reference ET, ${P.curve ? "the coefficient TexasET's for each day after planting (Texas A&amp;M AgriLife, Grower's Guide)" : `the coefficient FAO-56's by stage, the mid and late values adjusted to the wind${v.w.src === "gridmet" ? " and dryness" : " (NASA POWER gives no daily minimum humidity, so not to the dryness)"} of each season here`}, and FAO-56's day-by-day water balance of the root zone, run on each of the ${all.length} seasons ${y0}–${y1} with ${esc(wxName(v.w))} weather. Rain runs off by the SCS curve number${cn ? ` (${cn}: TR-55, ${HAY.has(S.crop) ? "pasture or hay, good" : "row crops, straight row, good"}, soil group ${soil.group})` : " (none: a rice field holds its water)"}; what soaks in fills the root zone, then the soil below it down to the deepest roots (here ${UN.fmt("depth", Math.min(P.zr[1] * 100, soil.depth), 0)} irrigated${P.zrMax && ok(P.zrMax[1]) ? `, ${UN.fmt("depth", Math.min(P.zrMax[1] * 100, soil.depth), 0)} dryland, where roots go deeper` : ""}), and drains away below that. Irrigated, the root zone is refilled whenever the crop has used ${Math.round(P.p * 100)}% (adjusted daily) of the water it can reach; that is the net irrigation, and pumped = net ÷ the system's efficiency. Soil water at planting: ${esc((START.find(s => s[0] === S.start) || START[1])[1].toLowerCase())}. ${soil.ok ? `Soil: ${esc(soil.name)}, the soil survey's dominant soil here${soil.awcAssumed ? " (no available water in the survey: a loam's 0.15 in/in assumed)" : ""}.` : `Soil: ${esc(soil.why)}; a loam's available water (0.15 in/in) and 2 m depth assumed.`} Crop values: ${esc(srcList(P.src))}. ${S.crop === "rice" ? "<b>Rice:</b> the flood itself (filling the field, seepage and percolation) is not included; this is the crop's own water use only." : ""} ${HAY.has(S.crop) ? "<b>Hay:</b> the crop factors are FAO-56's averages over cuttings; the water use right after each cutting is lower." : ""}</p>
       </div>

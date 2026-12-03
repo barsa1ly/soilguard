@@ -519,12 +519,77 @@
       else bareUrl();
     } catch (e) { /* file:// */ }
   }
+  /* the theme bar's order is the reader's: drag a theme with the mouse, or press and hold it on a touch screen and slide
+     it; Alt+← or Alt+→ moves the theme in focus. Kept on this device; a theme added later goes at the end. */
+  const ORDER_KEY = "fg.themeOrder";
+  function themeOrder() {
+    let o = [];
+    try { o = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); } catch (e) { o = []; }
+    const keys = WG.weather.THEMES.map(t => t.key);
+    return [...(Array.isArray(o) ? o : []).filter(k => keys.includes(k)), ...keys.filter(k => !(Array.isArray(o) && o.includes(k)))];
+  }
   function renderThemeBar() {
-    $("#themeBar").innerHTML = WG.weather.THEMES.map(t => `<button data-theme="${t.key}" class="${t.key === state.theme ? "on" : ""}" aria-pressed="${t.key === state.theme}" title="${esc(t.title)}">${t.icon}<span class="full">${esc(t.name)}</span><span class="short">${esc(t.short)}</span></button>`).join("");
+    $("#themeBar").innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => `<button data-theme="${t.key}" class="${t.key === state.theme ? "on" : ""}" aria-pressed="${t.key === state.theme}" title="${esc(t.title)}">${t.icon}<span class="full">${esc(t.name)}</span><span class="short">${esc(t.short)}</span></button>`).join("");
     const on = $("#themeBar .on"); // a narrow screen scrolls the bar: the theme on show stays in view
     if (on) $("#themeBar").scrollLeft = Math.max(0, on.offsetLeft - ($("#themeBar").clientWidth - on.offsetWidth) / 2);
   }
   $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme); });
+  (function themeDrag() {
+    const bar = $("#themeBar");
+    let d = null, skipClick = false;
+    const saveOrder = () => { try { localStorage.setItem(ORDER_KEY, JSON.stringify([...bar.querySelectorAll("[data-theme]")].map(b => b.dataset.theme))); } catch (e) { /* storage off: for this visit */ } };
+    const begin = () => { d.on = true; d.b.classList.add("dragging"); bar.classList.add("dragging"); if (d.touch && navigator.vibrate) navigator.vibrate(10); };
+    // the dragged theme goes before the first other one whose middle is right of the pointer; it follows the pointer
+    const follow = x => {
+      const others = [...bar.querySelectorAll("[data-theme]")].filter(b => b !== d.b);
+      const next = others.find(b => { const r = b.getBoundingClientRect(); return x < r.left + r.width / 2; }) || null;
+      if (next !== d.b.nextElementSibling) bar.insertBefore(d.b, next);
+      const base = d.b.getBoundingClientRect().left - d.tx;
+      d.tx = x - d.grab - base; d.b.style.transform = `translateX(${d.tx}px)`;
+    };
+    bar.addEventListener("pointerdown", e => {
+      const b = e.target.closest("[data-theme]");
+      if (!b || e.button > 0) return;
+      d = { b, id: e.pointerId, x0: e.clientX, y0: e.clientY, grab: e.clientX - b.getBoundingClientRect().left, tx: 0, on: false, touch: e.pointerType !== "mouse" };
+      if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) begin(); }, 350); // press and hold: a quick swipe still scrolls the bar
+    });
+    window.addEventListener("pointermove", e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.on) {
+        if (d.touch) { if (Math.hypot(dx, dy) > 8) { clearTimeout(d.timer); d = null; } return; }
+        if (Math.abs(dx) < 6) return;
+        begin();
+      }
+      e.preventDefault();
+      follow(e.clientX);
+    });
+    const end = e => {
+      if (!d || (e && e.pointerId !== d.id)) return;
+      clearTimeout(d.timer);
+      if (d.on) {
+        d.b.classList.remove("dragging"); bar.classList.remove("dragging"); d.b.style.transform = "";
+        saveOrder(); skipClick = true; setTimeout(() => { skipClick = false; }, 60); // the click that ends a drag opens nothing
+      }
+      d = null;
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    bar.addEventListener("click", e => { if (skipClick) { e.preventDefault(); e.stopImmediatePropagation(); skipClick = false; } }, true);
+    bar.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false }); // a drag on a touch screen does not scroll the bar
+    bar.addEventListener("contextmenu", e => { if (d && d.touch) e.preventDefault(); }); // the long press's menu
+    bar.addEventListener("keydown", e => {
+      if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      const b = e.target.closest("[data-theme]");
+      if (!b) return;
+      e.preventDefault();
+      if (e.key === "ArrowLeft" && b.previousElementSibling) bar.insertBefore(b, b.previousElementSibling);
+      if (e.key === "ArrowRight" && b.nextElementSibling) bar.insertBefore(b.nextElementSibling, b);
+      b.focus(); saveOrder();
+      const all = [...bar.querySelectorAll("[data-theme]")];
+      WG.say(`${b.querySelector(".full") ? b.querySelector(".full").textContent : b.dataset.theme}: place ${all.indexOf(b) + 1} of ${all.length}`);
+    });
+  })();
 
   function setBase(k) {
     map.removeLayer(bases[baseKey].layer);

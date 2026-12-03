@@ -1735,3 +1735,25 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .fp-scroll > .fp-y { min-width: 100%; }
 .fp-rec td:first-child { min-width: 96px; }
 .fp-rec small { display: block; }
+
+/* Field plan: headline cards in the theme's colours (Your field; the water answer by the share of the crop's water the
+   rain and the stored soil water meet) and a green line on top of its other cards */
+.fp-hero { margin-bottom: 12px; }
+.fp-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.fp-hero.fp-field { background: linear-gradient(135deg, #4f9a5a, #2d6236); }
+.fp-hero.w1 { background: linear-gradient(135deg, #3a7fa8, #1f4f72); }
+.fp-hero.w2 { background: linear-gradient(135deg, #3f9a86, #23634f); }
+.fp-hero.w3 { background: linear-gradient(135deg, #d9a634, #a6731b); }
+.fp-hero.w4 { background: linear-gradient(135deg, #e0742c, #a94818); }
+.fp-hero .risk-level { font-size: 22px; }
+.fp-hero .risk-text b { color: #fff; }
+.fp-hero .fp-kv th { color: rgba(255, 255, 255, .78); }
+.fp-hero .fp-kv td { border-bottom-color: rgba(255, 255, 255, .22); color: #fff; }
+.fp-hero .fp-kv small, .fp-hero .fine { color: rgba(255, 255, 255, .82); }
+.fp-hero .fp-zoom button { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .35); color: #fff; }
+.fp-hero .fp-zoom button.on { background: #fff; border-color: #fff; color: #23633f; }
+#tab-fieldplan .card:not(.fp-note) { border-top: 3px solid #4f9a5a; }
+/* the theme bar's order: dragged with the mouse or, on a touch screen, after a press and hold */
+.theme-bar button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.theme-bar.dragging { cursor: grabbing; }
+.theme-bar button.dragging { position: relative; z-index: 2; cursor: grabbing; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); opacity: .95; }
