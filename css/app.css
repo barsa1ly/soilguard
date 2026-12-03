@@ -1704,3 +1704,20 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .fp-pick { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
 .fp-pick input { margin-top: 2px; }
 .fp-buy td b { color: #2e7d32; font-size: 11px; }
+
+/* Field plan, layout round 2: text size, the target date's verdict and tiles, folds */
+[data-fp-size="1"] { zoom: 1.12; }
+[data-fp-size="2"] { zoom: 1.25; }
+.fp-zoom { display: inline-flex; align-items: flex-end; gap: 2px; margin-left: auto; }
+.fp-zoom button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 6px; padding: 0 6px; min-width: 26px; height: 26px; line-height: 1; font-weight: 650; cursor: pointer; }
+.fp-zoom button.z0 { font-size: 11px; } .fp-zoom button.z1 { font-size: 14px; } .fp-zoom button.z2 { font-size: 17px; }
+.fp-zoom button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.card-h:has(> .fp-zoom) .tag { margin-left: auto; }
+.card-h:has(> .fp-zoom) .tag + .fp-zoom { margin-left: 0; }
+.fp-datesay { font-size: 14px; line-height: 1.45; margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
+.fp-datesay:empty { display: none; }
+.fp-dtiles .stat .v { font-size: 17px; white-space: normal; }
+.fp-fold { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
+.fp-fold > summary { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 2px 0 4px; }
+.fp-fold > summary::marker { color: var(--accent); }
+.fp-pickd { font-weight: 400; color: var(--muted); }
