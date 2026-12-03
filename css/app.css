@@ -1757,3 +1757,18 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .theme-bar button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .theme-bar.dragging { cursor: grabbing; }
 .theme-bar button.dragging { position: relative; z-index: 2; cursor: grabbing; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); opacity: .95; }
+
+/* Field plan, round 4: the guide's name under a title, hints under a field, the jump links, the month and day, the
+   fertilizer headline (brown: from your soil test; amber: the guide's rates without one) */
+.fp-org { margin: -6px 0 10px; font-size: 12px; color: var(--muted); }
+.fp-hint { display: block; margin: 2px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+p.fp-hint { margin: 0 0 8px; }
+.fp-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fp-jump button { border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); color: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.fp-jump button:hover { background: rgba(255, 255, 255, .24); }
+#fpCrop, #fpDate, #fpTest, #fpFert, #fpOut { scroll-margin-top: 8px; }
+.fp-field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
+.fp-hero.f2 { background: linear-gradient(135deg, #d9a634, #a6731b); }
+.fp-hero .risk-level small { font-size: 13px; font-weight: 600; opacity: .85; }

@@ -48,6 +48,7 @@
     });
     // 2 tile sub-lines
     body.querySelectorAll(".stat .s").forEach(s => {
+      if (s.closest("[data-nofold]")) return; // a box that folds its own notes (the Field plan)
       if (!s.querySelector(":scope > .tf-more")) {
         const t = (s.textContent || "").replace(/\s+/g, " ").trim();
         if (t.length < 45 || TFAIL.test(t) || KEEP.test(t) || s.querySelector(".wx-retry, .skeleton, button")) return;
@@ -61,7 +62,7 @@
     });
     // 3 long notes of the facts rows, in a card or a tile, which holds the More button (the risk card's stay in view)
     body.querySelectorAll(".facts .n").forEach(n => {
-      if (!scopeOf(n)) { n.classList.remove("tf-nh", "fold-show"); return; }
+      if (!scopeOf(n) || n.closest("[data-nofold]")) { n.classList.remove("tf-nh", "fold-show"); return; }
       const v = n.previousElementSibling, t = (n.textContent || "").trim();
       if (!n.classList.contains("tf-nh")) {
         if (!v || !v.classList.contains("v") || t.length <= 70 || TFAIL.test(t) || KEEP.test(t) || n.querySelector(".wx-retry, button")) return;
@@ -71,7 +72,7 @@
     });
     // 4 long hints under inputs, in a card or a tile as above
     body.querySelectorAll(".form-grid label > small, .bs-ctl label > small").forEach(sm => {
-      if (!scopeOf(sm)) { sm.classList.remove("tf-hint", "fold-show"); return; }
+      if (!scopeOf(sm) || sm.closest("[data-nofold]")) { sm.classList.remove("tf-hint", "fold-show"); return; }
       const t = (sm.textContent || "").trim();
       if (!sm.classList.contains("tf-hint")) {
         if (t.length <= 70 || sm.matches(".bs-warn, [data-bs-cnote], [data-bs-pnote], [role=alert], [data-nofold]") || KEEP.test(t)) return;
