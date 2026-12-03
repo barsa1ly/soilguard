@@ -504,7 +504,7 @@ WG.fieldplan = (function () {
       rows.push(["Soil", `${esc(soil.name)} <small>(${esc(String(soil.pct))}% of the map unit)</small>`]);
       // the water the soil holds for a crop when wet (available water) over the depth roots can reach, in plain words
       const dz = x => (isIn() ? `${fmt(x / 30.48, 1)} ft` : `${fmt(x / 100, 1)} m`);
-      rows.push(["Water for the crop", `Holds about <b>${dep(soil.taw(z))}</b> a crop can use when the soil is wet <small>(in the top ${dz(z)} of soil${soil.restr && soil.restr.depth <= 150 ? `; below ${dz(soil.restr.depth)}, ${esc((soil.restr.kind || "a hard layer").toLowerCase())} stops the roots` : ""})</small>`]);
+      rows.push(["Water for the crop", `Wet soil can hold about <b>${dep(soil.taw(z))}</b> of crop-available water.${soil.restr && soil.restr.depth <= 150 ? ` <small>(Below ${dz(soil.restr.depth)}, ${esc((soil.restr.kind || "a hard layer").toLowerCase())} stops the roots.)</small>` : ""}`]);
     } else rows.push(["Soil", `<span class="fine">${esc(soil.why)}; until then a loam's water is assumed.</span>`]);
     if (v.w) {
       /* a year with no spring freeze counts as the earliest, one with no fall freeze as the latest; a year's rank, not
