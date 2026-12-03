@@ -537,7 +537,8 @@ WG.fieldplan = (function () {
      when the card is drawn again (OPEN, by its data-fp-keep name) */
   const OPEN = new Set();
   const keep = key => `data-fp-keep="${key}"${OPEN.has(key) ? " open" : ""}`;
-  const foldList = (key, title, items, cls = "") => (items.length ? `<details class="fp-more fp-fold" ${keep(key)}><summary>${title} (${items.length})</summary><ul class="fp-list${cls}">${items.map(h => `<li>${h}</li>`).join("")}</ul></details>` : "");
+  // how and when with the cautions under it, in one fold (the cautions in their warning box)
+  const foldHow = (how, warn) => (how.length || warn.length ? `<details class="fp-more fp-fold" ${keep("how")}><summary>How and when${warn.length ? ", cautions" : ""} (${how.length + warn.length})</summary>${how.length ? `<ul class="fp-list">${how.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}${warn.length ? `<ul class="fp-list fp-warn">${warn.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}</details>` : "");
   document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.matches || !d.matches("details[data-fp-keep]")) return; if (d.open) OPEN.add(d.dataset.fpKeep); else OPEN.delete(d.dataset.fpKeep); }, true);
   // a guide's best dates as text
   const bestOf = x => (x && x.optimum ? (x.optimum[0] === x.optimum[1] ? `about ${mdText(x.optimum[0])}` : `${mdText(x.optimum[0])} – ${mdText(x.optimum[1])}`) : "—");
@@ -1040,8 +1041,7 @@ WG.fieldplan = (function () {
         <p class="fp-say" data-nofold>${say}${!ok(typed) && dg && dg.all && S.irr && unit ? ` The yield goal is the all-fields average here, mostly dryland; set your irrigated goal in the soil test card.` : ""}${F.has && !fromTest ? " Enter your soil test's values above; until then these are the guide's rates without a test." : ""}</p>
         ${res.err ? `<p class="fine">This state's rule could not be worked out (${esc(res.err)}).</p>` : ""}
         <div class="stat-grid">${tiles.join("")}</div>
-        ${foldList("how", "How and when", how)}
-        ${foldList("warn", "Cautions", warn, " fp-warn")}
+        ${foldHow(how, warn)}
         <p class="fine">Rates in pounds an acre, rounded down ${rnd}, by ${esc(R.guide || R.org || "the state's guide")}${R.org ? ` (${esc(R.org)})` : ""}. A planning figure: your soil lab's own recommendation and your county Extension agent come first.</p>
         ${C.list(works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : "")}
       </div>`;
@@ -1241,8 +1241,7 @@ WG.fieldplan = (function () {
     el.innerHTML = `<div class="card fp-ans"><div class="card-h"><h3>Fertilizer for ${esc(name.toLowerCase())}</h3><span class="tag">${has ? (["no3", "p", "k", "ph", "zn", "no3d"].some(k => ok(fv(k))) ? "from your soil test" : "no values entered yet") : "no soil test"}</span></div>
         <p class="fp-say" data-nofold>${say}</p>
         <div class="stat-grid">${nTile}${pk("Phosphate (P₂O₅)", "P", R.P, R.maxP, R.pCrit, P)}${pk("Potash (K₂O)", "K", R.K, R.maxK, R.kCrit, K)}</div>
-        ${foldList("how", "How and when", how)}
-        ${warn.length ? `<ul class="fp-list fp-warn">${warn.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}
+        ${foldHow(how, warn)}
         <p class="fine">The lab's row used: ${esc(rowName)}${R.goalFrom && R.goalFrom !== "you" ? ` (the yield goal from ${esc(R.goalFrom.replace(/ \(.*$/, ""))})` : ""}. Rates in pounds of N, P₂O₅ and K₂O an acre, rounded down to 5 lb, as the lab does; 0 at and above the critical level. Source: ${src}. A planning figure: your lab's own recommendation with your soil test, and your county Extension agent, come first.</p>
         ${C.list()}
       </div>`;
