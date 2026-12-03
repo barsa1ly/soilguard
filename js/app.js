@@ -534,6 +534,29 @@
     if (on) $("#themeBar").scrollLeft = Math.max(0, on.offsetLeft - ($("#themeBar").clientWidth - on.offsetWidth) / 2);
   }
   $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme); });
+  /* rows that scroll sideways (the theme bar, the Methods sheet's sections, the unit systems): the mouse wheel scrolls
+     them too, and a fade marks the side that has more (css: .more-l, .more-r) */
+  function sideScroll(el) {
+    if (!el || el.dataset.side) return;
+    el.dataset.side = "1";
+    const mark = () => {
+      const max = el.scrollWidth - el.clientWidth, some = max > 6; // a few pixels hidden need no fade
+      el.classList.toggle("more-l", some && el.scrollLeft > 1);
+      el.classList.toggle("more-r", some && el.scrollLeft < max - 1);
+    };
+    el.addEventListener("wheel", e => {
+      if (e.ctrlKey || el.scrollWidth <= el.clientWidth + 1) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const x = el.scrollLeft;
+      el.scrollLeft += e.deltaMode === 1 ? d * 16 : e.deltaMode === 2 ? d * el.clientWidth : d;
+      if (el.scrollLeft !== x) { e.preventDefault(); mark(); } // at either end the page scrolls as usual
+    }, { passive: false });
+    el.addEventListener("scroll", mark, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(mark).observe(el);
+    if (window.MutationObserver) new MutationObserver(mark).observe(el, { childList: true, subtree: true, characterData: true });
+    mark();
+  }
+  [$("#themeBar"), ...document.querySelectorAll(".seg-nav")].forEach(sideScroll);
   (function themeDrag() {
     const bar = $("#themeBar");
     let d = null, skipClick = false;

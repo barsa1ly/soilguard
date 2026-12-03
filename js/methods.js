@@ -387,6 +387,13 @@ WG.methods = (function () {
       <p class="fine">Full derivations and references: docs/METHODS.md and docs/RESEARCH.md in the ${A("https://github.com/barsa1ly/soilguard", "project repository")}.</p>`;
   }
 
+  // the sections' row scrolls sideways on a narrow sheet: the chosen one is brought fully into view
+  function chipInView(b) {
+    if (!b) return;
+    const n = b.parentElement, r = b.getBoundingClientRect(), nr = n.getBoundingClientRect(), pad = 36;
+    if (r.left < nr.left + pad) n.scrollLeft -= nr.left + pad - r.left;
+    else if (r.right > nr.right - pad) n.scrollLeft += r.right - (nr.right - pad);
+  }
   function open(section) {
     render();
     $("#methodsSheet").hidden = false;
@@ -394,6 +401,7 @@ WG.methods = (function () {
     const target = section && $("#" + section);
     setTimeout(() => { $("#methodsBody").scrollTop = target ? target.offsetTop : 0; }, 0); // after the sheet has laid out
     $$("#methodsNav button").forEach(b => b.classList.toggle("on", b.dataset.sec === (section || "m-site")));
+    setTimeout(() => chipInView($("#methodsNav .on")), 0);
   }
   function close() {
     $("#methodsSheet").hidden = true;
@@ -409,6 +417,7 @@ WG.methods = (function () {
     if (!t) return;
     $("#methodsBody").scrollTo({ top: t.offsetTop, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     $$("#methodsNav button").forEach(x => x.classList.toggle("on", x === b));
+    chipInView(b);
   });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-methods]");

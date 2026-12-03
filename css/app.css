@@ -827,6 +827,13 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .seg-nav::-webkit-scrollbar { display: none; }
 .seg-nav button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .seg-nav button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+/* rows that scroll sideways (js/app.js sideScroll): a fade on the side that has more; a thin scrollbar where there is a mouse */
+:is(.seg-nav, .theme-bar).more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+:is(.seg-nav, .theme-bar).more-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
+:is(.seg-nav, .theme-bar).more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .seg-nav { scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: 6px; margin-bottom: 4px; }
+}
 #methodsBody { position: relative; }
 #methodsBody section { margin-bottom: 8px; }
 #methodsBody ul.fine { padding-left: 18px; }
