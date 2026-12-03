@@ -555,15 +555,12 @@ WG.fieldplan = (function () {
     const v = view, el = v && v.el.querySelector("#fpChoose");
     if (!el || !v.live()) return;
     const { P, here } = v, soil = soilModel(), L = cropList(P, here, soil), c = P.crops[S.crop];
-    // 1. the crop: a list, the county's crops first by acres, each with its share
-    const acresOf = k => { const a = L.cc[k]; return a && ok(a.acres) ? a.acres : null; };
-    const tot = L.grown.reduce((s, k) => s + (acresOf(k) || 0), 0);
-    const share = ac => (!tot ? "" : ac / tot < 0.0005 ? " (<0.1%)" : ` (${fmt((100 * ac) / tot, ac / tot < 0.1 ? 1 : 0)}%)`);
-    const opt = k => { const a = L.cc[k], ac = acresOf(k); return `<option value="${k}" ${k === S.crop ? "selected" : ""}>${esc(P.crops[k].name)}${ok(ac) ? ` · ${fmt(ac, 0)} ac${share(ac)}` : a && a.d ? " · grown (acres withheld)" : ""}</option>`; };
+    // 1. the crop: a list, the county's crops first (most acres first)
+    const opt = k => `<option value="${k}" ${k === S.crop ? "selected" : ""}>${esc(P.crops[k].name)}</option>`;
     const og = (title, list) => (list.length ? `<optgroup label="${esc(title)}">${list.map(opt).join("")}</optgroup>` : "");
     const county = here.cc ? `${titleCase(here.cc.name)} County` : "";
-    const cropCard = `<div class="card"><div class="card-h"><h3>1. Select your crop</h3>${info("The county's crops come from USDA NASS: acres planted, the mean of its latest 3 survey years, else the 2022 Census of Agriculture's acres harvested; “withheld” where NASS keeps a few farms' acres private. The share in brackets is of these crops' acres in the county.")}</div>
-        <div class="fp-row"><label>Crop${county ? ` <small>(acres grown in ${esc(county)}, share)</small>` : ""}<select data-fp="crop">${og(county ? `Grown in ${county}` : "Crops", L.grown.length ? L.grown : L.other)}${og("Rated for this soil by the soil survey", L.surveyed)}${L.grown.length ? og("Other crops", L.other) : ""}</select></label></div>
+    const cropCard = `<div class="card"><div class="card-h"><h3>1. Select your crop</h3>${info("Crops grown in the county come first, most acres first (USDA NASS: its latest survey years, else the 2022 Census of Agriculture); then the crops the soil survey rates for this soil, then the rest.")}</div>
+        <div class="fp-row"><label>Crop<select data-fp="crop">${og(county ? `Grown in ${county}` : "Crops", L.grown.length ? L.grown : L.other)}${og("Rated for this soil by the soil survey", L.surveyed)}${L.grown.length ? og("Other crops", L.other) : ""}</select></label></div>
       </div>`;
     // 2. the water: lists, the longer notes behind the (i)
     const sel = (k, label, opts, on) => `<label>${label}<select data-fp="${k}">${opts.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
