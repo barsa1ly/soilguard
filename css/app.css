@@ -1714,10 +1714,24 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .fp-zoom button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
 .card-h:has(> .fp-zoom) .tag { margin-left: auto; }
 .card-h:has(> .fp-zoom) .tag + .fp-zoom { margin-left: 0; }
-.fp-datesay { font-size: 14px; line-height: 1.45; margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
-.fp-datesay:empty { display: none; }
 .fp-dtiles .stat .v { font-size: 17px; white-space: normal; }
 .fp-fold { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; }
 .fp-fold > summary { font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 2px 0 4px; }
 .fp-fold > summary::marker { color: var(--accent); }
 .fp-pickd { font-weight: 400; color: var(--muted); }
+.fp-msel { margin: 4px 0 8px; }
+.fp-msel > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px; box-sizing: border-box; }
+.fp-msel > summary::-webkit-details-marker { display: none; }
+.fp-msel > summary::after { content: "▾"; color: var(--muted); }
+.fp-msel[open] > summary::after { content: "▴"; }
+.fp-msel > summary small { color: var(--muted); margin-left: auto; }
+.fp-msel-box { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 2px 10px 8px; display: grid; gap: 4px; font-size: 13px; }
+.fp-msel-box .fp-gl { margin: 8px 0 2px; }
+.fp-rec td:nth-child(n+2), .fp-rec th:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.fp-rec tr.fp-tot td, .fp-cost tr.fp-tot td { background: var(--surface-2); font-weight: 600; }
+.fp-cost input[type="number"], .fp-cost select { width: 100%; min-width: 46px; box-sizing: border-box; font: inherit; font-size: 12.5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface, #fff); color: var(--ink); }
+.fp-cost td:last-child { white-space: nowrap; text-align: right; }
+.fp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fp-scroll > .fp-y { min-width: 100%; }
+.fp-rec td:first-child { min-width: 96px; }
+.fp-rec small { display: block; }

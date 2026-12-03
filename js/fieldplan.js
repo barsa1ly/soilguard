@@ -546,32 +546,6 @@ WG.fieldplan = (function () {
     const irr = r => /irrig/i.test(r.practice || "") && !/non/i.test(r.practice || "");
     return (irrigated ? pool.find(irr) : pool.find(r => /non/i.test(r.practice || ""))) || pool.find(r => !r.practice) || pool.find(r => irr(r) === !!irrigated) || pool[0] || null;
   };
-  /* the target date against the guide's window and the insurance dates here, in a line. Dates are days of a year
-     counted from a start (a window may run over the new year); a date past the end is "after" or "before", whichever
-     is nearer */
-  function dateSay(W) {
-    const p = S.plant;
-    if (!p) return "";
-    const water = S.irr || S.crop === "rice", a = mainWin(W, water), r = mainRma(W, water), out = [];
-    const day = q => Math.round((Date.UTC(2001, q.m, q.d) - Date.UTC(2001, 0, 1)) / 864e5), at = t => { const q = mdOf(t); return q ? day(q) : null; }, d = day(p);
-    const pos = (s0, e) => { const rel = x => (x - s0 + 365) % 365, rd = rel(d); if (e === null) return rd <= 182 ? "in" : "before"; const re = rel(e); return rd <= re ? "in" : rd - re < 365 - rd ? "after" : "before"; };
-    if (a && !HAY.has(S.crop)) {
-      const f = a.from ? at(a.from) : at(a.optimum[0]), e = at(a.latest || a.to || (a.optimum ? a.optimum[1] : "")), o0 = a.optimum ? at(a.optimum[0]) : null, o1 = a.optimum ? at(a.optimum[1]) : null;
-      const w = pos(f, e);
-      if (w === "before") out.push(`before the guide's window opens (${mdText(a.from || a.optimum[0])})`);
-      else if (w === "after") out.push(`after the latest date the guide gives (${mdText(a.latest || a.to || a.optimum[1])}): expect a lower yield`);
-      else if (o0 !== null) { const b = pos(o0, o1); out.push(b === "in" ? "in the best window for yield" : b === "before" ? `in the window, before its best dates (${bestOf(a)})` : `after the best dates (to ${mdText(a.optimum[1])}): yields usually fall from here`); }
-      else out.push("in the guide's window");
-    }
-    if (r) {
-      const fi = at(r.final), la = r.late ? at(r.late) : fi, s0 = r.early ? at(r.early) : (fi - 150 + 365) % 365, w = pos(s0, la);
-      if (w === "before" && r.early) out.push(`before the insurance's earliest planting date (${mdText(r.early)}): no replant payment`);
-      else if (w === "after") out.push(`after the insurance's ${r.late ? "late planting period" : "final planting date"} (${mdText(r.late || r.final)}): not insurable as planted`);
-      else if (w === "in" && pos(s0, fi) === "in") out.push(`insurable (final planting date ${mdText(r.final)})`);
-      else if (w === "in") out.push(`after the final planting date (${mdText(r.final)}): late planting coverage, reduced`);
-    }
-    return out.length ? `<b>Your date, ${mdText(mdStr(p))}:</b> ${out.join("; ")}.` : "";
-  }
   // a NASS yield unit as a short one ("BU / ACRE" -> "bu/ac")
   const yUnit = u => String(u || "").toLowerCase().replace(/\s*\/\s*acre/, "/ac").replace(/^tons/, "t").replace(/\s+/g, " ").trim();
 
@@ -615,7 +589,6 @@ WG.fieldplan = (function () {
       if (aMain.latest || aMain.to) dTiles.push(dTile("Latest", mdText(aMain.latest || aMain.to)));
     }
     if (rMain) dTiles.push(dTile("Insurance: final planting date", mdText(rMain.final), rMain.late ? `late planting to ${mdText(rMain.late)}` : ""));
-    const mainCite = aMain ? C.cite(aMain.src) : "";
     const winRows = W.agrilife.map(a => {
       const end = a.latest || a.to;
       return `<tr><td>${esc(wLabel(a))}${C.cite(a.src)}</td><td>${a.from ? mdText(a.from) : "—"}</td><td>${bestOf(a)}</td><td>${end ? mdText(end) : "—"}</td></tr>`; }).join("");
@@ -634,8 +607,7 @@ WG.fieldplan = (function () {
           <p class="fine">Insurance dates say when a crop is still insurable, not when it yields best: planting after the final date reduces the coverage, and after the late planting period ends it; before the earliest date a replanted crop gets no replant payment.</p>` : "");
     const dateCard = `<div class="card"><div class="card-h"><h3>3. Target planting date</h3>${dateNote ? info(dateNote) : ""}</div>
         <div class="fp-row"><label>Target planting date${hay ? " <small>(hay: when growth starts in spring)</small>" : ""}<input type="date" data-fp="plant" value="${plantISO}"></label></div>
-        <p class="fp-datesay" id="fpDateSay" data-nofold>${dateSay(W)}</p>
-        ${dTiles.length ? `<p class="fp-gl">For this field: ${aMain ? `${esc(org)}, ${esc(wLabel(aMain))}${mainCite}` : "crop insurance (USDA RMA)"}${aMain && rMain ? "; crop insurance (USDA RMA)" : ""}</p><div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : ""}
+        ${dTiles.length ? `<div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : ""}
         ${!aMain && here.win ? `<p class="fine">This app has no ${esc(org)} window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}; the crop insurance dates and your county agent can guide the date.</p>` : ""}
         ${S.plant.why === "table" && !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
         ${C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")}
@@ -1073,78 +1045,132 @@ WG.fieldplan = (function () {
         ${C.list(works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : "")}
       </div>`;
     const o = res.out || {};
-    drawBuy(res.err ? null : { N: (ok(o.N) ? o.N : 0) + (ok(o.Nfall) ? o.Nfall : 0), P: ok(o.P2O5) ? o.P2O5 : 0, K: ok(o.K2O) ? o.K2O : 0, upP: !fromTest, upK: !fromTest });
+    const num0 = x => (ok(x) && x > 0 ? x : 0), limeK = ["Lime", "lime"].find(k => ok(o[k])), phv = rInput("ph");
+    drawBuy(res.err ? null : { N: num0(o.N) + num0(o.Nfall), P: num0(o.P2O5), K: num0(o.K2O), S: num0(o.S), Zn: num0(o.Zn), Mn: num0(o.Mn), B: num0(o.B), Ca: num0(o.Ca), Cl: num0(o.Cl),
+      lime: limeK ? num0(o[limeK]) : 0, limeBasis: limeK && res.specs[limeK] ? `the guide's rate, ${String(res.specs[limeK].label || "").replace(/^Lime\s*/i, "").replace(/^\((.*)\)$/, "$1") || "as limestone"}` : "",
+      upP: !fromTest, upK: !fromTest, peanut: crop === "peanut", phLow: !limeK && ok(phv) && phv < 5.8, phHigh: ok(phv) && phv >= 7.8 });
   }
 
-  /* ---------- fertilizer to buy (#fpBuy): products for the N, P2O5 and K2O, your prices, the cost ----------
-     Common products by their grade (% N, P2O5, K2O by weight); the phosphate product's N counts toward the N. Prices
-     are the farmer's own, per lb of product (per kg in metric units), kept on this device with the products chosen
-     and the field's size; the cheapest source of each nutrient at those prices is marked. */
-  const PRODUCTS = {
-    N: [["urea", "Urea", "46-0-0", 46, 0, 0], ["nh3", "Anhydrous ammonia", "82-0-0", 82, 0, 0], ["uan32", "UAN solution, 32%", "32-0-0", 32, 0, 0], ["uan28", "UAN solution, 28%", "28-0-0", 28, 0, 0],
-      ["an", "Ammonium nitrate", "34-0-0", 34, 0, 0], ["as", "Ammonium sulfate (24% S)", "21-0-0-24S", 21, 0, 0]],
-    P: [["dap", "Diammonium phosphate (DAP)", "18-46-0", 18, 46, 0], ["map", "Monoammonium phosphate (MAP)", "11-52-0", 11, 52, 0], ["tsp", "Triple superphosphate", "0-46-0", 0, 46, 0], ["app", "Ammonium polyphosphate, liquid", "10-34-0", 10, 34, 0]],
-    K: [["mop", "Muriate of potash (potassium chloride)", "0-0-60", 0, 0, 60], ["sop", "Potassium sulfate (17% S)", "0-0-50-17S", 0, 0, 50]],
-  };
-  const NUT = { N: ["Nitrogen", "N", 3], P: ["Phosphate", "P₂O₅", 4], K: ["Potash", "K₂O", 5] }, KG = 0.45359237, HA = 2.4710538;
+  /* ---------- fertilizer to buy (#fpBuy) ----------
+     The farmer ticks the products they use: common N, P and K products by grade and, where this field's answer asks
+     for them, zinc, manganese, boron, sulfur, gypsum or lime. The card then gives each one's amount an acre and the
+     nutrients it brings. The phosphate products' N and the sulfate products' S count first; two products ticked for one
+     nutrient share it evenly. The cost calculator (folded) takes each product's rate (the amount shown, or the farmer's
+     own), its price per lb, kg, ton, tonne or 50-lb bag, and the field's size; all kept on this device. */
+  // [id, name, grade, group, % by weight of each nutrient (P as P2O5, K as K2O; lime: the guide's own basis)]
+  const PRODUCTS = [
+    ["urea", "Urea", "46-0-0", "N", { N: 46 }], ["nh3", "Anhydrous ammonia", "82-0-0", "N", { N: 82 }], ["uan32", "UAN solution, 32%", "32-0-0", "N", { N: 32 }],
+    ["uan28", "UAN solution, 28%", "28-0-0", "N", { N: 28 }], ["an", "Ammonium nitrate", "34-0-0", "N", { N: 34 }], ["as", "Ammonium sulfate", "21-0-0-24S", "N", { N: 21, S: 24 }],
+    ["dap", "Diammonium phosphate (DAP)", "18-46-0", "P", { N: 18, P: 46 }], ["map", "Monoammonium phosphate (MAP)", "11-52-0", "P", { N: 11, P: 52 }],
+    ["tsp", "Triple superphosphate", "0-46-0", "P", { P: 46 }], ["app", "Ammonium polyphosphate, liquid", "10-34-0", "P", { N: 10, P: 34 }],
+    ["mop", "Muriate of potash (potassium chloride)", "0-0-60", "K", { K: 60, Cl: 47 }], ["sop", "Potassium sulfate", "0-0-50-17S", "K", { K: 50, S: 17 }],
+    ["znso4", "Zinc sulfate", "35.5% Zn, 17.5% S", "Zn", { Zn: 35.5, S: 17.5 }], ["mnso4", "Manganese sulfate", "32% Mn, 19% S", "Mn", { Mn: 32, S: 19 }],
+    ["borate", "Sodium borate, granular", "15% B", "B", { B: 15 }], ["gypsum", "Gypsum (calcium sulfate)", "22% Ca, 17% S", "Ca", { Ca: 22, S: 17 }],
+    ["sulfur", "Elemental sulfur", "90% S", "S", { S: 90 }], ["lime", "Agricultural limestone", "lime", "lime", { lime: 100 }],
+  ];
+  const GROUPS = [["N", "Nitrogen"], ["P", "Phosphate"], ["K", "Potash"], ["x", "Other, for this crop and soil"]];
+  const NUTS = { N: "N", P: "P₂O₅", K: "K₂O", S: "S", Zn: "Zn", Mn: "Mn", B: "B", Ca: "Ca", Cl: "Cl", lime: "Lime" };
+  const KG = 0.45359237, HA = 2.4710538, PER = { lb: 1, kg: 1 / KG, ton: 2000, tonne: 1000 / KG, bag50: 50 };
+  const PER_NAME = { lb: "lb", kg: "kg", ton: "ton", tonne: "tonne", bag50: "50 lb bag" }; // a ton is 2,000 lb, a tonne 1,000 kg
   let buyNeed = null;
   const metric = () => !isIn();
-  const priceLb = id => { const x = num((mem.price || {})[id]); return ok(x) && x > 0 ? x : null; }; // $ per lb of product
-  const prodOf = g => { const id = (mem.prod || {})[g]; return PRODUCTS[g].find(p => p[0] === id) || PRODUCTS[g][0]; };
   const money = x => `$${fmt(x, x < 100 ? 2 : 0)}`;
   const perArea = x => (metric() ? `${money(x * HA)}/ha` : `${money(x)}/ac`); // x: $ an acre
   const mass = lb => UN.as("massArea", lb, "lb/ac", 0);
-  // the nutrient each group's product must supply: the N less what the chosen phosphate product brings
-  const needOf = (g, need) => (g === "P" ? need.P : g === "K" ? need.K : Math.max(0, need.N - (need.P > 0 ? (need.P / (prodOf("P")[4] / 100)) * (prodOf("P")[3] / 100) : 0)));
+  const pname = q => q[1].replace(/ \(.*$/, "");
+  // the products offered: N, P and K always; the others where this field's answer asks for them
+  const offered = need => PRODUCTS.filter(q => ["N", "P", "K"].includes(q[3]) || ({
+    Zn: need.Zn > 0 || need.znLow, Mn: need.Mn > 0, B: need.B > 0, S: need.S > 0,
+    Ca: need.Ca > 0 || need.S > 0 || need.peanut || need.phHigh, lime: need.lime > 0 || need.phLow })[q[3]]);
+  const chosen = need => { const on = new Set(mem.sel || []); return offered(need).filter(q => on.has(q[0])); };
+  /* each chosen product's amount (lb an acre, rounded to 5 lb, lime to 100 lb) and the nutrients they bring together:
+     phosphate and potash first (their N, S and Cl counted), then the N still needed, the micronutrients, calcium,
+     lime, and the S still needed (elemental sulfur, else gypsum when no calcium need set its amount) */
+  function allocate(need, sel) {
+    const amt = new Map(sel.map(q => [q[0], 0])), sup = {};
+    const bring = (q, lb) => Object.entries(q[4]).forEach(([k, pc]) => { sup[k] = (sup[k] || 0) + (lb * pc) / 100; });
+    const share = (g, key, total) => { const L = sel.filter(q => q[3] === g); if (!(total > 0) || !L.length) return; L.forEach(q => { const lb = total / L.length / (q[4][key] / 100); amt.set(q[0], amt.get(q[0]) + lb); bring(q, lb); }); };
+    share("P", "P", need.P); share("K", "K", need.K);
+    share("N", "N", Math.max(0, (need.N || 0) - (sup.N || 0)));
+    share("Zn", "Zn", need.Zn); share("Mn", "Mn", need.Mn); share("B", "B", need.B); share("Ca", "Ca", need.Ca); share("lime", "lime", need.lime);
+    const sLeft = Math.max(0, (need.S || 0) - (sup.S || 0));
+    if (sLeft > 0) { if (sel.some(q => q[3] === "S")) share("S", "S", sLeft); else if (!(need.Ca > 0)) share("Ca", "S", sLeft); }
+    const got = {};
+    sel.forEach(q => { const r = q[3] === "lime" ? 100 : 5, lb = Math.round(amt.get(q[0]) / r) * r; amt.set(q[0], lb); Object.entries(q[4]).forEach(([k, pc]) => { got[k] = (got[k] || 0) + (lb * pc) / 100; }); });
+    return { amt, got };
+  }
+  // the farmer's price of a product ($ per its unit) and rate (lb an acre), kept on this device; an old price per lb carries over
+  const costOf = id => { const c = (mem.cost || {})[id]; if (c) return c; const old = num((mem.price || {})[id]); return ok(old) && old > 0 ? { p: old, u: "lb" } : { p: null, u: metric() ? "tonne" : "ton" }; };
+  const priceLb = id => { const c = costOf(id), x = num(c.p); return ok(x) && x > 0 ? x / (PER[c.u] || 1) : null; };
+  const rateOf = (id, rec) => { const x = num((mem.rate || {})[id]); return ok(x) && x >= 0 ? x : rec; };
   function drawBuy(need, force) {
     const v = view, el = v && v.el.querySelector("#fpBuy");
     if (!el || !v.live()) return;
-    buyNeed = need && (need.N > 0 || need.P > 0 || need.K > 0) ? need : null;
+    const prev = buyNeed;
+    buyNeed = need && (["N", "P", "K", "S", "Zn", "Mn", "B", "Ca", "lime"].some(k => need[k] > 0) || need.phLow || need.phHigh) ? need : null;
     if (!buyNeed) { el.innerHTML = ""; return; }
-    if (!force && el.contains(document.activeElement) && document.activeElement.matches("input")) { buyNumbers(); return; }
-    const pu = metric() ? "$/kg" : "$/lb", groups = ["N", "P", "K"].filter(g => buyNeed[g] > 0);
-    const shown = id => { const x = priceLb(id); return x === null ? "" : String(+(metric() ? x / KG : x).toFixed(4)); };
-    const table = g => `<details class="fp-more fp-fold fp-buyg" ${keep(`buy${g}`)}><summary>${NUT[g][0]} (${NUT[g][1]}): <span data-buy-need="${g}"></span> <span class="fp-pickd" data-buy-pick="${g}"></span></summary>
-      <table class="fp-y fp-buy"><thead><tr><th>Product</th><th>Price, ${pu}</th><th>Per ${metric() ? "kg" : "lb"} of ${NUT[g][1]}</th><th>Amount</th><th>Cost</th></tr></thead><tbody>${PRODUCTS[g].map(p => `<tr data-buy-row="${p[0]}">
-        <td><label class="fp-pick"><input type="radio" name="fpProd${g}" data-fp-prod="${g}:${p[0]}" ${prodOf(g)[0] === p[0] ? "checked" : ""}> ${esc(p[1])} <small>${p[2]}</small></label></td>
-        <td><input type="number" inputmode="decimal" min="0" step="0.01" data-fp-price="${p[0]}" value="${shown(p[0])}" placeholder="—" aria-label="Price of ${esc(p[1])}, ${pu}"></td>
-        <td data-buy-unit="${p[0]}">—</td><td data-buy-lb="${p[0]}">—</td><td data-buy-cost="${p[0]}">—</td></tr>`).join("")}</tbody></table></details>`;
-    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${info(`<p class="fine">Common products by their grade (% N, P₂O₅ and K₂O by weight). Choose one product for each nutrient: the phosphate product's nitrogen (DAP, MAP, 10-34-0) counts toward the nitrogen. Type your own prices per ${metric() ? "kg" : "lb"} of product (a price per ${metric() ? "tonne ÷ 1,000" : "ton ÷ 2,000"}); they stay on this device. “Per lb of …” is the price of the nutrient itself, so the products can be compared; the cheapest at your prices is marked. Amounts are rounded to 5 lb; spreading or application costs are not included.</p>`)}</div>
-      <p class="fp-say" data-nofold id="fpBuySay"></p>
-      <p class="fine">Open a nutrient to choose its product and type your prices.</p>
-      ${groups.map(table).join("")}
-      <details class="fp-more fp-fold" ${keep("buyCost")}><summary>Cost calculator for fertilizer</summary>
-        <div class="fp-row"><label>Field size (${metric() ? "hectares" : "acres"})<input type="number" inputmode="decimal" min="0" step="any" data-fp-acres value="${esc(mem.acres ?? "")}"></label></div>
-        <p class="fp-say" data-nofold id="fpBuyCost"></p></details></div>`;
+    // a field of the card has the focus (typing a price): its numbers only, with the amounts on show
+    if (!force && el.contains(document.activeElement) && document.activeElement.matches("input, select")) { if (prev && prev._amt && !buyNeed._amt) buyNeed._amt = prev._amt; buyNumbers(); return; }
+    const off = offered(buyNeed), sel = chosen(buyNeed), on = new Set(sel.map(q => q[0]));
+    const box = GROUPS.map(([g, title]) => { const L = off.filter(q => (g === "x" ? !["N", "P", "K"].includes(q[3]) : q[3] === g)); return L.length ? `<p class="fp-gl">${title}</p>${L.map(q => `<label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[3] === "lime" ? (buyNeed.limeBasis || "the soil lab's rate") : q[2])}</small></label>`).join("")}` : ""; }).join("");
+    const pick = `<details class="fp-msel" ${keep("buySel")}><summary>Fertilizers you use <small>${sel.length ? `(${sel.length} chosen)` : "(choose)"}</small></summary><div class="fp-msel-box">${box}</div></details>`;
+    let body = `<p class="fine">Tick the fertilizers you use: the amounts to apply then show here.</p>`;
+    if (sel.length) {
+      const { amt, got } = allocate(buyNeed, sel);
+      const cols = Object.keys(NUTS).filter(k => buyNeed[k] > 0 || (got[k] > 0 && k !== "Cl") || (k === "Cl" && buyNeed.Cl > 0));
+      const ru = metric() ? "kg/ha" : "lb/ac", cell = (k, x) => (x > 0 ? fmt(metric() ? x * KG * HA : x, x < 10 && !metric() ? 1 : 0) : "—"); // numbers in the table's unit
+      const rows = sel.map(q => { const lb = amt.get(q[0]);
+        const noRate = !(lb > 0) && ((q[3] === "lime" && buyNeed.phLow) || (q[3] === "Ca" && !(buyNeed.Ca > 0) && !(buyNeed.S > 0)) || (q[3] === "Zn" && !(buyNeed.Zn > 0)));
+        return `<tr><td>${esc(pname(q))} <small>${esc(q[3] === "lime" ? "" : q[2])}</small></td><td><b>${lb > 0 ? cell("x", lb) : noRate ? "your lab's rate" : "not needed"}</b></td>${cols.map(k => `<td>${cell(k, (lb * (q[4][k] || 0)) / 100)}</td>`).join("")}</tr>`; }).join("");
+      const up = buyNeed.upP || buyNeed.upK;
+      const left = ["N", "P", "K"].filter(k => buyNeed[k] > 0 && (got[k] || 0) < buyNeed[k] * 0.9).map(k => `${{ N: "nitrogen", P: "phosphate", K: "potash" }[k]} (${mass(buyNeed[k] - (got[k] || 0))} more)`);
+      const notes = [sel.some(q => sel.filter(r => r[3] === q[3]).length > 1) ? "Two products ticked for one nutrient share it evenly." : "",
+        sel.some(q => q[4].N && q[3] !== "N") && sel.some(q => q[3] === "N") ? "The phosphate product's nitrogen is counted first." : "",
+        up ? "With no soil test the phosphate and potash are the most the crop could need." : "",
+        sel.some(q => q[3] === "lime") ? `Lime: ${esc(buyNeed.limeBasis || "rate as the guide gives it")}; divide by your limestone's neutralizing value (as a fraction) for its own rate.` : "",
+        sel.some(q => q[3] === "Ca") && buyNeed.phHigh && !buyNeed.peanut ? "Gypsum adds calcium and sulfur; it does not lower the pH (it helps soils high in sodium)." : "",
+        left.length ? `Not yet covered: ${left.join(", ")}: tick a product for it.` : ""].filter(Boolean);
+      body = `<div class="fp-scroll"><table class="fp-y fp-rec"><thead><tr><th>Recommended, ${ru}</th><th>Apply</th>${cols.map(k => `<th>${NUTS[k]}</th>`).join("")}</tr></thead><tbody>${rows}
+        <tr class="fp-tot"><td>Nutrients supplied</td><td></td>${cols.map(k => `<td>${cell(k, got[k] || 0)}</td>`).join("")}</tr>
+        <tr class="fp-tot"><td>The guide's rate${up ? " (up to)" : ""}</td><td></td>${cols.map(k => `<td>${buyNeed[k] > 0 ? cell(k, buyNeed[k]) : "—"}</td>`).join("")}</tr></tbody></table></div>
+        ${notes.length ? `<p class="fine" data-nofold>${notes.join(" ")}</p>` : ""}`;
+      // the cost calculator: each product's rate (placeholder: the amount above), price and its unit; the field's size
+      const shownRate = id => { const x = num((mem.rate || {})[id]); return ok(x) ? String(+(metric() ? x * KG * HA : x).toFixed(1)) : ""; };
+      const recShown = lb => String(Math.round(metric() ? lb * KG * HA : lb));
+      body += `<details class="fp-more fp-fold" ${keep("buyCost")}><summary>Cost calculator for fertilizer</summary>
+        <div class="fp-scroll"><table class="fp-y fp-cost"><thead><tr><th>Product</th><th>Rate, ${ru}</th><th>Price, $</th><th>per</th><th>Cost</th></tr></thead><tbody>${sel.map(q => { const c = costOf(q[0]);
+          return `<tr><td>${esc(pname(q))}</td><td><input type="number" inputmode="decimal" min="0" step="any" data-fp-rate="${q[0]}" value="${shownRate(q[0])}" placeholder="${amt.get(q[0]) > 0 ? recShown(amt.get(q[0])) : "0"}" aria-label="Rate of ${esc(pname(q))}, ${ru}"></td>
+            <td><input type="number" inputmode="decimal" min="0" step="any" data-fp-price="${q[0]}" value="${ok(num(c.p)) ? esc(String(c.p)) : ""}" placeholder="—" aria-label="Price of ${esc(pname(q))}, dollars"></td>
+            <td><select data-fp-per="${q[0]}" aria-label="Price per">${Object.keys(PER).map(u => `<option value="${u}" ${c.u === u ? "selected" : ""}>${PER_NAME[u]}</option>`).join("")}</select></td><td data-buy-cost="${q[0]}">—</td></tr>`; }).join("")}
+          <tr class="fp-tot"><td colspan="4">Total</td><td data-buy-cost="all">—</td></tr></tbody></table></div>
+        <div class="fp-row"><label>Field size (${metric() ? "hectares" : "acres"}, optional)<input type="number" inputmode="decimal" min="0" step="any" data-fp-acres value="${esc(mem.acres ?? "")}"></label></div>
+        <p class="fp-say" data-nofold id="fpBuyCost"></p></details>`;
+      buyNeed._amt = amt;
+    }
+    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${info(`<p class="fine">Common products by their grade (% by weight: N, P₂O₅ and K₂O; zinc, manganese, boron, calcium and sulfur as named). The list offers zinc, manganese, boron, sulfur, gypsum or lime only where this field's answer asks for them or its pH is out of range. Amounts are an acre, rounded to 5 lb (lime to 100 lb). The cost calculator takes your own rate (empty: the amount shown), price and its unit (a ton is 2,000 lb, a tonne 1,000 kg), and the field's size; they stay on this device. Spreading and application costs are not included.</p>`)}</div>
+      ${pick}${body}</div>`;
     buyNumbers();
   }
-  // the numbers of the buy card, filled in place (typing a price keeps the field's focus)
+  // the cost calculator's numbers, filled in place (typing keeps the field's focus)
   function buyNumbers() {
     const v = view, el = v && v.el.querySelector("#fpBuy");
-    if (!el || !buyNeed) return;
-    const put = (sel, html) => { const x = el.querySelector(sel); if (x) x.innerHTML = html; };
-    const parts = [], buy = [];
-    let total = 0, priced = true;
-    ["N", "P", "K"].filter(g => buyNeed[g] > 0).forEach(g => {
-      const need = needOf(g, buyNeed), frac = p => p[NUT[g][2]] / 100;
-      put(`[data-buy-need="${g}"]`, `${(g === "P" && buyNeed.upP) || (g === "K" && buyNeed.upK) ? "up to " : ""}${mass(buyNeed[g])}${g === "N" && need < buyNeed.N ? ` <small>(${mass(buyNeed.N - need)} of it from the ${esc(prodOf("P")[1].replace(/ \(.*$/, "").toLowerCase())})</small>` : ""}`);
-      const unit = PRODUCTS[g].map(p => (priceLb(p[0]) !== null ? priceLb(p[0]) / frac(p) : null)), best = Math.min(...unit.filter(ok));
-      PRODUCTS[g].forEach((p, i) => {
-        const lb = Math.round(need / frac(p) / 5) * 5, pr = priceLb(p[0]);
-        put(`[data-buy-unit="${p[0]}"]`, ok(unit[i]) ? `${money(metric() ? unit[i] / KG : unit[i])}${unit[i] === best && unit.filter(ok).length > 1 ? " <b>cheapest</b>" : ""}` : "—");
-        put(`[data-buy-lb="${p[0]}"]`, need > 0 ? mass(lb) : "none");
-        put(`[data-buy-cost="${p[0]}"]`, need > 0 && pr !== null ? perArea(lb * pr) : "—");
-        if (p[0] === prodOf(g)[0] && need > 0) { buy.push([p, lb]); if (pr === null) priced = false; else total += lb * pr; }
-        if (p[0] === prodOf(g)[0]) put(`[data-buy-pick="${g}"]`, need > 0 ? `· ${esc(p[1].replace(/ \(.*$/, "").toLowerCase())} ${mass(lb)}` : "");
-      });
-    });
-    buy.forEach(([p, lb]) => parts.push(`<b>${mass(lb)}</b> of ${esc(p[1].replace(/ \(.*$/, "").toLowerCase())} (${p[2]})`));
-    const s = buy.filter(([p]) => /S$/.test(p[2])).map(([p, lb]) => lb * (+(/(\d+)S$/.exec(p[2]) || [0, 0])[1] / 100)).reduce((a, b) => a + b, 0);
+    if (!el || !buyNeed || !buyNeed._amt) return;
+    const put = (q, html) => { const x = el.querySelector(q); if (x) x.innerHTML = html; };
+    const sel = chosen(buyNeed).filter(q => buyNeed._amt.has(q[0]));
     const ac = num(mem.acres), fieldN = ok(ac) && ac > 0 ? ac : null, field = fieldN && (metric() ? fieldN * HA : fieldN); // in acres
-    const tons = lb => (metric() ? `${fmt((lb * KG) / 1000, 1)} t` : `${fmt(lb / 2000, lb < 2000 ? 2 : 1)} tons`);
-    put("#fpBuySay", buy.length ? `Buy ${parts.join(", ").replace(/, ([^,]*)$/, " and $1")}${s > 0 ? `, which also gives ${mass(s)} of sulfur` : ""}${(buyNeed.upP && buyNeed.P > 0) || (buyNeed.upK && buyNeed.K > 0) ? ` (the ${[buyNeed.upP && buyNeed.P > 0 ? "phosphate" : "", buyNeed.upK && buyNeed.K > 0 ? "potash" : ""].filter(Boolean).join(" and ")} ${buyNeed.upP && buyNeed.P > 0 && buyNeed.upK && buyNeed.K > 0 ? "are" : "is"} the most the crop could need until a soil test says how much)` : ""}${priced ? `: <b>${perArea(total)}</b>` : ""}.` : "No fertilizer to buy for these rates.");
-    put("#fpBuyCost", !buy.length ? "" : !field ? `Type the field's size${priced ? "" : ", and the prices under each nutrient,"} to see what to buy for it.`
-      : `For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([p, lb]) => `<b>${tons(lb * field)}</b> of ${esc(p[1].replace(/ \(.*$/, "").toLowerCase())}`).join(", ")}${priced ? `: <b>${money(total * field)}</b> in all (${perArea(total)})` : "; type the prices under each nutrient to see the cost"}.`);
+    const tons = lb => (metric() ? `${fmt((lb * KG) / 1000, 2)} t` : lb < 2000 ? `${fmt(lb, 0)} lb` : `${fmt(lb / 2000, 1)} tons`);
+    let total = 0, priced = true;
+    const buy = [];
+    sel.forEach(q => {
+      const lb = rateOf(q[0], buyNeed._amt.get(q[0])), pr = priceLb(q[0]);
+      if (!(lb > 0)) { put(`[data-buy-cost="${q[0]}"]`, "—"); return; }
+      buy.push([q, lb]);
+      if (pr === null) { priced = false; put(`[data-buy-cost="${q[0]}"]`, "—"); return; }
+      total += lb * pr; put(`[data-buy-cost="${q[0]}"]`, perArea(lb * pr));
+    });
+    put(`[data-buy-cost="all"]`, buy.length && priced ? `<b>${perArea(total)}</b>` : "—");
+    put("#fpBuyCost", !buy.length ? "" : !field ? `Type the field's size to see what to buy for it.`
+      : `For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([q, lb]) => `<b>${tons(lb * field)}</b> of ${esc(pname(q).toLowerCase())}`).join(", ")}${priced ? `: <b>${money(total * field)}</b> in all` : "; type the prices to see the cost"}.`);
   }
 
   /* the fertilizer answer card (#fpFert), drawn again with every change of the soil test or the crop */
@@ -1184,6 +1210,7 @@ WG.fieldplan = (function () {
     const warn = [];
     // soil pH: below the crop's range, lime (AgriLife's tables from pH and texture; a buffer test is better); high, calcareous soil
     const L0 = NG.lime || {}, TP = L0.targetPh || {}, tKey = { bermuda: "bermudagrass", sorghum: "grainSorghum" }[crop] || crop, range = TP[tKey];
+    let limeLb = 0, znLow = false; // for the buy card: AgriLife's lime (t/A of 100% ECCE limestone, in lb) and a low zinc test
     if (ok(phUse) && phUse < (range ? range[0] : 5.5)) {
       // the table's texture row: sands and loamy sands, sandy loams, or clays and clay loams (loams and silts read as the last; peanut: sands or sandy loams and loams)
       const tex = String((sv && sv.texCode) || "").toUpperCase(), cls = !tex ? null : /^(S|LS|COS|FS|VFS|LCOS|LFS|LVFS)$/.test(tex) ? 0 : /SL$/.test(tex) ? 1 : 2;
@@ -1199,11 +1226,12 @@ WG.fieldplan = (function () {
         rowName = crop === "peanut" ? (cls === 0 ? "sand or loamy sand" : "sandy loam or loam") : ["sands and loamy sands", "sandy loams", "clays and clay loams (loams and silts read here)"][cls];
         if (bin && rowv) t = rowv[bin.k];
       }
+      if (ok(t) && t > 0) limeLb = t * 2000;
       warn.push(`<b>Acid soil (pH ${fmt(phUse, 1)}${ok(ph) ? "" : ", the soil survey's"}${range ? `; ${esc(name.toLowerCase())} does best at ${range[0]}–${range[1]}` : ""}):</b> lime may pay before fertilizer${ok(t) && t > 0 ? `: ${below ? "at least" : "about"} ${fmt(t, 1)} t/A of 100% ECCE limestone for this pH on ${esc(rowName)} (${esc(tab.note.replace(/^Minimum suggested limestone, t\/A of 100% ECCE limestone, |^Suggested limestone, t\/A, /, ""))})` : cls === null ? " (the soil survey's texture is not read, so no rate from AgriLife's table)" : ""}. A buffer-pH (lime requirement) test gives a better rate; divide by the limestone's ECCE (as a fraction) for the product rate.${C.cite(["scs2001_05", "scs2013_11"])}`);
     }
     if (ok(phUse) && phUse >= 7.8) warn.push(`<b>Alkaline or calcareous soil (pH ${fmt(phUse, 1)}${ok(ph) ? "" : ", the soil survey's"}):</b> the Mehlich III P test can read off on these soils, and iron or zinc can run short. ${esc((((NG.micro || {}).iron || {}).text) || "")}`);
     const zn = has ? fv("zn") : null, znG = (NG.micro || {}).zinc || {}, zc = znG.critical || {};
-    if (ok(zn)) { const corn = crop === "corn" || crop === "sorghum", crit = (corn ? zc.cornSorghum : zc.otherCrops) ?? (corn ? 0.8 : 0.27); warn.push(`<b>Zinc ${fmt(zn, 2)} ppm (DTPA):</b> ${zn < crit ? `below ${crit} ppm, where AgriLife expects a response${corn ? " in corn and sorghum" : ""}. ${esc(znG.rate || "")}` : `at or above ${crit} ppm: no zinc needed.`} ${C.cite(znG.src)}`); }
+    if (ok(zn)) { const corn = crop === "corn" || crop === "sorghum", crit = (corn ? zc.cornSorghum : zc.otherCrops) ?? (corn ? 0.8 : 0.27); znLow = zn < crit; warn.push(`<b>Zinc ${fmt(zn, 2)} ppm (DTPA):</b> ${zn < crit ? `below ${crit} ppm, where AgriLife expects a response${corn ? " in corn and sorghum" : ""}. ${esc(znG.rate || "")}` : `at or above ${crit} ppm: no zinc needed.`} ${C.cite(znG.src)}`); }
     const pn = ((NG.legumes || {}).peanut) || {};
     if (crop === "peanut" && pn.calcium) warn.push(`<b>Calcium and inoculation for peanuts:</b> ${esc(pn.calcium.soilTest || "")} ${esc(pn.calcium.gypsum || "")} ${esc(pn.inoculation || "")}${C.cite(pn.calcium.src || pn.src)}`);
     if (has && m3 && ok(P) && P >= 200) warn.push(`<b>Phosphorus ${fmt(P, 0)} ppm:</b> above 200 ppm, Texas NRCS's nutrient management standard (590) starts to limit P from manure, effluent and biosolids (350 or 500 ppm by county and distance to water).${C.cite(["tx590app"])}`);
@@ -1217,7 +1245,8 @@ WG.fieldplan = (function () {
         <p class="fine">The lab's row used: ${esc(rowName)}${R.goalFrom && R.goalFrom !== "you" ? ` (the yield goal from ${esc(R.goalFrom.replace(/ \(.*$/, ""))})` : ""}. Rates in pounds of N, P₂O₅ and K₂O an acre, rounded down to 5 lb, as the lab does; 0 at and above the critical level. Source: ${src}. A planning figure: your lab's own recommendation with your soil test, and your county Extension agent, come first.</p>
         ${C.list()}
       </div>`;
-    drawBuy(R.nText && !(R.P > 0 || R.K > 0 || !has) ? null : { N: R.nText ? 0 : R.N || 0, P: has && m3 && ok(R.P) ? R.P : R.maxP || 0, K: has && m3 && ok(R.K) ? R.K : R.maxK || 0, upP: !(has && m3 && ok(R.P)), upK: !(has && m3 && ok(R.K)) });
+    drawBuy(R.nText && !(R.P > 0 || R.K > 0 || !has) ? null : { N: R.nText ? 0 : R.N || 0, P: has && m3 && ok(R.P) ? R.P : R.maxP || 0, K: has && m3 && ok(R.K) ? R.K : R.maxK || 0, upP: !(has && m3 && ok(R.P)), upK: !(has && m3 && ok(R.K)),
+      lime: limeLb, limeBasis: limeLb ? "AgriLife's table, as 100% ECCE limestone" : "", phLow: ok(phUse) && phUse < (range ? range[0] : 5.5), phHigh: ok(phUse) && phUse >= 7.8, peanut: crop === "peanut", znLow });
   }
 
   /* ---------- the choices ---------- */
@@ -1244,19 +1273,21 @@ WG.fieldplan = (function () {
     F.v[k] = t.value;
     drawFert();
   });
-  // the buy card: prices (kept per lb of product), the field's size, the product chosen for each nutrient
+  // the buy card: the products ticked (the card drawn again); the cost calculator's rates, prices, units and field size (in place)
+  document.addEventListener("change", e => {
+    const t = e.target.closest && e.target.closest("input[data-fp-sel], select[data-fp-per]");
+    if (!t || !view || !view.el.contains(t)) return;
+    if (t.matches("select")) { mem.cost = mem.cost || {}; mem.cost[t.dataset.fpPer] = { ...costOf(t.dataset.fpPer), u: t.value }; keepMem(); buyNumbers(); return; }
+    const on = new Set(mem.sel || []); if (t.checked) on.add(t.dataset.fpSel); else on.delete(t.dataset.fpSel);
+    mem.sel = [...on]; keepMem(); drawBuy(buyNeed, true);
+  });
   document.addEventListener("input", e => {
-    const t = e.target.closest && e.target.closest("input[data-fp-price], input[data-fp-acres]");
+    const t = e.target.closest && e.target.closest("input[data-fp-price], input[data-fp-rate], input[data-fp-acres]");
     if (!t || !view || !view.el.contains(t)) return;
     if (t.hasAttribute("data-fp-acres")) mem.acres = t.value;
-    else { const x = num(t.value); mem.price = mem.price || {}; mem.price[t.dataset.fpPrice] = ok(x) && x > 0 ? (metric() ? x * KG : x) : null; }
+    else if (t.hasAttribute("data-fp-rate")) { const x = num(t.value); mem.rate = mem.rate || {}; mem.rate[t.dataset.fpRate] = ok(x) && x >= 0 ? (metric() ? x / (KG * HA) : x) : null; }
+    else { const x = num(t.value); mem.cost = mem.cost || {}; mem.cost[t.dataset.fpPrice] = { ...costOf(t.dataset.fpPrice), p: ok(x) && x > 0 ? x : null }; }
     keepMem(); buyNumbers();
-  });
-  document.addEventListener("change", e => {
-    const t = e.target.closest && e.target.closest("input[data-fp-prod]");
-    if (!t || !view || !view.el.contains(t)) return;
-    const [g, id] = t.dataset.fpProd.split(":");
-    mem.prod = mem.prod || {}; mem.prod[g] = id; keepMem(); buyNumbers();
   });
   document.addEventListener("change", e => {
     const t = e.target.closest && e.target.closest("select[data-fp-f]");
@@ -1281,7 +1312,7 @@ WG.fieldplan = (function () {
     }
     if (k === "sys") { S.sys = t.value; mem.sys = S.sys; }
     if (k === "start") { S.start = t.value; mem.start = S.start; }
-    if (k === "plant") { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(t.value); if (!m) return; S.plant = { m: +m[1] - 1, d: +m[2], why: "you" }; const say = view.el.querySelector("#fpDateSay"); if (say) say.innerHTML = dateSay(windows(S.crop, view.here)); }
+    if (k === "plant") { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(t.value); if (!m) return; S.plant = { m: +m[1] - 1, d: +m[2], why: "you" }; }
     keepMem();
     redraw(k === "sys" || k === "start" ? true : k !== "plant");
   });
