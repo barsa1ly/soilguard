@@ -1,0 +1,6 @@
+{
+  "about": "Approved revised values for the Field plan: rows that replace a value of the guide's files (data/fieldplan) after the owner's review; the files themselves are never edited. This file holds the rows for the national tables (crops.json and params.json), for any place (a row for all states, scope nation, is made only by the owner); rows for a state's own files go in data/fieldplan/<ST>/revisions.json, and \"states\" lists the states that have one (the app asks for no other). The row format, the kinds and their ranges: tools/fieldplan_revisions_format.md.",
+  "format": 1,
+  "states": [],
+  "rows": []
+}

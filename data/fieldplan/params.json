@@ -1,0 +1,103 @@
+{
+  "about": "The Field plan's own values that used to be written in its code (js/fieldplan.js), as plain tables, each with its sources. A farmer may change some of them for their own plan, and an expert may suggest a change for everyone (docs/PLAN_fieldplan_revisions.md section 3). Revisions never edit this file: approved ones are rows in data/fieldplan/revisions.json (and <ST>/revisions.json), a visitor's own stay in their browser; the row format is in tools/fieldplan_revisions_format.md. Each table has rows, and each row a key (key, cover, crop or id).",
+  "systems": {
+    "about": "Irrigation systems: the planning application efficiency (ea: the share of the water pumped that the crop's roots get), its range across the sources (lo, hi), and the sources.",
+    "refs": {
+      "B-6113": "Texas A&M AgriLife \"Economics of Irrigation Systems\", 2011, Table 1",
+      "NEH 652": "NRCS National Irrigation Guide ch. 6, Table 6-4 and text",
+      "TWDB": "Texas Water Development Board, Agricultural BMP 5.5",
+      "TexasET": "Texas A&M AgriLife TexasET Network grower's guide",
+      "NEH 623": "NRCS ch. 2, Table 2-51"
+    },
+    "rows": [
+      {"key": "lepa", "name": "Center pivot, LEPA (drag hoses or bubblers)", "ea": 0.95, "lo": 0.90, "hi": 0.95, "src": "B-6113 95%; NEH 652 90–95%; TWDB 95%"},
+      {"key": "lesa", "name": "Center pivot, LESA or LPIC (low spray in the crop)", "ea": 0.88, "lo": 0.70, "hi": 0.90, "src": "B-6113 88%; TWDB 85–90%; NEH 652 at least 85%"},
+      {"key": "mesa", "name": "Center pivot, MESA (spray at mid height)", "ea": 0.78, "lo": 0.60, "hi": 0.85, "src": "B-6113 78%; TWDB; measured 60–70% in Texas tests"},
+      {"key": "impact", "name": "Center pivot, high-pressure impact sprinklers", "ea": 0.75, "lo": 0.65, "hi": 0.85, "src": "NEH 652 75–85%; TWDB 65–80%"},
+      {"key": "linear", "name": "Linear move, spray", "ea": 0.85, "lo": 0.80, "hi": 0.87, "src": "NEH 652 80–87%"},
+      {"key": "drip", "name": "Drip, subsurface (SDI) or on the surface", "ea": 0.90, "lo": 0.80, "hi": 0.97, "src": "B-6113 SDI 97%; NEH 652 designed above 90%; TexasET 80–90%"},
+      {"key": "furrow", "name": "Furrow, graded (no tailwater reuse)", "ea": 0.60, "lo": 0.50, "hi": 0.65, "src": "B-6113 60%; TexasET surface 50%"},
+      {"key": "surge", "name": "Furrow with surge flow or tailwater reuse", "ea": 0.75, "lo": 0.70, "hi": 0.90, "src": "TexasET grower's guide"},
+      {"key": "border", "name": "Graded border", "ea": 0.70, "lo": 0.50, "hi": 0.80, "src": "NEH 623 Table 2-51"},
+      {"key": "solid", "name": "Solid-set sprinklers", "ea": 0.70, "lo": 0.60, "hi": 0.85, "src": "NEH 652 60–75% (60–85% in its text)"},
+      {"key": "gun", "name": "Traveling gun", "ea": 0.60, "lo": 0.55, "hi": 0.65, "src": "NEH 652 55–65%"}
+    ]
+  },
+  "start": {
+    "about": "Soil water when the crop is planted: the share (f, 0-1) of the root zone's water a crop can use that is there. The app's three choices; no published source.",
+    "rows": [
+      {"key": "full", "name": "Full (after a wet winter or a pre-plant watering)", "f": 1},
+      {"key": "half", "name": "Half full", "f": 0.5},
+      {"key": "dry", "name": "Dry", "f": 0}
+    ]
+  },
+  "curveNumbers": {
+    "about": "Runoff curve numbers by hydrologic soil group (A-D) for the water balance: row crops as straight row, good condition; hay as pasture, good condition. Rice gets none (the field holds its water). The same numbers as js/basins.js.",
+    "src": "USDA NRCS TR-55 (Urban Hydrology for Small Watersheds), Table 2-2",
+    "rows": [
+      {"cover": "row", "name": "Row crops, straight row, good condition", "A": 67, "B": 78, "C": 85, "D": 89},
+      {"cover": "hay", "name": "Hay, as pasture in good condition", "A": 39, "B": 61, "C": 74, "D": 80}
+    ]
+  },
+  "values": {
+    "about": "Single numbers of the water balance, the freeze dates and the water answer.",
+    "rows": [
+      {"key": "fallbackAwc", "value": 0.15, "unit": "cm/cm (the same in in/in)", "about": "available water of a loam, used only when the soil survey gives no available water", "src": "FAO-56 Table 19 (θFC − θWP 0.11–0.20)"},
+      {"key": "freezeC", "value": 0, "unit": "°C", "about": "a freeze: the day's low at or below this (32 °F); the last one in spring (to 31 July) and the first in fall, each year", "src": "the app's choice (the common 32 °F freeze)"},
+      {"key": "dryYear", "value": 0.8, "unit": "share of seasons", "about": "the dry-year irrigation: the amount enough in this share of the seasons (8 in 10)", "src": "NRCS NEH 623 ch. 2, NEH 652 ch. 4"},
+      {"key": "drylandDry", "value": 0.2, "unit": "share of seasons", "about": "the dryland dry year: the share of needs met that this share of the seasons fall below (2 in 10)", "src": "the app's choice, the same risk as the dry-year irrigation"},
+      {"key": "peakDays", "value": 7, "unit": "days", "about": "the peak water use: each season's highest mean crop water use over this many days in a row, the typical season's", "src": "the app's choice"}
+    ]
+  },
+  "cropUnits": {
+    "about": "Each crop's bushel weight (buLb, lb a bushel), the unit of its yield goal in the Texas A&M soil lab's rows (goalUnit), and the hay cuttings a season used until the water plan gives them (cuttings).",
+    "src": "bushel weights: the standard ones the app uses; yield goal units: the Texas A&M AgriLife Soil, Water and Forage Testing Laboratory's rows (data/fieldplan/TX/swftl.json)",
+    "rows": [
+      {"crop": "corn", "buLb": 56, "goalUnit": "bu/A"},
+      {"crop": "sorghum", "buLb": 56, "goalUnit": "lb/A"},
+      {"crop": "cotton", "goalUnit": "bales/A"},
+      {"crop": "wheat", "buLb": 60, "goalUnit": "bu/A"},
+      {"crop": "soybean", "buLb": 60},
+      {"crop": "rice", "buLb": 45, "goalUnit": "lb/A"},
+      {"crop": "alfalfa", "goalUnit": "t/A a year"},
+      {"crop": "bermuda", "goalUnit": "t/A a cutting", "cuttings": 4}
+    ]
+  },
+  "products": {
+    "about": "Fertilizer products offered on the Fertilizer to buy card: id, name, grade, the nutrient group it is listed under, and the % by weight of each nutrient (on the label's basis: P as P2O5, K as K2O; lime: the guide's own basis).",
+    "src": "common products by their grade",
+    "rows": [
+      {"id": "urea", "name": "Urea", "grade": "46-0-0", "group": "N", "pct": {"N": 46}},
+      {"id": "nh3", "name": "Anhydrous ammonia", "grade": "82-0-0", "group": "N", "pct": {"N": 82}},
+      {"id": "uan32", "name": "UAN solution, 32%", "grade": "32-0-0", "group": "N", "pct": {"N": 32}},
+      {"id": "uan28", "name": "UAN solution, 28%", "grade": "28-0-0", "group": "N", "pct": {"N": 28}},
+      {"id": "an", "name": "Ammonium nitrate", "grade": "34-0-0", "group": "N", "pct": {"N": 34}},
+      {"id": "as", "name": "Ammonium sulfate", "grade": "21-0-0-24S", "group": "N", "pct": {"N": 21, "S": 24}},
+      {"id": "dap", "name": "Diammonium phosphate (DAP)", "grade": "18-46-0", "group": "P", "pct": {"N": 18, "P": 46}},
+      {"id": "map", "name": "Monoammonium phosphate (MAP)", "grade": "11-52-0", "group": "P", "pct": {"N": 11, "P": 52}},
+      {"id": "tsp", "name": "Triple superphosphate", "grade": "0-46-0", "group": "P", "pct": {"P": 46}},
+      {"id": "app", "name": "Ammonium polyphosphate, liquid", "grade": "10-34-0", "group": "P", "pct": {"N": 10, "P": 34}},
+      {"id": "mop", "name": "Muriate of potash (potassium chloride)", "grade": "0-0-60", "group": "K", "pct": {"K": 60, "Cl": 47}},
+      {"id": "sop", "name": "Potassium sulfate", "grade": "0-0-50-17S", "group": "K", "pct": {"K": 50, "S": 17}},
+      {"id": "znso4", "name": "Zinc sulfate", "grade": "35.5% Zn, 17.5% S", "group": "Zn", "pct": {"Zn": 35.5, "S": 17.5}},
+      {"id": "mnso4", "name": "Manganese sulfate", "grade": "32% Mn, 19% S", "group": "Mn", "pct": {"Mn": 32, "S": 19}},
+      {"id": "borate", "name": "Sodium borate, granular", "grade": "15% B", "group": "B", "pct": {"B": 15}},
+      {"id": "gypsum", "name": "Gypsum (calcium sulfate)", "grade": "22% Ca, 17% S", "group": "Ca", "pct": {"Ca": 22, "S": 17}},
+      {"id": "sulfur", "name": "Elemental sulfur", "grade": "90% S", "group": "S", "pct": {"S": 90}},
+      {"id": "lime", "name": "Agricultural limestone", "grade": "lime", "group": "lime", "pct": {"lime": 100}}
+    ]
+  },
+  "txNCredits": {
+    "about": "Texas nitrogen credits (lb N an acre) taken from the Texas A&M soil lab's N: nitrate-N in the 0-6 in sample (ppm × soil, times the lab line's N slope; cotton: × soil), a deeper sample (ppm × its factor: the layer's inches ÷ 3; credited in full to 24 in, 36 in for sunflower), and the irrigation water (ppm × water × the plan's typical inches pumped); cotton's N need a 480-lb bale (cottonBale). The same factors as data/fieldplan/TX/n_guidance.json.",
+    "src": "Texas A&M AgriLife Cotton N Calculator, and AgriLife's cotton, wheat and sorghum guides (data/fieldplan/TX/n_guidance.json)",
+    "rows": [
+      {"key": "soil", "value": 2, "unit": "lb N/ac per ppm", "about": "nitrate-N, 0-6 in sample"},
+      {"key": "6-12", "value": 2, "unit": "lb N/ac per ppm", "about": "nitrate-N, deeper sample 6-12 in"},
+      {"key": "6-18", "value": 4, "unit": "lb N/ac per ppm", "about": "nitrate-N, deeper sample 6-18 in"},
+      {"key": "6-24", "value": 6, "unit": "lb N/ac per ppm", "about": "nitrate-N, deeper sample 6-24 in"},
+      {"key": "6-36", "value": 10, "unit": "lb N/ac per ppm", "about": "nitrate-N, deeper sample 6-36 in (sunflower only)"},
+      {"key": "water", "value": 0.23, "unit": "lb N/ac per ppm and inch", "about": "nitrate-N in the irrigation water"},
+      {"key": "cottonBale", "value": 50, "unit": "lb N a bale", "about": "cotton's N need for each 480-lb bale of the yield goal"}
+    ]
+  }
+}

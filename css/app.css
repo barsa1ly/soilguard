@@ -1779,3 +1779,65 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
 .fp-hero.f2 { background: linear-gradient(135deg, #d9a634, #a6731b); }
 .fp-hero .risk-level small { font-size: 13px; font-weight: 600; opacity: .85; }
+
+/* Field plan, revised values (js/fieldplan.js): the bar at the top, each card's
+   Revise link, the "revised" mark (a word, not a colour only), a card's box of revised values, and the form's sheet */
+.fp-revbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 10px; }
+.fp-revbar .fine { margin: 0; }
+.fp-orig { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.fp-orig input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.fp-revise { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.card-h > .fp-revise { margin-left: auto; }
+.fp-hero-r { display: inline-flex; align-items: flex-end; gap: 8px; margin-left: auto; }
+.fp-hero .fp-revise { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .45); color: #fff; }
+.fp-rvd { font-size: 11px; font-weight: 600; line-height: 1.5; color: #6e4300; background: #fff1cc; border: 1px solid #e8c879; border-radius: 6px; padding: 0 5px; white-space: normal; }
+.stat .s .fp-rvd { display: inline-block; margin-top: 2px; }
+.fp-hero .fp-rvd { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .55); }
+.fp-revd { margin: 8px 0 4px; padding: 4px 10px 6px; border-radius: 10px; background: #fffaf0; border: 1px solid #f1dfb0; font-size: 12.5px; }
+.fp-revd .fp-gl { margin: 4px 0; }
+.fp-revd .fp-list { margin: 0; }
+.fp-hero .fp-revd { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); color: #fff; }
+.fp-hero .fp-revd .fp-gl { color: rgba(255, 255, 255, .8); }
+#tab-fieldplan .risk-card { position: relative; }
+:is(.fp-revd, .stat, .fp-kv, .fp-rv-tab) .fp-i { display: inline-block; vertical-align: middle; margin-left: 4px; }
+.fp-hero .fp-i > summary { border-color: rgba(255, 255, 255, .85); color: #fff; }
+.fp-rv .sheet-body { padding-bottom: 12px; }
+.fp-rv .sheet-body > .fine:first-child { margin-top: 0; }
+.fp-rv-seg button small { font-weight: 400; opacity: .8; }
+.fp-rv-form { margin: 4px 0 8px; }
+.fp-rv-form textarea, .fp-rv-tab textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); resize: vertical; }
+.fp-rv-tab { table-layout: fixed; }
+.fp-rv-tab thead th:nth-child(1) { width: 34%; }
+.fp-rv-tab thead th:nth-child(2) { width: 28%; }
+.fp-rv-tab tr.fp-rv-sec th { background: var(--surface-2); border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+.fp-rv-tab tr.fp-rv-sec th small { display: block; font-weight: 400; color: var(--muted); }
+.fp-rv-tab tr.off td { color: var(--muted); }
+.fp-rv-tab td { overflow-wrap: anywhere; }
+.fp-rv-tab input, .fp-rv-tab select { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px; }
+.fp-rv-tab .fp-md { gap: 4px; }
+.fp-rv-tag { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.fp-rv-in { display: flex; align-items: center; gap: 4px; }
+.fp-rv-in .btn { flex: none; }
+.fp-rv-u { flex: none; font-size: 12px; color: var(--muted); }
+.fp-rv-chk { display: block; font-size: 11.5px; line-height: 1.35; margin-top: 2px; color: var(--muted); }
+.fp-rv-chk.warn { color: #8a5a00; font-weight: 600; }
+.fp-rv-chk.bad, .fp-rv-msg.bad { color: #b3261e; font-weight: 600; }
+.fp-rv-msg { font-size: 13px; margin: 8px 0 0; }
+.fp-rv-msg:empty { display: none; }
+.fp-rv-credit { margin: 4px 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface-2); font-size: 13px; }
+.fp-rv-list td:last-child { white-space: nowrap; }
+.fp-rv-list .fp-orig { margin-right: 8px; }
+.fp-rv .toggle { align-items: flex-start; }
+@media (max-width: 767px) {
+  .fp-revise, .fp-revbar .btn, .fp-revbar .link, .fp-orig, .fp-rv .seg button, .fp-rv .btn, .fp-rv-list .link { min-height: 44px; }
+  .fp-rv .seg button { padding: 6px 12px; }
+  .fp-rv .seg-nav button, .fp-rv [data-fp-rv-close] { min-height: 44px; }
+  .fp-rv .sheet-h [data-fp-rv-close] { min-width: 44px; }
+  .fp-rv-tab { font-size: 13px; }
+  .fp-rv-tab td, .fp-rv-tab th { padding: 6px 5px; }
+  .fp-rv-tab thead th:nth-child(1) { width: 32%; }
+  .fp-rv-tab thead th:nth-child(2) { width: 26%; }
+  .fp-rv-tab input, .fp-rv-tab select, .fp-rv-tab textarea, .fp-rv .fp-row input, .fp-rv .fp-row select, .fp-rv-form textarea { min-height: 44px; font-size: 16px; padding: 6px; }
+  .fp-rv-tab .fp-md { grid-template-columns: 1fr; }
+  .fp-rv-u { font-size: 11px; }
+}
