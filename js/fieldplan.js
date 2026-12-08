@@ -1108,6 +1108,22 @@ WG.fieldplan = (function () {
     Object.values(C).forEach(c => { const q = !c.from && c.crops && c.crops[k]; if (q && ok(q.irr) && ok(q.acres) && q.acres > 0 && !q.irrD) { a += q.acres; i += irrAc(q); yr = yr || q.irrYr; } });
     return a > 0 ? { irr: i / a >= 0.5, pct: Math.round((100 * i) / a), yr, of: here.stName || here.st, county: false } : null;
   }
+  /* the county's other crops' irrigated share, for a crop with none of its own: each one's census share (irrPct) weighed
+     by its acres, one with no irrigated acres published counted as none irrigated (county_crops.json: "absent if not
+     published, often none irrigated"); null where any is withheld (irrD, or acres withheld with no share), as the share
+     is then unknown, and in Texas (no figures). { pct, n } */
+  function othersIrr(k, here) {
+    const C = here && here.st !== "TX" && here.cc && here.cc.crops ? here.cc.crops : null;
+    if (!C) return null;
+    let a = 0, i = 0, n = 0;
+    for (const [j, q] of Object.entries(C)) {
+      if (j === k || !q) continue;
+      if (q.irrD) return null;
+      if (!(ok(q.acres) && q.acres > 0)) { if (ok(q.irrPct)) continue; return null; }
+      a += q.acres; i += ((ok(q.irrPct) ? Math.min(100, q.irrPct) : 0) / 100) * q.acres; n++;
+    }
+    return a > 0 ? { pct: Math.round((100 * i) / a), n } : null;
+  }
   /* the water for this place and crop: where waterStart has the acreage figures, your own choice for this crop while the
      place stays open, else waterStart's; with no figures (Texas, rice, a crop NASS does not count), the last choice on
      this device, carried from crop to crop and place to place as it always was */
@@ -2271,6 +2287,19 @@ WG.fieldplan = (function () {
     const fs = [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].map(String), T = (R && R.tables) || {};
     return fs.some(f => /\bgoal\b/.test(f)) || Object.keys(T).some(n => /\bgoal\b/.test(JSON.stringify(T[n].cells || [])) && fs.some(f => new RegExp(`\\blookup\\(\\s*${n}\\b`).test(f)));
   };
+  /* the names a crop's result reads: its own formula's, and in turn those of the crop's vars and earlier results it names
+     and of the cells of the tables it looks up (every branch counts, as for usesGoal); not the crop's other formulas */
+  function readsOf(R, crop, k) {
+    const c = (R.crops || {})[crop] || {}, V = c.vars || {}, O = c.outputs || {}, T = R.tables || {}, out = new Set(), own = (m, n) => Object.prototype.hasOwnProperty.call(m, n);
+    const cellFs = t => { const fs = []; const walk = x => (Array.isArray(x) ? x.forEach(walk) : x && typeof x === "object" ? fs.push(x.f) : 0); walk(t.cells); return fs; };
+    const go = f => (String(f ?? "").match(/\b[A-Za-z_]\w*\b/g) || []).forEach(n => {
+      if (out.has(n)) return;
+      out.add(n);
+      if (own(V, n)) go(V[n]); else if (own(O, n) && n !== k) go(O[n].f); else if (own(T, n)) cellFs(T[n]).forEach(go);
+    });
+    if (own(O, k)) go(O[k].f);
+    return out;
+  }
   /* does a result read the yield goal with the water and the choices as they are now: the rates worked out with the soil
      test as typed, with none, and with the values of each of the guide's own examples for this crop (its checks); a goal
      no result reads there is not asked for (Minnesota's dryland potatoes: NDSU's rates go without one) */
@@ -2411,29 +2440,40 @@ WG.fieldplan = (function () {
       out0: marksOf(FK).length && R0 && R0.crops && R0.crops[crop] ? recipeRun(R0, crop, res.given, true).out : res.out };
     const lb = x => UN.as("massArea", x, "lb/ac", x < 10 && Math.abs(x - Math.round(x)) > 1e-9 ? 1 : 0); // a rate under 10 lb that is not whole keeps a decimal (boron 1.5, zinc 5.4)
     // "I have a soil test" with nothing typed yet gives the guide's no-test rates: say so
-    // the soil test values this crop's card shows ("optional" inputs, such as a deeper sample or the irrigation water, are not)
-    const tests = (R.inputs || []).filter(i => !i.optional && (!i.crops || i.crops.includes(crop)));
-    const fromTest = F.has && tests.some(i => ok(rInput(i.key)));
+    /* the soil test values this crop's card shows: "tests", those it names when one is left empty ("optional" inputs, such
+       as a deeper sample or a PSNT, are not named), and typedT, every soil test value typed, an optional one too (the
+       PSNT alone makes the answer "from your soil test"), but not an input marked "test": false (the irrigation water,
+       manure, a yield or a residue: no soil test value) */
+    const forCrop = i => !i.crops || i.crops.includes(crop), isTest = i => forCrop(i) && i.test !== false;
+    const tests = (R.inputs || []).filter(i => !i.optional && forCrop(i));
+    const typedT = new Set((R.inputs || []).filter(i => isTest(i) && ok(rInput(i.key))).map(i => i.key));
+    const fromTest = F.has && typedT.size > 0;
     const stat = (k, val, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
     // an output that fell back on an empty input (the guide's rate without it) names that input
     const short = k => { const i = (R.inputs || []).find(q => q.key === k); const t = (i ? labelFor(i, crop) : k).split(/[(:]/)[0].trim().replace(/,$/, ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
-    /* does a result read a soil test value (its formula, or the crop's helper values, names one; a table they look up
-       counts its cells' formulas, so a test moved into a cell's formula still counts) */
-    const cellFs = t => { const T = (R.tables || {})[t], fs = []; const walk = x => (Array.isArray(x) ? x.forEach(walk) : x && typeof x === "object" ? fs.push(x.f) : 0); if (T) walk(T.cells); return fs.join(" "); };
-    const withCells = s => `${s} ${[...s.matchAll(/\blookup\(\s*([A-Za-z_]\w*)/g)].map(m => cellFs(m[1])).join(" ")}`;
-    const vText = Object.values(c.vars || {}).join(" "), readsTest = spec => { const s = withCells(`${spec.f} ${vText}`); return tests.some(i => new RegExp(`\\b${i.key}\\b`).test(s)); };
+    /* does a result read a soil test value: its own formula, the vars and results it reads and the cells of the tables they
+       look up name one (readsOf; not the crop's other formulas) that the card names, or one typed; and one typed */
+    const rd = Object.fromEntries(Object.keys(res.specs || {}).map(k => [k, readsOf(R, crop, k)]));
+    const readsTest = k => tests.some(i => rd[k].has(i.key)) || [...typedT].some(n => rd[k].has(n));
+    const readsTyped = k => !!rd[k] && [...typedT].some(n => rd[k].has(n));
+    /* a P or K result is the most the crop could need (headline "up to", the buying card's note) with no soil test, or
+       where it reads a soil test value but none of those it reads was typed (a PSNT alone leaves P and K the guide's
+       no-test rates) */
+    const upOf = k => !fromTest || (!!rd[k] && (R.inputs || []).some(i => isTest(i) && rd[k].has(i.key)) && !readsTyped(k));
     /* a result's line says only what is out of the ordinary (the headline says whether the soil test was used): an empty
        result, none needed at this level, a rate that reads no soil test value, or one that went without an input */
     const subOf = (k, spec, x) => {
       if (!ok(x)) {
-        // empty: for want of the goal, of a soil test value, or because the guide gives no rate for the choices made
+        /* empty: for want of the goal, of a soil test value, or because the guide gives no rate for the choices made; by
+           the empty names this result itself fell back on (res.miss: its formula's and those of the vars and results it
+           read), never by the crop's other formulas (Vermont's Mg, Zn and lime read no goal) */
         const m = (res.miss || {})[k] || [];
-        if (unit && !ok(goal) && /\bgoal\b/.test(`${spec.f} ${vText}`)) return `needs the ${esc(goalWord(c))}`;
+        if (unit && !ok(goal) && m.includes("goal")) return `needs the ${esc(goalWord(c))}`;
         return m.some(n => (R.inputs || []).some(i => i.key === n)) ? "needs the soil test's value" : "the guide gives no rate for this";
       }
       if (spec.crit && x === 0) return "none needed at this soil test level";
       if (!fromTest) return "";
-      if (!readsTest(spec)) return "the guide's rate";
+      if (!readsTest(k)) return "the guide's rate";
       const miss = ((res.miss || {})[k] || []).filter(n => tests.some(i => i.key === n) && matters(R, crop, res, k, n));
       return miss.length ? `no ${esc(short(miss[0]))} entered: the rate without it` : "";
     };
@@ -2463,13 +2503,21 @@ WG.fieldplan = (function () {
     const warn = (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)).map(t => `${esc(t.text)}${C.cite(t.src)}${ns(t)}`);
     // the headline: N (with any fall N), P₂O₅ and K₂O; the goal and the soil test's use under it
     const o0 = res.out || {}, HL = [["N", "N"], ["P2O5", "P₂O₅"], ["K2O", "K₂O"]].filter(([k]) => res.specs[k] || (k === "N" && res.specs.Nfall))
-      .map(([k, t]) => [t, k === "N" ? (ok(o0.N) || ok(o0.Nfall) ? (ok(o0.N) ? o0.N : 0) + (ok(o0.Nfall) ? o0.Nfall : 0) : null) : ok(o0[k]) ? o0[k] : null, k !== "N" && (!fromTest || upTo(res.specs[k]))]);
+      .map(([k, t]) => [t, k === "N" ? (ok(o0.N) || ok(o0.Nfall) ? (ok(o0.N) ? o0.N : 0) + (ok(o0.Nfall) ? o0.Nfall : 0) : null) : ok(o0[k]) ? o0[k] : null, k !== "N" && (upOf(k) || upTo(res.specs[k]))]);
     const gw = unit ? goalCaution(R, crop, goal, ok(typed), v.here, res.given) : "";
     // the goal in the headline only where it changes a rate with the choices made (not, say, eastern Oregon's hay N by applications)
     const runAt = x => JSON.stringify(recipeRun(R, crop, { ...res.given, goal: x }, true).out), goalCounts = unit && ok(goal) && (!!gw || [goal * 0.5, goal * 2].some(x => runAt(x) !== runAt(goal)));
     // an all-fields average as an irrigated plan's goal: how much of this crop here is irrigated, where NASS says (waterStart)
     const allAvg = !ok(typed) && dg && dg.all && S.irr, wsh = allAvg ? waterStart(crop, v.here) : null;
-    const allNote = !allAvg ? "" : !wsh ? " (the all-fields average here, irrigated and dryland fields together: set your irrigated goal above)"
+    /* no share for this crop, here or over the state (withheld, or not counted): "irrigated and dryland fields together"
+       is said only where dryland fields may be. Where the county's other crops are (nearly) all irrigated, 95% or more of
+       their acres by the 2022 Census (othersIrr; Maricopa County, Arizona: its potato figures are withheld, every other
+       crop is 100% irrigated), this crop is too, and the average is an irrigated one. Rice (no share: waterStart) is all
+       irrigated, as goalDefault reads it: its average is an irrigated one everywhere (Dunklin County, Missouri; Colusa
+       County, California). (A NASS yield split by practice gives an irrigated goal itself, goalDefault: no all-fields
+       average there.) */
+    const oth = allAvg && !wsh && crop !== "rice" ? othersIrr(crop, v.here) : null;
+    const allNote = !allAvg ? "" : !wsh ? (crop === "rice" ? " (the all-fields average here: all rice is irrigated)" : oth && oth.pct >= 95 ? ` (the all-fields average here, where the county's other crops are ${oth.pct}% irrigated, 2022 Census)` : " (the all-fields average here, irrigated and dryland fields together: set your irrigated goal above)")
       : wsh.pct >= 50 ? ` (the all-fields average here, where ${wsh.pct}% of the ${esc(cropShort(crop).toLowerCase())} is irrigated)` : ` (the all-fields average here, mostly dryland: ${wsh.pct}% irrigated; set your irrigated goal above)`;
     const heroSub = `${goalCounts ? `With the ${esc(goalWord(c))} at ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(uTxt(unit))}${esc(goalAlt(goal, unit))}${allNote}${gw ? " (see the caution below)" : ""}. ` : ""}${fromTest ? "From your soil test values." : F.has ? "No soil test values entered yet: the guide's rates without a test." : "No soil test: the guide's rates without one."}`;
     el.innerHTML = `${fertHero(name, HL, heroSub, fromTest)}<div class="card fp-ans"><div class="card-h"><h3>Each nutrient</h3>${rvLink("Fertilizer")}</div>
@@ -2484,7 +2532,7 @@ WG.fieldplan = (function () {
     const num0 = x => (ok(x) && x > 0 ? x : 0), limeK = ["Lime", "lime"].find(k => ok(o[k])), phv = rInput("ph");
     drawBuy(res.err ? null : { N: num0(o.N) + num0(o.Nfall), P: num0(o.P2O5), K: num0(o.K2O), S: num0(o.S), Zn: num0(o.Zn), Mn: num0(o.Mn), B: num0(o.B), Ca: num0(o.Ca), Cl: num0(o.Cl),
       lime: limeK ? num0(o[limeK]) : 0, limeBasis: limeK && res.specs[limeK] ? `the guide's rate, ${String(res.specs[limeK].label || "").replace(/^Lime\s*/i, "").replace(/^\((.*)\)$/, "$1") || "as limestone"}` : "",
-      upP: !fromTest, upK: !fromTest, peanut: crop === "peanut", phLow: !limeK && ok(phv) && phv < 5.8, phHigh: ok(phv) && phv >= 7.8 });
+      upP: upOf("P2O5"), upK: upOf("K2O"), peanut: crop === "peanut", phLow: !limeK && ok(phv) && phv < 5.8, phHigh: ok(phv) && phv >= 7.8 });
   }
 
   /* ---------- fertilizer to buy (#fpBuy) ----------
