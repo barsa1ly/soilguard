@@ -226,11 +226,12 @@
   function mergeLayers(layers, max) {
     const L = layers.map(l => ({ ...l }));
     while (L.length > max) { // merge the thinnest adjacent pair below the surface layer, thickness-weighted (Ksat harmonic;
-      // organic matter, carbon, CaCO3 and N, fractions of the fine earth by mass, by bulk density x thickness where both have one)
+      // organic matter, carbon, CaCO3 and N, fractions of the fine earth by mass, by the mass of fine earth, bulk density x
+      // (1 - coarse fragment volume) x thickness, where both have a bulk density: M.fineMass)
       let best = 1, bt = Infinity;
       for (let i = 1; i < L.length - 1; i++) { const t = (L[i].bot - L[i].top) + (L[i + 1].bot - L[i + 1].top); if (t < bt) { bt = t; best = i; } }
       const a = L[best], b = L[best + 1], wa = a.bot - a.top, wb = b.bot - b.top;
-      const byMass = ok(a.bd) && ok(b.bd) && a.bd > 0 && b.bd > 0, ma = byMass ? wa * a.bd : wa, mb = byMass ? wb * b.bd : wb;
+      const byMass = M.fineMass(a) !== null && M.fineMass(b) !== null && M.fineMass(a) + M.fineMass(b) > 0, ma = byMass ? wa * M.fineMass(a) : wa, mb = byMass ? wb * M.fineMass(b) : wb;
       const mix = k => (ok(a[k]) && ok(b[k]) ? (k === "ksat" ? (wa + wb) / (wa / Math.max(a[k], 1e-6) + wb / Math.max(b[k], 1e-6))
         : ["om", "oc", "caco3", "ni"].includes(k) ? (a[k] * ma + b[k] * mb) / (ma + mb) : (a[k] * wa + b[k] * wb) / (wa + wb)) : ok(a[k]) ? a[k] : b[k]);
       const m = { ...a, bot: b.bot, hz: [...new Set([a.hz, b.hz].join("+").split("+").filter(Boolean))].join("+") };
@@ -464,7 +465,7 @@
       noK = L.some(l => !ok(l.kf) && !ok(l.kw)); noPh = L.some(l => !ok(l.ph));
       soilNote = layering(soil, "soils.sol", L, hzOf(soil), [omBlank(soil, "carbon is 0 in soils.sol and the user soil table"),
         noBd.length ? `soils.sol and the QSWAT+ table leave out the ${and(noBd.map(l => `${cm1(l.top)}-${cm1(l.bot)} cm`))} horizon${noBd.length > 1 ? "s, which have" : ", which has"} no survey bulk density, as the official SWAT+ soil database does.` : "",
-        L.length > 10 ? `The QSWAT+ user soil table takes at most 10 layers, so the ${L.length} layers of soils.sol were merged to 10 there (the thinnest neighbours, thickness-weighted, organic matter, carbon, CaCO3 and N by mass; Ksat as a harmonic mean).` : ""]);
+        L.length > 10 ? `The QSWAT+ user soil table takes at most 10 layers, so the ${L.length} layers of soils.sol were merged to 10 there (the thinnest neighbours, thickness-weighted, organic matter, carbon, CaCO3 and N by mass of fine earth; Ksat as a harmonic mean).` : ""]);
       if (L.length > 10) uLine = `  ${layersLine("usersoil_soilguard.csv", L10)}.`;
       notes.push(...soilNote.notes);
     }
@@ -705,7 +706,7 @@
   // "WG.SOL: 13 layers, 0-203 cm, bottoms 5, 15, 26, ... 203 cm"
   const layersLine = (file, L) => `${file}: ${L.length} layer${L.length > 1 ? "s" : ""}, ${cm1(L[0].top)}-${cm1(L[L.length - 1].bot)} cm, bottoms ${L.map(l => cm1(l.bot)).join(", ")} cm`;
   const hzOf = soil => (soil.mukey ? "the survey's horizons" : "your layers");
-  const mergedText = (model, max, n) => `${model} takes at most ${max} layers, so the profile's ${n} layers were merged to ${max} (the thinnest neighbours, thickness-weighted, organic matter, carbon, CaCO3 and N by mass; Ksat as a harmonic mean).`;
+  const mergedText = (model, max, n) => `${model} takes at most ${max} layers, so the profile's ${n} layers were merged to ${max} (the thinnest neighbours, thickness-weighted, organic matter, carbon, CaCO3 and N by mass of fine earth; Ksat as a harmonic mean).`;
   /* a restriction at the surface would leave no layer open to roots: APSIM refuses that soil, and DSSAT and AquaCrop
      grow no roots on it. So the first layer stays open, and a note says so. */
   const rootsOpen = (l, i) => i === 0 || l.srgf !== 0;
@@ -886,7 +887,7 @@
       info.push(`WG.SOL: soil ${sid}, ${ctx.soil.name} (${ctx.soil.source}). The ID is WG + ${asSurveyed(ctx.soil) ? "the survey component key" : "a code from the soil table, so other layers or values give another ID"}.`,
         `  ${lay.text}`,
         `  Surface: texture ${tex}; albedo ${!ctx.soil.mukey ? `${(hasAlb ? alb : 0.13).toFixed(2)} (the one you gave, or 0.13 if you gave none)` : hasAlb ? "= SSURGO dry albedo" : "0.13 (no survey value)"}; SLU1 ${WG.soil.slu1(tex)} mm by texture (HC27 generic soils); SLDR from the drainage class; SLRO = curve number from the hydrologic group and slope.`,
-        "  Layers: SLLL, SDUL, SSAT = 15-bar, 1/3-bar and saturated water content; SSKS cm/h; SLOC = OM / 1.724; SLNI = SLOC / 10 for each horizon, at most 0.5, and for a merged or custom layer its horizons' mean by mass; SRGF = exp(-0.02 x mid-depth) below 15 cm, 0 below a restrictive layer; CACO3 g/kg.");
+        "  Layers: SLLL, SDUL, SSAT = 15-bar, 1/3-bar and saturated water content; SSKS cm/h; SLOC = OM / 1.724; SLNI = SLOC / 10 for each horizon, at most 0.5, and for a merged or custom layer its horizons' mean by mass of fine earth; SRGF = exp(-0.02 x mid-depth) below 15 cm, 0 below a restrictive layer; CACO3 g/kg.");
     }
     // the steps name only the files in this zip: without weather, FileX keeps the user's own WSTA
     const hasWx = !!ctx.wx, steps = [

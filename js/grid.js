@@ -1113,7 +1113,8 @@ WG.grid = (function () {
   // EPIC and APEX want 8.3 names: S and the map unit key, in base 36 when it has more than 7 digits
   const soilStem = id => `S${String(id).length <= 7 ? id : (+id).toString(36).toUpperCase().slice(-7)}`;
   /* a map unit's soils as one profile: each layer the mean of theirs weighted by their % (organic matter, carbon, CaCO3
-     and N also by bulk density, as by mass; Ksat too, as the soils lie side by side), a soil that ends above a layer
+     and N also by the mass of fine earth, bulk density x (1 - coarse fragment volume): M.fineMass; Ksat too, as the soils
+     lie side by side), a soil that ends above a layer
      leaving it to the others; slope, albedo and drainage rate weighted the same way, the hydrologic group, drainage
      class and family those of the largest. ready [{ s, c }]: the soils on the bottoms B, or as horizons (B null), which
      are then put on all their bottoms */
@@ -1126,7 +1127,7 @@ WG.grid = (function () {
       const l = { top: parts[0][0].top, bot: parts[0][0].bot, hz: "", texture: "" };
       MIX_KEYS.forEach(k => {
         let s = 0, w = 0;
-        parts.forEach(([x, p]) => { if (!ok(x[k])) return; const q = BY_MASS.includes(k) && ok(x.bd) && x.bd > 0 ? p * x.bd : p; s += x[k] * q; w += q; });
+        parts.forEach(([x, p]) => { if (!ok(x[k])) return; const q = BY_MASS.includes(k) && ok(x.bd) && x.bd > 0 ? p * M.fineMass(x) : p; s += x[k] * q; w += q; });
         l[k] = w ? s / w : null;
       });
       out.push(l);

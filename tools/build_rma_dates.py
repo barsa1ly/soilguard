@@ -19,9 +19,21 @@ Tables read
 
 What is kept
   Crops (app key: RMA commodity): corn 0041 Corn; sorghum 0051 Grain Sorghum; cotton 0021 Cotton (upland; Pima, 0022,
-  left out); wheat 0011 Wheat; peanut 0075 Peanuts; soybean 0081 Soybeans; rice 0018 Rice; sunflower 0078 Sunflowers;
-  alfalfa 0032 Forage Seeding, alfalfa types only (offered in northern states, not Texas). RMA has no planting dates
+  left out); wheat and wheat_spring 0011 Wheat (below); peanut 0075 Peanuts; soybean 0081 Soybeans; rice 0018 Rice; sunflower 0078 Sunflowers;
+  alfalfa 0032 Forage Seeding, alfalfa types only (offered in northern states, not Texas); potato 0084 Potatoes, all
+  its types (Russets, Reds, Whites, Yellows, Seed and the others; added 2026-12-07). RMA has no planting dates
   for bermudagrass or other perennial hay (Forage Production 0033 and PRF 0088 carry none), so there is no bermuda key.
+  Wheat's types are Winter 011, Spring 012, Khorasan (Spring) 017, Durum (Spring) 018 and Durum (Winter) 019. A row of a
+  spring type (the name says Spring) whose final planting date falls in March to August is spring-sown wheat and goes to
+  wheat_spring; every other row stays wheat, the wheat sown in fall or winter: winter types, and spring types RMA dates
+  in winter (Texas's Spring type, January; New Mexico's Spring and Durum (Spring), February). In the 2027 file the
+  spring-sown rows (April to June) are in CA, CO, IA, ID, ME, MN, MT, ND, NE, NV, OR, SD, UT, VT, WA, WI, WY (and AK);
+  tools/build_county_crops.py builds wheat_spring for those states (SPRING_STATES). Where some rows went to
+  wheat_spring, wheat's name says "(fall- and winter-sown types)". North Dakota and Minnesota have no winter type rows
+  of their own in any record category: checked 2026-12-07 on the whole 2027 Date table (A00200), all of their wheat
+  rows are Spring 012, Durum (Spring) 018 or (North Dakota) Khorasan (Spring) 017, category 01 only, so their winter
+  wheat (NASS: 60,000-145,000 acres harvested a year in North Dakota, 2021-2025) has no RMA dates here and wheat is
+  listed in their "missing"; the builder drops none of their rows. (Montana's Winter rows are in categories 01 and 05.)
   Rows: record categories 01 (county) and 03 (sub-county: part of a county drawn on RMA's actuarial map, e.g. Texas
   cotton in Briscoe, Dickens, Floyd; kept with "sub": "<code>"); not 02/04/06 (written agreements) or 05 (dates for one
   insurance option). Rows with a Deleted Date are dropped. County 998 "All Counties" rows, where a state has them, go
@@ -33,12 +45,27 @@ What is kept
   Merging: an organic practice with the same dates as its conventional practice is dropped; then the rows of a county
   and crop with the same dates become one entry, its type and practice the names it covers ("" = all of the crop's
   2+ types, or all of that type's practices, in that county; a county's only type is named, e.g. Winter wheat, and so
-  is a cropping practice all of a type's practices share, e.g. Fall peanuts). "missing" lists crops with no rows.
+  is a cropping practice all of a type's practices share, e.g. Fall peanuts). "missing" lists crops with no rows
+  (wheat_spring, a part of RMA's wheat, is never listed there: a state without it sows no wheat in spring).
   Dates are written MM-DD (fall-sown crops, e.g. winter wheat, are planted in the year before the crop year: the
   note says which months; the dates run early <= final <= late and may cross New Year).
 
 Run:  python -I tools/build_rma_dates.py [TX OK ... | ALL] [--year 2027] [--zip local.zip] [--out data/fieldplan]
 Writes data/fieldplan/XX/rma_dates.json per state and prints what it read and kept. Python standard library only.
+
+Yearly refresh: RMA replaces a year's YTD zip in place as it posts daily files (the 2027 file was last replaced on
+2026-12-01, 13:58 CST; the 2027 folder opened with a daily file on 2026-04-15, so a 2028 folder with its own YTD file can
+be expected in 2027). To see whether anything changed, build into another folder (--out) and compare the files.
+Checked 2026-12-07, before wheat_spring: all 48 states built from the 2026-12-01 file matched data/fieldplan exactly
+(2027 crop year). The same day the spring wheat split rebuilt the files from that same file (source.read 2026-12-07):
+17 rma_dates.json changed (the wheat_spring rows; every earlier wheat row is in wheat or wheat_spring, except that
+Montana's and South Dakota's spring-type rows now say type '' when they cover all of a county's spring types), with
+19 county_crops.json (tools/build_county_crops.py: classes, wheat_spring, wheat winter only; Arizona, California and
+New Mexico's wheat now take in durum, which they sow in winter). Compare against those files, not the ones before.
+Potato (later on 2026-12-07, the same 2026-12-01 file, still RMA's YTD zip that day): all 48 files rebuilt; every row
+of the other crops came out identical, so the change is the potato rows (in 37 states; none in AR, GA, IL, KY, LA, MS,
+NH, SC, TN, UT, VT; Connecticut's under its planning region 09110, as RMA keys its counties), "Potatoes" in "crops",
+potato in "missing" where it has no rows, and the note's months for potato dates in the year before (AZ, CA, FL).
 """
 import argparse
 import collections
@@ -58,9 +85,20 @@ OUT = Path(__file__).resolve().parent.parent / "data" / "fieldplan"
 # app key: (RMA commodity code, RMA type codes kept or None for all)
 CROPS = {
     "corn": ("0041", None), "sorghum": ("0051", None), "cotton": ("0021", None), "wheat": ("0011", None),
+    "wheat_spring": ("0011", None),
     "peanut": ("0075", None), "soybean": ("0081", None), "rice": ("0018", None), "sunflower": ("0078", None),
-    "alfalfa": ("0032", {"824", "825"}),
+    "alfalfa": ("0032", {"824", "825"}), "potato": ("0084", None),
 }
+# a crop key whose spring-sown rows go to a key of their own: wheat's spring types with a final planting date in March
+# to August (spring_sown); its spring types dated in winter (Texas, New Mexico) and its winter types stay wheat
+SPLIT = {"wheat": "wheat_spring"}
+
+
+def spring_sown(type_name, final):
+    """A spring type (Spring, Durum (Spring), Khorasan (Spring)) with its final planting date (YYYYMMDD) in March-August."""
+    return "spring" in type_name.lower() and 3 <= int(final[4:6]) <= 8
+
+
 # Plans whose final planting date is the real one (first found is used); see the docstring.
 PLANS = ["02", "01", "03", "90", "50", "55", "31", "32", "33", "87", "88", "89", "37"]
 NONE = "997"  # "No ... Specified" in every code table
@@ -261,7 +299,7 @@ def main():
         if code not in st_name:
             sys.exit(f"unknown state {s}")
         want[code] = st_name[code]
-    by_code = {c: k for k, (c, _) in CROPS.items()}
+    by_code = {c: k for k, (c, _) in CROPS.items() if k not in SPLIT.values()}
 
     # the Date table: one pass for every state asked for
     it = lines(z, "A00200")
@@ -324,6 +362,8 @@ def main():
             released = max(released, p[iRel])
             county, sub, cc, tc, pc, ctc, clc, scc, iuc, irc, crc, orc, ivc = k
             crop = by_code[cc]
+            if crop in SPLIT and spring_sown(types.get((cc, tc), ""), p[iF]):
+                crop = SPLIT[crop]
             tl = types.get((cc, tc), tc) if tc != NONE else ""
             irr = irrs.get(irc) if irc != NONE else None
             cro = crops_p.get(crc) if crc != NONE else None
@@ -431,8 +471,10 @@ def main():
                        "released": f"{released[:4]}-{released[4:6]}-{released[6:]}" if released else None,
                        "note": note},
             "crops": {k: {"code": CROPS[k][0], "name": comm.get(CROPS[k][0], "")
-                          + (" (alfalfa types)" if k == "alfalfa" else "")} for k in present},
-            "missing": [k for k in CROPS if k not in present],
+                          + (" (alfalfa types)" if k == "alfalfa" else " (fall- and winter-sown types)" if k == "wheat"
+                             and "wheat_spring" in present else " (spring types sown in spring)" if k == "wheat_spring"
+                             else "")} for k in present},
+            "missing": [k for k in CROPS if k not in present and k not in SPLIT.values()],
             "counties": {k: out[k] for k in sorted(out)},
         }
         if allc:

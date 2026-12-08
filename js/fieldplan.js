@@ -37,6 +37,19 @@ WG.fieldplan = (function () {
     return files.get(path);
   };
   const CROPS = () => data("crops.json"); // FAO-56 parameters and critical stages, all states
+  /* the crop table for a place in one state: a crop's own row for that state (crops.json crops[crop].byState[ST]: stage
+     lengths, critical stages and the row's words, as Texas potatoes' shorter season) laid over its row for all states;
+     the cached file never changes, and the same copy serves the state until the file is read again */
+  const BY_ST = new Map();
+  function forState(P, st) {
+    if (!P || !P.crops || !st) return P;
+    const hit = BY_ST.get(st);
+    if (hit && hit[0] === P) return hit[1];
+    const own = Object.entries(P.crops).filter(([, c]) => c && c.byState && c.byState[st]);
+    const out = own.length ? { ...P, crops: { ...P.crops, ...Object.fromEntries(own.map(([k, c]) => [k, { ...c, ...c.byState[st], forState: st }])) } } : P;
+    BY_ST.set(st, [P, out]);
+    return out;
+  }
   // a state's files: null where the file is not built, an Error where it could not be read (the place is then asked again)
   const stateFiles = st => Promise.all(["county_crops.json", "rma_dates.json", "agrilife_windows.json", "swftl.json", "n_guidance.json", "windows.json", "fert_recipe.json"].map(f => data(`${st}/${f}`).catch(e => { console.warn("field plan", st, f, e); return e instanceof Error ? e : new Error(String(e)); })));
   // the values that were in this code, as tables with their sources (all states), and the approved revisions' national file
@@ -67,8 +80,8 @@ WG.fieldplan = (function () {
   const nTxt = x => String(+(+x).toFixed(4)); // a table's number as written there (0.23, 50)
   const inTen = q => nTxt(q * 10); // a share of the seasons as "8" (in 10)
   // the soil survey's crop names for each crop (its yields at this soil)
-  const SURVEY_NAME = { corn: /^corn$/i, sorghum: /^grain sorghum$/i, cotton: /^cotton lint/i, wheat: /^(winter )?wheat$/i, peanut: /^peanuts?$/i,
-    soybean: /^soybeans?$/i, rice: /^rice$/i, sunflower: /^sunflowers?$/i, alfalfa: /^alfalfa hay$/i, bermuda: /bermudagrass/i };
+  const SURVEY_NAME = { corn: /^corn$/i, sorghum: /^grain sorghum$/i, cotton: /^cotton lint/i, wheat: /^(winter )?wheat$/i, wheat_spring: /^spring wheat$/i, peanut: /^peanuts?$/i,
+    soybean: /^soybeans?$/i, rice: /^rice$/i, sunflower: /^sunflowers?$/i, alfalfa: /^alfalfa hay$/i, bermuda: /bermudagrass/i, potato: /^irish potatoes$/i };
   const HAY = new Set(["alfalfa", "bermuda"]);
 
   // the visitor's last choices, kept on this device
@@ -120,7 +133,14 @@ WG.fieldplan = (function () {
       let used = 0, all = 0;
       for (const [fips, wpart] of part) {
         all += wpart;
-        const st = idx[fips.slice(0, 2)], f = st ? await data(`cdl/${st}.json`) : null, list = f && f.years && f.years[year] && f.years[year].counties ? f.years[year].counties[fips] : null;
+        const st = idx[fips.slice(0, 2)], f = st ? await data(`cdl/${st}.json`) : null, yc = f && f.years && f.years[year] && f.years[year].counties;
+        let list = yc ? yc[fips] : null;
+        // a county the statistics do not name (Connecticut's planning regions): its old counties' acres by their share of land in it (county_crops.json "from")
+        if (!list && yc && st) {
+          const cc = await data(`${st}/county_crops.json`).catch(() => null), fr = cc && cc.counties && cc.counties[fips] ? cc.counties[fips].from : null, m = new Map();
+          if (fr) Object.entries(fr).forEach(([old, s]) => (yc[old] || []).forEach(([v, a]) => m.set(v, (m.get(v) || 0) + a * s)));
+          if (m.size) list = [...m.entries()];
+        }
         const tot = list ? list.reduce((t, x) => t + x[1], 0) : 0;
         if (tot > 0) { add(list, wpart / tot); used += wpart; }
       }
@@ -167,8 +187,11 @@ WG.fieldplan = (function () {
       }
       const failed = sf.filter(x => x instanceof Error).length;
       const [crops, rma, winTx, fert, ng, winSt, recipe] = sf.map(x => (x instanceof Error ? null : x)), win = winTx || winSt, cc = c && crops && crops.counties ? crops.counties[c.fips] : null;
+      // a state guide's yields by soil map unit (its recipe's mapUnitYields: NC's Realistic Yield Expectations), when it has them
+      const muFile = recipe && recipe.mapUnitYields && /^[\w-]+\.json$/.test(recipe.mapUnitYields.file || "") ? recipe.mapUnitYields.file : null;
+      const muY = muFile ? await data(`${st}/${muFile}`).catch(e => { console.warn("field plan", st, muFile, e); return null; }) : null;
       if (!c || failed) setTimeout(() => Wx.forget("fp:place"), 0); // asked again by a Reload or the next visit to the tab
-      return { st, stName: rec ? rec.name : null, county: c, crops, rma, win, fert, ng, recipe, cc, asd: cc ? cc.asd : null, failed, revs };
+      return { st, stName: rec ? rec.name : null, county: c, crops, rma, win, fert, ng, recipe, muY, cc, asd: cc ? cc.asd : null, failed, revs };
     });
   }
 
@@ -365,9 +388,15 @@ WG.fieldplan = (function () {
     const all = Object.keys(P.crops);
     const grown = all.filter(k => cc[k]).sort((a, b) => (cc[b].first ? 1 : 0) - (cc[a].first ? 1 : 0) || (cc[b].acres || 0) - (cc[a].acres || 0)); // a revision may put a crop first
     const surveyed = all.filter(k => !cc[k] && soil.ok && soil.yields.some(y => SURVEY_NAME[k] && SURVEY_NAME[k].test(y.cropname || "")));
-    const other = all.filter(k => !grown.includes(k) && !surveyed.includes(k));
+    const other = all.filter(k => !grown.includes(k) && !surveyed.includes(k) && listedHere(P, here, k));
     return { grown, surveyed, other, cc };
   }
+  /* a crop the crop table marks "regional" (spring wheat) is listed under Other crops only where this state's files
+     carry it: its county lists (county_crops.json has spring wheat only where USDA RMA insures wheat sown in spring),
+     its guide or its windows; a county that grows it or a soil the survey rates for it lists it anywhere */
+  const listedHere = (P, here, k) => !P.crops[k].regional || !here.crops || !!((here.crops.crops || {})[k] || (here.recipe && (here.recipe.crops || {})[k]) || (here.win && (here.win.windows || {})[k]));
+  // this state sows wheat in spring too (its county lists have spring wheat): its "wheat" is called winter wheat
+  const springHere = here => !!(here && here.crops && (here.crops.crops || {}).wheat_spring);
   /* yields here: the soil survey's for this soil (dryland, irrigated), then NASS's mean for the county, else its crop
      district, else the state: all fields, and dryland and irrigated where NASS split them (to 2018 or 2019); each with
      its years. Rows: [label, dryland, irrigated, all fields, unit, years note] */
@@ -378,20 +407,24 @@ WG.fieldplan = (function () {
     const my = (liveRev("soilYield") || {})[k]; // this field's own yields, given by the farmer: in place of the survey's
     if (my) { if (rows.length) { if (ok(my.yNon)) rows[0][1] = my.yNon; if (ok(my.yIrr)) rows[0][2] = my.yIrr; } else rows.push(["This field (your value)", my.yNon ?? null, my.yIrr ?? null, null, String(my.unit || "").toLowerCase(), ""]); }
     const cr = here.crops, cc = here.cc && here.cc.crops ? here.cc.crops[k] : null, has = c => c && (ok(c.y) || ok(c.yIrr) || ok(c.yNon));
-    const [c, who] = has(cc) ? [cc, `${titleCase(here.cc.name)} County`]
+    const [c, who] = has(cc) ? [cc, ctyName(here.cc)]
       : cr && here.asd && cr.asdYields && has((cr.asdYields[here.asd] || {})[k]) ? [cr.asdYields[here.asd][k], `${titleCase((cr.asds || {})[here.asd] || "the district")} district`]
       : cr && cr.stateYields && has(cr.stateYields[k]) ? [cr.stateYields[k], here.stName || "The state"] : [null, ""];
     if (c) {
-      const yrs = [c.yYrs && `all fields ${c.yYrs}`, (c.yNonYrs || c.yIrrYrs) && `dryland and irrigated ${c.yNonYrs || c.yIrrYrs}`].filter(Boolean).join("; ");
+      const yl = x => String(x).replace(/\s*,\s*/g, ", "); // "2020,2021" -> "2020, 2021"
+      const yrs = [c.yYrs && `all fields ${yl(c.yYrs)}`, (c.yNonYrs || c.yIrrYrs) && `dryland and irrigated ${yl(c.yNonYrs || c.yIrrYrs)}`].filter(Boolean).join("; ");
       rows.push([`${who} average (USDA NASS)`, c.yNon ?? null, c.yIrr ?? null, c.y ?? null, (c.yUnit || "").toLowerCase(), yrs]);
     }
     return rows;
   }
   const titleCase = s => String(s || "").toLowerCase().replace(/\b\w/g, x => x.toUpperCase());
+  // a county list's name as a place: "Hale County"; one that names its kind already stays ("Capitol Planning Region",
+  // Connecticut's county-equivalents since 2022, made from its old counties in county_crops.json)
+  const ctyName = c => { const n = titleCase(c && c.name); return /\b(county|region|parish|borough)$/i.test(n) ? n : `${n} County`; };
 
   /* ---------- planting windows ---------- */
   function windows(k, here) {
-    const out = { agrilife: [], rma: [], refs: here.win ? here.win.refs || {} : {} };
+    const out = { agrilife: [], rma: [], refs: here.win ? here.win.refs || {} : {}, crop: k };
     /* AgriLife's windows here: those naming this county; else those for the whole crop district; else a county list's
        entry that stands for the district (asdFallback) */
     if (here.win && here.win.windows && here.win.windows[k] && here.asd) {
@@ -406,10 +439,14 @@ WG.fieldplan = (function () {
   }
   // a window from a guide for replanting after a failed crop (hail, a failed cotton stand): shown, never the default
   const lateOf = (x, refs) => /hail|replant/i.test(x.src || "") || /fail|late-season|replant/i.test(((refs || {})[x.src] || [""])[0]);
+  /* a window's sources, each once: its "src", then the others it names (srcAlso: the guides its note also rests on;
+     srcSoil: its soil temperature's; srcFrost, srcLatest and the like: a date's own source) */
+  const winSrcs = a => [...new Set([a.src, ...Object.keys(a).filter(k => /^src[A-Z]/.test(k)).flatMap(k => [].concat(a[k]))].filter(x => typeof x === "string" && x))];
   // does a window's variant suit irrigated or dryland: true, false, or null when it says neither
   const fitsWater = (x, irrigated) => { const v = String(x.variant || ""); return /dryland/i.test(v) ? !irrigated : /irrigat/i.test(v) ? irrigated : null; };
   // the default planting date: the middle of AgriLife's optimum (or window) here, else of RMA's earliest to final
-  // date, else the crop table's own (FAO-56's planting month for its stage row)
+  // date, else the crop table's own (FAO-56's planting month for its stage row), moved up to a window's start where the
+  // window gives no end and the table's date comes before it
   function defaultPlant(k, P, win, irrigated) {
     if (HAY.has(k)) { const g = hayDates(P.crops[k], view && view.w, k); return { ...g.green, why: g.local ? "freeze" : "table" }; } // green-up; AgriLife's hay windows are for new stands
     const cands = win.agrilife.filter(x => !lateOf(x, win.refs) && (x.optimum || x.from));
@@ -425,6 +462,10 @@ WG.fieldplan = (function () {
     const c = P.crops[k], sn = c && c.season, raw = String((sn && (sn.plant || sn.greenup)) || (c && c.plant) || "");
     let p = mdOf(raw);
     if (!p) { const mi = MONTHS.findIndex(x => x.toLowerCase() === raw.slice(0, 3).toLowerCase()); if (mi >= 0) p = { m: mi, d: 15 }; }
+    /* a window with a start only and no end here (no latest date, no RMA final date): the table's date, but not before the
+       window's start (a table date in the half year before the start, or none, gives the start) */
+    const s0 = a ? mdOf(a.from) : null, doy = q => Date.UTC(2001, q.m, q.d) / 864e5;
+    if (s0 && (!p || (doy(p) - doy(s0) + 365) % 365 > 182)) return { ...s0, why: "AgriLife" };
     return p ? { ...p, why: "table" } : { m: 3, d: 15, why: "none" };
   }
 
@@ -484,7 +525,7 @@ WG.fieldplan = (function () {
      its table); the file and the place in this code its value is read from; and apply(), which patches the copy (or
      gives the reason a row is skipped). Rows for the field itself (soil, freeze dates, this soil's yields) go to live:
      those values are read live at the point (soilModel, hayDates, yieldsHere). */
-  // REV-BLOCK-START: the tests read this block on its own (it uses only ok, num, lateOf, fitsWater and DIM from above)
+  // REV-BLOCK-START: the tests read this block on its own (it uses only ok, num, lateOf, fitsWater and DIM from above, and EXPR from below in choiceTests)
   const LEVEL = { nation: 0, state: 1, district: 2, county: 3, field: 4 };
   const FIELD_M = 400; // a field's own row is used within about 400 m (a quarter section) of its point, in the same county
   const TEXT_MAX = 400;
@@ -494,7 +535,89 @@ WG.fieldplan = (function () {
   // a guide value's state-wide yield, for the range 0.2–3 × it
   const stateYield = (c, r) => { const s = ((c.guide.here.crops || {}).stateYields || {})[r.crop], b = s && (ok(s[r.item]) ? s[r.item] : s.y); return ok(b) ? [0.2 * b, 3 * b] : null; };
   const LAB = ["n0", "nSlope", "pCrit", "p0", "pSlope", "kCrit", "k0", "kSlope"];
-  const OUT_MAX = { N: 500, P2O5: 400, K2O: 700 };
+  /* a state guide's final rate for everyone: 0 to the result's own cap ("max" in fert_recipe.json, else the cap for its
+     nutrient: lb an acre, Lime 40,000 lb or 20 t; any other result 500) */
+  const OUT_MAX = { N: 500, Nfall: 500, Nside: 500, Npre: 500, P2O5: 400, P2O5band: 400, K2O: 700, S: 100, Zn: 25, B: 10, Mn: 50, Cu: 25, Mg: 400, Ca: 1000, Cl: 100, Fe: 50, Mo: 2 };
+  const outCap = (k, spec) => (spec && ok(spec.max) ? spec.max : /^lime/i.test(k) ? (/^\s*(t|tons?)\b/i.test(String((spec && spec.unit) || "")) ? 20 : 40000) : OUT_MAX[k] || 500);
+  const outMax = (c, r) => { const R = c.guide.here.recipe, sp = R && R.crops && R.crops[r.crop] && (R.crops[r.crop].outputs || {})[r.item]; return [0, outCap(r.item, sp)]; };
+  /* a choice whose values are codes, not numbers: compared with == or !=, tested as a condition (?, &&, ||, !), in any
+     formula of the guide (its inputs' conversions, vars and results, and the "nonStateIf" conditions of its results,
+     notes, timing lines and cautions). A revised code would change
+     which branch a formula takes, not a number (KS's target pH 6.7 for 6.8 gave no lime at all), so it is refused.
+     tools/check_revisions.py refuses the same (the same text test, and tools/fert_eval.py choice_uses()'s parser) */
+  const CODES = new WeakMap(), TESTS = new WeakMap();
+  // every formula of a recipe, as text (as tools/fert_eval.py formulas())
+  function recipeFormulas(R) {
+    const fs = [];
+    (R.inputs || []).forEach(i => { if (i.convert) fs.push(i.convert); });
+    const ns = x => { if (x && typeof x === "object" && x.nonStateIf) fs.push(x.nonStateIf); };
+    Object.values(R.crops || {}).forEach(c => { Object.values(c.vars || {}).forEach(f => fs.push(f)); Object.values(c.outputs || {}).forEach(o => { fs.push(o.f); ns(o); }); (c.notes || []).forEach(ns); });
+    Object.values(R.timing || {}).forEach(L => (Array.isArray(L) ? L : []).forEach(ns)); (R.cautions || []).forEach(ns);
+    return fs.map(String);
+  }
+  function codeChoices(R) {
+    if (!R) return new Set();
+    if (CODES.has(R)) return CODES.get(R);
+    const all = recipeFormulas(R).join("\n"), out = new Set();
+    (R.choices || []).forEach(ch => {
+      const k = String(ch.key).replace(/[^A-Za-z0-9_]/g, "");
+      const re = new RegExp("\\b" + k + "\\s*([!=]=|\\?|&&|\\|\\|)|([!=]=|&&|\\|\\||!|\\?)\\s*" + k + "\\b(?!\\s*[-+*/^<>=])");
+      if (k && (ch.codes || re.test(all))) out.add(ch.key);
+    });
+    CODES.set(R, out);
+    return out;
+  }
+  /* the tests the guide's formulas make on a value choice with <, <=, > or >= against a number: { key: [[op, n], ...] },
+     the choice on the left. What is tested is the choice itself, a var that can be the choice unchanged (WI: rp = om >
+     10 ? -1 : ... : rng), or a bracket that can be ((has(cec) ? cec : tex) <= 5). A sign or a sentinel is such a test
+     (KS: approach > 0, 0 for sufficiency; AR: prevr > 500, 999 for a new field; MD and VA: prev < 0, -1 after soybean).
+     A revised value that falls on the other side of any of them than the guide's value would switch a formula to
+     another branch (KS sufficiency revised to 0.5 gave a build-up rate of 426 lb P2O5), so it is refused, for everyone
+     and for your own plan. Parsed by EXPR.tree (further down; read only when this runs). tools/fert_eval.py
+     choice_tests() is the same, for tools/check_revisions.py */
+  function choiceTests(R) {
+    if (!R) return {};
+    if (TESTS.has(R)) return TESTS.get(R);
+    const tree = f => { try { return EXPR.tree(String(f)); } catch (e) { return null; } };
+    // the nodes whose value a formula can take unchanged: itself, and each branch of a ?:
+    const ends = e => (!Array.isArray(e) ? [] : e[0] === "?:" ? [...ends(e[2]), ...ends(e[3])] : [e]);
+    const lit = e => (!Array.isArray(e) ? null : e[0] === "num" ? e[1] : e[0] === "u-" && Array.isArray(e[1]) && e[1][0] === "num" ? -e[1][1] : null);
+    const FLIP = { "<": ">", "<=": ">=", ">": "<", ">=": "<=" };
+    const vars = [];
+    Object.values(R.crops || {}).forEach(c => Object.entries(c.vars || {}).forEach(([n, f]) => vars.push([n, tree(f)])));
+    const trees = recipeFormulas(R).map(tree), out = {};
+    (R.choices || []).forEach(ch => {
+      const names = new Set([String(ch.key)]), is = e => ends(e).some(x => x[0] === "var" && names.has(x[1]));
+      for (let more = true; more; ) { more = false; vars.forEach(([n, t]) => { if (!names.has(n) && is(t)) { names.add(n); more = true; } }); }
+      const tests = [], seen = new Set();
+      const walk = e => {
+        if (!Array.isArray(e) || e[0] === "num" || e[0] === "var") return;
+        if (FLIP[e[0]]) {
+          const a = lit(e[2]), b = lit(e[1]), t = a !== null && is(e[1]) ? [e[0], a] : b !== null && is(e[2]) ? [FLIP[e[0]], b] : null;
+          if (t && !seen.has(t.join(" "))) { seen.add(t.join(" ")); tests.push(t); }
+        }
+        (e[0] === "call" ? e[2] : e.slice(1)).forEach(walk);
+      };
+      trees.forEach(walk);
+      if (tests.length) out[ch.key] = tests;
+    });
+    TESTS.set(R, out);
+    return out;
+  }
+  const passes = (op, a, n) => (op === "<" ? a < n : op === "<=" ? a <= n : op === ">" ? a > n : a >= n);
+  const optOfRow = (R, r) => { const ch = R && (R.choices || []).find(x => x.key === r.sub); return ch ? { ch, o: ch.options.find(x => x.id === r.item) || null } : null; };
+  // a value choice's range for everyone: the option's own ("range"), else half to twice the guide's value (a 0 stays 0)
+  const choiceRange = (c, r) => { const x = optOfRow(c.guide.here.recipe, r), v = x && x.o ? +x.o.value : NaN; return !x || !x.o || !ok(v) || codeChoices(c.guide.here.recipe).has(x.ch.key) ? null : x.o.range || (v >= 0 ? [v / 2, v * 2] : [v * 2, v / 2]); };
+  /* a choice value refused for everyone and for your own plan: a code, a value on the other side of a test the
+     formulas make on it than the guide's (choiceTests), or past the option's impossible limits ("hard", else its sign) */
+  const choiceRefused = (c, r, v) => {
+    const R = c.guide.here.recipe, x = optOfRow(R, r);
+    if (!x || !x.o) return null;
+    if (codeChoices(R).has(x.ch.key)) return "this choice's values are codes the guide's formulas test, not numbers: not revised (a final rate can be)";
+    const g = +x.o.value, t = ok(v) && ok(g) ? (choiceTests(R)[x.ch.key] || []).find(([op, n]) => passes(op, g, n) !== passes(op, v, n)) : null;
+    if (t) return `the guide's formulas test this value (${t[0]} ${t[1]}): ${v} is on the other side of it from the guide's ${g}, so it would switch a formula to another branch: not revised (a final rate can be)`;
+    return outside(x.o.hard || (+x.o.value >= 0 ? [0, null] : [null, 0]), v) ? `impossible value ${v}` : null;
+  };
   // a params.json row by its key column, in the copy (made only when the guide has that row)
   const prow = (c, table, col, key) => { if (!c.guide.find(table, col, key)) return undefined; const t = c.file("params")[table]; return t.rows.find(x => x[col] === key); };
   const webUrl = u => (typeof u === "string" && /^https?:\/\/\S+$/i.test(u.trim()) ? u.trim() : ""); // a link the page may show (never javascript: or mailto:)
@@ -670,9 +793,8 @@ WG.fieldplan = (function () {
         else (F0.cautions = F0.cautions || []).push({ ...x, crops: [r.crop] });
         c.mark(r, lvl, null, v);
       } },
-    { kind: "fert-output", group: "Fertilizer", label: "A state guide's final rate (25 states; the formulas' numbers come with Phase 4)", who: "PE", scopes: PLACES, crop: true,
-      anyItem: it("", "the result's key in the guide (N, P2O5, K2O, S, Zn, Lime...)", "lb/ac", null, [0, null]),
-      rangeOf: r => [0, OUT_MAX[r.item] || 500],
+    { kind: "fert-output", group: "Fertilizer", label: "A state guide's final rate (each state with its own guide in this app; the formulas' numbers come with Phase 4)", who: "PE", scopes: PLACES, crop: true,
+      anyItem: it("", "the result's key in the guide (N, P2O5, K2O, S, Zn, Lime...)", "lb/ac", outMax, [0, null]),
       file: "<ST>/fert_recipe.json crops[crop].outputs[key]", read: "recipeRun() (spec.rev)",
       apply(c, r, lvl, v) {
         const R = c.file("recipe"), spec = R && R.crops && R.crops[r.crop] && (R.crops[r.crop].outputs || {})[r.item];
@@ -680,16 +802,19 @@ WG.fieldplan = (function () {
         c.set(r, lvl, spec, "rev", v, null);
       } },
     { kind: "fert-choice", group: "Fertilizer", label: "A state guide's choice values", who: "PE", scopes: PLACES, sub: "the choice's key", subNeed: true,
-      anyItem: it("", "the option's id", "the guide's value", null, null),
+      anyItem: it("", "the option's id", "the guide's value", choiceRange, null), refuse: choiceRefused,
+      unitOf: (c, r) => { const x = optOfRow(c.guide.here.recipe, r); return (x && x.ch.unit) || ""; },
       file: "<ST>/fert_recipe.json choices[key].options[id].value", read: "recipeRun()",
       apply(c, r, lvl, v) {
         const R = c.file("recipe"), ch = R && (R.choices || []).find(x => x.key === r.sub), o = ch && ch.options.find(x => x.id === r.item);
         if (!o) return "no such choice in this state's guide";
+        const why = choiceRefused(c, r, v);
+        if (why) return why;
         c.set(r, lvl, o, "value", v);
       } },
     { kind: "crop-units", group: "Yield goal", label: "Bushel weights, yield goal units, hay cuttings", who: "E", scopes: ALL, crop: true,
       items: [it("buLb", "Bushel weight", "lb/bu", [40, 70], [1, 200]), it("cuttings", "Hay cuttings a season", "cuttings", [1, 7], [1, 12]),
-        it("goalUnit", "Yield goal unit (the Texas lab's)", "unit", null, null, ["bu/A", "lb/A", "bales/A", "t/A a year", "t/A a cutting"])],
+        it("goalUnit", "Yield goal unit (the Texas lab's)", "unit", null, null, ["bu/A", "lb/A", "bales/A", "cwt/A", "t/A a year", "t/A a cutting"])],
       file: "params.json cropUnits", read: "BU_LB, GOAL_UNIT, CUTS0 (useParams): toGoal(), goalDefault(), cutsNow()",
       apply(c, r, lvl, v) { const x = prow(c, "cropUnits", "crop", r.crop); if (!x || (r.item === "buLb" && !ok(x.buLb))) return "no such value for this crop"; c.set(r, lvl, x, r.item, v); } },
     { kind: "product", group: "Products", label: "Fertilizer products to buy (a local grade)", who: "PE", scopes: ALL, sub: "the product's id (urea, dap, mop...)", subNeed: true,
@@ -809,7 +934,7 @@ WG.fieldplan = (function () {
     for (const x of use) {
       const r = x.r, k = KIND[r.kind], i = itemOf(k, r), v = valueOf(i, r.value), tg = [r.kind, r.crop || "", r.sub || "", r.item].join("|");
       c.cur = r; c.mine = x.mine; c.over = x.mine && (shared.get(tg) || []).some(a => LEVEL[a.scope] > LEVEL[r.scope]); // your row is laid over an approved one there
-      if (!x.mine && typeof v === "number") { const rg = rangeOf(k, i, c, r); if (outside(rg, v)) { out.skipped.push({ row: r, mine: false, why: `outside the range for everyone (${rg.map(b => (ok(b) ? b : "")).join("–")} ${i.unit})` }); continue; } }
+      if (!x.mine && typeof v === "number") { const rg = rangeOf(k, i, c, r); if (outside(rg, v)) { out.skipped.push({ row: r, mine: false, why: `outside the range for everyone (${rg.map(b => (ok(b) ? b : "")).join("–")}${(u => (u ? ` ${u}` : ""))(k.unitOf ? k.unitOf(c, r) : i.unit)})` }); continue; } }
       const why = k.apply(c, r, r.scope, v);
       if (why) { out.skipped.push({ row: r, mine: x.mine, why }); continue; }
       out.used.push(r);
@@ -833,10 +958,40 @@ WG.fieldplan = (function () {
     if (rev.skipped.length) console.info("field plan: revised values not used here", rev.skipped);
     v.P = rev.P; v.here = rev.here; v.rev = rev; useParams(rev.params); // SYSTEMS, SYS and the rest from the (revised) tables
   }
-  // the choices: a crop grown here first; a planting date from this crop's windows
+  /* irrigated or dryland to start with, outside Texas: what most of the crop's acres are in the county (USDA NASS: the
+     2022 Census of Agriculture's irrigated acres harvested, as a share of the crop's acres; county_crops.json irrPct;
+     potato: the 2002 Census's, the last with county irrigated potato acres, "irrOf" its acres harvested that year),
+     else over the state's counties with both figures (NASS's own counties only: Connecticut's planning regions, made from
+     them, "from", would count them twice); null (the last choice on this device, mem.irr): Texas, rice and a crop with no
+     figures. Returns { irr, pct, yr, of } */
+  function waterStart(k, here) {
+    if (!here || here.st === "TX" || k === "rice") return null;
+    const x = here.cc && here.cc.crops ? here.cc.crops[k] : null;
+    if (x && ok(x.irrPct) && !x.irrD) return { irr: x.irrPct >= 50, pct: Math.min(100, x.irrPct), yr: x.irrYr, of: ctyName(here.cc), county: true };
+    const C = here.crops && here.crops.counties;
+    if (!C) return null;
+    let a = 0, i = 0, yr = null;
+    // a share from an older census than the acres (irrOf: that census's acres harvested) is applied to the acres
+    const irrAc = q => (ok(q.irrOf) && q.irrOf > 0 ? Math.min(1, q.irr / q.irrOf) * q.acres : Math.min(q.irr, q.acres));
+    Object.values(C).forEach(c => { const q = !c.from && c.crops && c.crops[k]; if (q && ok(q.irr) && ok(q.acres) && q.acres > 0 && !q.irrD) { a += q.acres; i += irrAc(q); yr = yr || q.irrYr; } });
+    return a > 0 ? { irr: i / a >= 0.5, pct: Math.round((100 * i) / a), yr, of: here.stName || here.st, county: false } : null;
+  }
+  /* the water for this place and crop: where waterStart has the acreage figures, your own choice for this crop while the
+     place stays open, else waterStart's; with no figures (Texas, rice, a crop NASS does not count), the last choice on
+     this device, carried from crop to crop and place to place as it always was */
+  function useWater() {
+    const v = view, wk = `${v.tok}|${S.crop}`;
+    if (S.irrFor === wk) return;
+    const w = waterStart(S.crop, v.here), mine = w ? S.irrMine[wk] : undefined;
+    S.water = mine === undefined ? w : null;
+    S.irr = !w ? mem.irr !== false : mine !== undefined ? mine : w.irr;
+    S.irrFor = wk;
+  }
+  // the choices: a crop grown here first; the water; a planting date from this crop's windows
   function pick() {
-    const v = view, L = cropList(v.P, v.here, soilModel());
-    if (!S.crop || !v.P.crops[S.crop]) S.crop = (mem.crop && v.P.crops[mem.crop] ? mem.crop : null) || L.grown[0] || L.surveyed[0] || Object.keys(v.P.crops)[0];
+    const v = view, L = cropList(v.P, v.here, soilModel()), can = k => !!k && !!v.P.crops[k] && [L.grown, L.surveyed, L.other].some(x => x.includes(k)); // a crop on this place's list (spring wheat is not on every state's)
+    if (!can(S.crop)) S.crop = (can(mem.crop) ? mem.crop : null) || L.grown[0] || L.surveyed[0] || Object.keys(v.P.crops)[0];
+    useWater();
     if (!S.plant || S.plantFor !== `${v.tok}|${S.crop}|${S.irr}`) { S.plant = defaultPlant(S.crop, v.P, windows(S.crop, v.here), S.irr); S.plantFor = `${v.tok}|${S.crop}|${S.irr}`; }
   }
   // the plan drawn again with the revised values as they are now (saved, switched off, Show original); a crop or a date
@@ -847,11 +1002,11 @@ WG.fieldplan = (function () {
     if (!mem.crop) S.crop = null;
     if (!S.plant || S.plant.why !== "you") S.plantFor = null;
     pick();
-    drawRevBar(); drawPlace(); drawChoose(); drawOut(); drawFert();
+    drawRevBar(); drawPlace(); drawChoose(); drawOut(); drawFert(); drawStages();
   }
 
   /* ---------- the tab ---------- */
-  const S = { crop: null, plant: null, irr: mem.irr !== false, sys: mem.sys || "lepa", start: mem.start || "half", kc: mem.kc || "tx", orig: false }; // the choices on show (orig: Show original, no revised values)
+  const S = { crop: null, plant: null, irr: mem.irr !== false, irrFor: null, irrMine: {}, water: null, sys: mem.sys || "lepa", start: mem.start || "half", kc: mem.kc || "tx", orig: false, gSeason: "now" }; // the choices on show (orig: Show original, no revised values)
   let view = null; // { tok, el, base, P, here, w, rev } for the location on show (base: the guide's files; P and here as revised: applyRevisions)
   const RETRY = `<button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>`;
   const NOTE = `<div class="card fp-note"><p class="fine" data-nofold><b>A planning estimate.</b> It comes from published methods, the soil survey and 30 years of weather here. Your county Extension agent, your crop adviser and your groundwater district's rules come first.</p></div>`;
@@ -860,7 +1015,7 @@ WG.fieldplan = (function () {
     const { lat, lon } = WG.state.site, tok = WG.state.token;
     el.dataset.fpSize = String(mem.zoom || 0); // the reader's text size (Your field card)
     el.setAttribute("data-nofold", ""); // its notes sit in the (i), a fold or the sources, not behind the panel's automatic More
-    el.innerHTML = `<div id="fpRevBar" class="fp-revui"></div><div id="fpPlace">${Wx.wait("this place's county and crops")}</div><div id="fpChoose"></div><div id="fpTest"></div><div id="fpFert"></div><div id="fpBuy"></div><div id="fpOut"></div>${NOTE}`;
+    el.innerHTML = `<div id="fpRevBar" class="fp-revui"></div><div id="fpPlace">${Wx.wait("this place's county and crops")}</div><div id="fpChoose"></div><div id="fpTest"></div><div id="fpFert"></div><div id="fpBuy"></div><div id="fpOut"></div><div id="fpStages"></div>${NOTE}`;
     const put = (id, html) => { const x = el.querySelector(`#${id}`); if (x && live()) x.innerHTML = html; return x; };
     let P, here, prm;
     try { [P, here, prm] = await Promise.all([CROPS(), place(lat, lon), PARAMS()]); }
@@ -869,6 +1024,7 @@ WG.fieldplan = (function () {
     if (!P || !P.crops) { put("fpPlace", `<div class="card"><p class="fine">The crop table (data/fieldplan/crops.json) is not on this site yet. ${RETRY}</p></div>`); return; }
     if (!prm) { put("fpPlace", `<div class="card"><p class="fine">The Field plan's values (data/fieldplan/params.json) are not on this site yet. ${RETRY}</p></div>`); return; }
     // revised values: patched copies of the files for this place, approved rows then this browser's own (the cached files never change)
+    P = forState(P, here && here.st); // a crop's own row for this state, where the crop table has one
     view = { tok, el, base: { P, here, prm }, w: null, wErr: null, live };
     useRev();
     pick();
@@ -876,6 +1032,7 @@ WG.fieldplan = (function () {
     drawPlace();
     drawChoose();
     drawFert();
+    drawStages(); // this season's heat units: its own weather and the normals, not the 30 seasons below
     // the soil may come at any time: the field, the crop list, the water and the fertilizer are drawn again with it
     const soilIn = () => { if (!live()) return document.removeEventListener("wg-soil", soilIn); drawPlace(); drawChoose(); drawOut(); drawFert(); };
     document.addEventListener("wg-soil", soilIn);
@@ -888,6 +1045,7 @@ WG.fieldplan = (function () {
     drawChoose();
     drawOut();
     drawFert(); // the typical irrigation and the hay cuttings are known now
+    drawStages(); // the typical first fall freeze is known now
   };
 
   function drawPlace() {
@@ -919,7 +1077,7 @@ WG.fieldplan = (function () {
         rows.push(["First fall freeze", (mdOf(my.fall) && mine("fall")) || `${f50 > 900 ? "none in a typical year" : `${doyLabel(f50)} in a typical year`}; ${f10 > 900 ? "none in 9 years out of 10" : `before ${doyLabel(f10)} 1 year in 10`}${noF ? ` <small>(none in ${noF} of ${F.length} years)</small>` : ""}`]);
       }
     }
-    const jump = `<nav class="fp-jump" aria-label="Go to a part of the plan">${[["fpCrop", "Crop"], ["fpDate", "Planting date"], ["fpTest", "Soil test"], ["fpFert", "Fertilizer"], ["fpOut", "Water"]].map(([id, t]) => `<button type="button" data-fp-jump="${id}">${t}</button>`).join("")}</nav>`;
+    const jump = `<nav class="fp-jump" aria-label="Go to a part of the plan">${[["fpCrop", "Crop"], ["fpDate", "Planting date"], ["fpTest", "Soil test"], ["fpFert", "Fertilizer"], ["fpOut", "Water"], ["fpStages", "Stages"]].map(([id, t]) => `<button type="button" data-fp-jump="${id}">${t}</button>`).join("")}</nav>`;
     const z = mem.zoom || 0, size = `<span class="fp-zoom" role="group" aria-label="Text size">${["normal", "larger", "largest"].map((t, k) => `<button type="button" class="z${k}${z === k ? " on" : ""}" data-fp-zoom="${k}" aria-pressed="${z === k}" title="Text size: ${t}">A</button>`).join("")}</span>`;
     el.innerHTML = `<div class="risk-card fp-hero fp-field"><div class="fp-hero-top"><div><div class="eyebrow">Your field${h.st ? ` · ${esc(h.stName || h.st)}` : ""}</div><div class="risk-level">${h.county ? esc(h.county.name) : "This place"}</div></div><span class="fp-hero-r">${rvLink("Soil")}${size}</span></div>
       <table class="fp-kv">${rows.map(([k, x]) => `<tr><th>${k}</th><td>${x}</td></tr>`).join("")}</table>
@@ -1061,15 +1219,20 @@ WG.fieldplan = (function () {
   const bestOf = x => (x && x.optimum ? (x.optimum[0] === x.optimum[1] ? `about ${mdText(x.optimum[0])}` : `${mdText(x.optimum[0])} – ${mdText(x.optimum[1])}`) : "—");
   // the window the plan goes by (as defaultPlant: the first regular one that suits the water) and RMA's row for the water
   const mainWin = (W, irrigated) => { const c = W.agrilife.filter(x => !lateOf(x, W.refs) && (x.optimum || x.from)); return c.find(x => fitsWater(x, irrigated) === true) || c.find(x => fitsWater(x, irrigated) !== false) || null; };
-  const mainRma = (W, irrigated) => {
-    const R = (W.rma || []).filter(r => r.final && !/spring/i.test(r.type || "")), whole = R.filter(r => !r.sub), pool = whole.length ? whole : R;
+  const mainRma = (W, irrigated) => { // a spring type's row is the main one for spring wheat only (Texas's winter-sown Spring type stays in wheat's table)
+    const R = (W.rma || []).filter(r => r.final && (W.crop === "wheat_spring" || !/spring/i.test(r.type || ""))), whole = R.filter(r => !r.sub), pool = whole.length ? whole : R;
     const irr = r => /irrig/i.test(r.practice || "") && !/non/i.test(r.practice || "");
     return (irrigated ? pool.find(irr) : pool.find(r => /non/i.test(r.practice || ""))) || pool.find(r => !r.practice) || pool.find(r => irr(r) === !!irrigated) || pool[0] || null;
   };
+  /* a guide's name for the yield goal inside a sentence (the callers write "the" before it): its first word in small
+     letters unless it is an abbreviation or a name ("Yield goal" -> "yield goal", "Expected yield (eastern Oregon
+     dryland)" -> "expected yield (eastern Oregon dryland)"), and "RYE, realistic yield expectation" -> "realistic yield
+     expectation (RYE)" */
+  const goalWord = c => { const t = String((c && c.goalLabel) || "yield goal").replace(/^([A-Z]{2,}), (.+)$/, "$2 ($1)"); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
   // a goal's unit as the app writes units ("bu/A" -> "bu/ac", "t/A a year" -> "t/ac a year")
   const uTxt = u => String(u || "").replace(/\/A\b/g, "/ac");
-  // a crop's short name for headings and sentences ("Corn", "Rice"); outside Texas "other hay" is any grass hay
-  const cropShort = k => (k === "bermuda" ? (view && view.here && view.here.st && view.here.st !== "TX" ? "Other hay" : "Bermudagrass hay") : String(((view && view.P.crops[k]) || {}).name || k).replace(/\s*\(.*\)$/, ""));
+  // a crop's short name for headings and sentences ("Corn", "Rice"); outside Texas "other hay" is any grass hay; wheat is "Winter wheat" where spring wheat is grown too
+  const cropShort = k => (k === "bermuda" ? (view && view.here && view.here.st && view.here.st !== "TX" ? "Other hay" : "Bermudagrass hay") : k === "wheat" && view && springHere(view.here) ? "Winter wheat" : String(((view && view.P.crops[k]) || {}).name || k).replace(/\s*\(.*\)$/, ""));
   /* a choice's options as a list shows them: a long one cut at its first ":", ";" or "(" (else at a word), two that
      would read alike kept apart; the one chosen is written in full under the list */
   function shortLabels(opts) {
@@ -1096,9 +1259,13 @@ WG.fieldplan = (function () {
     // 1. the crop: a list, the county's crops first (most acres first)
     const opt = k => `<option value="${k}" ${k === S.crop ? "selected" : ""}>${esc(k === "bermuda" && here.st && here.st !== "TX" ? "Other hay (grass)" : P.crops[k].name)}</option>`;
     const og = (title, list) => (list.length ? `<optgroup label="${esc(title)}">${list.map(opt).join("")}</optgroup>` : "");
-    const county = here.cc ? `${titleCase(here.cc.name)} County` : "";
+    const county = here.cc ? ctyName(here.cc) : "";
     const Cc = citer(revRefs(K_CROP)), Cw = citer(revRefs(K_WATER));
-    const cropCard = `<div class="card" id="fpCrop"><div class="card-h"><h3>1. Select your crop</h3>${rvLink("Crops grown")}${info("Crops grown in the county come first, most acres first (USDA NASS: its latest survey years, else the 2022 Census of Agriculture); then the crops the soil survey rates for this soil, then the rest.")}</div>
+    // the NASS wheat classes in this state's wheat keys (county_crops.json "classes", where not winter wheat alone)
+    const wcl = (here.crops && here.crops.classes) || {}, durum = k => (wcl[k] || []).some(x => /DURUM/.test(x));
+    const wheatNote = (springHere(here) ? ` Wheat here is winter wheat, sown in fall; spring wheat${durum("wheat_spring") ? " (durum included, as it is sown in spring here)" : ""} is a crop of its own.` : "")
+      + (durum("wheat") ? " Wheat here includes durum, which this state sows in winter." : "");
+    const cropCard = `<div class="card" id="fpCrop"><div class="card-h"><h3>1. Select your crop</h3>${rvLink("Crops grown")}${info(`Crops grown in the county come first, most acres first (USDA NASS: its latest survey years, else the 2022 Census of Agriculture); then the crops the soil survey rates for this soil, then the rest.${wheatNote}`)}</div>
         <div class="fp-row"><label>Crop<select data-fp="crop">${og(county ? `Grown in ${county}` : "Crops", L.grown.length ? L.grown : L.other)}${og("Rated for this soil by the soil survey", L.surveyed)}${L.grown.length ? og("Other crops", L.other) : ""}</select></label></div>
         ${revLine(K_CROP, Cc, null, "*")}${Cc.list()}
       </div>`;
@@ -1106,11 +1273,12 @@ WG.fieldplan = (function () {
     const sel = (k, label, opts, on) => `<label>${label}<select data-fp="${k}">${opts.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const rice = S.crop === "rice", irr = S.irr && !rice;
     const waterNote = [rice ? "Rice is grown flooded: the answer is the water the crop itself uses on top of the rain. Filling the field and keeping the flood (seepage, percolation) take more, and are not worked out here." : "",
+      S.water ? `Water starts at ${S.water.irr ? "irrigated" : "dryland"}, the likelier here: ${S.water.pct}% of the ${esc(cropShort(S.crop).toLowerCase())} acres ${S.water.county ? `in ${esc(S.water.of)}` : `in ${esc(S.water.of)} (no figure for this county)`} were irrigated (USDA NASS, ${S.water.yr || 2022} Census of Agriculture). Change it to match your field.` : "",
       irr ? `The percent after each system is the share of the water pumped that the crop's roots get (application efficiency, a planning value: ${esc(SYS[S.sys].src)}). Sources differ; the range is shown with the answer.` : "",
       hasTx(v, c) ? "Crop water curve: TexasET's crop coefficients by days after planting (the Grower's Guide, North High Plains; within about 10% elsewhere in Texas, it says) or FAO-56's four stages with its Texas or US row and the wind and dryness of each season here. They can differ a good deal: FAO-56's season is longer and starts higher." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
     const sysRev = k => marksOf(["efficiency"]).some(m => m.row.sub === k && m.item === "ea") ? ", revised" : "";
     const waterCard = `<div class="card"><div class="card-h"><h3>2. Water</h3>${rvLink("Water")}${waterNote ? info(waterNote) : ""}</div>
-        <div class="fp-row">${rice ? sel("irr", "Water", [["1", "Flooded (irrigated)"]], "1") : sel("irr", "Water", [["1", "Irrigated"], ["0", "Dryland (rain only)"]], S.irr ? "1" : "0")}
+        <div class="fp-row">${rice ? sel("irr", "Water", [["1", "Flooded (irrigated)"]], "1") : sel("irr", "Water", [["1", "Irrigated"], ["0", "Dryland (rain only)"]], S.irr ? "1" : "0").replace(/<\/label>$/, S.water ? `<small class="fp-hint">${S.water.pct}% of the ${esc(cropShort(S.crop).toLowerCase())} ${S.water.county ? "here" : `in ${esc(S.water.of)}`} is irrigated (${S.water.county ? `${esc(S.water.of)}, ` : ""}USDA NASS ${S.water.yr || 2022})</small></label>` : "</label>")}
           ${irr ? sel("sys", "Irrigation system", SYSTEMS.map(s => [s[0], `${s[1]} (${Math.round(s[2] * 100)}%${sysRev(s[0])})`]), S.sys) : ""}
           ${sel("start", "Soil water at planting", START.map(s => [s[0], s[1]]), S.start)}
           ${hasTx(v, c) ? sel("kc", "Crop water curve", [["tx", "TexasET (Texas A&M AgriLife)"], ["fao", "FAO-56"]], S.kc === "fao" ? "fao" : "tx") : ""}</div>
@@ -1124,26 +1292,32 @@ WG.fieldplan = (function () {
     // a tile's value a row changed: its mark in the tile (the box below lists the rest)
     const tag = (kind, item, val) => { const m = val ? marksOf([kind]).find(x => x.item === item && sameV(x.value, val)) : null; if (!m) return ""; inl.add(m); return revTag(m, C); };
     const dTiles = [];
+    // a window taken from another state's guide (the state publishes none for it) says so, as a rate from one does
+    const other = a => (a && a.nonState ? " <small>(another state's guide)</small>" : "");
     if (aMain) {
-      dTiles.push(dTile(hay ? "New stand: plant from" : "Plant from", aMain.from ? mdText(aMain.from) : "—", tag("window", "from", aMain.from)));
-      if (aMain.optimum) dTiles.push(dTile("Best yields", bestOf(aMain), [tag("window", "bestFrom", aMain.optimum[0]), tag("window", "bestTo", aMain.optimum[1])].filter(Boolean).join(" ")));
-      if (aMain.latest || aMain.to) dTiles.push(dTile("Latest", mdText(aMain.latest || aMain.to), tag("window", "latest", aMain.latest || aMain.to)));
+      const ns = other(aMain);
+      dTiles.push(dTile(hay ? "New stand: plant from" : "Plant from", aMain.from ? mdText(aMain.from) : "—", tag("window", "from", aMain.from) + ns));
+      if (aMain.optimum) dTiles.push(dTile("Best yields", bestOf(aMain), [tag("window", "bestFrom", aMain.optimum[0]), tag("window", "bestTo", aMain.optimum[1])].filter(Boolean).join(" ") + ns));
+      if (aMain.latest || aMain.to) dTiles.push(dTile("Latest", mdText(aMain.latest || aMain.to), tag("window", "latest", aMain.latest || aMain.to) + ns));
     }
     if (rMain) dTiles.push(dTile("Insurance: final planting date", mdText(rMain.final), [rMain.late ? `late planting to ${mdText(rMain.late)}` : "", tag("rma", "final", rMain.final), tag("rma", "late", rMain.late)].filter(Boolean).join(" ")));
     // a table cell a row changed: the word "revised" (its tile or the box below gives the guide's value)
     const cell = (kind, item, val) => (val && marksOf([kind]).some(m => m.item === item && sameV(m.value, val)) ? ` <span class="fp-rvd">revised</span>` : "");
     const winRows = W.agrilife.map(a => {
       const end = a.latest || a.to, o = a.optimum || [];
-      return `<tr><td>${esc(wLabel(a))}${C.cite(a.src)}</td><td>${a.from ? mdText(a.from) : "—"}${cell("window", "from", a.from)}</td><td>${bestOf(a)}${cell("window", "bestFrom", o[0]) || cell("window", "bestTo", o[1])}</td><td>${end ? mdText(end) : "—"}${cell("window", "latest", end)}</td></tr>`; }).join("");
-    // RMA's rows: type "" and practice "" mean every type and practice in the county; sub: an area of the county drawn on RMA's map
-    const rmaRows = W.rma.map(r => { const who = [r.type && !/no type/i.test(r.type) ? r.type : "", r.practice ? r.practice.toLowerCase() : ""].filter(Boolean).join(", ");
+      return `<tr><td>${esc(wLabel(a))}${C.cite(winSrcs(a))}${other(a)}</td><td>${a.from ? mdText(a.from) : "—"}${cell("window", "from", a.from)}</td><td>${bestOf(a)}${cell("window", "bestFrom", o[0]) || cell("window", "bestTo", o[1])}</td><td>${end ? mdText(end) : "—"}${cell("window", "latest", end)}</td></tr>`; }).join("");
+    // RMA's rows: type "" and practice "" mean every type and practice in the county (as does RMA's own type "All Types"); sub: an area of the county drawn on RMA's map
+    const rmaRows = W.rma.map(r => { const who = [r.type && !/no type|^all types?$/i.test(r.type) ? r.type : "", r.practice ? r.practice.toLowerCase() : ""].filter(Boolean).join(", ");
       return `<tr><td>${who ? esc(who.charAt(0).toUpperCase() + who.slice(1)) : "All"}${r.sub ? " <small>(part of the county)</small>" : ""}</td><td>${r.early ? mdText(r.early) : "—"}${cell("rma", "early", r.early)}</td><td>${mdText(r.final)}${cell("rma", "final", r.final)}</td><td>${r.late ? mdText(r.late) : "—"}${cell("rma", "late", r.late)}</td></tr>`; }).join("");
     const org = here.win ? (here.win.org || "Texas A&M AgriLife Extension").replace(/\s*\([^()]*\)$/, "") : ""; // "X (its lab)" -> "X" in the heading
     const dateNote = [S.crop === "bermuda" && here.st && here.st !== "TX" ? "NASS's “other hay” here can be any hay but alfalfa; its water is worked out as bermudagrass hay, a warm-season grass (FAO-56). A cool-season grass hay grows and uses water on another calendar." : "",
       c.season && c.season.why ? `The crop table's ${HAY.has(S.crop) ? "hay season" : "season"} (${esc(c.season.region || "Texas")}) and its basis: ${esc(c.season.why)}` : "",
       winRows ? "Plant from: the first day of the guide's window. Best yields: the guide's best dates; yields usually fall after them. Latest: the last planting date the guide gives (for good yields, or the last practical one, when yields are already well down), else the end of its window." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
     const district = here.asd && here.crops ? titleCase(here.crops.asds[here.asd] || "") : "";
-    const allDates = (winRows ? `<p class="fp-gl">${hay ? "Establishing a new stand" : "Every window here"} (${esc(org)}${district ? `, ${esc(district)}` : ""})</p>
+    // the heading credits the state's own guide only for its own rows: rows from another state's guide say so on the row
+    const nsAll = W.agrilife.length > 0 && W.agrilife.every(a => a.nonState), nsSome = !nsAll && W.agrilife.some(a => a.nonState);
+    const winWho = nsAll ? "another state's guide" : `${esc(org)}${nsSome ? " and another state's guide where marked" : ""}`;
+    const allDates = (winRows ? `<p class="fp-gl">${hay ? "Establishing a new stand" : "Every window here"} (${winWho}${district ? `, ${esc(district)}` : ""})</p>
           <table class="fp-y fp-dates"><thead><tr><th></th><th>Plant from</th><th>Best yields</th><th>Latest</th></tr></thead><tbody>${winRows}</tbody></table>` : "")
       + (rmaRows ? `<p class="fp-gl">Crop insurance dates, ${esc(here.county ? here.county.name : "this county")} (USDA RMA ${esc(String((here.rma.source || {}).year || ""))})</p>
           <table class="fp-y fp-dates"><thead><tr><th></th><th>Earliest</th><th>Final</th><th>Late planting to</th></tr></thead><tbody>${rmaRows}</tbody></table>
@@ -1152,7 +1326,10 @@ WG.fieldplan = (function () {
         <div class="fp-row"><div class="fp-field" role="group" aria-label="Target planting date"><span>Target planting date${hay ? " <small>(hay: when growth starts in spring)</small>" : ""}</span>
           <span class="fp-md"><select data-fp="pm" aria-label="Month">${MONTHS.map((t, i) => `<option value="${i}" ${i === S.plant.m ? "selected" : ""}>${t}</option>`).join("")}</select><select data-fp="pd" aria-label="Day">${dayOpts(DIM[S.plant.m], S.plant.d)}</select></span></div></div>
         ${dTiles.length ? `<div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : ""}
-        ${!aMain && here.win ? `<p class="fine">This app has no ${esc(org)} window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}; the crop insurance dates and your county agent can guide the date.</p>` : ""}
+        ${aMain && aMain.soilTemp ? `<p class="fine">Soil temperature to plant (the guide's): ${esc(aMain.soilTemp)}${C.cite(aMain.srcSoil || aMain.src)}${other(aMain)}</p>` : ""}
+        ${!aMain && here.win ? (W.agrilife.some(a => !lateOf(a, refs) && fitsWater(a, water) === false)
+          ? `<p class="fine">This app's ${esc(c.name.toLowerCase())} windows in this district are for ${water ? "dryland" : "irrigated"} fields only (under “Every window” below); for ${water ? "an irrigated" : "a dryland"} field the crop insurance dates and your county agent can guide the date${S.plant.why === "table" ? ", and the date above is the month of the FAO-56 stage lengths used, a starting point only" : ""}.</p>`
+          : `<p class="fine">This app has no planting window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}: the crop insurance dates and your county agent can guide the date. The state's windows in this app come from ${esc(org)}.</p>`) : ""}
         ${S.plant.why === "table" && !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
         ${revLine(K_DATE, C, inl)}
         ${C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")}
@@ -1164,7 +1341,17 @@ WG.fieldplan = (function () {
   function drawTest(force) {
     const v = view, el = v && v.el.querySelector("#fpTest");
     if (!el || !v.live()) return;
-    if (!force && el.contains(document.activeElement) && document.activeElement.matches("input")) return;
+    if (!force && el.contains(document.activeElement) && document.activeElement.matches("input")) {
+      /* the number boxes keep the focus, but the choices (and their "Set for" notes) follow the place, as the rates do: the
+         soil survey's land resource area may arrive while you type and change an option the guide sets by place */
+      const tmp = document.createElement("div");
+      tmp.innerHTML = testCard(v, v.P.crops[S.crop]);
+      el.querySelectorAll("select[data-fp-f]").forEach(s => {
+        const n = [...tmp.querySelectorAll("select[data-fp-f]")].find(x => x.dataset.fpF === s.dataset.fpF), L = s.closest("label"), NL = n && n.closest("label");
+        if (L && NL && L.innerHTML !== NL.innerHTML) L.replaceWith(NL);
+      });
+      return;
+    }
     el.innerHTML = testCard(v, v.P.crops[S.crop]);
   }
 
@@ -1182,6 +1369,7 @@ WG.fieldplan = (function () {
     const extra = crop === "wheat" ? sel("wheat", "Wheat for", [["grain", "Grain only"], ["grazing", "Grazing and grain"]])
       : crop === "rice" ? sel("rice", "Rice variety height", [["short", "Short"], ["medium", "Medium height"], ["tall", "Tall"]])
       : crop === "alfalfa" ? sel("alf", "Stand", [["est", "Established stand"], ["new", "New stand (establishment)"]])
+      : crop === "potato" ? sel("potato", "Potato variety (the lab's two rows; set yours)", [["early", "Early variety"], ["late", "Late variety"]])
       : crop === "bermuda" ? inp("cuts", "Hay cuttings a season", 1, String((view && view.cuts) || CUTS0)) : "";
     const about = `<p class="fine">Use the numbers on your soil test report, from a 0–6 in sample. The rates follow the Texas A&amp;M AgriLife Soil, Water and Forage Testing Laboratory's recommendations, made for its own tests: Mehlich III for P and K, nitrate-N in 1 M KCl.</p>
       <p class="fine">Without a soil test the plan can give nitrogen for the yield goal (with no credit for nitrate already in the soil) and only the most P and K the crop could need. A soil test from your county Extension office or the Texas A&amp;M soil lab costs little and pays back.${FT.source && FT.source.index ? ` <a href="${esc(FT.source.index)}" target="_blank" rel="noopener">Texas A&amp;M soil lab</a>` : ""}</p>
@@ -1312,6 +1500,259 @@ WG.fieldplan = (function () {
       options: { maintainAspectRatio: false, scales: { y: { title: { display: true, text: UN.sym("precip") } } } } }));
   }
 
+  /* ---------- crop stages by growing degree days (#fpStages) ----------
+     For the crop and planting date on show, the day each stage is reached by heat units: the land-grant guides' GDD
+     from planting (rice: from emergence) to each stage, with their methods and maturity choices
+     (data/fieldplan/gdd_stages.json, every value with its source). The days are this season's daily highs and lows at
+     the point, from the source chosen with Data on the Rain and Temperature tabs (PRISM through ACIS, or gridMET; one
+     request for the place: the last 400 days to the latest day out), and after its last day the 1991-2020 normal highs
+     and lows (PRISM's monthly normals, WG.weather.normals, as on those tabs). A season not started yet: normals only.
+     Nothing is stored. */
+  const GDDS = () => data("gdd_stages.json");
+  const wxSrc = () => { try { return localStorage.getItem("fg.wxsrc") === "gridmet" ? "gridmet" : "prism"; } catch (e) { return "prism"; } };
+  const WX_SRC = { prism: "PRISM (Oregon State University, 4 km), read through ACIS", gridmet: "gridMET (University of Idaho, 4 km)" };
+  function seasonWx(lat, lon, src) {
+    return Wx.once(`fp:gdd:${src}`, async () => {
+      const b = Wd.today() - 1, a = b - 400;
+      const w = await Wd.dailyWeather(lat, lon, a, b, src, null, src === "gridmet" ? ["tmmx", "tmmn"] : true);
+      let last = null;
+      for (let i = w.days.length - 1; i >= 0 && last === null; i--) if (ok(w.tmax[i]) && ok(w.tmin[i])) last = w.days[i];
+      if (last === null) throw new Error("no days with highs and lows at this point");
+      return { d0: w.days[0], tmax: w.tmax, tmin: w.tmin, last, src };
+    });
+  }
+  // a day's GDD (°F) by a guide's method: the high and low capped and floored as the guide says, their mean less the base, never below 0
+  function gddDay(M, txC, tnC, cum) {
+    let hi = txC * 1.8 + 32, lo = tnC * 1.8 + 32;
+    const cap = M.phase && cum < M.phase.until ? M.phase.maxCap : M.maxCap;
+    if (ok(cap)) hi = Math.min(hi, cap);
+    if (ok(M.minCap)) lo = Math.min(lo, M.minCap);
+    if (ok(M.floor)) { hi = Math.max(hi, M.floor); lo = Math.max(lo, M.floor); }
+    return Math.max(0, (hi + lo) / 2 - M.base);
+  }
+  const yearOf = d => new Date(d * 864e5).getUTCFullYear();
+  // this season's planting day (the latest on or before today) and the next season's
+  function seasonDays(plant) {
+    const T = Wd.today();
+    let p = Wd.epochDay(yearOf(T), plant.m, plant.d);
+    if (p > T) p = Wd.epochDay(yearOf(T) - 1, plant.m, plant.d);
+    return { now: p, next: Wd.epochDay(yearOf(p) + 1, plant.m, plant.d) };
+  }
+  // the maturity on show for a crop: yours (kept on this device), else the guide's for this state, else its default
+  function gOpt(k, C, here, fitted) {
+    const ch = C.choice;
+    if (!ch) return null;
+    const has = x => (ch.kind === "scale" ? (ch.opts || []).includes(+x) : (ch.opts || []).some(o => o.id === x));
+    const mine = (mem.gOpt || {})[k];
+    if (mine !== undefined && has(mine)) return ch.kind === "scale" ? +mine : mine;
+    const at = Object.entries(ch.defAt || {}).find(([, sts]) => here && sts.includes(here.st));
+    return at ? at[0] : ok(fitted) ? fitted : ch.def;
+  }
+  /* a hybrid rating that fits this place ("fit": { stage, days }; corn): the longest in the list, up to the guide's own
+     (def), whose stage (black layer) comes at least that many days before the typical first fall freeze here (32 °F,
+     the 30 seasons of weather), planted on the target date in a normal year; the shortest if none does. null before the
+     weather or the normals */
+  function fitOpt(C, p0, N) {
+    const ch = C.choice, F = ch && ch.fit, tf = F && N ? typicalFreeze() : null, fz = tf && tf.fall ? mdOf(tf.fall) : null;
+    if (!fz || ch.kind !== "scale") return null;
+    const need = Wd.epochDay(yearOf(p0), fz.m, fz.d) - F.days, L = ch.opts.filter(g => g <= ch.def).sort((a, b) => b - a);
+    for (const g of L) {
+      const r = stageRun(C, stageList(C, g), p0, null, N).rows.find(x => x.id === F.stage);
+      if (r && r.date !== null && r.date <= need) return { g, fits: true };
+    }
+    return L.length ? { g: L[L.length - 1], fits: false } : null;
+  }
+  /* the crop's stages with the maturity chosen: a hybrid rating stretches the stages after emergence in proportion
+     (scale); a variety's own values replace the table's (pick; null drops a stage the guide does not give for it) */
+  function stageList(C, opt) {
+    const ch = C.choice, list = (C.stages || []).map(s => ({ ...s }));
+    if (ch && ch.kind === "scale" && ok(+opt)) {
+      const ve = (list.find(s => s.id === ch.from) || {}).gdd || 0, k = (+opt - ve) / (ch.ref - ve);
+      list.forEach(s => { if (ok(s.gdd) && s.gdd > ve) s.gdd = Math.round(ve + (s.gdd - ve) * k); });
+      return list;
+    }
+    if (ch && ch.kind === "pick") {
+      const o = (ch.opts || []).find(x => x.id === opt) || {};
+      const dv = o.derived || ch.derived;
+      list.forEach(s => { if (o.gdd && s.id in o.gdd) { s.gdd = o.gdd[s.id]; if (dv) s.derived = dv; } if (o.hi && s.id in o.hi) s.hi = o.hi[s.id]; s.grain = o.grain; });
+      return list.filter(s => s.gdd !== null);
+    }
+    return list;
+  }
+  /* GDD day by day from the start (the day after planting; rice: its emergence), this season's days to the last one
+     out (a day missing there takes the normal), then normal days; each stage's day is the first the sum reaches its GDD */
+  function stageRun(C, list, p0, W, N) {
+    const M = C.method, last = W && ok(W.last) ? W.last : null;
+    const day = d => {
+      if (last !== null && d <= last && d >= W.d0) { const i = d - W.d0, x = W.tmax[i], n = W.tmin[i]; if (ok(x) && ok(n)) return [x, n, true]; }
+      if (N) return [Wx.normalTemp(N, d, "tx"), Wx.normalTemp(N, d, "tn"), false];
+      return null;
+    };
+    const out = { p0, last, start: p0 + 1, missing: 0, rows: [], cumNow: null, emerge: null, early: 0, cums: [] }; // cums[d - start]: the sum through day d
+    if (M.start === "emergence" && C.emerge) {
+      let s = 0, n = 0;
+      for (let d = p0 + 1; d <= p0 + C.emerge.days; d++) { const t = day(d); if (t) { s += ((t[0] + t[1]) / 2) * 1.8 + 32; n++; } }
+      if (!n) return out;
+      const R = C.emerge.rule, f = s / n;
+      let days = f >= R[0][0] ? R[0][1] : R[R.length - 1][1];
+      for (let i = 1; i < R.length; i++) if (f < R[i - 1][0] && f >= R[i][0]) { days = R[i][1] + ((f - R[i][0]) / (R[i - 1][0] - R[i][0])) * (R[i - 1][1] - R[i][1]); break; }
+      out.emerge = { day: p0 + Math.round(days), meanF: f, days: Math.round(days) };
+      out.start = out.emerge.day;
+    }
+    // rice emerging before 1 May: more DD50 to each stage up to ½-in internode elongation (MP192 ch. 6)
+    const E = C.early, eDay = E ? mdOf(E.before) : null;
+    if (E && eDay && out.start < Wd.epochDay(yearOf(out.start), eDay.m, eDay.d)) { out.early = E.add; list.forEach(s => { if (ok(s.gdd) && E.upTo.includes(s.id)) s.gdd += E.add; }); }
+    list.forEach(s => { if (s.rel) { const b = list.find(x => x.id === s.rel.to); s.gdd = b && ok(b.gdd) ? b.gdd + s.rel.add : null; } });
+    const want = [...new Set(list.flatMap(s => [s.gdd, s.lo, s.hi]).filter(ok))].sort((a, b) => a - b), hit = new Map();
+    let cum = 0, wi = 0;
+    for (let d = out.start; d <= out.start + 400; d++) {
+      const t = day(d);
+      if (!t) break;
+      if (!t[2] && last !== null && d <= last) out.missing++;
+      cum += gddDay(M, t[0], t[1], cum);
+      out.cums.push(cum);
+      if (d === last) out.cumNow = cum;
+      while (wi < want.length && cum >= want[wi]) hit.set(want[wi++], d);
+      if (wi >= want.length && (last === null || d >= last)) break;
+    }
+    const at = g => (ok(g) && hit.has(g) ? hit.get(g) : null);
+    list.forEach(s => {
+      let date = null;
+      if (s.days) {
+        const h = out.rows.find(r => r.id === s.days.after), L = s.days.late, lm = L ? mdOf(L.after) : null;
+        if (h && h.date !== null) date = h.date + (s.days[s.grain || "long"] || 0) + (lm && h.date > Wd.epochDay(yearOf(h.date), lm.m, lm.d) ? L.add : 0);
+      } else date = at(s.gdd);
+      out.rows.push({ ...s, date, dLo: at(s.lo), dHi: at(s.hi), past: date !== null && last !== null && date <= last });
+    });
+    return out;
+  }
+
+  /* winter, for a fall stage the guide wants reached before it (winter wheat's 5 to 6 leaves and 2 to 3 tillers): the
+     first day after planting (from July on) whose normal mean is at or under the method's base, so the crop stops
+     growing (32 °F for wheat), else 1 January. The app's own cut-off: the guides give no date for "winter". */
+  function winterStart(M, p0, N) {
+    const end = Wd.epochDay(yearOf(p0) + 1, 0, 1);
+    if (N) for (let d = Math.max(p0 + 1, Wd.epochDay(yearOf(p0), 6, 1)); d < end; d++) {
+      const f = ((Wx.normalTemp(N, d, "tx") + Wx.normalTemp(N, d, "tn")) / 2) * 1.8 + 32;
+      if (f <= M.base) return { day: d, byMean: true };
+    }
+    return { day: end, byMean: false };
+  }
+
+  let stTok = 0;
+  async function drawStages() {
+    const v = view, el = v && v.el.querySelector("#fpStages");
+    if (!el || !v.live()) return;
+    const my = ++stTok, crop = S.crop, here = v.here, { lat, lon } = WG.state.site, src = wxSrc();
+    const slow = setTimeout(() => { if (my === stTok && v.live()) el.innerHTML = Wx.wait("this season's daily highs and lows and the 1991–2020 normals (10–20 s the first time)"); }, 80);
+    let G = null, gErr = null;
+    try { G = await GDDS(); } catch (e) { gErr = e; }
+    const C = G && G.crops ? G.crops[crop] : null, sd = seasonDays(S.plant), p0 = S.gSeason === "next" ? sd.next : sd.now;
+    const only = C && C.only && !C.only.includes(here.st);
+    const needWx = !!(C && C.method && !only && p0 < Wd.today() - 1), needN = !!(C && C.method && !only);
+    const [wr, nr] = await Promise.allSettled([needWx ? seasonWx(lat, lon, src) : Promise.resolve(null),
+      needN ? (Wx.normals ? Wx.normals(lat, lon) : Promise.reject(new Error("this page has no normals"))) : Promise.resolve(null)]);
+    clearTimeout(slow);
+    if (my !== stTok || !v.live()) return;
+    if (gErr || !G) { el.innerHTML = gErr ? Wx.failed("the crop stage table", gErr) : `<div class="card"><p class="fine">The crop stage table (data/fieldplan/gdd_stages.json) is not on this site yet.</p></div>`; return; }
+    const W = wr.status === "fulfilled" ? wr.value : null, N = nr.status === "fulfilled" ? nr.value : null;
+    if (wr.status === "rejected") console.warn("field plan: this season's weather", wr.reason);
+    if (nr.status === "rejected") console.warn("field plan: normals", nr.reason);
+    // a crop the table has no entry for still gets the card, saying it has no stages (so Your field's "Stages" link leads somewhere)
+    el.innerHTML = stagesCard(v, G, C || { stages: [] }, { p0, sd, src, W, N, wErr: wr.status === "rejected" ? wr.reason : null, nErr: nr.status === "rejected" ? nr.reason : null, only, needWx });
+  }
+
+  function stagesCard(v, G, C, o) {
+    const crop = S.crop, hay = HAY.has(crop), M = C.method, Cs = citer(G.refs || {});
+    // GDD in °F, the guides' and seed bags' unit, as the rest of the Field plan writes temperatures, unless you chose °C
+    // yourself (All metric, or °C in your own units): the default units' °C is the soil survey's and the downloads'
+    const F = UN.sym("temp") === "°F" || UN.preset === "default", gU = F ? "°F" : "°C", gv = x => (F ? x : (x * 5) / 9), gTxt = x => fmt(Math.round(gv(x)), 0);
+    const tTxt = f => (F ? `${nTxt(f)} °F` : `${nTxt(+((f - 32) / 1.8).toFixed(1))} °C`);
+    const word = hay ? "green-up" : "planting", p0 = o.p0;
+    const dl = d => (yearOf(d) === yearOf(p0) ? md(d) : Wd.dayLabel(d));
+    const ch = C.choice, fit = ch && ch.fit && !o.only ? fitOpt(C, o.sd.next, o.N) : null, opt = gOpt(crop, C, v.here, fit ? fit.g : null);
+    const byFit = !!fit && opt === fit.g && (mem.gOpt || {})[crop] === undefined; // the rating on show was set for this place
+    // the choices: the season and, where the guide gives one, the maturity
+    const sel = (k, label, opts, on) => `<label>${label}<select data-fp-g="${k}">${opts.map(([val, t]) => `<option value="${esc(String(val))}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const seasons = [["now", `${hay ? "Green-up" : "Planted"} ${Wd.dayLabel(o.sd.now)}${o.sd.now < Wd.today() - 1 ? ": this season" : ""}`], ["next", `${hay ? "Green-up" : "Planted"} ${Wd.dayLabel(o.sd.next)}: next season, normals only`]];
+    const crm = g => (ch && ch.crm ? ` (about ${Math.round((g - ch.crm[1]) / ch.crm[0])} CRM)` : "");
+    const wk = `about ${Math.round(ch && ch.fit ? ch.fit.days / 7 : 3)} weeks before the typical first fall freeze (32 °F) in a normal year, planted on your target date`;
+    const fitHint = !byFit ? "" : `<small class="fp-hint">Set for this place: ${!fit.fits ? `the shortest rating in the list; none reaches black layer ${wk}` : opt < ch.def ? `the longest rating that reaches black layer ${wk}` : `the guide's own hybrid, which reaches black layer ${wk}`}${Cs.cite(ch.fit.src)}. Use your seed's rating.</small>`;
+    const optSel = !ch || o.only ? "" : ch.kind === "scale" ? sel("opt", ch.label, ch.opts.map(g => [g, `${gTxt(g)} GDD ${gU}${crm(g)}`]), opt).replace(/<\/label>$/, `${fitHint}</label>`) : sel("opt", ch.label, ch.opts.map(x => [x.id, x.label]), opt);
+    const head = `<div class="card-h"><h3>Crop stages by heat units</h3>${info(`<p>Growing degree days (GDD), or heat units, add up each day's warmth above the temperature a crop grows from. The guides give the GDD a crop needs from ${word} to each stage, so the stages can be dated: this season's days so far, then normal days.</p>`)}</div>
+      <div class="fp-row">${sel("season", `Season (target ${word} date above)`, seasons, S.gSeason === "next" ? "next" : "now")}${optSel}</div>`;
+    const caution = `<p class="fine fp-gwarn"><b>A guide, not a forecast.</b> Heat units count only the air's warmth. Drought, day length, the variety, the seedbed and planting depth, soil temperature, hail, disease and the difference between the 4 km weather cell and your field all move the real stages. Check the crop in the field before acting on a date.</p>`;
+    // a crop the guides give no stages for here
+    if (!M || o.only || (!(C.stages || []).length && !C.method)) {
+      return `<div class="card" id="fpStagesCard">${head.replace(/<div class="fp-row">[\s\S]*<\/div>$/, "")}<p class="fine">${esc(C.none || "No heat-unit stages are in this app for this crop.")}${Cs.cite(C.noneSrc)}</p>${Cs.list()}</div>`;
+    }
+    const list = stageList(C, opt), R = stageRun(C, list, p0, o.W, o.N), last = R.last;
+    const srcName = WX_SRC[o.src];
+    // a fall stage the guide wants reached before winter (beforeWinter) that the count reaches only after winter starts here
+    const wS = R.rows.some(r => r.beforeWinter) ? winterStart(M, p0, o.N) : null, wDay = wS ? wS.day : null;
+    const lateW = r => wDay !== null && r.beforeWinter && r.date !== null && r.date >= wDay;
+    const wTxt = wS ? `winter here starts about ${md(wDay)} (${wS.byMean ? `the normal day's mean falls to ${tTxt(M.base)}, the crop's base: no growth` : "the end of the year"})` : "";
+    // the lead: the GDD so far, the last stage reached and the next one; or why the dates are normals only
+    const done = R.rows.filter(r => r.past && !lateW(r)), nxt = R.rows.find(r => !r.past && r.date !== null && !lateW(r) && !(C.frost && yearOf(r.date) > yearOf(p0)));
+    // every stage reached: the count stops at the last one (a crop harvested in summer does not run on to the latest day out)
+    const endRow = R.rows.length && R.rows.every(r => r.past) ? R.rows[R.rows.length - 1] : null, endCum = endRow ? R.cums[endRow.date - R.start] : null;
+    const ended = !!endRow && !lateW(endRow) && ok(endCum) && last !== null && endRow.date < last;
+    const base = `base ${tTxt(M.base)}`;
+    let lead;
+    if (o.only) lead = "";
+    else if (o.nErr && (!o.needWx || o.wErr)) lead = `${o.wErr ? `Neither this season's days from ${esc(srcName)} (${esc(o.wErr.message || String(o.wErr))}) nor the 1991–2020 normals (${esc(o.nErr.message || String(o.nErr))}) could be read` : `The 1991–2020 normals could not be read (${esc(o.nErr.message || String(o.nErr))})`}, so no stage can be dated just now. ${RETRY}`;
+    else if (!o.needWx) lead = `${p0 > Wd.today() ? `${word === "planting" ? "Planting" : "Green-up"} on ${Wd.dayLabel(p0)}` : `${word === "planting" ? "Planted" : "Green-up"} ${Wd.dayLabel(p0)}`}: every date below is expected from the ${Wx.NORM ? Wx.NORM.join("–") : "1991–2020"} normal highs and lows here.`;
+    else if (o.wErr) lead = `This season's days could not be read from ${esc(srcName)} (${esc(o.wErr.message || String(o.wErr))}): every date below is expected from the normals instead. ${RETRY}`;
+    else if (ended) lead = `<b>${gTxt(endCum)} GDD</b> (${gU}, ${base}) from ${R.emerge ? `emergence on ${dl(R.start)}` : `${word} on ${Wd.dayLabel(p0)}`} to ${dl(endRow.date)}, this season's days, when the last stage here was reached: <b>${esc(endRow.name)}</b>. The count stops there.`;
+    else if (ok(R.cumNow)) lead = `<b>${gTxt(R.cumNow)} GDD</b> (${gU}, ${base}) from ${R.emerge ? `emergence on ${dl(R.start)}` : `${word} on ${Wd.dayLabel(p0)}`} to ${dl(last)}, this season's days.${done.length ? ` Last stage reached: <b>${esc(done[done.length - 1].name)}</b>, ${dl(done[done.length - 1].date)}.` : ""}${nxt ? ` Next: <b>${esc(nxt.name)}</b>, expected about ${dl(nxt.date)}.` : ""}`;
+    else lead = `${R.emerge ? `Emergence is expected ${dl(R.start)}` : `The count starts the day after ${word}`}; this season's days end ${last !== null ? dl(last) : "before then"}, so the dates below are expected from the normals.`;
+    const nNote = o.nErr && !o.only && o.needWx && !o.wErr ? ` The 1991–2020 normals could not be read (${esc(o.nErr.message || String(o.nErr))}), so stages after ${last !== null ? dl(last) : "the last day read"} cannot be dated. ${RETRY}` : "";
+    // a frost-tender crop's stage expected after this place's typical first fall freeze (the 30-season record)
+    const tf = C.frost ? typicalFreeze() : null, fz = tf && tf.fall ? mdOf(tf.fall) : null, fzDay = fz ? Wd.epochDay(yearOf(p0), fz.m, fz.d) : null;
+    const status = r => (r.date === null ? "" : r.past ? `<span class="fp-gtag past">reached</span>` : `<span class="fp-gtag exp">expected</span>`);
+    const dCell = r => {
+      if (r.date === null) return o.nErr && !r.past ? "not yet" : r.days ? "—" : "not within a year";
+      if (C.frost && !r.past && yearOf(r.date) > yearOf(p0)) return `not before winter${fzDay ? `<small class="fp-hint fp-gfz">the typical first fall freeze is ${md(fzDay)}</small>` : ""}`;
+      if (lateW(r)) return `not before winter<small class="fp-hint fp-gfz">${wTxt}; the count ${r.past ? "reached" : "reaches"} it ${r.past ? "" : "about "}${dl(r.date)}, after winter</small>`;
+      let t = `${dl(r.date)} ${status(r)}`;
+      if (r.dLo !== null && r.dHi !== null && ok(r.lo)) { if (r.dHi > r.dLo) t += `<small class="fp-hint">range ${dl(r.dLo)} – ${dl(r.dHi)}</small>`; }
+      else if (ok(r.hi) && r.beforeWinter && wDay !== null && (r.dHi === null || r.dHi >= wDay)) t += `<small class="fp-hint fp-gfz">the top of the range, ${gTxt(r.hi)} GDD, not before winter: ${wTxt}</small>`;
+      else if (ok(r.hi) && r.dHi !== r.date) t = `${dl(r.date)} – ${r.dHi !== null ? dl(r.dHi) : "later"} ${status(r)}`;
+      if (fzDay && !r.past && r.date > fzDay) t += `<small class="fp-hint fp-gfz">after the typical first fall freeze (${md(fzDay)})</small>`;
+      return t;
+    };
+    const gCell = r => {
+      if (r.days) return `${r.days[r.grain || "long"]} days after heading`;
+      if (!ok(r.gdd)) return "—";
+      const range = ok(r.lo) && ok(r.hi) ? ` <small>(${gTxt(r.lo)}–${gTxt(r.hi)})</small>` : ok(r.hi) ? `–${gTxt(r.hi)}` : "";
+      return `${gTxt(r.gdd)}${range}${!F ? ` <small>${fmt(r.gdd, 0)}${ok(r.hi) && !ok(r.lo) ? `–${fmt(r.hi, 0)}` : ""} °F</small>` : ""}${r.derived ? ` <small>worked out here</small>` : ""}`;
+    };
+    const rows = (R.emerge ? [`<tr><td>Emergence (estimated)</td><td>${dl(R.emerge.day)} ${R.emerge.day <= (last ?? -Infinity) ? `<span class="fp-gtag past">reached</span>` : `<span class="fp-gtag exp">expected</span>`}</td><td>${hay ? "" : "seeding"} + ${R.emerge.days} days</td></tr>`] : [])
+      .concat(R.rows.map(r => `<tr class="${r.past ? "fp-gpast" : ""}"><td>${esc(r.name)}${Cs.cite(r.src || C.stageSrc)}</td><td>${dCell(r)}</td><td>${gCell(r)}</td></tr>`)).join("");
+    const table = R.rows.length ? `<div class="fp-scroll"><table class="fp-y fp-gdd"><thead><tr><th>Stage</th><th>Date</th><th>GDD ${gU}${R.emerge ? " from emergence" : ` from ${word}`}</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
+    const how = [
+      `Each day's GDD: ${esc(M.how)}${Cs.cite(M.src)}. ${F ? "" : `The guides count in °F; in °C each GDD is 5/9 as many and the base ${tTxt(M.base)} (the guide's ${nTxt(M.base)} °F). `}${R.rows.length ? "A stage's date is the first day the sum reaches the guide's GDD for it." : ""}`,
+      R.emerge ? `${esc(C.emerge.how)}${Cs.cite(C.emerge.src)} The first week after seeding averaged ${tTxt(+R.emerge.meanF.toFixed(1))} here, so emergence is taken ${R.emerge.days} days after seeding.` : "",
+      R.early ? `This rice emerges before 1 May, so each stage up to ½-in internode elongation takes ${R.early} DD50 more, as the DD50 program does.${Cs.cite(C.early.src)}` : "",
+      `The days: ${o.needWx && !o.wErr ? `this season's daily highs and lows at the point, ${esc(srcName)} (chosen with Data on the Rain and Temperature tabs' Period card), from ${R.emerge ? "emergence" : word} to the latest day out, ${dl(last)}${R.missing ? `; ${R.missing} day${R.missing > 1 ? "s" : ""} missing there took the normal` : ""}; after it, ` : ""}each day's normal high and low: PRISM's 1991–2020 monthly normals at the point (the Rain and Temperature tabs' normals), in a straight line between the middles of the months. Normal days are smooth: in spring and fall, when real days swing across the base, they can count a few heat units fewer than a real season, so expected dates are a middle estimate. ${esc(Wd.prismCredit())}.${o.src === "gridmet" && o.needWx ? " gridMET: Abatzoglou (2013), University of Idaho, https://www.climatologylab.org/gridmet.html." : ""}`,
+      ch && !o.only ? `${esc(ch.how || "")}${Cs.cite(ch.src)}` : "",
+      ...R.rows.filter(r => r.note).map(r => `${esc(r.name)}: ${esc(r.note)}.${Cs.cite(r.noteSrc)}`),
+      ...R.rows.filter(r => typeof r.derived === "string").map(r => `${esc(r.name)}: ${esc(r.derived)} (worked out here).`),
+      ...(C.notes || []).map(esc),
+      fzDay ? `A frost-tender crop's stage expected after this place's typical first fall freeze (${md(fzDay)}, from the 30 seasons of weather above) is marked: a freeze would likely end the season first.` : "",
+      wS ? `A fall stage the guide wants reached before winter counts only until winter: ${wTxt}. The guides give no date for winter, so this is the app's own cut-off, from the normals; a stage the count reaches only after it reads "not before winter", as the guide's point is to plant early enough to reach it in the fall.` : "",
+      ended ? "Every stage here was reached this season, so the count stops at the last one." : ""].filter(Boolean);
+    return `<div class="card" id="fpStagesCard">${head}
+      ${lead || nNote ? `<p class="fp-say" data-nofold>${lead}${nNote}</p>` : ""}
+      ${o.only ? `<p class="fine">${esc(C.none)}${Cs.cite(C.noneSrc)}</p>` : table}
+      ${C.after ? `<p class="fine">${esc(C.after)}${Cs.cite(C.stageSrc)}</p>` : ""}
+      ${C.onlyNote && !o.only ? `<p class="fine">${esc(C.onlyNote)}${Cs.cite(C.noneSrc)}</p>` : ""}
+      ${!R.rows.length && C.none ? `<p class="fine">${esc(C.none)}${Cs.cite(C.noneSrc)}</p>` : ""}
+      ${caution}
+      <details class="fp-more fp-fold" ${keep("gddHow")}><summary>How the dates are worked out</summary>${how.map(t => `<p class="fine">${t}</p>`).join("")}</details>
+      ${Cs.list()}</div>`;
+  }
+
 
   /* ---------- fertilizer from a soil test (Texas: Texas A&M AgriLife's soil lab, SWFTL) ----------
      The lab's Soil Fertility Recommendation Calculator (2023; the same lines as its 2012 printed tables, with 0 at and
@@ -1321,34 +1762,45 @@ WG.fieldplan = (function () {
      bale less 2 × nitrate (0–6 in), the deepest layer sampled (6–12 in × 2, 6–18 in × 4, 6–24 in × 6) and the
      irrigation water's nitrate (ppm × 0.23 × inches). The crop's row: the yield goal's (the nearest goal, or the range
      holding it), with the crop's own choices (wheat grazed or not, rice height, alfalfa stand, bermudagrass cuttings). */
-  const F = { has: mem.ftHas !== false, method: "m3", wheat: "grain", rice: "medium", alf: "est", perCut: 2, deep: "6-24", v: {}, tok: null };
+  const F = { has: mem.ftHas !== false, method: "m3", wheat: "grain", rice: "medium", alf: "est", potato: "early", perCut: 2, deep: "6-24", v: {}, tok: null };
   const fv = k => { const x = F.v[k]; return x === "" || x === undefined || x === null || !Number.isFinite(+x) ? null : +x; };
   const floor5 = x => Math.max(0, Math.floor(x / 5 + 1e-9) * 5);
   // BU_LB (lb a bushel) and GOAL_UNIT (the unit of a crop's yield goal in the lab's rows): params.json cropUnits
-  // a yield in one unit to the lab's: bu ↔ lb by the crop's bushel weight, lint lb to 480 lb bales, tons to lb
+  // a yield in one unit to the lab's: bu ↔ lb by the crop's bushel weight, lint lb to 480 lb bales, tons to lb,
+  // hundredweight (cwt, potatoes) to 100 lb
   // the unit of a crop's yield goal: Texas's lab rows, else the state recipe's own (null: no goal)
   const goalUnitOf = (crop, here) => (here && here.fert ? GOAL_UNIT[crop] : here && here.recipe && here.recipe.crops && here.recipe.crops[crop] ? here.recipe.crops[crop].goalUnit || null : GOAL_UNIT[crop]);
   function toGoal(crop, v, unit, want = GOAL_UNIT[crop]) {
     if (!ok(v)) return null;
     const u = String(unit || "").toLowerCase();
     if (!want) return null;
-    const lb = /bale/.test(u) ? v * 480 : /\bbu/.test(u) ? (BU_LB[crop] ? v * BU_LB[crop] : null) : /ton/.test(u) ? v * 2000 : /\blb|lbs/.test(u) ? v : /aum/.test(u) ? null : null;
+    const lb = /bale/.test(u) ? v * 480 : /\bcwt/.test(u) ? v * 100 : /\bbu/.test(u) ? (BU_LB[crop] ? v * BU_LB[crop] : null) : /ton/.test(u) ? v * 2000 : /\blb|lbs/.test(u) ? v : /aum/.test(u) ? null : null;
     if (lb === null) return null;
-    return want === "bu/A" ? (BU_LB[crop] ? lb / BU_LB[crop] : null) : want === "bales/A" ? lb / 480 : want === "lb/A" ? lb : want === "t/A a cutting" ? lb / 2000 / cutsNow() : lb / 2000;
+    return want === "bu/A" ? (BU_LB[crop] ? lb / BU_LB[crop] : null) : want === "cwt/A" ? lb / 100 : want === "bales/A" ? lb / 480 : want === "lb/A" ? lb : want === "t/A a cutting" ? lb / 2000 / cutsNow() : lb / 2000;
   }
+  /* a goal in cwt/A (potatoes) also in t/ha when the app shows mass per area in kg/ha (the metric units):
+     1 cwt/ac = 100 lb × 1.12085 kg/ha per lb/ac = 112.085 kg/ha = 0.11209 t/ha; "" otherwise */
+  const goalAlt = (x, unit) => (unit === "cwt/A" && ok(x) && UN.sym("massArea") === "kg/ha" ? ` (${fmt(x * 0.112085, 1)} t/ha)` : "");
   // the default yield goal: this soil's (soil survey) or NASS's, dryland or irrigated as chosen, in the goal's unit
   function goalDefault(crop, here, soil) {
     const want = goalUnitOf(crop, here);
     if (!want) return null;
     // bermudagrass hay in Texas: NASS's hay yields take in unfertilized meadows, and the soil survey's are AUM: the lab's 2 t a cutting
     if (crop === "bermuda" && here && here.fert) return { g: 2, from: "the lab's middle row (2 t a cutting)" };
-    const rows = yieldsHere(crop, here, soil); // [label, dryland, irrigated, all fields, unit]
+    const rnd = g => (crop === "cotton" || crop === "bermuda" || crop === "alfalfa" ? Math.round(g * 10) / 10 : Math.round(g));
+    // a state guide's own yield for the soil map unit at the point (NC's RYE), the goal its rates are built on
+    const mu = muYield(here, crop), mg = mu ? toGoal(crop, mu.g, mu.unit, want) : null;
+    if (ok(mg) && mg > 0) return { g: Math.round(mg * 100) / 100, from: mu.label, mu }; // as the guide's table gives it (N = goal x its factor)
+    /* [label, dryland, irrigated, all fields, unit]. Potato: the soil survey's "Irish potatoes" yields are as old as the
+       survey (often decades) and far below today's (Bingham County, Idaho: 220 cwt/ac irrigated on Hayeston, NASS 409 for
+       all fields), so its goal starts from NASS's figures (the survey's stay in the yields table); your own yields count */
+    const rows = yieldsHere(crop, here, soil).filter(r => crop !== "potato" || !/^This soil \(soil survey/.test(r[0]) || !!(liveRev("soilYield") || {})[crop]);
     // the plan's own water (rice is always irrigated) from the nearest row that has it, before any all-fields average
     for (const all of [false, true]) for (const r of rows) {
       const v = all ? r[3] : S.irr || crop === "rice" ? r[2] : r[1];
       const g = toGoal(crop, v, r[4], want);
       // a soil the survey gives no yield (0, e.g. Udorthents) falls through to NASS
-      if (ok(g) && g > 0) return { g: crop === "cotton" || crop === "bermuda" || crop === "alfalfa" ? Math.round(g * 10) / 10 : Math.round(g), from: r[0], all };
+      if (ok(g) && g > 0) return { g: rnd(g), from: r[0], all };
     }
     return null;
   }
@@ -1373,6 +1825,8 @@ WG.fieldplan = (function () {
     if (crop === "wheat") { const v = F.wheat === "grazing" ? V.grazing : V.grain; return inRange(rs.filter(r => r.range && r.crop.endsWith(v))); }
     if (crop === "rice") return inRange(rs.filter(r => r.range && r.crop.startsWith(V[F.rice] || V.medium)));
     if (crop === "peanut") return rs.find(r => r.crop === (S.irr ? V.irrigated : V.dryland)) || rs[0];
+    // potatoes: the lab's early- or late-variety row (no yield goal); keys.potato.variants names them
+    if (crop === "potato") return rs.find(r => r.crop === (F.potato === "late" ? V.late : V.early)) || rs[0];
     if (crop === "alfalfa") return rs.find(r => r.crop === (F.alf === "new" ? (S.irr ? V.establishIrrigated : V.establishDryland) : !S.irr ? V.dryland : ok(goal) && goal >= 8 ? V.irrigated8to12 : V.irrigated6)) || rs[0];
     if (crop === "bermuda") {
       const cuts = cutsNow(), list = rs.filter(r => r.cuttings === cuts && ok(r.goal)), t = ok(goal) ? goal : F.perCut;
@@ -1487,28 +1941,55 @@ WG.fieldplan = (function () {
       const r = { "+": a + b, "-": a - b, "*": a * b, "/": a / b, "^": a ** b, "<": +(a < b), "<=": +(a <= b), ">": +(a > b), ">=": +(a >= b), "==": +(a === b), "!=": +(a !== b) }[k];
       return Number.isFinite(r) ? r : null;
     }
-    const cache = new Map();
-    return (s, env, trk) => { if (!cache.has(s)) cache.set(s, parse(s)); T = trk || null; try { return ev(cache.get(s), env); } finally { T = null; } };
+    const cache = new Map(), tree = s => { if (!cache.has(s)) cache.set(s, parse(s)); return cache.get(s); };
+    const run = (s, env, trk) => { const e = tree(s); T = trk || null; try { return ev(e, env); } finally { T = null; } };
+    run.tree = tree; // a formula's parsed form, for reading it (goalRangeOf)
+    return run;
   })();
   // the farmer's inputs (as typed, F.v["i:<key>"]) and choices (F.v["c:<key>"]) for a recipe, and the goal
   const rInput = k => fv(`i:${k}`);
-  // a choice's option by id, else the one the recipe marks "default": true, else the first
-  const optOf = (ch, id) => ch.options.find(o => o.id === id) || ch.options.find(o => o.default) || ch.options[0];
-  const rChoice = (R, ch) => optOf(ch, F.v[`c:${ch.key}`]);
+  /* the option a guide gives this place, where it maps places to options (an option's "defaultAt": the soil survey's
+     land resource area at the point, MLRA; the county, FIPS; the NASS crop district, ASD): the most specific wins, the
+     point's MLRA, then the county, then the district. at = { mlra, fips, asd }; returns { o, by } or null */
+  const PLACE_BY = [["mlras", "mlra"], ["counties", "fips"], ["asds", "asd"]];
+  function placeOpt(ch, at) {
+    if (!at) return null;
+    /* first the plan's target planting date (card 3, at.plant) where an option gives "plantDates" ["MM-DD", "MM-DD"], the
+       days it stands for (both counted): it is this field's own (ME: processing potatoes planted after May 24) */
+    if (at.plant && ok(at.plant.m)) {
+      const n = (at.plant.m + 1) * 100 + at.plant.d, md = t => { const x = mdOf(t); return x ? (x.m + 1) * 100 + x.d : NaN; };
+      const o = ch.options.find(q => { if (!Array.isArray(q.plantDates) || q.plantDates.length !== 2) return false; const [a, b] = q.plantDates.map(md); return a <= b ? n >= a && n <= b : n >= a || n <= b; });
+      if (o) return { o, by: "plant" };
+    }
+    for (const [list, k] of PLACE_BY) {
+      const x = at[k];
+      if (x === null || x === undefined || x === "") continue;
+      const o = ch.options.find(q => q.defaultAt && (q.defaultAt[list] || []).map(String).includes(String(x)));
+      if (o) return { o, by: k };
+    }
+    return null;
+  }
+  // this place for placeOpt: the point's land resource area (once the soil survey is read), the county and its district, and the plan's planting date
+  const placeAt = () => { const h = view && view.here, s = WG.state.soil; return { mlra: s && !s.error && s.mlra ? s.mlra.sym : null, fips: h && h.county ? h.county.fips : null, asd: h && h.asd ? String(h.asd) : null, plant: S.plant || null }; };
+  // a choice's option by id, else the one the guide gives this planting date or place, else the one marked "default": true, else the first
+  const optOf = (ch, id, at) => ch.options.find(o => o.id === id) || (placeOpt(ch, at) || {}).o || ch.options.find(o => o.default) || ch.options[0];
+  const rChoice = (R, ch) => optOf(ch, F.v[`c:${ch.key}`], placeAt());
   /* a crop's results by the state's recipe, from given = { goal, irrigated, <input key>: typed value, <choice key>: option
-     id }: { out: {name: lb or null}, specs, miss: {name: [empty inputs its has() checks met]}, err }. The same steps as
-     tools/fert_eval.py run(). */
+     id }: { out: {name: lb or null}, specs, miss: {name: [empty inputs its has() checks met]}, reads: {name: Set of the
+     names it read on the path taken, through the vars and results it read}, err }. The same steps as tools/fert_eval.py
+     run(). */
   function recipeRun(R, crop, given, bare) {
-    const c = R.crops[crop], env = { goal: ok(given.goal) ? given.goal : null, irrigated: given.irrigated ? 1 : 0 }, out = {}, miss = {};
-    // a var's or output's value, noting the empty inputs it fell back on (its own has() checks and those of what it read)
-    const track = (k, f) => { const t = { read: new Set(), miss: new Set() }, v = EXPR(f, env, t); t.read.forEach(n => (miss[n] || []).forEach(x => t.miss.add(x))); miss[k] = [...t.miss]; return v; };
+    const c = R.crops[crop], env = { goal: ok(given.goal) ? given.goal : null, irrigated: given.irrigated ? 1 : 0 }, out = {}, miss = {}, reads = {};
+    // a var's or output's value, noting the empty inputs it fell back on (its own has() checks and those of what it read) and the names it read
+    const track = (k, f) => { const t = { read: new Set(), miss: new Set() }, v = EXPR(f, env, t); t.read.forEach(n => (miss[n] || []).forEach(x => t.miss.add(x))); miss[k] = [...t.miss];
+      const rd = new Set(t.read); t.read.forEach(n => (reads[n] || []).forEach(x => rd.add(x))); reads[k] = rd; return v; };
     try {
       (R.inputs || []).forEach(inp => {
         let x = num(given[inp.key]);
         if (ok(x) && inp.convert) x = EXPR(inp.convert, { ...env, x });
         env[inp.key] = ok(x) ? x : null;
       });
-      (R.choices || []).forEach(ch => { env[ch.key] = +optOf(ch, given[ch.key]).value; });
+      (R.choices || []).forEach(ch => { env[ch.key] = +optOf(ch, given[ch.key], given).value; }); // a check may name its place (fips, asd, mlra)
       Object.entries(c.vars || {}).forEach(([k, f]) => { env[k] = track(k, f); });
       Object.entries(c.outputs || {}).forEach(([k, spec]) => {
         let v = track(k, spec.f);
@@ -1516,13 +1997,14 @@ WG.fieldplan = (function () {
         if (ok(spec.rev) && !bare) v = spec.rev; // a revised final rate (applyRevisions); bare: the guide's own
         out[k] = v; env[k] = v;
       });
-      return { out, specs: c.outputs, env, miss };
+      return { out, specs: c.outputs, env, miss, reads };
     } catch (e) { console.warn("field plan: recipe", R.state, crop, e); return { out, specs: c.outputs || {}, err: e.message || String(e) }; }
   }
   // the farmer's: the typed inputs (none without a soil test), the choices, irrigated or not
   function runRecipe(R, crop, goal) {
-    const given = { goal, irrigated: S.irr };
-    (R.inputs || []).forEach(inp => { given[inp.key] = F.has ? rInput(inp.key) : null; });
+    const given = { goal, irrigated: S.irr }, mu = view ? muYield(view.here, crop) : null;
+    // an input left empty takes the soil map unit's value where the guide has one (NC: the RYE N factor), even with no soil test
+    (R.inputs || []).forEach(inp => { const x = F.has ? rInput(inp.key) : null; given[inp.key] = !ok(x) && mu && ok(mu.inputs[inp.key]) ? mu.inputs[inp.key] : x; });
     (R.choices || []).forEach(ch => { given[ch.key] = rChoice(R, ch).id; });
     return { ...recipeRun(R, crop, given), given };
   }
@@ -1534,25 +2016,142 @@ WG.fieldplan = (function () {
     if (!vals.length) return true;
     return vals.some(x => recipeRun(R, crop, { ...res.given, [input]: x }).out[k] !== res.out[k]);
   }
+  /* what may carry "nonStateIf" for a crop, as [name, item]: its outputs, its notes, its timing items and the cautions
+     shown for it (the card marks each the same way, nsOf) */
+  const nsItems = (R, crop) => { const c = R.crops[crop] || {}, tx = (p, L) => (L || []).map((t, i) => [`${p} ${i + 1}`, t]);
+    return [...Object.entries(c.outputs || {}), ...tx("note", c.notes), ...tx("timing", (R.timing || {})[crop]), ...tx("caution", (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)))]; };
   // a recipe's own checks run through the app's evaluator (for testing in the browser: the same as tools/fert_eval.py)
   function checkRecipe(R) {
-    return (R.checks || []).map(ck => { const got = recipeRun(R, ck.crop, ck.given).out; return Object.entries(ck.expect).map(([k, want]) => {
+    return (R.checks || []).map(ck => { const run = recipeRun(R, ck.crop, ck.given), got = run.out; return Object.entries(ck.expect).map(([k, want]) => {
       const g = got[k], pass = (g === null || g === undefined) ? want === null : want !== null && Math.abs(g - want) <= (ck.tol ?? 0.5);
-      return { crop: ck.crop, k, got: g, want, pass }; }); }).flat();
+      return { crop: ck.crop, k, got: g, want, pass }; }).concat(nsItems(R, ck.crop).filter(([, sp]) => sp && sp.nonStateIf).flatMap(([k, sp]) => {
+      // a "nonStateIf" condition must work out with the check's values (a typo would leave the mark off for good)
+      try { if (run.env) EXPR(String(sp.nonStateIf), run.env); return []; } catch (e) { return [{ crop: ck.crop, k: `${k} nonStateIf`, got: e.message || String(e), want: "a condition", pass: false }]; }
+    })); }).flat();
+  }
+  // the place a choice's option on show was set for, when the guide maps places to options (none once you choose one)
+  function placeNote(ch) {
+    if (F.v[`c:${ch.key}`] !== undefined) return "";
+    const p = placeOpt(ch, placeAt()), h = view.here, s = WG.state.soil;
+    if (!p) return "";
+    if (p.by === "plant") return `Set for the target planting date (${esc(mdText(mdStr(S.plant)))}, card 3): choose yours if you plant on another date.`;
+    const where = p.by === "mlra" ? `this soil's land resource area (${s.mlra.name ? `${s.mlra.name}, ` : ""}MLRA ${s.mlra.sym})`
+      : p.by === "fips" ? (h.county.name || "this county") : `the ${titleCase(((h.crops || {}).asds || {})[h.asd] || h.asd)} district (USDA NASS)`;
+    return `Set for ${esc(where)}${ch.defaultNote ? ` by ${esc(ch.defaultNote)}` : ""}: choose yours if your field differs.`;
   }
   // does any of a crop's rates use the yield goal (else the card asks for none)
   const usesGoal = c => [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].some(f => /\bgoal\b/.test(String(f)));
+  /* does a result read the yield goal with the water and the choices as they are now: the rates worked out with the soil
+     test as typed, with none, and with the values of each of the guide's own examples for this crop (its checks); a goal
+     no result reads there is not asked for (Minnesota's dryland potatoes: NDSU's rates go without one) */
+  function goalRead(R, crop, v) {
+    const c = R.crops[crop];
+    if (!c || !usesGoal(c)) return false;
+    const dg = goalDefault(crop, v.here, soilModel()), given = runRecipe(R, crop, dg ? dg.g : 100).given, keys = (R.inputs || []).map(i => i.key);
+    const as = vals => ({ ...given, ...Object.fromEntries(keys.map(k => [k, vals ? vals[k] : null])) });
+    const tries = [given, as(null), ...(R.checks || []).filter(ck => ck.crop === crop && ck.given).slice(0, 12).map(ck => as(ck.given))];
+    return tries.some(g => { const r = recipeRun(R, crop, g, true); return !!r.reads && Object.keys(r.specs || {}).some(k => r.reads[k] && r.reads[k].has("goal")); });
+  }
+  /* a state guide's yields by soil map unit (the recipe's "mapUnitYields", a file of <ST>; NC: the Realistic Yield
+     Expectations) for the soil at the point: the crop's row ("goalFromMapUnit": a row, or a choice's option -> a row)
+     found by the map unit's key, else by its survey area and symbol (a key the survey has changed since). Returns
+     { g, unit, inputs: { <input key>: N factor }, nf, nfUnit, label, name, unitName } or null */
+  const MU_SYM = new WeakMap();
+  function muYield(here, crop) {
+    const R = here && here.recipe, M = R && R.mapUnitYields, c = R && R.crops && R.crops[crop], gm = c && c.goalFromMapUnit, T = here && here.muY, s = WG.state.soil;
+    if (!M || !gm || !T || !T.units || !s || s.error || !s.mapunit) return null;
+    if (!MU_SYM.has(T)) MU_SYM.set(T, Object.fromEntries(Object.entries(T.units).map(([k, u]) => [`${u[0]}|${u[1]}`, k])));
+    const key = T.units[String(s.mukey)] ? String(s.mukey) : MU_SYM.get(T)[`${s.mapunit.areasymbol}|${s.mapunit.musym}`], u = key ? T.units[key] : null;
+    if (!u) return null;
+    const ch = gm.choice ? (R.choices || []).find(x => x.key === gm.choice) : null, row = ch ? (gm.rows || {})[rChoice(R, ch).id] : gm.row;
+    const i = (T.cols || []).indexOf(row), cell = i >= 0 ? u[2 + i] : null, meta = (T.rows || {})[row] || {};
+    if (!Array.isArray(cell) || !ok(cell[0]) || !(cell[0] > 0)) return null;
+    return { g: cell[0], unit: meta.unit, inputs: gm.nf && ok(cell[1]) && cell[1] > 0 ? { [gm.nf]: cell[1] } : {}, nf: cell[1], nfUnit: meta.nfUnit || "", label: M.label || "this soil's yield", name: meta.name || row, unitName: s.mapunit.muname || s.mapunit.musym || "" };
+  }
+  /* the yield goals a state's rule covers: the crop's "goalRange" ({ lo, hi, past, what, src, water }; a list when it
+     differs with the water: its "water", irrigated or dryland; past "end": a goal beyond takes the end row's rates,
+     "line": the guide's line runs on past it), else a cap its formulas put on the goal itself (clamp(goal, lo, hi),
+     min(goal, hi), max(goal, lo): past "cap"), else null */
+  function goalRangeOf(c, irrigated) {
+    if (c.goalRange) { const L = [].concat(c.goalRange), w = irrigated ? "irrigated" : "dryland"; return L.find(r => r.water === w) || L.find(r => !r.water) || null; }
+    let lo = null, hi = null;
+    const isG = e => Array.isArray(e) && e[0] === "var" && e[1] === "goal", n = e => (Array.isArray(e) && e[0] === "num" ? e[1] : null);
+    const walk = e => {
+      if (!Array.isArray(e)) return;
+      if (e[0] === "call") {
+        const a = e[2] || [], k = a.map(n).filter(ok);
+        if (e[1] === "clamp" && isG(a[0]) && ok(n(a[1])) && ok(n(a[2]))) { lo = Math.max(lo ?? -Infinity, n(a[1])); hi = Math.min(hi ?? Infinity, n(a[2])); }
+        else if ((e[1] === "min" || e[1] === "max") && a.some(isG) && k.length === a.length - 1 && k.length) { if (e[1] === "min") hi = Math.min(hi ?? Infinity, ...k); else lo = Math.max(lo ?? -Infinity, ...k); }
+        a.forEach(walk);
+      } else e.slice(1).forEach(walk);
+    };
+    try { [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].forEach(f => walk(EXPR.tree(String(f)))); } catch (e) { return null; }
+    return ok(lo) || ok(hi) ? { lo, hi, past: "cap", what: "this state's rule" } : null;
+  }
+  /* a caution for a yield goal outside the goals the state's rule covers (where the goal changes a rate with the
+     choices made), or, typed, more than twice the highest yield recorded here (a slip or another unit); "" else */
+  function goalCaution(R, crop, goal, typed, here, given) {
+    const c = R.crops[crop], unit = uTxt(c.goalUnit), g = x => `${fmt(x, x < 10 ? 1 : 0)} ${unit}`;
+    if (!ok(goal)) return "";
+    const r = goalRangeOf(c, !!given.irrigated), out = x => JSON.stringify(recipeRun(R, crop, { ...given, goal: x }, true).out);
+    if (r) {
+      const what = r.what || "this state's rule", tail = { end: "the rates for that goal are used", line: "the guide's line is carried on past it, where the guide has no figures", cap: "the rule holds the goal at that value" }[r.past] || "";
+      const hi = ok(r.hi) && goal > r.hi * 1.0001, lo = ok(r.lo) && goal < r.lo * 0.9999;
+      // only where the goal changes a rate (not, say, fescue hay on a bermudagrass hay line): the rates at the range's two ends differ
+      const moves = () => (ok(r.lo) && ok(r.hi) ? out(r.lo) !== out(r.hi) : out(goal) !== out(ok(r.hi) ? r.hi : r.lo));
+      if ((hi || lo) && moves()) return `${g(goal)} is ${hi ? "above the highest" : "below the lowest"} yield goal, ${g(hi ? r.hi : r.lo)}, in ${what}${tail ? `: ${tail}` : ""}. Check the goal.`;
+    }
+    if (!typed) return "";
+    let top = null;
+    // the yields for the plan's water (irrigated or dryland) and NASS's all-fields averages
+    yieldsHere(crop, here, soilModel()).forEach(row => [given.irrigated ? row[2] : row[1], row[3]].forEach(y => { const x = toGoal(crop, y, row[4], c.goalUnit); if (ok(x) && x > 0) top = Math.max(top ?? 0, x); }));
+    const mu = muYield(here, crop), mx = mu ? toGoal(crop, mu.g, mu.unit, c.goalUnit) : null;
+    if (ok(mx)) top = Math.max(top ?? 0, mx);
+    return ok(top) && goal > 2 * top ? `${g(goal)} is more than twice the best yield recorded here (${g(top)}, from the soil survey's ${given.irrigated ? "irrigated" : "dryland"} yields and USDA NASS's averages): check the goal and its unit.` : "";
+  }
+  /* the default goal's note: a soil map unit's own goal names the soil and its N factor; the soil survey's yield when it
+     is under half of USDA NASS's average here (an old survey, or a yield on another basis) gives that average too */
+  function goalHintOf(crop, here, dg, unit) {
+    if (!dg) return "";
+    const u = uTxt(unit);
+    if (dg.mu) return `Left empty: ${esc(String(dg.g))} ${esc(u)} (${esc(dg.from)}: ${esc(dg.mu.unitName)}${ok(dg.mu.nf) && dg.mu.nf > 0 ? `; its N factor ${esc(nTxt(dg.mu.nf))} ${esc(dg.mu.nfUnit)}` : ""}${S.irr ? "; rain-fed yields" : ""})`;
+    let t = `Left empty: ${esc(String(dg.g))} ${esc(u)}${esc(goalAlt(dg.g, unit))} (${esc(dg.from.replace(/ \(.*$/, "").replace(/^This /, "this "))}${dg.all ? ", all fields" : `, ${S.irr || crop === "rice" ? "irrigated" : "dryland"}`})`;
+    if (/^This soil \(soil survey/.test(dg.from)) {
+      const n = yieldsHere(crop, here, soilModel()).find(r => /USDA NASS/.test(r[0]));
+      const y = n ? [S.irr || crop === "rice" ? n[2] : n[1], n[3]].map(x => toGoal(crop, x, n[4], unit)).find(x => ok(x) && x > 0) : null;
+      if (ok(y) && dg.g < y / 2) t += `. USDA NASS's ${esc(n[0].replace(/ average \(USDA NASS\)$/, ""))} average: ${esc(fmt(y, y < 10 ? 1 : 0))} ${esc(u)}${n[5] ? ` (${esc(n[5])})` : ""}; the soil survey's yields can be decades old`;
+    }
+    return t;
+  }
+  // an input's or choice's note for a crop: its "cropNotes" text for that crop (a shared input another crop reads in another way), else its note
+  const noteFor = (x, crop) => String((x && x.cropNotes && x.cropNotes[crop]) || (x && x.note) || "");
+  // and its label for a crop: its "cropLabels" text for that crop (a shared input named for the other crops), else its label
+  const labelFor = (x, crop) => String((x && x.cropLabels && x.cropLabels[crop]) || (x && x.label) || (x && x.key) || "");
+  // the guide a crop's rates follow: the crop's own "guide" (a crop from another of the state's guides), else the recipe's
+  const cropGuide = (R, c) => (c && c.guide) || R.guide || R.org || "the state's guide";
+  /* is a result, note or caution from another state's guide: "nonState": true, or "nonStateIf": a condition on the
+     recipe's values (e.g. "irrigated == 0": Minnesota's dryland potato rates are North Dakota's) true for the field */
+  function nsOf(x, env) {
+    if (!x) return false;
+    if (x.nonState) return true;
+    if (!x.nonStateIf || !env) return false;
+    try { return !!EXPR(String(x.nonStateIf), env); } catch (e) { console.warn("field plan: nonStateIf", x.nonStateIf, e); return false; }
+  }
   // the soil test card for a state with its own guide: its inputs and choices as the guide names them
   function recipeCard(v) {
     const R = v.here.recipe, crop = S.crop, c = R.crops[crop];
     if (F.tok !== v.tok) { F.v = {}; F.tok = v.tok; }
-    if (!c) return `<div class="card"><div class="card-h"><h3>4. Soil test and fertilizer</h3>${rvLink("Yield goal")}</div><p class="fine">${esc(R.org || "This state's guide")} in this app has no fertilizer rule for ${esc(cropShort(crop).toLowerCase())}; your state's soil lab gives one with its test.</p></div>`;
-    const inp = i => `<label>${esc(i.label)}<input type="number" inputmode="decimal" min="0" step="any" data-fp-f="i:${esc(i.key)}" value="${esc(F.v[`i:${i.key}`] ?? "")}"></label>`;
-    const sel = ch => { const sh = shortLabels(ch.options), on = rChoice(R, ch), i0 = ch.options.indexOf(on);
-      return `<label>${esc(ch.label)}<select data-fp-f="c:${esc(ch.key)}">${ch.options.map((o, i) => `<option value="${esc(o.id)}" ${on.id === o.id ? "selected" : ""} title="${esc(o.label)}">${esc(sh[i])}</option>`).join("")}</select><small class="fp-hint" data-fp-full ${sh[i0] === on.label ? "hidden" : ""}>${esc(on.label)}</small></label>`; };
-    const unit = usesGoal(c) ? c.goalUnit : null, dg = unit ? goalDefault(crop, v.here, soilModel()) : null, forCrop = x => !x.crops || x.crops.includes(crop); // an input or choice may name its crops
-    const about = `<p class="fine">Use the numbers and the tests on your soil test report: the rates follow ${esc(R.guide || R.org || "the state's guide")}, made for its own tests.</p><p class="fine">Without a soil test the plan gives what ${esc(R.org || "the guide")} says to do without one, or the most the crop could need. A soil test from your state's soil lab is the basis of any fertilizer plan.</p>`;
-    const goalHint = unit && dg ? `Left empty: ${esc(String(dg.g))} ${esc(uTxt(unit))} (${esc(dg.from.replace(/ \(.*$/, "").replace(/^This /, "this "))}${dg.all ? ", all fields" : `, ${S.irr || crop === "rice" ? "irrigated" : "dryland"}`})` : "";
+    if (!c) return `<div class="card"><div class="card-h"><h3>4. Soil test and fertilizer</h3>${rvLink("Yield goal")}</div><p class="fine">This app has no fertilizer rule for ${esc(cropShort(crop).toLowerCase())} in this state: your state's soil lab gives one with its test.${R.org ? ` The other crops' rates here follow ${esc(R.org)}.` : ""}</p></div>`;
+    /* an input's or choice's label for this crop (its "cropLabels" one, where a shared input reads differently for it) and
+       its note (its "cropNotes" one, else its note) behind an (i) beside the label: it opens on a tap, so phones and
+       screen readers reach it too (a title tooltip needs a mouse) */
+    const head = x => { const t = noteFor(x, crop); return `<span>${esc(labelFor(x, crop))}${t ? info(`<p>${esc(t)}</p>`).replace('class="fp-i"', 'class="fp-i" style="display:inline-block;vertical-align:middle;margin-left:4px"') : ""}</span>`; };
+    const inp = i => `<label>${head(i)}<input type="number" inputmode="decimal" min="0" step="any" data-fp-f="i:${esc(i.key)}" value="${esc(F.v[`i:${i.key}`] ?? "")}"></label>`;
+    const sel = ch => { const sh = shortLabels(ch.options), on = rChoice(R, ch), i0 = ch.options.indexOf(on), pl = placeNote(ch);
+      return `<label>${head(ch)}<select data-fp-f="c:${esc(ch.key)}">${ch.options.map((o, i) => `<option value="${esc(o.id)}" ${on.id === o.id ? "selected" : ""} title="${esc(o.label)}">${esc(sh[i])}</option>`).join("")}</select><small class="fp-hint" data-fp-full ${sh[i0] === on.label ? "hidden" : ""}>${esc(on.label)}</small>${pl ? `<small class="fp-hint" data-fp-place>${pl}</small>` : ""}</label>`; };
+    const unit = goalRead(R, crop, v) ? c.goalUnit : null, dg = unit ? goalDefault(crop, v.here, soilModel()) : null, forCrop = x => !x.crops || x.crops.includes(crop); // an input or choice may name its crops
+    const about = `<p class="fine">Use the numbers and the tests on your soil test report: the rates follow ${esc(cropGuide(R, c))}, made for its own tests.</p><p class="fine">Without a soil test the plan gives what ${esc(R.org || "the guide")} says to do without one, or the most the crop could need. A soil test from your state's soil lab is the basis of any fertilizer plan.</p>`;
+    const goalHint = unit ? goalHintOf(crop, v.here, dg, unit) : "";
     return `<div class="card"><div class="card-h"><h3>4. Soil test and fertilizer</h3>${rvLink("Yield goal")}${info(about)}</div>
       ${R.org ? `<p class="fp-org">${esc(R.org)}</p>` : ""}
       <div class="seg fp-test"><button type="button" data-fp-test="1" class="${F.has ? "on" : ""}" aria-pressed="${F.has}">I have a soil test</button><button type="button" data-fp-test="0" class="${!F.has ? "on" : ""}" aria-pressed="${!F.has}">No soil test</button></div>
@@ -1569,20 +2168,25 @@ WG.fieldplan = (function () {
     const res = runRecipe(R, crop, goal), refs = revRefs(K_FERT, R.refs), C = citer(refs), inl = new Set();
     // the results as the form shows them now, and the guide's own where a final rate was revised
     v.fertOut = { crop, out: res.out, out0: Object.values(res.specs || {}).some(sp => ok(sp.rev)) ? recipeRun(R, crop, res.given, true).out : res.out };
-    const lb = x => UN.as("massArea", x, "lb/ac", 0);
+    const lb = x => UN.as("massArea", x, "lb/ac", x < 10 && Math.abs(x - Math.round(x)) > 1e-9 ? 1 : 0); // a rate under 10 lb that is not whole keeps a decimal (boron 1.5, zinc 5.4)
     // "I have a soil test" with nothing typed yet gives the guide's no-test rates: say so
     // the soil test values this crop's card shows ("optional" inputs, such as a deeper sample or the irrigation water, are not)
     const tests = (R.inputs || []).filter(i => !i.optional && (!i.crops || i.crops.includes(crop)));
     const fromTest = F.has && tests.some(i => ok(rInput(i.key)));
     const stat = (k, val, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
     // an output that fell back on an empty input (the guide's rate without it) names that input
-    const short = k => { const i = (R.inputs || []).find(q => q.key === k); const t = (i ? i.label : k).split(/[(:]/)[0].trim().replace(/,$/, ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
+    const short = k => { const i = (R.inputs || []).find(q => q.key === k); const t = (i ? labelFor(i, crop) : k).split(/[(:]/)[0].trim().replace(/,$/, ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
     // does a result read a soil test value (its formula, or the crop's helper values, names one)
     const vText = Object.values(c.vars || {}).join(" "), readsTest = spec => tests.some(i => new RegExp(`\\b${i.key}\\b`).test(`${spec.f} ${vText}`));
     /* a result's line says only what is out of the ordinary (the headline says whether the soil test was used): an empty
        result, none needed at this level, a rate that reads no soil test value, or one that went without an input */
     const subOf = (k, spec, x) => {
-      if (!ok(x)) return unit && !ok(goal) && /\bgoal\b/.test(`${spec.f} ${vText}`) ? `needs a ${esc((c.goalLabel || "yield goal").toLowerCase())}` : "needs the soil test's value";
+      if (!ok(x)) {
+        // empty: for want of the goal, of a soil test value, or because the guide gives no rate for the choices made
+        const m = (res.miss || {})[k] || [];
+        if (unit && !ok(goal) && /\bgoal\b/.test(`${spec.f} ${vText}`)) return `needs the ${esc(goalWord(c))}`;
+        return m.some(n => (R.inputs || []).some(i => i.key === n)) ? "needs the soil test's value" : "the guide gives no rate for this";
+      }
       if (spec.crit && x === 0) return "none needed at this soil test level";
       if (!fromTest) return "";
       if (!readsTest(spec)) return "the guide's rate";
@@ -1591,23 +2195,32 @@ WG.fieldplan = (function () {
     };
     const subs = t => String(t).replace(/P2O5/g, "P₂O₅").replace(/K2O/g, "K₂O"); // the guides' plain-text formulas, written with subscripts
     const tag = k => { const m = marksOf(["fert-output"]).find(x => x.item === k); if (!m) return ""; inl.add(m); return ` ${revTag(m, C)}`; };
-    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k], sb = ok(spec.rev) ? "" : subOf(k, spec, x); return stat(esc(subs(spec.label || k)), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `${sb ? `<b>${sb}</b>` : ""}${C.cite(spec.src)}${spec.nonState ? " <small>(another state's guide)</small>" : ""}${tag(k)}`); });
+    const OTHER = " <small>(another state's guide)</small>", ns = x => (nsOf(x, res.env) ? OTHER : "");
+    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k], sb = ok(spec.rev) ? "" : subOf(k, spec, x); return stat(esc(subs(spec.label || k)), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `${sb ? `<b>${sb}</b>` : ""}${C.cite(spec.src)}${ns(spec)}${tag(k)}`); });
     const works = Object.entries(res.specs).filter(([, sp]) => sp.where).map(([k2, sp]) => `<li><b>${esc(subs(sp.label || k2))}:</b> ${esc(sp.where)}${C.cite(sp.src)}</li>`);
     // a result named by its label's first words ("Sulfur (S), sulfate, up to" -> sulfur); "up to" in a label marks an upper bound
     const word = spec => (spec.label || "").split(/\s*[(,]/)[0].trim().toLowerCase() || "?", upTo = spec => /\bup to\b/i.test((spec && spec.label) || "");
     const steps = [...new Set(Object.values(res.specs).map(sp => sp.round ?? R.round ?? 1))], rnd = steps.length === 1 ? `to ${steps[0]} lb` : `(most to ${R.round || 1} lb; ${Object.entries(res.specs).filter(([, sp]) => (sp.round ?? R.round ?? 1) !== (R.round || 1)).map(([, sp]) => `${esc(word(sp))} to ${sp.round ?? 1} lb`).join(", ")})`;
-    const how = [...(c.notes || []), ...((R.timing || {})[crop] || [])].map(t => `${esc(t.text)}${C.cite(t.src)}${t.nonState ? " <small>(another state's guide)</small>" : ""}`);
-    const warn = (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)).map(t => `${esc(t.text)}${C.cite(t.src)}`);
+    const how = [...(c.notes || []), ...((R.timing || {})[crop] || [])].map(t => `${esc(t.text)}${C.cite(t.src)}${ns(t)}`);
+    const warn = (R.cautions || []).filter(x => !x.crops || x.crops.includes(crop)).map(t => `${esc(t.text)}${C.cite(t.src)}${ns(t)}`);
     // the headline: N (with any fall N), P₂O₅ and K₂O; the goal and the soil test's use under it
     const o0 = res.out || {}, HL = [["N", "N"], ["P2O5", "P₂O₅"], ["K2O", "K₂O"]].filter(([k]) => res.specs[k] || (k === "N" && res.specs.Nfall))
       .map(([k, t]) => [t, k === "N" ? (ok(o0.N) || ok(o0.Nfall) ? (ok(o0.N) ? o0.N : 0) + (ok(o0.Nfall) ? o0.Nfall : 0) : null) : ok(o0[k]) ? o0[k] : null, k !== "N" && (!fromTest || upTo(res.specs[k]))]);
-    const heroSub = `${unit && ok(goal) ? `At a ${esc((c.goalLabel || "yield goal").toLowerCase())} of ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(uTxt(unit))}${!ok(typed) && dg && dg.all && S.irr ? " (the all-fields average here, mostly dryland: set your irrigated goal above)" : ""}. ` : ""}${fromTest ? "From your soil test values." : F.has ? "No soil test values entered yet: the guide's rates without a test." : "No soil test: the guide's rates without one."}`;
+    const gw = unit ? goalCaution(R, crop, goal, ok(typed), v.here, res.given) : "";
+    // the goal in the headline only where it changes a rate with the choices made (not, say, eastern Oregon's hay N by applications)
+    const runAt = x => JSON.stringify(recipeRun(R, crop, { ...res.given, goal: x }, true).out), goalCounts = unit && ok(goal) && (!!gw || [goal * 0.5, goal * 2].some(x => runAt(x) !== runAt(goal)));
+    // an all-fields average as an irrigated plan's goal: how much of this crop here is irrigated, where NASS says (waterStart)
+    const allAvg = !ok(typed) && dg && dg.all && S.irr, wsh = allAvg ? waterStart(crop, v.here) : null;
+    const allNote = !allAvg ? "" : !wsh ? " (the all-fields average here, irrigated and dryland fields together: set your irrigated goal above)"
+      : wsh.pct >= 50 ? ` (the all-fields average here, where ${wsh.pct}% of the ${esc(cropShort(crop).toLowerCase())} is irrigated)` : ` (the all-fields average here, mostly dryland: ${wsh.pct}% irrigated; set your irrigated goal above)`;
+    const heroSub = `${goalCounts ? `With the ${esc(goalWord(c))} at ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(uTxt(unit))}${esc(goalAlt(goal, unit))}${allNote}${gw ? " (see the caution below)" : ""}. ` : ""}${fromTest ? "From your soil test values." : F.has ? "No soil test values entered yet: the guide's rates without a test." : "No soil test: the guide's rates without one."}`;
     el.innerHTML = `${fertHero(name, HL, heroSub, fromTest)}<div class="card fp-ans"><div class="card-h"><h3>Each nutrient</h3>${rvLink("Fertilizer")}</div>
         ${res.err ? `<p class="fine">This state's rule could not be worked out (${esc(res.err)}).</p>` : ""}
+        ${gw ? `<p class="fp-goalw" data-nofold><b>Yield goal:</b> ${esc(gw)}${C.cite((goalRangeOf(c, S.irr) || {}).src)}</p>` : ""}
         <div class="stat-grid">${tiles.join("")}</div>
         ${revLine(K_FERT, C, inl)}
         ${foldHow(how, warn)}
-        ${C.list(`<p class="fine">Rates in pounds an acre, rounded down ${rnd}, by ${esc(R.guide || R.org || "the state's guide")}${R.org ? ` (${esc(R.org)})` : ""}. A planning figure: your soil lab's own recommendation and your county Extension agent come first.</p>${works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : ""}`)}
+        ${C.list(`<p class="fine">Rates in pounds an acre, rounded down ${rnd}, by ${esc(cropGuide(R, c))}${R.org ? ` (${esc(R.org)})` : ""}. A planning figure: your soil lab's own recommendation and your county Extension agent come first.</p>${works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : ""}`)}
       </div>`;
     const o = res.out || {};
     const num0 = x => (ok(x) && x > 0 ? x : 0), limeK = ["Lime", "lime"].find(k => ok(o[k])), phv = rInput("ph");
@@ -1760,7 +2373,9 @@ WG.fieldplan = (function () {
     if (R.row.comment) how.push(`${esc(R.row.comment)} <small>(the lab's note)</small>`);
     if (R.nText) how.push(`${esc(R.nText.split("---")[0].trim())}.`);
     ((NG.timing || {})[crop] || []).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}${t.nonTexas ? " <small>(outside Texas)</small>" : ""}`));
-    if (has && m3 && (R.P > 0 || R.K > 0)) (NG.placement || []).slice(0, 2).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
+    // placement: the crop's own lines (an item with "crops", e.g. potato's banding), then the first two general ones
+    const PL = NG.placement || [];
+    if (has && m3 && (R.P > 0 || R.K > 0)) PL.filter(t => (t.crops || []).includes(crop)).concat(PL.filter(t => !t.crops).slice(0, 2)).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
     if (!R.nText && R.N > 0) (NG.tillage || []).slice(0, 3).filter((t, i) => i !== 1).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
     if (R.waterWait) how.push("The irrigation water's nitrate is counted once the water plan above has its typical irrigation.");
     // cautions: soil pH (lime, calcareous soils), zinc, peanut calcium, high P
@@ -1811,7 +2426,7 @@ WG.fieldplan = (function () {
   }
 
   /* ---------- the choices ---------- */
-  function redraw(choose) { if (!view) return; if (choose) drawChoose(); drawOut(); drawFert(); }
+  function redraw(choose) { if (!view) return; if (choose) drawChoose(); drawOut(); drawFert(); drawStages(); }
   // Your field's jump links: the part of the plan, at the top of the panel
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-fp-jump]");
@@ -1863,7 +2478,12 @@ WG.fieldplan = (function () {
     if (t.dataset.fpF.startsWith("c:")) F.v[t.dataset.fpF] = t.value; else F[t.dataset.fpF] = t.value;
     const full = t.parentElement && t.parentElement.querySelector("[data-fp-full]"), o = t.options[t.selectedIndex];
     if (full && o) { full.textContent = o.title; full.hidden = o.title === o.textContent; }
-    if (t.dataset.fpF === "method" || t.dataset.fpF === "deep") drawTest(true);
+    const pl = t.parentElement && t.parentElement.querySelector("[data-fp-place]"); // your own choice: no longer the place's
+    if (pl) pl.hidden = true;
+    const R = view.here.recipe, gm = R && R.crops && R.crops[S.crop] ? R.crops[S.crop].goalFromMapUnit : null;
+    // a choice may bring the yield goal into the rates, or leave it out (the goal box comes and goes with it)
+    const goalBox = !!view.el.querySelector('#fpTest [data-fp-f^="goal:"]'), own = !view.here.fert && !!R && !!R.crops && !!R.crops[S.crop];
+    if (t.dataset.fpF === "method" || t.dataset.fpF === "deep" || (gm && t.dataset.fpF === `c:${gm.choice}`) || (own && t.dataset.fpF.startsWith("c:") && goalBox !== goalRead(R, S.crop, view))) drawTest(true);
     drawFert();
   });
   document.addEventListener("change", e => {
@@ -1872,8 +2492,8 @@ WG.fieldplan = (function () {
     const k = t.dataset.fp;
     // the crop, the water and the crop curve: a new crop starts from its own windows; a date typed stays across irrigated and dryland
     if (k === "crop" || k === "irr" || k === "kc") {
-      if (k === "crop") { S.crop = t.value; mem.crop = S.crop; S.plant = null; }
-      if (k === "irr") { S.irr = t.value === "1"; mem.irr = S.irr; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
+      if (k === "crop") { S.crop = t.value; mem.crop = S.crop; S.plant = null; useWater(); }
+      if (k === "irr") { S.irr = t.value === "1"; mem.irr = S.irr; S.irrMine[`${view.tok}|${S.crop}`] = S.irr; S.water = null; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
       if (k === "kc") { S.kc = t.value; mem.kc = S.kc; }
       keepMem();
       if (!S.plant || S.plantFor !== `${view.tok}|${S.crop}|${S.irr}`) { S.plant = defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
@@ -1886,9 +2506,18 @@ WG.fieldplan = (function () {
       const box = t.closest(".fp-md"), mS = box.querySelector('[data-fp="pm"]'), dS = box.querySelector('[data-fp="pd"]'), m = +mS.value, d = Math.min(+dS.value || 1, DIM[m]);
       if (k === "pm") dS.innerHTML = dayOpts(DIM[m], d);
       S.plant = { m, d, why: "you" };
+      drawTest(); // a choice may follow the planting date (an option's plantDates)
     }
     keepMem();
     redraw(k === "sys" || k === "start" ? true : k !== "pm" && k !== "pd");
+  });
+  // the Crop stages part's own choices: the season (not kept) and the crop's maturity (kept on this device); only that part is drawn again
+  document.addEventListener("change", e => {
+    const t = e.target.closest && e.target.closest("select[data-fp-g]");
+    if (!t || !view || !view.el.contains(t)) return;
+    if (t.dataset.fpG === "season") S.gSeason = t.value === "next" ? "next" : "now";
+    else { mem.gOpt = { ...(mem.gOpt || {}), [S.crop]: t.value }; keepMem(); }
+    drawStages();
   });
 
   /* ---------- Recommend Revised Values (docs/PLAN_fieldplan_revisions.md §5) ----------
@@ -1929,7 +2558,7 @@ WG.fieldplan = (function () {
   function rvRows() {
     const v = view, h = v.here, crop = RV.crop, c = v.P.crops[crop] || {}, g = RV.group, secs = [];
     const D = (kind, item, now, o = {}) => { const k = KIND[kind], i = (k.items || []).find(x => x.key === item) || { ...k.anyItem, key: item };
-      return { kind, item, k, i, now: now === undefined ? null : now, sub: o.sub || "", crop: o.crop !== undefined ? o.crop : k.crop ? crop : "", label: o.label || i.label, unit: o.unit || i.unit, choices: o.choices || i.choices }; };
+      return { kind, item, k, i, now: now === undefined ? null : now, sub: o.sub || "", crop: o.crop !== undefined ? o.crop : k.crop ? crop : "", label: o.label || i.label, unit: o.unit || i.unit, choices: o.choices || i.choices, fixed: o.fixed || "" }; };
     const sec = (title, rows, note) => secs.push({ title, rows: rows || [], note: note || "" });
     if (g === "Planting date") {
       const W = windows(crop, h), water = S.irr || crop === "rice", a = mainWin(W, water), r = mainRma(W, water), org = winOrg(h);
@@ -1972,7 +2601,8 @@ WG.fieldplan = (function () {
       } else if (R && R.crops && R.crops[crop]) {
         const fo = v.fertOut && v.fertOut.crop === crop ? v.fertOut : null, forCrop = x => !x.crops || x.crops.includes(crop);
         sec(`Final rates, ${R.org || "the state's guide"}`, Object.entries(R.crops[crop].outputs || {}).map(([k2, sp]) => D("fert-output", k2, fo ? fo.out[k2] : null, { label: nutTxt(sp.label || k2) })), "Your rate is used whatever the soil test says.");
-        sec("The guide's choices, as numbers in its formulas", (R.choices || []).filter(forCrop).map(ch => { const o = rChoice(R, ch); return D("fert-choice", o.id, num(o.value), { sub: ch.key, label: `${ch.label}: ${o.label}` }); }), "For Extension staff: the option chosen in 4. Soil test, and the number the guide's formulas use for it.");
+        const codes = codeChoices(v.base.here.recipe); // a choice whose values are codes has no box (applyRevisions refuses it too)
+        sec("The guide's choices, as numbers in its formulas", (R.choices || []).filter(forCrop).map(ch => { const o = rChoice(R, ch); return D("fert-choice", o.id, num(o.value), { sub: ch.key, label: `${labelFor(ch, crop)}: ${o.label}`, fixed: codes.has(ch.key) ? "a code the formulas test, not a number: not revised" : "" }); }), "For Extension staff: the option chosen in 4. Soil test, and the number the guide's formulas use for it. A choice whose values are codes cannot be revised: its final rates can.");
         how();
       } else sec("Fertilizer", null, "No fertilizer guide in this app here, so none to revise.");
     }
@@ -2012,9 +2642,11 @@ WG.fieldplan = (function () {
     else { const x = num(String(raw).trim().replace(",", ".")); if (!ok(x)) return { bad: "not a number" }; v = +unitOf(d.unit).from(x).toPrecision(6); if (WHOLE.has(d.unit) && !Number.isInteger(v)) return { v, bad: "a whole number, please" }; }
     if (v === undefined) return { bad: d.unit === "date" ? "not a real date" : d.unit === "text" ? `${TEXT_MAX} characters at most` : "not one of the choices" };
     if (typeof v === "number" && !d.choices) {
-      const hd = d.i.hard;
+      const hd = d.i.hard, g = { guide: { here: view.base.here } }, r = { crop: d.crop, item: d.item, sub: d.sub }; // the guide's own values, not the revised ones
       if (outside(hd, v)) return { v, bad: `not possible ${ok(hd[0]) && v < hd[0] ? `below ${valTxt(d.unit, hd[0])}` : `above ${valTxt(d.unit, hd[1])}`}` };
-      const rg = rangeOf(d.k, d.i, { guide: { here: view.here } }, { crop: d.crop, item: d.item, sub: d.sub });
+      const no = d.k.refuse ? d.k.refuse(g, r, v) : null;
+      if (no) return { v, bad: no };
+      const rg = rangeOf(d.k, d.i, g, r);
       if (outside(rg, v)) return { v, far: `far from the guide's value; check it (for everyone: ${rangeTxt(d.unit, rg)})`, rg };
     }
     return { v };
@@ -2031,8 +2663,8 @@ WG.fieldplan = (function () {
     return `<span class="fp-rv-in"><input type="number" ${d.unit === "°C" ? "" : `inputmode="decimal" `}step="any" data-fp-rv-in="${j}" value="${esc(val)}" aria-label="${lab}${s ? `, ${esc(s)}` : ""}">${s ? `<span class="fp-rv-u">${esc(s)}</span>` : ""}</span>`;
   }
   function rvTr(d, j) {
-    const on = d.k.scopes.includes(RV.where), m = on ? markFor(d) : null, who = d.k.who === "P" ? "your plan only" : d.k.who === "E" ? "for everyone only, after review" : "";
-    return `<tr class="${on ? "" : "off"}"><td><b>${esc(d.label)}</b>${who ? `<small class="fp-rv-tag">${who}</small>` : ""}${on ? "" : `<small class="fp-rv-tag">for ${esc(scopeWords(d.k))} only</small>`}</td>
+    const on = d.k.scopes.includes(RV.where) && !d.fixed, m = d.k.scopes.includes(RV.where) ? markFor(d) : null, who = d.k.who === "P" ? "your plan only" : d.k.who === "E" ? "for everyone only, after review" : "";
+    return `<tr class="${on ? "" : "off"}"><td><b>${esc(d.label)}</b>${who && !d.fixed ? `<small class="fp-rv-tag">${who}</small>` : ""}${d.fixed ? `<small class="fp-rv-tag">${esc(d.fixed)}</small>` : on ? "" : `<small class="fp-rv-tag">for ${esc(scopeWords(d.k))} only</small>`}</td>
       <td>${d.unit === "text" ? "—" : esc(valTxt(d.unit, d.now))}${m ? ` ${revTag(m)}` : ""}</td>
       <td>${on ? rvInput(d, j, RV.typed[rvKey(d)] ?? preOf(d)) : "—"}<small class="fp-rv-chk" data-fp-rv-chk="${j}"></small></td></tr>`;
   }
@@ -2063,7 +2695,7 @@ WG.fieldplan = (function () {
     const cropName = k => (k === "bermuda" && h.st && h.st !== "TX" ? "Other hay (grass)" : v.P.crops[k].name);
     return `<p class="fine">Change a value the Field plan uses here. Your own values are used in your plan at once and stay on this device. A value for everyone needs a published source or an expert's own judgement, and the app's owner reviews it first.${S.orig ? " <b>Show original is on:</b> your values are kept, but not used until you switch it off." : ""}</p>
       <h4>1 Where</h4>${where}${field}
-      <h4>2 Crop</h4><div class="fp-row fp-rv-form"><label>Crop<select data-fp-rv-crop>${Object.keys(v.P.crops).map(k => `<option value="${k}" ${k === RV.crop ? "selected" : ""}>${esc(cropName(k))}</option>`).join("")}</select></label></div>
+      <h4>2 Crop</h4><div class="fp-row fp-rv-form"><label>Crop<select data-fp-rv-crop>${Object.keys(v.P.crops).filter(k => k === RV.crop || listedHere(v.P, h, k) || (h.cc && h.cc.crops && h.cc.crops[k])).map(k => `<option value="${k}" ${k === RV.crop ? "selected" : ""}>${esc(cropName(k))}</option>`).join("")}</select></label></div>
       <h4>3 What</h4><div class="seg fp-rv-seg" role="radiogroup" aria-label="What">${seg("group", RV_GROUPS.map(g => [g, g]), RV.group)}</div>
       <h4>4 Values</h4>${sub}${rvTable()}
       <p class="fine">Change only what you want to: a value left as it is stays the guide's. Numbers are in the units chosen in the app (the ruler button on the map).</p>
@@ -2072,7 +2704,7 @@ WG.fieldplan = (function () {
   }
   const say = (html, bad) => { RV.msg = html; RV.bad = !!bad; const x = rvSheet && rvSheet.querySelector(".fp-rv-msg"); if (x) { x.innerHTML = html; x.classList.toggle("bad", !!bad); } };
   // the boxes changed: { d, p }, p from parseIn
-  const changed = () => RV.defs.map(d => ({ d, p: d.k.scopes.includes(RV.where) ? parseIn(d, RV.typed[rvKey(d)]) : null })).filter(x => x.p);
+  const changed = () => RV.defs.map(d => ({ d, p: d.k.scopes.includes(RV.where) && !d.fixed ? parseIn(d, RV.typed[rvKey(d)]) : null })).filter(x => x.p);
   // a row for a box's value at a place (the field's rounded point and name only in this browser's own rows)
   function rvRow(d, v, scope, status) {
     const h = view.here, { lat, lon } = WG.state.site;

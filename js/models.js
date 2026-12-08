@@ -130,9 +130,16 @@ WG.models = (function () {
   /* ---------- layers on chosen depths ---------- */
   const NUM_KEYS = ["sand", "silt", "clay", "om", "oc", "bd", "ll", "dul", "sat", "awc", "ksat", "ph", "cec", "caco3", "cfWt", "cfVol", "ec", "kw", "kf", "ni", "sar"];
   const fin = v => v !== null && v !== undefined && Number.isFinite(v);
+  /* a layer's fine earth (< 2 mm) per cm of depth, g/cm², or null without a bulk density: bulk density x (1 - coarse
+     fragments, % by volume of the whole soil / 100). The survey's bulk density is the fine earth's, and the fragments
+     are the survey's fragvoltot, else worked out from frag3to10, fraggt10 and the No. 10 sieve (surveyLayers), or your
+     table's; none given counts as none, so such a layer weighs bulk density x thickness as before. Organic matter,
+     carbon, CaCO3 and N are fractions of the fine earth by mass, so layers are averaged by this x thickness, as soil
+     carbon stocks are summed (Poeplau, Vos & Don 2017, SOIL 3:61-66, their method 4). */
+  const fineMass = l => (l && fin(l.bd) && l.bd > 0 ? l.bd * (fin(l.cfVol) ? Math.max(0, 1 - Math.min(100, Math.max(0, l.cfVol)) / 100) : 1) : null);
   /* layers with the given bottoms (cm) from horizons H: each takes the thickness-weighted mean of the horizons it
-     overlaps (harmonic mean for Ksat; organic matter, carbon, CaCO3 and N, fractions of the fine earth by mass, weighted by bulk density x thickness,
-     or by thickness where no part has a bulk density) and the name list, texture and flags of the thickest; a layer that
+     overlaps (harmonic mean for Ksat; organic matter, carbon, CaCO3 and N, fractions of the fine earth by mass, weighted by its fine earth's
+     mass, fineMass x thickness, or by thickness where no part has any) and the name list, texture and flags of the thickest; a layer that
      overlaps no horizon takes the nearest one and is marked extended */
   function relayerLayers(H, bottoms, top0 = 0) {
     const B = [...new Set(bottoms.filter(v => Number.isFinite(v) && v > top0))].sort((a, b) => a - b), out = [];
@@ -146,7 +153,7 @@ WG.models = (function () {
       const l = { ...dom, top, bot, hz: [...new Set(parts.map(p => p.h.hz).filter(Boolean))].join("+"), extended };
       NUM_KEYS.forEach(k => {
         let P = parts.filter(p => fin(p.h[k])), m = p => p.w;
-        if ((k === "om" || k === "oc" || k === "caco3" || k === "ni") && P.some(p => fin(p.h.bd) && p.h.bd > 0)) { P = P.filter(p => fin(p.h.bd) && p.h.bd > 0); m = p => p.w * p.h.bd; }
+        if ((k === "om" || k === "oc" || k === "caco3" || k === "ni") && P.some(p => fineMass(p.h) > 0)) { P = P.filter(p => fineMass(p.h) > 0); m = p => p.w * fineMass(p.h); }
         const w = P.reduce((a, p) => a + m(p), 0);
         l[k] = !P.length ? null : k === "ksat" ? w / P.reduce((a, p) => a + p.w / Math.max(p.h[k], 1e-6), 0) : P.reduce((a, p) => a + p.h[k] * m(p), 0) / w;
       });
@@ -395,13 +402,21 @@ WG.models = (function () {
      sky and other radiation; wind directions, gusts and extremes; alfalfa-reference, pan or potential ET */
   const NOT_AIR = /batt|volt|panel|\bp ?temp|logger|soil|water|skin|surface|\bsur\b|leaf|canopy|dew|wet|chill|heat|feel|apparent|index|press|humid|\bhum\b|\brh\b|speed|wind|solar|\brad|rain|\bin ?temp|indoor|inside|enclosure|climo|normal|record|depart|forecast|\bqc\b|flag/;
   const WX_NOT = {
-    prcp: /rate\b|\bmax|maximum|peak|\bduration|\bdur\b|hour|\bhrs?\b|type|prob|chance|intens|freq|\bdays\b|count|flag|\bqc\b|normal|depart|climo|\btemp|event|storm|week|month|year|annual|season|ytd|forecast|snow/,
+    prcp: /rate\b|\bmax|maximum|peak|\bduration|\bdur\b|hour|\bhrs?\b|type|prob|chance|intens|freq|\bdays\b|count|flag|\bqc\b|normal|depart|climo|\btemp|event|storm|week|month|\bmtd\b|\bwtd\b|\b(last|prev|previous|past|same|prior)\b.*\b(year|yr|season)|\b(years?|yrs?) ago\b|\byoy\b|\b\d{1,2} ?(years?|yrs?)\b|forecast|snow/,
     srad: /\bnet\b|long|\blw\b|clear|\bclr|rso|\bmax|maximum|\bmin\b|minimum|peak|\bhi\b|high|\bpar\b|ppfd|\buv|reflect|albedo|diffuse|direct|extra|\btoa\b|\btemp|volt|panel|batt|charg|solar ?v\b|dose|index|radar|radius|radio|\bqc\b|flag|hours?\b|duration/,
     tmax: NOT_AIR, tmin: NOT_AIR, tdew: /\bmax|maximum|\bmin\b|minimum|high|low|depress|deficit|\bin\b|indoor|inside|\bqc\b|flag/,
     rhmax: /spec|abs|\bin\b|indoor|inside|\bqc\b|flag/, rhmin: /spec|abs|\bin\b|indoor|inside|\bqc\b|flag/, rh: /spec|abs|\bmax|maximum|\bmin\b|minimum|high|low|\bin\b|indoor|inside|\bqc\b|flag/,
     wind: /\bdir\b|direction|winddir|drct|gust|\bmax|maximum|\bmin\b|minimum|peak|\brun\b|\bsd\b|\bstd|\bdev\b|\bhi\b|high|\bwsf|\brange\b|chill|fastest|sustain|window|index|power|energy|\bqc\b|flag/,
     et0: /\betr|alfalfa|tall|\bpan\b|\bpet\b|potential|\betc\b|\beta\b|actual|\bkc\b|\bqc\b|flag/,
   };
+  /* rain named as a running total over a year or a season: YTD, year to date, season (to date), seasonal, year, yearly,
+     annual, water year, WY ("Rain_YTD", "PrecipSeason", "Yearly Rain", "Rain (season to date)"). Such a column is read
+     only as a running total (each day's rain what it rose by, a reset starting a new total), never as amounts: one that
+     is not a running total is refused. A month's or a week's total (MTD), and last year's, are not rain at all (WX_NOT),
+     and nor is a rate a year ("Annual rain (mm/yr)", "Precip (mm/year)", "per year": PER_YEAR), as before. */
+  const CUM_NAME = /\bytd\b|\bto ?date\b|\bseason(al|s)?\b|\byears?\b|\byearly\b|\byrs?\b|\bannual(ly)?\b|\bwy\b/, CUM_NOTE = /\bytd\b|\bto ?date\b|\bseason(al)?\b|\bwater ?year\b|\b(annual|yearly) total\b|\byear total\b/;
+  const PER_YEAR = /\/\s*(yr|year|annum)\b|\bper\s*(yr|year|annum)\b|\b(yr|year)\s*\^?-1\b/i;
+  const cumNamed = h => !PER_YEAR.test(h) && (CUM_NAME.test(wxName(h).replace(SHORT_SPAN, " ")) || CUM_NOTE.test(inBrackets(h).replace(/_/g, " ")));
   // the few notes in brackets that do change what a column is ("Temp Max (soil)", "Reference ET (tall)")
   const NOT_AIR_NOTE = /soil|panel|batt|water temp|indoor|wet.?bulb/, WX_NOTE_NOT = { tmax: NOT_AIR_NOTE, tmin: NOT_AIR_NOTE, wind: /fastest|gust|peak|sustain/, et0: /tall|alfalfa|\betr|\brs\b/ };
   const WHEN = /\btime\b|.\btm[xn]\b/; // the time of a maximum or minimum ("Time of max temp", "WS_ms_TMx")
@@ -419,10 +434,10 @@ WG.models = (function () {
     Q.forEach(k => head.forEach((h, i) => {
       if (!h) return;
       const bare = h.replace(SHORT_SPAN, " ").replace(/\s+/g, " ").trim();
-      if ((WX_NOT[k] && WX_NOT[k].test(bare)) || (WX_NOTE_NOT[k] && WX_NOTE_NOT[k].test(notes[i])) || WHEN.test(bare)) return;
+      if ((WX_NOT[k] && WX_NOT[k].test(bare)) || (WX_NOTE_NOT[k] && WX_NOTE_NOT[k].test(notes[i])) || WHEN.test(bare) || (k === "prcp" && PER_YEAR.test(row[i]))) return;
       const exact = WX_ALIASES[k].includes(bare);
       if (!exact && !(WX_PAT[k] && WX_PAT[k].some(re => re.test(bare)))) return;
-      const doubt = bare !== h || (k === "prcp" && /accum|cumul|since/.test(bare));
+      const doubt = bare !== h || (k === "prcp" && (/accum|cumul|since/.test(bare) || cumNamed(row[i])));
       cand.push([(exact ? 4 : k === "wind" && MEAN_WIND.test(bare) ? 3.5 : 3) - (doubt ? 2 : 0), i, k]);
     }));
     cand.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
@@ -819,10 +834,12 @@ WG.models = (function () {
     const falls = [], cuts = [], rowAt = new Set(days.flatMap((e, j) => e.list.map(r => (r.t === null ? null : dayKeys[j] * 1440 + r.t))));
     /* a name that marks a season's total: accumulated, cumulative, or since a date ("since Oct 1", "since 1 Oct", "since
        10/1", "since 2024-10-01"), and no day, hour or other span, and no time of day ("since 7 AM", "since midnight", "Rain
-       Today", "since 0700", 12Z, UTC). Season, year and YTD are no rain at all (WX_NOT) */
+       Today", "since 0700", 12Z, UTC). A year's or a season's name (YTD, season, year: cumName, CUM_NAME) says so too, and
+       there it is the only reading: a column so named that the rows do not read as a running total is refused (below). */
     const pn = (C.prcp >= 0 ? head[C.prcp] : "").toLowerCase().replace(/_/g, " "), MON = "(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t|tember)?|oct(ober)?|nov(ember)?|dec(ember)?)\\b";
     const onDate = pn.match(new RegExp(`since\\W*(${MON}|\\d{1,2}(st|nd|rd|th)?\\W*${MON}|\\d{1,2}[/-]\\d{1,2}([/-]\\d{2,4})?\\b|\\d{4}-\\d{1,2}(-\\d{1,2})?)`));
-    const seasonName = (/accum|cumul/.test(pn) || !!onDate) && (!!onDate || !/since\W*\d/.test(pn)) && !/(^|\D)24(\D|$)/.test(onDate ? pn.replace(onDate[0], " ") : pn)
+    const cumName = C.prcp >= 0 && cumNamed(head[C.prcp]);
+    const seasonName = (/accum|cumul/.test(pn) || !!onDate || cumName) && (!!onDate || !/since\W*\d/.test(pn)) && !/(^|\D)24(\D|$)/.test(onDate ? pn.replace(onDate[0], " ") : pn)
       && !/day|daily|midnight|hour|\bhrs?\b|minute|\bmins?\b|\d\s*(hrs?|mins?|h|z)\b|\d\s*[ap]\.?m\b|\d:\d\d|\b(utc|gmt|lst|local)\b/.test(pn)
       && !/since\W*(last|prev|previous)\b|\b(noon|sunrise|sunset|hrly)\b|\bpt?\d+[hmd]\b|(^|\W)\d+\s*[dm]\b|(^|\D)\d{1,2}:?\d{2}\s*-\s*\d{1,2}:?\d{2}(\D|$)|(^|\D)\d{1,2}\s*-\s*\d{1,2}(\D|$)/.test(onDate ? pn.replace(onDate[0], " ") : pn);
     // a dip: a fall to no less than half that is back to the reading before it within three readings (or ends the file), as a
@@ -1016,10 +1033,15 @@ WG.models = (function () {
     });
     const dryBlank = dayRain.filter(v => v === null).length, given = dayRain.length - dryBlank;
     if (!tops || wav > Math.max(1, given / 7)) dips += wav;
-    const totalName = seasonName || C.prcp >= 0 && /accum|cumul|season|since|year|ytd/i.test(head[C.prcp]) && !/hour|hr\b|24|day|daily|midnight|today|\d\s*[ap]\.?m\b|\d:\d\d/i.test(head[C.prcp]); // ("since 2024-10-01" too)
+    const totalName = seasonName || C.prcp >= 0 && (cumName || /accum|cumul|season|since|year|ytd/i.test(head[C.prcp])) && !/hour|hr\b|24|day|daily|midnight|today|\d\s*[ap]\.?m\b|\d:\d\d/i.test(head[C.prcp]); // ("since 2024-10-01" too)
     const season = C.prcp >= 0 && varies("prcp") && yearly(dayCuts) && 4 * dryBlank < given && (stays >= 2 && stays > 5 * (dayCuts.length + dips)
         && (totalName || stays >= 5 || least >= 3 * most || long >= 4 || long >= 3 && (rose >= 2 || plats >= 2) || !sub && plats >= 2 && rose > plats)
       || given >= 3 && (given >= 4 || stays) && !nil && !dayCuts.length && !dips && least >= 3 * most);
+    // a total named "to date" (YTD, season to date, since a date) that holds one value above 0 through the whole file: no
+    // rain fell in it, and it is read as a running total, as its name says (a season's or a year's total alone may be a
+    // period's total or a normal, and is refused below)
+    const toDate = C.prcp >= 0 && (/\bytd\b|\bto ?date\b/.test(`${wxName(head[C.prcp])} ${inBrackets(head[C.prcp])}`) || !!onDate);
+    const heldTotal = (cumName || seasonName) && toDate && !varies("prcp") && dayRain.some(v => v > 0);
     // a daily value on each row: every wet day holds one value; for rain, on most of a day's rows for one at least (steady drizzle
     // through a few rows is amounts; a solar or ET value held through the day is that day's, however few rows give it), and not
     // a season's total (by its rows, or by its name where a value is held over two days or the values stay three times
@@ -1045,7 +1067,7 @@ WG.models = (function () {
       return wet.length > 0 && wet.every(e => { const a = val(e); return a.every(v => v === a[0]) && (k !== "prcp" ? over || 2 * a.length >= e.list.length : zeroDry || a.length === e.list.length); })
         && (k !== "prcp" || wet.some(e => 2 * val(e).length >= usual) && !season && !(byName && (stays > 0 || least >= 3 * most && !dayCuts.length && !dips)) && !(high && wet.every(e => val(e)[0] > 300)));
     };
-    const once = { prcp: repeated("prcp"), et0: repeated("et0"), srad: !POWER.has(UN.srad.u) && repeated("srad") };
+    const once = { prcp: !heldTotal && repeated("prcp"), et0: repeated("et0"), srad: !POWER.has(UN.srad.u) && repeated("srad") };
     const says = /day|daily|accum|cumul|since/i.test(C.prcp >= 0 ? head[C.prcp] : "");
     // the lowest reading above 0
     const floor = days.reduce((m, e) => e.list.reduce((m2, r) => (r.prcp > 0 && r.prcp < m2 ? r.prcp : m2), m), Infinity);
@@ -1063,7 +1085,7 @@ WG.models = (function () {
     const byRows = varies("prcp") && yearly(start === null ? cuts : [start, ...cuts]) && (carried >= 2 && carried > 2 * cuts.length && 2 * thru.filter(Boolean).length >= days.length && 4 * blankDays <= days.length
       || kept >= 2 && !drops && !cuts.length && (days.every((e, j) => e.got.length > 1 || !j || j === days.length - 1) || start !== null
         || lift > 0 && floor > 3 * lift || days.some(e => e.got.length > 2) && !/day|daily|midnight/i.test(head[C.prcp])) || high && !drops && !cuts.length || carried > 0 && !falls.length && !/day|daily|today|midnight/i.test(head[C.prcp]));
-    const accum = sub && !once.prcp && (byRows || byName);
+    const accum = sub && !once.prcp && (byRows || byName || heldTotal);
     const blankR = sub && !once.prcp && !accum && blank0; // (above)
     const heldFlat = flat >= 10 && flat >= 3 * moved; // positive and unchanged through most rows: a total held between rains
     // a running daily total is given through its wet days, or to their end on their highest reading (blank before the day's
@@ -1117,7 +1139,17 @@ WG.models = (function () {
       }));
     }
     days.forEach(e => e.list.forEach(r => { delete r.dip; delete r.dry0; delete r.waver; }));
-    const accumDay = !sub && season; // daily rows of a season's total
+    const accumDay = !sub && (season || heldTotal); // daily rows of a season's total
+    /* a column named as a year's or a season's running total that the rows do not read as one (a total with resets,
+       running from day to day or within the day) is refused: neither its values nor their differences can be trusted
+       as each day's rain. One that never holds a value above 0 says nothing either way, and reads as it stands. */
+    if (cumName && !(accumDay || accum || resets || blankR || running) && days.some(e => e.list.some(r => r.prcp > 0))) {
+      const seqC = days.flatMap((e, j) => e.list.filter(r => r.prcp !== null).map(r => [dayKeys[j], r.prcp])), down = seqC.filter((x, i) => i && x[1] < seqC[i - 1][1]);
+      const why = !varies("prcp") ? `it holds ${+seqC[0][1].toFixed(2)} mm on every day, as a whole period's total or a normal does`
+        : down.length && !yearly(down.map(x => x[0])) ? `it falls ${down.length === 1 ? "once" : `${down.length.toLocaleString()} times`} (first on ${Wd.isoDay(down[0][0])}), where a running total falls only when it starts again, at most once a year`
+        : 4 * dryBlank >= given ? `it is blank on ${dryBlank} of ${dayRain.length} days, where a running total is given on dry days too` : "it does not hold its value from one dry day to the next";
+      throw new Error(`${name(C.prcp)} is named as a running total over a year or a season (YTD, season, year), but its values do not read as one: ${why}. Such a column is read only as a running total, never as each day's rain. Use a column of daily rain, or take the year, season or YTD out of its name if it holds each day's rain.`);
+    }
     // NRCS SCAN and SNOTEL give the total at each day's start, so what it rose by to the next day's start fell on the day
     const sod = accumDay && /start of (the )?day/i.test(head[C.prcp]);
     if (accumDay) {
@@ -1154,6 +1186,8 @@ WG.models = (function () {
     const at = { ...C, ...L.cols };
     const keys = [...Object.keys(L.cols), "tmax", "tmin", "prcp", "srad", "rh", "rhmax", "rhmin", "tdew", "wind", "et0"];
     const notes = [], plural = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+    // the days a running total starts again: there a new total begins, and that day's rain is all the new total holds
+    const restarts = D => (D.length ? ` It starts again on ${D.slice(0, 3).map(Wd.isoDay).join(", ")}${D.length > 3 ? ` and ${D.length - 3} more` : ""}: a new total begins there, so that day's rain is all the new total holds.` : "");
     const unread = L.cols.date === undefined ? C.dates.filter(i => /date/.test(colName(head[i]))) : [];
     if (fromRow.length) notes.push(`Units from the row under the header: ${fromRow.join(", ")}.`);
     if (fromCell.length) notes.push(`Units written in the cells: ${fromCell.join(", ")}.`);
@@ -1172,10 +1206,11 @@ WG.models = (function () {
       notes.push(`${plural(repeat.length, "day appears", "days appear")} more than once, as the rows run through the day, so each day is summarised: the highest Tmax, the lowest Tmin, the rain ${once.prcp ? "as the one value on its rows" : running ? "at its largest" : resets || accum || blankR ? "from what it rose by" : "added up"}, ${C.srad < 0 ? "" : `solar radiation ${once.srad ? "as the one value on its rows" : energy ? "added up" : "averaged"}, `}and the mean of the rest.${few ? ` ${plural(few, "day has", "days have")} under half the usual ${usual} rows, so ${few === 1 ? "it reads" : "they read"} from part of a day.` : ""}`);
       if (running) notes.push(`${name(C.prcp)} only rises within each day, so it was taken as a running daily total.`);
       if (resets || blankR) notes.push(`${name(C.prcp)} was taken as a running total that resets at some hour, so each row adds what it rose by${blankR ? " (it is left blank while it is 0, as it goes blank after holding its value, which no season's total does: the first reading after blank rows adds all it holds)" : ""}.`);
-      if (accum) notes.push(`${name(C.prcp)} keeps adding up from day to day (a running total since a season's start${(byRows ? cuts : cutN).length ? ", reset once a year" : ""}${byRows ? "" : ", as its name says"}), so each day's rain is what it rose by from the day before.`);
+      if (accum && !heldTotal) notes.push(`${name(C.prcp)} keeps adding up from day to day (a running total since a season's start${(byRows ? cuts : cutN).length ? ", reset once a year" : ""}${byRows ? "" : ", as its name says"}), so each day's rain is what it rose by from the day before.${restarts(byRows ? cuts : cutN)}`);
       if (once.prcp) notes.push(`${name(C.prcp)} holds one value through each day, so it was taken as that day's rain.`);
     } else if (repeat.length) notes.push(`${plural(repeat.length, "day appears", "days appear")} more than once (is this a daily file?); each column's last value on the day is used.`);
-    if (accumDay) notes.push(`${name(C.prcp)} never falls${dayCuts.length ? " but at a yearly reset" : ""} and holds its value over dry days, so it was taken as a running total since a season's start: each day's rain is what it rose by ${sod ? "to the next day's start" : "from the day before"}, and a day next to a missing one (or the file's ${sod ? "last" : "first"}) is left as a gap.`);
+    if (accumDay && !heldTotal) notes.push(`${name(C.prcp)} never falls${dayCuts.length ? " but at a yearly reset" : ""} and holds its value over dry days, so it was taken as a running total since a season's start${cumName ? ", as its name says" : ""}: each day's rain is what it rose by ${sod ? "to the next day's start" : "from the day before"}, and a day next to a missing one (or the file's ${sod ? "last" : "first"}) is left as a gap.${restarts(dayCuts)}`);
+    if (heldTotal) notes.push(`${name(C.prcp)} holds ${+dayRain.find(v => v !== null).toFixed(2)} mm on every day: its name says it is a running total, so no rain fell${accumDay ? ", and the file's first day is left as a gap" : ""}.`);
     // rain that may not be each day's amount: a second-choice column, or one that only ever rises (a running total)
     if (C.rank.prcp <= 2 && !sub && !accumDay) notes.push(`${name(C.prcp)} is read as each day's rain.`);
     const rain = ds.map(k => byDay.get(k).prcp).filter(v => v !== null);
@@ -1269,5 +1304,5 @@ WG.models = (function () {
     document.head.appendChild(s);
   })));
 
-  return { surveySoil, compSoil, surveyLayers, userSoil, SOIL_COLS, soilTemplateCSV, parseSoilCSV, csvRows, parseWeatherCSV, fillGaps, relayer, relayerLayers, zip, loadXlsx, writers: {}, r };
+  return { surveySoil, compSoil, surveyLayers, userSoil, fineMass, SOIL_COLS, soilTemplateCSV, parseSoilCSV, csvRows, parseWeatherCSV, fillGaps, relayer, relayerLayers, zip, loadXlsx, writers: {}, r };
 })();

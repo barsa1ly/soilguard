@@ -50,15 +50,17 @@
     ]
   },
   "cropUnits": {
-    "about": "Each crop's bushel weight (buLb, lb a bushel), the unit of its yield goal in the Texas A&M soil lab's rows (goalUnit), and the hay cuttings a season used until the water plan gives them (cuttings).",
-    "src": "bushel weights: the standard ones the app uses; yield goal units: the Texas A&M AgriLife Soil, Water and Forage Testing Laboratory's rows (data/fieldplan/TX/swftl.json)",
+    "about": "Each crop's bushel weight (buLb, lb a bushel), the unit of its yield goal in the Texas A&M soil lab's rows (goalUnit), and the hay cuttings a season used until the water plan gives them (cuttings). Potatoes: the lab's potato rows have no yield goal (no goalUnit); their bushel weight reads the soil survey's few potato yields in bushels (most are in cwt, 100 lb, and the state guides' potato goals are in cwt/A).",
+    "src": "bushel weights: the standard ones the app uses (potatoes: 60 lb a bushel, as USDA ERS's Weights, Measures, and Conversion Factors for Agricultural Commodities and Their Products, AH-697, 1992, gives it); yield goal units: the Texas A&M AgriLife Soil, Water and Forage Testing Laboratory's rows (data/fieldplan/TX/swftl.json)",
     "rows": [
       {"crop": "corn", "buLb": 56, "goalUnit": "bu/A"},
       {"crop": "sorghum", "buLb": 56, "goalUnit": "lb/A"},
       {"crop": "cotton", "goalUnit": "bales/A"},
       {"crop": "wheat", "buLb": 60, "goalUnit": "bu/A"},
+      {"crop": "wheat_spring", "buLb": 60},
       {"crop": "soybean", "buLb": 60},
       {"crop": "rice", "buLb": 45, "goalUnit": "lb/A"},
+      {"crop": "potato", "buLb": 60},
       {"crop": "alfalfa", "goalUnit": "t/A a year"},
       {"crop": "bermuda", "goalUnit": "t/A a cutting", "cuttings": 4}
     ]

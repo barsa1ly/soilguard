@@ -13,6 +13,13 @@ Writes (in data/fieldplan/cdl/ unless another folder is given):
 Run:  python -I tools/build_cdl_stats.py [TX KS ...|ALL] [--years 2024 2025] [--no-counties] [--force] [--out DIR]
       ALL = every state with data/fieldplan/<ST>/county_crops.json (the counties come from there). A state already in
       the output folder with the years asked is skipped unless --force, so an interrupted run picks up where it stopped.
+      Otherwise the file is written with the years asked only: one it already holds is kept from it (not asked again,
+      unless --force), the others are fetched, and a year not asked is dropped.
+Yearly refresh: CropScape's GetCDLStat answers "The year must be between 1997 and <latest>" for a year it does not have
+yet (2025 was the latest on 2026-12-07; NASS released the 2025 layer on 27 February 2026). When the next year is out,
+  python -I tools/build_cdl_stats.py ALL --years 2025 2026
+keeps 2025 from each file, fetches 2026 (about half an hour) and drops 2024; then name the new pair of years in
+js/fieldplan.js (cdl(2026), cdl(2025), and its def year) and in the docs.
 Standard library only; 3 requests at a time, each retried twice."""
 import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -68,9 +75,11 @@ def main():
     index = json.load(open(ipath, encoding="utf-8")) if os.path.exists(ipath) else {}
     for st in states:
         p = os.path.join(out, f"{st}.json")
+        have = {}
         if not force and os.path.exists(p):
-            have = json.load(open(p, encoding="utf-8"))
-            if all(y in have.get("years", {}) and (not counties or have["years"][y].get("counties")) for y in years):
+            had = json.load(open(p, encoding="utf-8")).get("years", {})
+            have = {y: had[y] for y in years if y in had and (not counties or had[y].get("counties"))}
+            if len(have) == len(years):
                 print(st, "already built"); continue
         cc = json.load(open(os.path.join(base, st, "county_crops.json"), encoding="utf-8"))
         fips = sorted(cc["counties"])
@@ -80,6 +89,9 @@ def main():
                           "built": time.strftime("%Y-%m-%d"), "note": "acres by CDL class, rounded; classes under 0.5 acre left out"}, "years": {}}
         t0 = time.time()
         for y in years:
+            if y in have:
+                doc["years"][y] = have[y]
+                print(f"  {st} {y}: kept from the file"); continue
             def one(f):
                 try:
                     return f, stat(y, f)

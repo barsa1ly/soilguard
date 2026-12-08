@@ -1,6 +1,7 @@
 """Build data/fieldplan/TX/agrilife_windows.json: Texas A&M AgriLife planting windows by USDA NASS Agricultural
 Statistics District (and county lists where a guide names only some counties), typed in from the guides listed in
-refs below (each opened 2026-12-02; notes: which values were derived, gaps). Usage:
+refs below (each opened 2026-12-02; the potato guides 2026-12-07, drafted in
+tools/fieldplan_states/potato/tx_draft.md; notes: which values were derived, gaps). Usage:
     python -I tools/build_agrilife_windows.py <county_list.txt> data/fieldplan/TX/agrilife_windows.json
 county_list.txt: NASS county list,
 https://www.nass.usda.gov/sites/default/files/Data_and_Statistics/County_Data_Files/Frequently_Asked_Questions/county_list.txt
@@ -116,6 +117,15 @@ refs = {
                 'https://lubbock.tamu.edu/wp-content/uploads/sites/3/2023/04/Alfalfa-West-Texas-2023.pdf'],
  'nass_counties': ['Listing of Counties and Districts used by USDA-NASS, updated 08-15-2007 (ASD codes, names and member counties)',
                    'https://www.nass.usda.gov/sites/default/files/Data_and_Statistics/County_Data_Files/Frequently_Asked_Questions/county_list.txt'],
+ # potato (opened 2026-12-07)
+ 'roberts': ['Texas Potatoes (Roberts), Texas Agricultural Extension Service, web page on the AgriLife Research & Extension Center at Lubbock site (text c. 1998: it gives 1994-1996 figures and estimates for 1998; posted Oct. 13, 2011)',
+             'https://lubbock.tamu.edu/programs/crops/vegetables/texas-potatoes/'],
+ 'rgv2022': ['RGV Homeowner Vegetable Guide, revised 3/7/2022 (Herrera, Lamas; reviewed by Anciso), Texas A&M AgriLife Extension (home gardens, Lower Rio Grande Valley)',
+             'https://agrilifeextension.tamu.edu/wp-content/uploads/2025/08/RGV-Homeowner-Vegetable-Guide-2022.pdf'],
+ 'eht068': ['Easy Gardening: Irish Potatoes, EHT-068 (6-14) (Masabni), Texas A&M AgriLife Extension, 2014 (home gardens; revises E-511)',
+            'https://texaslocalproduce.tamu.edu/files/2018/07/How-to-Produce-Irish-potatoes.pdf'],
+ 'masabni': ['Potato, crop guide (Masabni), Department of Horticulture, Texas AgriLife Extension Service, undated (file posted 2011/10)',
+             'https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/potato.pdf'],
 }
 
 regions = {
@@ -150,6 +160,12 @@ regions = {
  'Edwards Plateau': {'asds': ['70'], 'mapping': 'ASD 70. No AgriLife window found for it as a region.'},
  'Cross Timbers': {'asds': ['30'], 'mapping': 'ASD 30. No AgriLife window found for it as a region (only peanut and statewide statements).'},
  'East Texas': {'asds': ['51', '52'], 'mapping': 'ASD 51 and 52. Only bermudagrass, rice and soybean entries reach it.'},
+ # potato (Roberts's production areas; EHT-068's statewide statement)
+ 'Rolling Plains (Munday potatoes)': {'asds': ['22'], 'mapping': 'Munday, Knox County (ASD 22), the Rolling Plains potato area named by Roberts. My mapping.'},
+ 'Southern High Plains (Seminole)': {'asds': ['12'], 'mapping': 'Seminole, Gaines County (ASD 12). My mapping.'},
+ 'South Plains potato farms (Farwell to Plainview)': {'asds': ['11', '12'], 'mapping': 'Towns named by Roberts: Farwell (Parmer, ASD 11), Springlake and Olton (Lamb, 12), Hart (Castro, 11), Plainview (Hale, 11). Muleshoe (Bailey) and Dimmitt (Castro) appear only in the harvest list. My mapping.'},
+ 'Northwest Panhandle (Hereford, Dalhart)': {'asds': ['11'], 'mapping': 'Hereford (Deaf Smith) and Dalhart (on the Dallam-Hartley line), ASD 11. My mapping.'},
+ 'Texas (potato home-garden statement)': {'asds': ['21', '22', '30', '40', '51', '52', '70', '81', '82', '90'], 'mapping': "EHT-068 says 'In most areas of Texas'; applied to the districts with no commercial potato window (ASD 22, 70, 81 only where no county entry applies: asdFallback). Not applied to the High Plains (11, 12), the Trans-Pecos (60) or the south (96, 97), which have their own entries or no potatoes. My mapping."},
 }
 
 windows = {}
@@ -335,6 +351,40 @@ windows['bermuda'] = [
    soilTemp='Seed germinates best once daily low (air) temperatures reach 60 °F',
    note='Seeded bermudagrass: plant about May in northeast Texas; planting after mid-June is discouraged (hot, dry).',
    src='foragefax_bermuda', where='ForageFax text'),
+]
+
+POT_SOIL = ('Plant early potatoes only when the soil at 6 in has warmed to 50 °F, usually 3 to 4 weeks before the '
+            'frost-free date; planting too early or too deep raises seed-piece decay and blackleg')
+POT_HOW = 'Areas of Production; Harvest Chronology'
+windows['potato'] = [
+ W(asds=['97'], region='Lower Rio Grande Valley', frm='12-15', to='01-31', optimum=['12-15', '12-31'], variant='home garden (Valley guide)',
+   soilTemp=POT_SOIL, srcSoil='roberts', srcAlso='roberts',
+   note='Valley home-garden guide: mid-December through late January (mid = 15, late = to the 31st); December is best (read as 12-15 to 12-31, inside the window), but seed potatoes are often hard to get then, and plants sprouting in January can be hurt by a late frost (mulch protects them). Commercial planting in the Valley begins in late December; harvest begins in April (Roberts). The window crosses the new year.',
+   src='rgv2022', where='p. 2, Potato row; Roberts: Areas of Production, Harvest Chronology'),
+ W(asds=['96', '70', '81'], region='Winter Garden', frm='01-15', soilTemp=POT_SOIL, srcSoil='roberts', asdFallback=['96'],
+   counties=['Zavala', 'Dimmit', 'Frio', 'La Salle', 'Atascosa', 'Maverick', 'Uvalde', 'Medina'],
+   note='Commercial planting begins in the Winter Garden by mid-January (read as 01-15; mid = 15) (mainly Frio County); no end date given. Harvest late April to mid-May. County list is the app\'s Winter Garden region.',
+   src='roberts', where=POT_HOW),
+ W(asds=['22'], region='Rolling Plains (Munday potatoes)', frm='02-15', to='03-15', soilTemp=POT_SOIL, srcSoil='roberts', counties=['Knox'],
+   note='Rolling Plains (Munday): planting begins in mid-February and continues through mid-March (mid = 15); digging begins in early June.',
+   src='roberts', where=POT_HOW),
+ W(asds=['12'], region='Southern High Plains (Seminole)', frm='02-21', soilTemp=POT_SOIL, srcSoil='roberts', counties=['Gaines'],
+   note='Near Seminole planting starts in late February (late = from the 21st); no end date given. Harvest starts by mid to late June.',
+   src='roberts', where=POT_HOW),
+ W(asds=['11', '12'], region='South Plains potato farms (Farwell to Plainview)', frm='03-01', to='03-31', soilTemp=POT_SOIL, srcSoil='roberts',
+   counties=['Parmer', 'Lamb', 'Castro', 'Hale'], asdFallback=['12'],
+   note='Planting continues through March on the Farwell, Springlake, Hart, Olton and Plainview farms; harvest is in full swing by early to mid-July. Default for other ASD 12 counties.',
+   derived="from = 03-01: 'Planting continues through March' follows the late-February start at Seminole",
+   src='roberts', where=POT_HOW),
+ W(asds=['11'], region='Northwest Panhandle (Hereford, Dalhart)', frm='04-01', to='04-10', soilTemp=POT_SOIL, srcSoil='roberts',
+   counties=['Deaf Smith', 'Dallam', 'Hartley'], asdFallback=['11'],
+   note='Last to plant, in early April (early = to 04-10), are Hereford and Dalhart; Dalhart acreage is mostly for September-October harvest. Default for other ASD 11 counties.',
+   src='roberts', where=POT_HOW),
+ W(asds=['21', '30', '40', '51', '52', '82', '90'], region='Texas (potato home-garden statement)', frm='02-01', to='03-10',
+   variant='home garden (statewide guide)', asdFallback=['22', '70', '81'],
+   soilTemp='Soil at 4 in about 50 °F, or about 3 weeks before the last spring frost (home-garden guide)', srcSoil='eht068', srcAlso='masabni',
+   note="'In most areas of Texas' plant in February or early March (early = to 03-10); if planted too early the tops can be frozen off. Fall crop: about 110 days before the first expected frost, mid-August in most areas. A home-garden guide; no commercial window was found for these districts. AgriLife's potato crop guide gives '2 weeks after last freeze date (soil temp > 50°F)' instead of three weeks before.",
+   src='eht068', where='p. 3, Planting; crop guide p. 1, Establishment Methods'),
 ]
 
 for crop, lst in windows.items():

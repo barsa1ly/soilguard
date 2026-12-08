@@ -40,6 +40,8 @@ R = {
   "agrilifeToday2023": ["AgriLife Today, Texas forage producers bouncing back after drought (21 Jun 2023)", "https://agrilifetoday.tamu.edu/?p=313668"],
   "nwsWacoFreeze": ["NWS Fort Worth, Waco earliest and latest freezes (average last 11 Mar, first 21 Nov)", "https://weather.gov/fwd/w32dates"],
   "nwsWacoNormals": ["NWS Fort Worth, Waco normals 1991-2020 (monthly normal lows)", "https://www.weather.gov/fwd/act_records_normals"],
+  "agrilifePotato": ["Potato, crop guide (Masabni), Texas AgriLife Extension Service, Department of Horticulture (undated, posted 2011): harvest 100-120 days after planting", "https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/potato.pdf"],
+  "robertsPotato": ["Texas Potatoes (Roberts), Texas Agricultural Extension Service, AgriLife Research & Extension Center at Lubbock (text c. 1998): 26.7 in of water for a crop planted in mid-March and dug in late July", "https://lubbock.tamu.edu/programs/crops/vegetables/texas-potatoes/"],
 }
 
 def tx(rows):
@@ -164,6 +166,31 @@ C["wheat"] = {
   "texasetNote": "TexasET /Static/WheatCoef lists Kc by growth stage only (no days after planting), so no curve by days is given. Peak 1.35-1.40 at flag leaf to flowering.",
   "src": ["fao56t11", "fao56t12", "fao56t22", "fao56t24", "pyfao56", "neh652", "esc048"]}
 
+# spring wheat (added 2026-12-07; FAO-56 Tables 11, 12, 22 and 24 read that day at the fao56t11/t12/t22/t24 links, NEH
+# 652 Table 3-1 at the neh652 link): wheat sown in spring, durum included where it is sown in spring (ND, MT ...)
+C["wheat_spring"] = {
+  "name": "Spring wheat (grain)", "fao": "Spring Wheat",
+  "kc": [0.3, 1.15, 0.25], "kcPub": "0.3 (small grains group) / 1.15 / 0.25-0.4",
+  "kcWhy": "Kc ini 0.3: Table 12's small grains group (pyfao56). Kc end 0.25: machine harvest (Table 12 note 10: the higher value is for hand-harvested crops), as for winter wheat.",
+  "stages": [20, 25, 60, 30], "plant": "Apr",
+  "stageRow": "Barley/Oats/Wheat, March/April, 35-45 degrees latitude: 20/25/60/30, 135 d (Table 11's row for spring sowing in the temperate north; the spring wheat states lie at about 42-49 degrees N and plant from April into May, so the season there can run shorter: check it against the local guide, or revise the stage lengths)",
+  "hmax": 1, "zr": [0.15, 1.0], "zrMax": [1.0, 1.5], "p": 0.55, "ky": 1.15,
+  "critical": [
+    {"name": "Jointing to boot (the head forms)", "from": 30, "to": 45, "rank": 2,
+     "why": "Derived: the last 15 days of the development stage of FAO-56's spring row (20/25/60/30). NRCS lists early head development among small grains' critical periods.",
+     "src": ["fao56t11", "neh652"]},
+    {"name": "Boot, heading and flowering", "from": 45, "to": 75, "rank": 1,
+     "why": "Derived: the first 30 days of the mid-season, as for winter wheat. NRCS: boot and bloom; FAO-33 Ky 0.6 at flowering, the highest of wheat's stages.",
+     "src": ["neh652", "fao66", "fao56t11"]},
+    {"name": "Grain fill (milk to soft dough)", "from": 75, "to": 115, "rank": 2,
+     "why": "Derived: the rest of the mid-season and the first third of the late season. NRCS: milk stage and early ripening; FAO-33 Ky 0.5 at yield formation.",
+     "src": ["neh652", "fao66", "fao56t11"]}],
+  "season": None,
+  "texaset": None,
+  "regional": True,
+  "regionalWhy": "Listed under Other crops only in the states whose county lists, guide or windows carry it (the spring wheat states); a county that grows it or a soil the survey rates for it lists it anywhere.",
+  "src": ["fao56t11", "fao56t12", "fao56t22", "fao56t24", "pyfao56", "neh652"]}
+
 C["peanut"] = {
   "name": "Peanut", "fao": "Groundnut (Peanut)",
   "kc": [0.4, 1.15, 0.60], "kcPub": "0.4 (legumes group) / 1.15 / 0.60",
@@ -237,6 +264,42 @@ C["sunflower"] = {
   "season": None, "texaset": None,
   "src": ["fao56t11", "fao56t12", "fao56t22", "fao56t24", "pyfao56", "neh652", "ksuMF2384"]}
 
+# potato (added 2026-12-07; FAO-56 Tables 11, 12, 22 and 24 read that day at the fao56t11/t12/t22/t24 links and in
+# pyfao56, NEH 652 Tables 3-1 and 3-3 at the neh652 link, FAO-66 Table 2 at the fao66 link): Irish potatoes
+C["potato"] = {
+  "name": "Potato", "fao": "Potato",
+  "kc": [0.5, 1.15, 0.75], "kcPub": "0.5 (roots and tubers group) / 1.15 / 0.75 (about 0.40 for long-season potatoes with vine kill)",
+  "kcWhy": "Kc ini 0.5: Table 12's roots and tubers group (pyfao56). Kc end 0.75 as printed; Table 12 note 4: about 0.40 for long-season potatoes whose vines are killed before harvest.",
+  "stages": [45, 30, 70, 20], "plant": "Apr",
+  "stageRow": "Potato, Apr/May, Idaho, USA: 45/30/70/20, 165 d (Table 11's only US row for spring planting; its other US row, the California desert planted in December, runs 30/35/50/25, 140 d, and early varieties are shorter: check it against the local guide, or revise the stage lengths)",
+  "hmax": 0.6, "zr": [0.15, 0.4], "zrMax": [0.4, 0.6], "p": 0.35, "ky": 1.1,
+  "critical": [
+    {"name": "Tuber initiation (about the start of flowering)", "from": 45, "to": 75, "rank": 2,
+     "why": "Derived: the development stage of FAO-56's Idaho row (45/30/70/20), when the stolon tips swell into tubers. NRCS NEH 652 Table 3-1: potatoes are critical from flowering and tuber formation to harvest, sensitive to irrigation scheduling (keep depletion to 30-35% of the available water), and low-quality tubers result from moisture stress while the tubers form and grow; Table 3-3: 35% allowed depletion through the season, 50% at the end.",
+     "src": ["fao56t11", "neh652"]},
+    {"name": "Tuber bulking", "from": 75, "to": 145, "rank": 1,
+     "why": "Derived: the mid-season stage, when the tubers fill. NRCS NEH 652: critical to harvest; FAO-66 Table 2 (FAO-33): Ky 0.70 for a water deficit in the mid-season and 1.10 over the whole season (Table 24), 0.20 in the late season.",
+     "src": ["neh652", "fao66", "fao56t24", "fao56t11"]}],
+  "season": None, "texaset": None,
+  "regional": True,
+  "regionalWhy": "Listed under Other crops only in the states whose county lists, guide or windows carry it; a county that grows it or a soil the survey rates for it lists it anywhere.",
+  # Texas (2026-12-07): the Idaho row's 165 days gave a High Plains crop about 42 in of water where AgriLife gives 26.7 in
+  # (Roberts) and a harvest 100-120 days after planting (Masabni); FAO-56 Table 11's (semi-)arid row, planted Jan/Nov,
+  # 25/30/30-45/30 days (115/130 d), its shorter length (115 d) within AgriLife's 100-120. The critical stages follow the
+  # same rule as the Idaho row's: tuber initiation the development stage, bulking the mid-season.
+  "byState": {"TX": {
+    "stages": [25, 30, 30, 30], "plant": "Jan",
+    "stageRow": "Potato, Jan/Nov, (semi-)arid climate: 25/30/30/30, 115 d (FAO-56 Table 11, the shorter of its 115 and 130 days; Texas A&M AgriLife: harvest 100-120 days after planting; FAO's Idaho row, 165 d, is too long for Texas)",
+    "critical": [
+      {"name": "Tuber initiation (about the start of flowering)", "from": 25, "to": 55, "rank": 2,
+       "why": "Derived: the development stage of FAO-56's (semi-)arid row (25/30/30/30), when the stolon tips swell into tubers; Texas A&M AgriLife (Roberts): tuberization is best at night temperatures near 54 F, and fewer tubers set when days pass 90 F. NRCS NEH 652 Table 3-1: potatoes are critical from flowering and tuber formation to harvest (keep depletion to 30-35% of the available water).",
+       "src": ["fao56t11", "robertsPotato", "neh652"]},
+      {"name": "Tuber bulking", "from": 55, "to": 85, "rank": 1,
+       "why": "Derived: the mid-season stage, when the tubers fill. Texas A&M AgriLife (Roberts): moisture stress while the tubers enlarge lowers the yield of premium-size tubers; NRCS NEH 652: critical to harvest; FAO-66 Table 2 (FAO-33): Ky 0.70 for a water deficit in the mid-season.",
+       "src": ["robertsPotato", "neh652", "fao66", "fao56t11"]}],
+    "src": ["fao56t11", "agrilifePotato", "robertsPotato", "fao56t12", "fao56t22", "fao56t24", "pyfao56", "neh652", "fao66"]}},
+  "src": ["fao56t11", "fao56t12", "fao56t22", "fao56t24", "pyfao56", "neh652", "fao66"]}
+
 C["alfalfa"] = {
   "name": "Alfalfa (hay)", "fao": "Alfalfa Hay - averaged cutting effects",
   "kc": [0.40, 0.95, 0.90], "kcPub": "averaged cuttings 0.40 / 0.95 / 0.90; individual cutting periods 0.40 / 1.20 / 1.15",
@@ -279,7 +342,9 @@ C["bermuda"] = {
   "texaset": None,
   "src": ["fao56t11", "fao56t12", "fao56t22", "pyfao56", "b6035", "agrilifeToday2023", "nwsWacoFreeze"]}
 
-for k, c in C.items():
+for k, c0 in C.items():
+  # a crop's own rows for a state (byState) are checked as the crop itself; the app lays them over the crop's row
+  for c in [c0] + [dict(c0, **o) for o in (c0.get("byState") or {}).values()]:
     s = c["stages"]
     assert len(s) == 4 and all(isinstance(x, int) for x in s), k
     for x in c["critical"]:
@@ -288,11 +353,12 @@ for k, c in C.items():
     for i in c["src"]: assert i in R, (k, i)
     if c.get("season"):
         for i in c["season"]["src"]: assert i in R, (k, i)
+    assert [x["name"] for x in c["critical"]] == [x["name"] for x in c0["critical"]], k  # a revision names a critical stage by its name
 assert C["alfalfa"]["stages"] == [10, 30, 205, 10] and sum(C["alfalfa"]["stages"]) == 255
 assert sum(C["bermuda"]["stages"]) == 255
 
 out = {
-  "about": "FAO-56 single crop coefficient table for the Field Plan tab (built 2026-12-02). kc = [Kc ini, Kc mid, Kc end] from FAO-56 Table 12 (sub-humid, RHmin 45%, u2 2 m/s; apply Eq. 62 to Kc mid and to Kc end when >= 0.45); stages = [initial, development, mid-season, late] days from FAO-56 Table 11 (row in stageRow); hmax m (Table 12); zr = [initial, maximum] root depth m (initial 0.15-0.20 m per FAO-56 Annex 8; maximum = the smaller Table 22 value, which FAO suggests for irrigation scheduling; zrMax = the published range, the larger value for rainfed or stress modelling); p = Table 22 depletion fraction at ETc 5 mm/d (p + 0.04(5 - ETc), 0.1-0.8); ky = seasonal yield response (FAO-56 Table 24 / FAO-66 Table 1, from FAO-33). critical: days after planting [from, to], rank 1 = most sensitive; hay windows count from each cutting (afterCut) and have from/to null. texaset: TexasET Kc by days after planting [[dap, kc]] (alternative curve), where published with days. Ranges: pyfao56's encoding unless an FAO note says which end applies (see kcWhy). FAO-56 is (c) FAO 1998, cited for non-commercial use.",
+  "about": "FAO-56 single crop coefficient table for the Field Plan tab (built 2026-12-02). kc = [Kc ini, Kc mid, Kc end] from FAO-56 Table 12 (sub-humid, RHmin 45%, u2 2 m/s; apply Eq. 62 to Kc mid and to Kc end when >= 0.45); stages = [initial, development, mid-season, late] days from FAO-56 Table 11 (row in stageRow); hmax m (Table 12); zr = [initial, maximum] root depth m (initial 0.15-0.20 m per FAO-56 Annex 8; maximum = the smaller Table 22 value, which FAO suggests for irrigation scheduling; zrMax = the published range, the larger value for rainfed or stress modelling); p = Table 22 depletion fraction at ETc 5 mm/d (p + 0.04(5 - ETc), 0.1-0.8); ky = seasonal yield response (FAO-56 Table 24 / FAO-66 Table 1, from FAO-33). critical: days after planting [from, to], rank 1 = most sensitive; hay windows count from each cutting (afterCut) and have from/to null. texaset: TexasET Kc by days after planting [[dap, kc]] (alternative curve), where published with days. Ranges: pyfao56's encoding unless an FAO note says which end applies (see kcWhy). regional: true = a crop listed under Other crops only where the state's files carry it (regionalWhy). byState: {ST: {...}} = a crop's own row for one state (stages, plant, stageRow, critical, src), laid over its row for a place in that state. FAO-56 is (c) FAO 1998, cited for non-commercial use.",
   "refs": R,
   "crops": C,
 }

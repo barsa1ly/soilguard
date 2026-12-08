@@ -1368,5 +1368,6 @@ WG.weather = (function () {
     if (live()) sayDone(tab, el);
   }
 
-  return { THEMES, layers, legend, fresh, timeLabel, show, RENDER, card, once, forget, siteLine, wait, failed, ok, usdmDate, usdmLast, usdmAt, usdmHere, usdmRange, usdmTable, usdmSrc, usdmMapUrl, DCLASS, USDM_CREDIT, USDM_DAY0, LA_CREDIT };
+  // normals and normalTemp: the Field plan's Crop stages part takes the same 1991-2020 normal highs and lows (PRISM) after this season's last day
+  return { THEMES, layers, legend, fresh, timeLabel, show, RENDER, card, once, forget, siteLine, wait, failed, ok, usdmDate, usdmLast, usdmAt, usdmHere, usdmRange, usdmTable, usdmSrc, usdmMapUrl, DCLASS, USDM_CREDIT, USDM_DAY0, LA_CREDIT, normals, normalTemp, NORM };
 })();

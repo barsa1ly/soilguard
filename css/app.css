@@ -1690,6 +1690,8 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 /* the Cropland Data Layer's legend is one tall image: shown in a box that scrolls */
 #legend .rows:has(img[src*="CropScapeService"]) { max-height: 240px; overflow-y: auto; }
 .fp-warn { background: #fff6e5; border: 1px solid #f0d9a8; border-radius: 10px; padding: 8px 10px 8px 26px; }
+/* a yield goal outside what the state's rule covers (js/fieldplan.js goalCaution) */
+.fp-goalw { margin: 4px 0 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; color: #5c3b00; background: #fff6e5; border: 1px solid #f0d9a8; border-radius: 10px; }
 .fp-test-in label { flex: 1 1 140px; }
 .fp-more summary { cursor: pointer; font-size: 12.5px; color: var(--accent); margin: 2px 0 6px; }
 /* the (i) beside a heading: its note opens in place, under the card's head */
@@ -1779,6 +1781,18 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
 .fp-hero.f2 { background: linear-gradient(135deg, #d9a634, #a6731b); }
 .fp-hero .risk-level small { font-size: 13px; font-weight: 600; opacity: .85; }
+/* Field plan: crop stages by heat units (js/fieldplan.js drawStages): each stage's date, marked reached (this season's
+   weather) or expected (the normals); a stage after the typical first fall freeze in brown */
+#fpStages { scroll-margin-top: 8px; }
+.fp-gdd td:first-child { width: 42%; }
+.fp-gdd td:nth-child(2) { min-width: 92px; }
+.fp-gdd td small { color: var(--muted); }
+.fp-gdd tr.fp-gpast td { background: var(--surface-2); }
+.fp-gtag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.fp-gtag.past { color: #1f5f2a; background: #e3f1e0; border: 1px solid #b9dbb2; }
+.fp-gtag.exp { color: #34465c; background: #eef2f7; border: 1px solid #cfd8e3; }
+.fp-gdd .fp-gfz { color: #8a3b12; }
+.fp-gwarn { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #d9a634; background: #fffaf0; border-radius: 0 8px 8px 0; }
 
 /* Field plan, revised values (js/fieldplan.js): the bar at the top, each card's
    Revise link, the "revised" mark (a word, not a colour only), a card's box of revised values, and the form's sheet */

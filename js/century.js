@@ -153,11 +153,12 @@
       const a = wmean(H, t, t + ADEP[k], "ll"), f = wmean(H, t, t + ADEP[k], "dul");
       layers.push({ top: t - z0, bot: t - z0 + ADEP[k], ll: a, dul: Math.max(f, a + 0.01) }); // the water routine divides by AFIEL - AWILT
     }
-    // soil C, g C/m2 in the top 20 cm (all of it, in a shallower soil), from each horizon's organic matter; incomplete if any part lacks it
+    // soil C, g C/m2 in the top 20 cm (all of it, in a shallower soil), from each horizon's organic matter and mass of fine earth
+    // (bulk density x (1 - coarse fragment volume): M.fineMass, as carbon is a share of the fine earth); incomplete if any part lacks it
     let b = 0, seen = 0;
     H.forEach(h => {
       const o = Math.min(z1, h.bot) - Math.max(z0, h.top), c = ok(h.om) ? h.om / 1.724 : h.oc;
-      if (o > 0 && ok(c)) { b += c * h.bd * o * 100; seen += o; }
+      if (o > 0 && ok(c)) { b += c * (M.fineMass(h) ?? h.bd) * o * 100; seen += o; }
     });
     const first = H.find(h => h.bot > z0), mixed = first && /\+/.test(String(first.hz || "")) && String(first.hz).split("+").some(p => /^O/.test(p.trim())) ? first : null;
     // an organic soil whose O horizons with data end above z0 + 20 (O left out above them): the rest of the 20 cm is the soil below

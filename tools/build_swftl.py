@@ -1,12 +1,13 @@
 """Build data/fieldplan/TX/swftl.json: the Texas A&M AgriLife Extension Soil, Water and Forage Testing Laboratory
-(SWFTL) N, P2O5 and K2O recommendation tables ("updated on 3-30-2012") for row/grain, fiber, oil and forage crops,
-parsed from the lab's PDFs, plus the formulas of the lab's online calculators.
+(SWFTL) N, P2O5 and K2O recommendation tables ("updated on 3-30-2012") for row/grain, fiber, oil and forage crops
+and vegetable, nut and fruit crops (read for potatoes), parsed from the lab's PDFs, plus the formulas of the lab's online
+calculators.
 
 Usage:
     python -I tools/build_swftl.py <swftl_dir> [out.json] [--calc <recscalc app.min.js>] [--cotton <cotton N app.min.js>]
                                                  [--lime <limestone app.min.js>]
 
-<swftl_dir> holds the 12 PDFs {row,fiber,oil,forage}{N,P,K}.pdf from
+<swftl_dir> holds the 15 PDFs {row,fiber,oil,forage,veg}{N,P,K}.pdf from
 https://soiltesting.tamu.edu/soiltesting/wp-content/uploads/sites/13/2023/05/ and their text extracts
 <name>.table.txt (pdftotext -table) and <name>.raw.txt (pdftotext -raw); a missing extract is made with pdftotext
 (xpdf/Poppler, on PATH). -table keeps each crop on one line with its numbers; -layout puts the crop names and the
@@ -25,12 +26,17 @@ Parsing rules (checked, see the md hand-over note):
   * The -raw text also holds clipped (not printed) duplicate rows, e.g. "WHEAT (80 100 BU/A) GRAZING & GRAIN";
     rows whose name is not printed on the -table page are left out of the cross-check.
   * rowN.pdf carries one stray "Forage Crops" comment page (bermudagrass); it is skipped.
+  * The vegetable tables (vegN/P/K, "Texas Vegetable, Nut and Fruit Production", 50 crops, added 2026-12-07 for
+    potatoes; the same columns and methods) have a title line with neither "Crop" nor "Recommendations", so a line
+    with "Production" also counts as title; vegK's second block prints its columns on the "updated on ...:
+    soiltesting.tamu.edu" line, so that prefix is dropped before the column numbers are read.
 """
 import json, os, re, subprocess, sys
 
-GROUPS = ['row', 'fiber', 'oil', 'forage']
+GROUPS = ['row', 'fiber', 'oil', 'forage', 'veg']
 NUTS = ['N', 'P', 'K']
-TITLE = {'row': 'Texas Grain and Row Crops', 'fiber': 'Texas Fiber Crop', 'oil': 'Oil Crops', 'forage': 'Forage Crops'}
+TITLE = {'row': 'Texas Grain and Row Crops', 'fiber': 'Texas Fiber Crop', 'oil': 'Oil Crops', 'forage': 'Forage Crops',
+         'veg': 'Texas Vegetable, Nut and Fruit Production'}
 BASE = 'https://soiltesting.tamu.edu/soiltesting/wp-content/uploads/sites/13/2023/05/'
 INT = re.compile(r'^\d+$')
 READ = '2026-12-02'
@@ -76,7 +82,7 @@ def parse_table_page(page):
     """-> (kind, title, cols, rows) with rows = [(label, vals)] in print order (vals [] when blank);
     kind 'data' or 'comments' or None."""
     lines = page.split('\n')
-    title = ' '.join(norm(l) for l in lines if 'Recommendations' in l or 'Crop' in l and 'updated' not in l)
+    title = ' '.join(norm(l) for l in lines if 'Recommendations' in l or ('Crop' in l or 'Production' in l) and 'updated' not in l)
     if 'Additional comments' in page:
         return 'comments', title, None, lines
     if '/acre' not in page:
@@ -85,7 +91,8 @@ def parse_table_page(page):
     cols = None
     for l in lines[hi + 1:]:
         if l.strip():
-            cols = [int(x) for x in l.split()]
+            # vegK p. 5 prints its columns on the "updated on ...: soiltesting.tamu.edu" line
+            cols = [int(x) for x in re.sub(r'^updated on [\d-]+: soiltesting\.tamu\.edu', '', l.strip()).split()]
             break
     start = next(i for i, l in enumerate(lines) if '/acre' in l) + 1
     rows, orphans = [], []
@@ -363,7 +370,7 @@ def recs_params(path):
         arrs.setdefault((col, m.group(2), m.group(3)), {})[r0 + idx] = v
     # sheet rows of each crop group, read from the lookup used for the group (the J51 branch)
     rng = {}
-    for code, g in (('10', 'row'), ('9', 'forage'), ('5', 'oil'), ('8', 'fiber')):
+    for code, g in (('10', 'row'), ('9', 'forage'), ('5', 'oil'), ('8', 'fiber'), ('2', 'veg')):
         m = re.search(r'\(\(c1J51\)==\(' + code + r'\)\)\)\?\(lookup3vv_var\(\(c1J52\),row1xA(\d+)A(\d+),', seg)
         rng[g] = (int(m.group(1)), int(m.group(2)))
     out = {}
@@ -540,6 +547,13 @@ KEYS = {
                 'that amount x (cuttings - 1). The P and K values cover the season; the calculator\'s K note says to '
                 'split-apply large K rates. Grazing is the separate row "IMPROVED AND HYBRID BERMUDA GRASS, '
                 'GRAZING". Common bermuda, NK-37/Midland and "BERMUDA (COMMON, MIDLAND) GRASS" rows are separate.'),
+    # vegetable tables (vegN/P/K pp. 2, 5, 7 / 2 / 2, 5); calculator rows 322-323 of the vegetable list (J51 = 2)
+    'potato': ('veg', 'POTATOES (', {'by': 'variant', 'variants': {'early': 'POTATOES (EARLY VARIETY)',
+                                                                    'late': 'POTATOES (LATE VARIETY)'}},
+               'Irish potato: two rows, early and late variety, no yield goal. N 160 lb (early) or 200 lb (late) at 0 ppm '
+               'nitrate-N, less 2 lb a ppm (0-6 in), none from 80 or 100 ppm; P2O5 and K2O are the same for both (250 lb '
+               'at 0 ppm P, none from 60 ppm; 100 lb at 0 ppm K, none from 120 ppm in the table, 125 ppm in the '
+               'calculator). The lab does not say which varieties are early or late. SWEET POTATOES is a separate row.'),
 }
 keys = {}
 for app, (g, pre, how, note) in KEYS.items():

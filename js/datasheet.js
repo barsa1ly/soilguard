@@ -217,7 +217,7 @@ WG.datasheet = (function () {
           <label>Layers<select id="dlLayers"><option value="model">Each model's usual layers</option><option value="survey">The horizons as they are</option><option value="custom">Custom depths…</option></select></label></div>
         <div id="dlDepthBox" hidden>
           <div class="form-grid"><label>Bottom of each layer (${esc(UN.sym("depth"))})<input id="dlDepths" inputmode="decimal" value="${depthText(DEPTH_SETS[0][1])}"></label></div>
-          <p class="fine">Separate the depths with commas; the last one is the profile depth. Each layer takes the thickness-weighted mean of the horizons it covers (organic matter, carbon, CaCO₃ and N by mass).
+          <p class="fine">Separate the depths with commas; the last one is the profile depth. Each layer takes the thickness-weighted mean of the horizons it covers (organic matter, carbon, CaCO₃ and N by mass of fine earth, so coarse fragments count).
             Quick fill: ${DEPTH_SETS.map(([n, d]) => `<button class="link" data-depths="${d.join(",")}">${esc(n)} (${depthText(d)})</button>`).join(" · ")}</p>
         </div>
         <p class="fine dl-status" id="dlLayerInfo"></p>

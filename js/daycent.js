@@ -71,14 +71,15 @@
     const gap = h => (h.bot <= t ? t - h.bot : h.top >= b ? h.top - b : 0);
     return H.filter(h => ok(h[k])).sort((x, y) => gap(x) - gap(y))[0];
   };
-  /* a row's value from the horizons it overlaps, by thickness (organic matter by mass, Ksat as a harmonic mean); a row
-     that overlaps none with a value takes the nearest horizon's, as the deepest one does for depths past the profile */
+  /* a row's value from the horizons it overlaps, by thickness (organic matter by the mass of fine earth, bulk density x
+     (1 - coarse fragment volume) x thickness: M.fineMass; Ksat as a harmonic mean); a row that overlaps none with a value
+     takes the nearest horizon's, as the deepest one does for depths past the profile */
   function rowMean(H, t, b, k, how) {
     let w = 0, s = 0;
     for (const h of H) {
       const o = Math.min(b, h.bot) - Math.max(t, h.top);
       if (!(o > 0) || !ok(h[k])) continue;
-      const wt = how === "mass" && ok(h.bd) ? o * h.bd : o;
+      const wt = how === "mass" && ok(h.bd) ? o * (M.fineMass(h) ?? h.bd) : o;
       w += wt; s += how === "harmonic" ? wt / Math.max(h[k], 1e-6) : wt * h[k];
     }
     if (w) return how === "harmonic" ? w / s : s / w;
@@ -240,7 +241,7 @@
       // soils.in
       const shortBy = s.end - s.depth, kept = s.rows.filter(r => r.past);
       info.push(`soils.in: ${s.rows.length} rows, ${rowsText} cm, ${ctx.soil.layering === "model" ? "the rows of NREL's examples" : `${ctx.soil.layering === "custom" ? "your custom depths" : "the horizons"} split at 2, 5 cm and the ADEP boundaries`}, measured from ${s.P.top0 ? `${cm(s.P.top0)} cm, the top of the soil the site file uses` : "the surface"}. Columns: top, bottom (cm), bulk density, field capacity, wilting point, evaporation coefficient, root fraction, sand, clay, organic matter (fractions), deltamin, Ksat (cm/s), pH.`,
-        "  Each row is the thickness-weighted mean of the soil layers it covers (organic matter by mass, Ksat as a harmonic mean); field capacity is at least the wilting point + 0.01.",
+        "  Each row is the thickness-weighted mean of the soil layers it covers (organic matter by mass of fine earth, bulk density x (1 - coarse fragment volume); Ksat as a harmonic mean); field capacity is at least the wilting point + 0.01.",
         `  Depth: the soil goes to ${cm(s.depth)} cm${s.P.top0 ? ` below its top` : ""} (its last layer with water retention and bulk density), and DayCent's rows end on an ADEP boundary: ${s.depth > BOUND[MAX_NLAYER - 1] + 1e-6 ? `at most the 9th, ${s.end} cm, as the model sets NLAYER above 9 to 9, so soils.in leaves out the soil below` : `the nearest is ${s.end} cm${s.depth > s.end + 1e-6 ? `, so the soil's last ${cm(s.depth - s.end)} cm are left out` : ""}`}.${shortBy > 1e-6 ? ` The ${cm(shortBy)} cm below the soil's end repeat its deepest layer${kept.length ? ` (rows ${kept.map(r => `${r.top}-${r.bot}`).join(", ")})` : ""}.` : ""}`,
         "  Root fractions follow those of NREL's Wooster and Oak Ridge soils.in by depth (none below 105 cm), scaled to sum to 1: they depend on the vegetation, so set your own. Evaporation coefficients 0.8, 0.2, 0 and deltamin 0.09, 0.07, 0.05, 0.02 cm3/cm3 in the top rows (at most 0.8 x the wilting point) are Wooster's.");
       if (s.depth > BOUND[MAX_NLAYER - 1] + 1e-6) notes.push(`The soil goes to ${cm(s.depth)} cm, deeper than DayCent's 9 CENTURY layers reach (210 cm with NREL's ADEP), so soils.in stops at 210 cm.`);

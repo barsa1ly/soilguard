@@ -8,10 +8,34 @@ folder ../fieldplan-build/nass beside the repo, i.e. E:/LocalAi/fieldplan-build/
 unpacked (about 70 s). --download reads the current name from the datasets page and fetches the file (skipped if there).
 
 Kept: annual values (FREQ_DESC ANNUAL, REFERENCE_PERIOD_DESC YEAR) of DOMAIN_DESC TOTAL at county, agricultural
-statistics district (ASD) and state level, for ten crops matched by their exact SHORT_DESC (see CROPS):
-  corn (CORN, GRAIN), sorghum (SORGHUM, GRAIN), cotton (COTTON, UPLAND), wheat (WHEAT, WINTER), peanut (PEANUTS),
-  soybean (SOYBEANS), rice (RICE), sunflower (SUNFLOWER, all types), alfalfa (HAY, ALFALFA) and
-  bermuda (HAY, (EXCL ALFALFA): all hay but alfalfa, named "Hay (other than alfalfa)").
+statistics district (ASD) and state level, for twelve crops matched by their exact SHORT_DESC (see CROPS):
+  corn (CORN, GRAIN), sorghum (SORGHUM, GRAIN), cotton (COTTON, UPLAND), wheat (WHEAT, WINTER), wheat_spring (WHEAT,
+  SPRING, (EXCL DURUM) and WHEAT, SPRING, DURUM), peanut (PEANUTS), soybean (SOYBEANS), rice (RICE), sunflower
+  (SUNFLOWER, all types), alfalfa (HAY, ALFALFA), bermuda (HAY, (EXCL ALFALFA): all hay but alfalfa, named "Hay
+  (other than alfalfa)") and potato (POTATOES: Irish potatoes, all seasons; yields in CWT / ACRE; added 2026-12-07).
+  A REGIONAL crop (potato) is named in the state's "crops" only where a county or the state's yields have it.
+Connecticut: its nine planning regions (Census since 2022, FIPS 09110-09190: the county TIGERweb gives at a point, and
+  USDA RMA's) are added beside the eight old counties NASS reports, made from them by land (PLANNING_REGIONS; the
+  file's "regions" note and each region's "from" say how). A region whose old counties include one with withheld
+  irrigated acres says "irrD" even where the others' irrigated acres are added up ("irr" is then a part only); the app
+  leaves the regions out of the state's irrigated share (their old counties are in it).
+Wheat: "wheat" is wheat sown in fall or winter and "wheat_spring" wheat sown in spring. NASS has three classes, winter,
+  spring (excluding durum) and durum; a class goes to the key that fits when the state sows it, as USDA RMA's crop
+  insurance final planting dates give it (the Actuarial Data Master's A00200 Date table, 2027 crop year, read with
+  tools/build_rma_dates.py, which splits RMA's wheat the same way):
+  - wheat_spring is built only in SPRING_STATES, where RMA insures a spring type (Spring, Durum (Spring), Khorasan
+    (Spring)) with a final planting date in April to June; there it is spring wheat plus durum. In California only the
+    four northeastern counties with such dates count (SPRING_COUNTIES): the Central Valley sows its spring-habit wheat
+    in fall, and that small share is left out. Elsewhere spring wheat
+    is a small share sown in winter (Texas: RMA's Spring type has January final planting dates; New Mexico February) or
+    not insured at all, and is left out: wheat stays winter wheat alone, as before.
+  - durum sown in winter (DURUM_WINTER: AZ and CA, RMA's Durum (Winter) type, final planting dates in January and
+    February; NM, Durum (Spring) with a February date) is "desert durum" and goes with wheat instead.
+  A key made of two classes adds them year by year (acres planted, census acres and irrigated acres; a class withheld
+  that year adds nothing, and the record says "dPart": 1 where a figure it uses left one out, with no "irrPct" when
+  the census figures are such a part); its yield is the
+  classes' yields weighted by their acres harvested that year (one class alone that year: its yield). Such a state's
+  file lists the classes of its wheat keys under "classes".
 Only finished crop years count: years before the file's year (the current year's "YEAR" rows are the latest monthly
 forecast until the January annual summaries).
 Per county and crop:
@@ -21,13 +45,22 @@ Per county and crop:
          (2022) acres harvested ("src" "CENSUS", "h": 1). "yrs" names the years. A crop with no number but a withheld
          "(D)" in that census (or the latest survey year) is kept as {"d": true} ("grown, acres withheld"); "(Z)" and the
          other codes count as no number; a crop with no acres is dropped. Survey hay below state level ends in 1986, so
-         both hays come from the census.
+         both hays come from the census. Potato (CENSUS_PARTS): where the census withholds a county's potato acres but
+         publishes its fresh-market or processing acres (the two parts the census splits potatoes into; where all three
+         are published, fresh market plus processing is the total within 1 acre, but for a few farms counted in both),
+         "acres" is the sum of the published parts, a lower bound, with "dPart": 1 (2022: 48 counties, at least
+         107,826 acres, e.g. Aroostook, Maine, 38,742 acres processing, total withheld).
   irr    census acres harvested under PRODN_PRACTICE IRRIGATED in the latest census, "irrPct" their share of the census
-         acres harvested; "irrD" if withheld; absent if not published (often none irrigated). Where the census withholds
+         acres harvested; "irrD" if withheld; absent if not published (often none irrigated). Potato (IRR_OLD): the
+         census has published county irrigated potato acres only to 2002 (since 2007 its county potato items are acres
+         harvested, fresh market and processing), so a potato record's "irr", "irrPct" and "irrD" are the 2002 Census's,
+         "irrYr" 2002, with "irrOf" that census's potato acres harvested in the county (the share's base: the app
+         weighs the share, not "irr", against the record's acres). Where the census withholds
          upland cotton or winter wheat but publishes all cotton or all wheat (it hides one farm's Pima or spring wheat
-         that way), the census figures are for all cotton or all wheat, flagged "cAll": 1; for wheat only where spring and
-         durum wheat are under 5% of the state's census wheat acres (else the winter wheat stays withheld, {"d": true}:
-         in Minnesota or the Dakotas all wheat is mostly spring wheat).
+         that way), the census figures are for all cotton or all wheat, flagged "cAll": 1; for a wheat key only where
+         the other classes (for wheat: spring and durum wheat) are under 5% of the state's census wheat acres (else the
+         key stays withheld, {"d": true}: in Minnesota or the Dakotas all wheat is mostly spring wheat). Spring wheat
+         takes all wheat the same way where winter wheat is under 5% (Minnesota).
   y      SURVEY county yield, mean of the latest 5 years with a number within the last 15 finished years, and only if
          there are at least 3: all practices "y" and, where published, IRRIGATED "yIrr" and NON-IRRIGATED "yNon" (NASS
          ended that split in 2018, wheat 2019); "yUnit" (BU / ACRE, LB / ACRE, TONS / ACRE) and "yYrs" ("yIrrYrs"/
@@ -41,8 +74,24 @@ district is pooled as "OTHER (COMBINED) COUNTIES" (county code 998, no county AN
 so they are left out (they are inside the district and state figures); such counties take acres from the census and
 yields from their district or the state. ASD 98 ("OTHER DISTRICTS, ALL COUNTIES") is a pool of districts and is left out.
 
-Run: python -I tools/build_county_crops.py [TX OK ...] [--file path.txt.gz] [--download]
-Writes data/fieldplan/XX/county_crops.json for each state (default TX) and prints a summary.
+Run: python -I tools/build_county_crops.py [TX OK ... | ALL] [--file path.txt.gz] [--download] [--out folder]
+Writes data/fieldplan/XX/county_crops.json for each state (default TX; ALL: every state with a folder there; --out: under
+another folder, to compare) and prints a summary.
+
+Yearly refresh: a new crop year can enter only from a file of the next calendar year (the rule above), and its county
+rows come in NASS's county estimates: small grains (winter wheat) scheduled for 18 December 2026, the other crops in
+late winter and spring 2027. Checked 2026-12-07: the file read on 2026-12-02 (qs.crops_20261202) holds county survey
+rows to 2025 and none for 2026, so the data (crop years to 2025) is current; rebuild every state once the spring 2027
+county estimates are out.
+Potato and Connecticut's regions (2026-12-07, the same qs.crops_20261202 file): all 48 states rebuilt into another
+folder and compared: every other crop's county, district and state records came out identical; added are potato
+(county acres from the 2022 Census of Agriculture, acres harvested, as NASS's county survey of potatoes has no year
+since; many large potato counties are withheld there, "d", e.g. Aroostook, Maine, and most of the Red River Valley;
+yields where NASS's county, district or state survey has 3 of the last 15 years) and Connecticut's nine regions.
+Rebuilt again the same day (same file) for potato's published parts (CENSUS_PARTS), its 2002 irrigated share (IRR_OLD)
+and the regions' "irrD": compared with the files before, only potato records (742) and five Connecticut region records
+(bermuda and alfalfa, "irrD" added) changed, and every state's generator in tools/fieldplan_states wrote byte-identical
+files from the new data.
 """
 import datetime as dt
 import gzip
@@ -76,6 +125,10 @@ CROPS = {
                "COTTON, UPLAND, IRRIGATED - ACRES HARVESTED", "COTTON, UPLAND", "LB / ACRE"),
     "wheat": ("Winter wheat", "WHEAT, WINTER - ACRES PLANTED", "WHEAT, WINTER - ACRES HARVESTED",
               "WHEAT, WINTER, IRRIGATED - ACRES HARVESTED", "WHEAT, WINTER", "BU / ACRE"),
+    "wheat_spring": ("Spring wheat", "WHEAT, SPRING, (EXCL DURUM) - ACRES PLANTED",
+                     "WHEAT, SPRING, (EXCL DURUM) - ACRES HARVESTED",
+                     "WHEAT, SPRING, (EXCL DURUM), IRRIGATED - ACRES HARVESTED", "WHEAT, SPRING, (EXCL DURUM)",
+                     "BU / ACRE"),
     "peanut": ("Peanuts", "PEANUTS - ACRES PLANTED", "PEANUTS - ACRES HARVESTED",
                "PEANUTS, IRRIGATED - ACRES HARVESTED", "PEANUTS", "LB / ACRE"),
     "soybean": ("Soybeans", "SOYBEANS - ACRES PLANTED", "SOYBEANS - ACRES HARVESTED",
@@ -89,21 +142,148 @@ CROPS = {
     "bermuda": ("Hay (other than alfalfa)", "HAY, (EXCL ALFALFA) - ACRES HARVESTED",
                 "HAY, (EXCL ALFALFA) - ACRES HARVESTED", "HAY, (EXCL ALFALFA), IRRIGATED - ACRES HARVESTED",
                 "HAY, (EXCL ALFALFA)", "TONS / ACRE"),
+    "potato": ("Potatoes", "POTATOES - ACRES PLANTED", "POTATOES - ACRES HARVESTED",
+               "POTATOES, IRRIGATED - ACRES HARVESTED", "POTATOES", "CWT / ACRE"),
 }
+# crops named in a state's "crops" only where some county (or the state's yields) has them: the app lists such a crop
+# under Other crops only where the state's files carry it (crops.json "regional"), and almost every state grows a
+# few acres of potatoes, so a state with none in the file does not offer them
+REGIONAL = {"potato"}
 # census items for the whole commodity, used when the class above is withheld (to hide one farm's Pima or spring
 # wheat, the census may withhold upland cotton or winter wheat yet publish all cotton or all wheat)
 CENSUS_ALL = {"cotton": ("COTTON - ACRES HARVESTED", "COTTON, IRRIGATED - ACRES HARVESTED"),
-              "wheat": ("WHEAT - ACRES HARVESTED", "WHEAT, IRRIGATED - ACRES HARVESTED")}
+              "wheat": ("WHEAT - ACRES HARVESTED", "WHEAT, IRRIGATED - ACRES HARVESTED"),
+              "wheat_spring": ("WHEAT - ACRES HARVESTED", "WHEAT, IRRIGATED - ACRES HARVESTED")}
+# the census's parts of a crop, added up where it withholds the crop's own acres but publishes a part (a lower bound):
+# potatoes are fresh market plus processing
+CENSUS_PARTS = {"potato": ("POTATOES, FRESH MARKET - ACRES HARVESTED", "POTATOES, PROCESSING - ACRES HARVESTED")}
+# crops whose county irrigated acres the latest census no longer publishes: their irrigated share is the latest census's
+# that does, in the state (potato: 2002), with "irrOf", that census's acres harvested
+IRR_OLD = {"potato"}
 PRACTICES = {"y": "", "yIrr": ", IRRIGATED", "yNon": ", NON-IRRIGATED"}
-YIELD_DESC = {f"{c[4]}{pr} - YIELD, MEASURED IN {c[5]}" for c in CROPS.values() for pr in PRACTICES.values()}
-# the other classes in the census's all-wheat figure: where a county grows any (or hides them), all wheat is not winter
-# wheat, so a withheld winter wheat figure stays withheld ({"d": true}) rather than taking all wheat's acres
-CENSUS_OTHER = {"wheat": ("WHEAT, SPRING, (EXCL DURUM) - ACRES HARVESTED", "WHEAT, SPRING, DURUM - ACRES HARVESTED")}
+# NASS's three wheat classes (their SHORT_DESC prefix). Where a county grows (or hides) a class its wheat key does not
+# take, all wheat is not that key's wheat, so a withheld figure stays withheld ({"d": true}) rather than taking all
+# wheat's acres (other_share)
+WHEAT_CLASSES = ("WHEAT, WINTER", "WHEAT, SPRING, (EXCL DURUM)", "WHEAT, SPRING, DURUM")
 SURVEY_ALL = {"wheat": "WHEAT - ACRES PLANTED"}  # the state's survey of all wheat, when the census withholds its classes
+# States where RMA insures wheat sown in spring: a Spring, Durum (Spring) or Khorasan (Spring) type with a final planting
+# date in April to June (2027 Actuarial Data Master, A00200; Alaska too, which this app does not cover). Only these get
+# wheat_spring. Texas's Spring type (final planting dates in January) and New Mexico's (February) are sown in winter.
+SPRING_STATES = set("CA CO IA ID ME MN MT ND NE NV OR SD UT VT WA WI WY".split())
+# California sows spring wheat in spring only in the northeast (RMA's Spring rows, final planting dates in April and
+# May: Lassen, Modoc, Shasta, Siskiyou); the Central Valley sows its spring-habit wheat in fall (RMA: Winter type,
+# October to February), so its census spring wheat is not wheat_spring (and, a small share, is left out)
+SPRING_COUNTIES = {"CA": {"06035", "06049", "06089", "06093"}}
+# States whose durum is sown in winter (RMA: Durum (Winter) in AZ and CA, January and February; NM's Durum (Spring) has
+# a February final planting date): their durum goes with wheat; everywhere else durum is spring-sown wheat_spring
+DURUM_WINTER = {"AZ", "CA", "NM"}
+# Connecticut's nine planning regions, its county-equivalents in Census geography since 2022: Census TIGERweb (the
+# app's county at a point) and USDA RMA's 2027 dates use them (FIPS 09110-09190), while NASS still reports the eight old
+# counties (09001-09015). Each region is made of whole towns, so the land of each old county in each region is known:
+# the towns' current region (TIGERweb, Places_CouSub_ConCity_SubMCD layer 1, County Subdivisions, read 2026-12-07)
+# joined by town code with the towns' old county and land area (Census 2020 Gazetteer county subdivisions,
+# tools/raw/gazetteer/2020_Gaz_cousubs_national.txt). For each region: (name, [(old county, the share of that county's
+# land in the region, the share of the region's land from that county)], the county with most of its land first).
+# A region's acres are its old counties' acres, each shared out by the part of the county's land in the region (as if
+# a county's crops were spread evenly over its land); its yields and survey years are those of the old county with most
+# of the region's land. All of Connecticut is one NASS district (10), which the regions keep.
+PLANNING_REGIONS = {"CT": {
+    "09110": ("CAPITOL PLANNING REGION", [("09003", 0.8788, 0.6286), ("09013", 0.9297, 0.3714)]),
+    "09120": ("GREATER BRIDGEPORT PLANNING REGION", [("09001", 0.2243, 1.0)]),
+    "09130": ("LOWER CONNECTICUT RIVER VALLEY PLANNING REGION", [("09007", 1.0, 0.8708), ("09011", 0.0824, 0.1292)]),
+    "09140": ("NAUGATUCK VALLEY PLANNING REGION", [("09009", 0.3923, 0.5744), ("09005", 0.1288, 0.2874),
+                                                  ("09001", 0.049, 0.0742), ("09003", 0.0359, 0.064)]),
+    "09150": ("NORTHEASTERN CONNECTICUT PLANNING REGION", [("09015", 0.9477, 0.8776), ("09011", 0.0586, 0.0704),
+                                                          ("09013", 0.0703, 0.0521)]),
+    "09160": ("NORTHWEST HILLS PLANNING REGION", [("09005", 0.7865, 0.9203), ("09003", 0.0853, 0.0797)]),
+    "09170": ("SOUTH CENTRAL CONNECTICUT PLANNING REGION", [("09009", 0.6077, 1.0)]),
+    "09180": ("SOUTHEASTERN CONNECTICUT PLANNING REGION", [("09011", 0.859, 0.9551), ("09015", 0.0523, 0.0449)]),
+    "09190": ("WESTERN CONNECTICUT PLANNING REGION", [("09001", 0.7267, 0.8535), ("09005", 0.0847, 0.1465)]),
+}}
+YIELD_KEYS = ("y", "yIrr", "yNon", "yUnit", "yYrs", "yIrrYrs", "yNonYrs")
+
+
+def planning_region(counties, name, parts):
+    """A planning region's entry from the old counties' entries (see PLANNING_REGIONS): acres and census irrigated acres
+    shared out by land, "d" (withheld) where only withheld figures fall in it, "dPart" where one of them is withheld;
+    irrPct the acre-weighted share (only where every old county has one), "irrD" where an old county's irrigated acres
+    are withheld (its "irr", if any, is then the others' only); yields, years and source from the county with most of
+    the region's land that has the crop. "from" keeps the mapping."""
+    have = [(counties[c], s) for c, s, _ in parts if c in counties]
+    crops = {}
+    for k in dict.fromkeys(k for c, _ in have for k in c["crops"]):
+        recs = [(c["crops"][k], s) for c, s in have if k in c["crops"]]
+        main = recs[0][0]
+        a = sum(s * r["acres"] for r, s in recs if "acres" in r)
+        withheld = any(r.get("d") or r.get("dPart") for r, _ in recs)
+        if round(a) < 1:
+            if not any(r.get("d") for r, _ in recs):
+                continue
+            rec = {"d": True, "yrs": main.get("yrs"), "src": main.get("src")}
+        else:
+            top = max((r for r, _ in recs if "acres" in r), key=lambda r: r["acres"])
+            rec = {"acres": int(round(a)), "yrs": top["yrs"], "src": top["src"]}
+            if top.get("h"):
+                rec["h"] = 1
+        irr = [(r, s) for r, s in recs if "irr" in r]
+        if irr:
+            rec.update(irr=int(round(sum(s * r["irr"] for r, s in irr))), irrYr=irr[0][0]["irrYr"])
+            if all("irrOf" in r for r, _ in irr):  # an older census's share (IRR_OLD): its acres, shared out the same way
+                rec["irrOf"] = int(round(sum(s * r["irrOf"] for r, s in irr)))
+            wt = [(r["irrPct"], s * r["acres"]) for r, s in recs if "irrPct" in r and "acres" in r]
+            if wt and len(wt) == len(recs) and sum(w for _, w in wt) > 0:
+                rec["irrPct"] = min(100, int(round(sum(p * w for p, w in wt) / sum(w for _, w in wt))))
+        if any(r.get("irrD") for r, _ in recs):
+            # an old county's irrigated acres withheld: the region's "irr" (if any) is the others' only, so no share
+            rec.pop("irrPct", None)
+            rec.update(irrD=True, irrYr=rec.get("irrYr") or next(r["irrYr"] for r, _ in recs if r.get("irrD")))
+        if withheld and "acres" in rec:
+            rec["dPart"] = 1
+        ys = next((r for r, _ in recs if "yUnit" in r), None)
+        if ys:
+            rec.update({f: ys[f] for f in YIELD_KEYS if f in ys})
+        crops[k] = rec
+    crops = dict(sorted(crops.items(), key=lambda kv: -(kv[1].get("acres") or 0)))
+    asd = have[0][0]["asd"] if have else None
+    return {"name": name, "asd": asd, "crops": crops,
+            "from": {c: s for c, s, _ in parts}}
+
+
+def classes(crop, st):
+    """The NASS classes (SHORT_DESC prefixes) a crop key is made of in a state, or None where the key is not built."""
+    if crop == "wheat":
+        return ["WHEAT, WINTER"] + (["WHEAT, SPRING, DURUM"] if st in DURUM_WINTER else [])
+    if crop == "wheat_spring":
+        if st not in SPRING_STATES:
+            return None
+        return ["WHEAT, SPRING, (EXCL DURUM)"] + ([] if st in DURUM_WINTER else ["WHEAT, SPRING, DURUM"])
+    return [CROPS[crop][4]]
+
+
+def label(crop, cls):
+    if crop == "wheat" and len(cls) > 1:
+        return "Winter wheat and durum (both sown in winter)"
+    if crop == "wheat_spring" and len(cls) > 1:
+        return "Spring wheat and durum"
+    return CROPS[crop][0]
+
+
+def descs(crop, cls):
+    """A class's (survey acres, census acres, census irrigated acres) SHORT_DESC: the crop's own for its first class."""
+    c = CROPS[crop]
+    if cls == c[4]:
+        return c[1], c[2], c[3]
+    return f"{cls} - ACRES PLANTED", f"{cls} - ACRES HARVESTED", f"{cls}, IRRIGATED - ACRES HARVESTED"
+
+
+YIELD_DESC = ({f"{c[4]}{pr} - YIELD, MEASURED IN {c[5]}" for c in CROPS.values() for pr in PRACTICES.values()}
+              | {f"{w}{pr} - YIELD, MEASURED IN BU / ACRE" for w in WHEAT_CLASSES for pr in PRACTICES.values()})
 WANTED = (YIELD_DESC | {c[i] for c in CROPS.values() for i in (1, 2, 3)} | {d for p in CENSUS_ALL.values() for d in p}
-          | {d for p in CENSUS_OTHER.values() for d in p} | set(SURVEY_ALL.values()))
+          | set(SURVEY_ALL.values()) | {d for p in CENSUS_PARTS.values() for d in p}
+          | {d for w in WHEAT_CLASSES for d in (f"{w} - ACRES PLANTED", f"{w}, IRRIGATED - ACRES HARVESTED")}
+          | {f"{w}{pr} - ACRES HARVESTED" for w in WHEAT_CLASSES for pr in PRACTICES.values()})
 LEVELS = {"COUNTY": "c", "AGRICULTURAL DISTRICT": "a", "STATE": "s"}
-DIGITS = {"BU / ACRE": 1, "LB / ACRE": 0, "TONS / ACRE": 2}
+DIGITS = {"BU / ACRE": 1, "LB / ACRE": 0, "TONS / ACRE": 2, "CWT / ACRE": 0}
 POOLED_ASD = {"98"}  # OTHER DISTRICTS, ALL COUNTIES
 YIELD_SPAN = 15  # finished years a yield may come from
 ACRE_YEARS, YIELD_YEARS = 3, 5
@@ -211,11 +391,29 @@ def latest(series, n, min_year):
     return sum(series[y] for y in ys) / len(ys), ys
 
 
-def yields(vals, lvl, area, crop, min_year):
+def class_yields(vals, lvl, area, cls, pr, unit):
+    """A crop's yields by year for a practice: its class's own; for two classes, their yields weighted by their acres
+    harvested that year, or the one class with numbers that year (a year where a class has a withheld or missing
+    number beside the other's is left out)."""
+    ys = [vals.get((lvl, area, "SURVEY", f"{k}{pr} - YIELD, MEASURED IN {unit}"), {}) for k in cls]
+    if len(cls) == 1:
+        return ys[0]
+    hs = [vals.get((lvl, area, "SURVEY", f"{k}{pr} - ACRES HARVESTED"), {}) for k in cls]
+    out = {}
+    for y in set().union(*ys, *hs):
+        have = [(a.get(y), h.get(y)) for a, h in zip(ys, hs) if y in a or y in h]
+        if len(have) == 1 and isinstance(have[0][0], float):
+            out[y] = have[0][0]
+        elif have and all(isinstance(a, float) and isinstance(h, float) and h > 0 for a, h in have):
+            out[y] = sum(a * h for a, h in have) / sum(h for _, h in have)
+    return out
+
+
+def yields(vals, lvl, area, crop, cls, min_year):
     c = CROPS[crop]
     out = {}
     for fld, pr in PRACTICES.items():
-        m, ys = latest(vals.get((lvl, area, "SURVEY", f"{c[4]}{pr} - YIELD, MEASURED IN {c[5]}"), {}), YIELD_YEARS, min_year)
+        m, ys = latest(class_yields(vals, lvl, area, cls, pr, c[5]), YIELD_YEARS, min_year)
         if len(ys) < YIELD_MIN:
             continue
         d = DIGITS[c[5]]
@@ -230,50 +428,81 @@ def yields(vals, lvl, area, crop, min_year):
     return out
 
 
-OTHER_MAX = 0.05  # the most the other classes may make of the state's census acres for all wheat to stand for winter
+def add_series(series):
+    """Classes' {year: value} added year by year: a number where at least one class has one (a withheld class adds
+    nothing, and the year goes in the second set), "D" where every class with that year is withheld."""
+    if len(series) == 1:
+        return series[0], set()
+    out, part = {}, set()
+    for y in set().union(*series):
+        vs = [s[y] for s in series if y in s]
+        fl = [v for v in vs if isinstance(v, float)]
+        if fl:
+            out[y] = sum(fl)
+            if "D" in vs:
+                part.add(y)
+        elif "D" in vs:
+            out[y] = "D"
+    return out, part
 
 
-def other_share(vals, crop, census_year):
-    """The state's census acres of the other classes (spring, durum wheat) as a share of all of the crop; where the census
-    withholds them, 1 - the state's winter share (census, else the survey's planted acres); 0 for a crop without other
-    classes; 1 when none of these is published (so all wheat does not stand for winter)."""
-    if crop not in CENSUS_OTHER:
+OTHER_MAX = 0.05  # the most the other classes may make of the state's census acres for all wheat to stand for the key
+
+
+def other_share(vals, crop, cls, census_year):
+    """The state's census acres of the wheat classes the key does not take (for wheat: spring and durum) as a share of
+    all wheat; where the census withholds them, 1 - the key's own share (census, else the survey's planted acres); 0 for
+    a crop without other classes (cotton); 1 when none of these is published (so all wheat does not stand for it)."""
+    if crop not in ("wheat", "wheat_spring"):
         return 0.0
-    tot = vals.get(("s", "", "CENSUS", CENSUS_ALL[crop][0]), {}).get(census_year)
+    st = lambda src, d: vals.get(("s", "", src, d), {}).get(census_year)  # noqa: E731
+    tot = st("CENSUS", CENSUS_ALL[crop][0])
     if not isinstance(tot, float) or tot <= 0:
         return 1.0
-    oth = [vals.get(("s", "", "CENSUS", d), {}).get(census_year) for d in CENSUS_OTHER[crop]]
+    oth = [st("CENSUS", f"{k} - ACRES HARVESTED") for k in WHEAT_CLASSES if k not in cls]
     if not any(o == "D" for o in oth):
         return sum(o for o in oth if isinstance(o, float)) / tot
-    # the other classes withheld (to hide a few farms): 1 - the state's winter share, from the census, else the survey
-    win = vals.get(("s", "", "CENSUS", CROPS[crop][2]), {}).get(census_year)
-    if isinstance(win, float) and win > 0:
-        return max(0.0, 1 - win / tot)
-    sw = vals.get(("s", "", "SURVEY", CROPS[crop][1]), {}).get(census_year)
-    sa = vals.get(("s", "", "SURVEY", SURVEY_ALL[crop]), {}).get(census_year)
-    if isinstance(sw, float) and isinstance(sa, float) and sa > 0:
-        return max(0.0, 1 - sw / sa)
+    # the other classes withheld (to hide a few farms): 1 - the key's own share, from the census, else the survey
+    own = [st("CENSUS", f"{k} - ACRES HARVESTED") for k in cls]
+    if "D" not in own and sum(o for o in own if isinstance(o, float)) > 0:
+        return max(0.0, 1 - sum(o for o in own if isinstance(o, float)) / tot)
+    sw = [st("SURVEY", f"{k} - ACRES PLANTED") for k in cls]
+    sa = st("SURVEY", SURVEY_ALL["wheat"])
+    if "D" not in sw and any(isinstance(o, float) for o in sw) and isinstance(sa, float) and sa > 0:
+        return max(0.0, 1 - sum(o for o in sw if isinstance(o, float)) / sa)
     return 1.0
 
 
-def county_crop(vals, fips, crop, census_year, yield_from):
-    c = CROPS[crop]
-    rec = {}
-    sv = vals.get(("c", fips, "SURVEY", c[1]), {})
-    tot, irr = c[2], c[3]
-    cv = vals.get(("c", fips, "CENSUS", tot), {}).get(census_year)
-    if cv == "D" and crop in CENSUS_ALL and other_share(vals, crop, census_year) < OTHER_MAX:
-        # withheld, not absent (no upland row beside all cotton: Pima only; spring and durum wheat a small share)
+def county_crop(vals, fips, crop, cls, census_year, yield_from, irr_year=None):
+    """a county's record of a crop (see the top of this file); irr_year: for an IRR_OLD crop, the latest census with
+    county irrigated acres of it in the state"""
+    rec, part = {}, False
+    D = [descs(crop, k) for k in cls]
+    get = lambda src, i: add_series([vals.get(("c", fips, src, d[i]), {}) for d in D])  # noqa: E731
+    sv, spart = get("SURVEY", 0)
+    cs, cpart = get("CENSUS", 1)
+    irs, ipart = get("CENSUS", 2)
+    cv = cs.get(census_year)
+    cpart, ipart = census_year in cpart, census_year in ipart
+    if (cv == "D" or cpart) and crop in CENSUS_ALL and other_share(vals, crop, cls, census_year) < OTHER_MAX:
+        # withheld, not absent (no upland row beside all cotton: Pima only; the other wheat classes a small share)
         av = vals.get(("c", fips, "CENSUS", CENSUS_ALL[crop][0]), {}).get(census_year)
         if isinstance(av, float) and av > 0:
-            tot, irr = CENSUS_ALL[crop]
-            cv = av
+            irs, ipart = vals.get(("c", fips, "CENSUS", CENSUS_ALL[crop][1]), {}), False
+            cv, cpart = av, False
             rec["cAll"] = 1
+    if cv == "D" and crop in CENSUS_PARTS:
+        # withheld, but a part published (potatoes: fresh market or processing): their sum, a lower bound ("dPart")
+        ps = [vals.get(("c", fips, "CENSUS", d), {}).get(census_year) for d in CENSUS_PARTS[crop]]
+        if sum(p for p in ps if isinstance(p, float)) > 0:
+            cv, cpart = sum(p for p in ps if isinstance(p, float)), True
     m, ys = latest(sv, ACRE_YEARS, census_year)
     if m is not None:
         rec.update(acres=int(round(m)), yrs=years_label(ys), src="SURVEY")
+        part = bool(spart & set(ys))
     elif isinstance(cv, float) and cv > 0:
         rec.update(acres=int(round(cv)), yrs=str(census_year), src="CENSUS", h=1)
+        part = cpart
     else:
         sl = max((y for y in sv if y >= census_year), default=None)
         if sl is not None and sv[sl] == "D":
@@ -282,18 +511,32 @@ def county_crop(vals, fips, crop, census_year, yield_from):
             rec.update(d=True, yrs=str(census_year), src="CENSUS")
         else:
             return None
-    iv = vals.get(("c", fips, "CENSUS", irr), {}).get(census_year)
+    if crop in IRR_OLD and irr_year and irr_year < census_year:
+        # the latest census with county irrigated acres of the crop: its irrigated acres and their share of its acres
+        iv, ov = irs.get(irr_year), cs.get(irr_year)
+        if isinstance(iv, float) and iv > 0:
+            rec.update(irr=int(round(iv)), irrYr=irr_year)
+            if isinstance(ov, float) and ov > 0:
+                rec.update(irrPct=min(100, int(round(100 * iv / ov))), irrOf=int(round(ov)))
+        elif iv == "D":
+            rec.update(irrD=True, irrYr=irr_year)
+        iv = None
+    else:
+        iv = irs.get(census_year)
     if isinstance(iv, float) and iv > 0:
         rec.update(irr=int(round(iv)), irrYr=census_year)
-        if isinstance(cv, float) and cv > 0:
+        if isinstance(cv, float) and cv > 0 and not (cpart or ipart):  # no share where a class's figure is withheld
             rec["irrPct"] = min(100, int(round(100 * iv / cv)))
+        part = part or ipart or cpart
     elif iv == "D":
         rec.update(irrD=True, irrYr=census_year)
-    rec.update(yields(vals, "c", fips, crop, yield_from))
+    if part:
+        rec["dPart"] = 1
+    rec.update(yields(vals, "c", fips, crop, cls, yield_from))
     return rec
 
 
-def build(S, meta, last_year):
+def build(S, st, meta, last_year):
     vals = S["vals"]
     # the latest Census of Agriculture with county rows (the state-level "CENSUS" of 2023 is the Irrigation and Water
     # Management Survey, with no counties)
@@ -301,22 +544,43 @@ def build(S, meta, last_year):
     if census_year is None:  # no county census rows at all (DC): nothing to build
         return None
     yield_from = last_year - YIELD_SPAN + 1
+    here = {k: cl for k in CROPS if (cl := classes(k, st)) is not None}  # the crop keys built in this state, their classes
+    # IRR_OLD crops: the latest census, to census_year, with any county irrigated acres of the crop in the state (potato: 2002)
+    irr_year = {k: max((y for (lvl, _, src, desc), s in vals.items() if lvl == "c" and src == "CENSUS" and desc == CROPS[k][3]
+                        for y in s if y <= census_year), default=None) for k in IRR_OLD if k in here}
     counties = {}
     for fips in sorted(S["cty"]):
         name, asd, _ = S["cty"][fips]
-        crops = {k: rec for k in CROPS if (rec := county_crop(vals, fips, k, census_year, yield_from))}
+        crops = {k: rec for k, cl in here.items() if (k != "wheat_spring" or fips in SPRING_COUNTIES.get(st, [fips]))
+                 and (rec := county_crop(vals, fips, k, cl, census_year, yield_from, irr_year.get(k)))}
         crops = dict(sorted(crops.items(), key=lambda kv: -(kv[1].get("acres") or 0)))
         counties[fips] = {"name": name, "asd": asd, "crops": crops}
+    # Connecticut's planning regions, from its old counties (PLANNING_REGIONS); the old counties stay for the soil
+    # survey's county symbols, which still name them
+    for fips, (name, parts) in PLANNING_REGIONS.get(st, {}).items():
+        if any(c in counties for c, _, _ in parts):
+            counties[fips] = planning_region(counties, name, parts)
     used = {c["asd"] for c in counties.values()}
     asds = {a: S["asd"][a][0] for a in sorted(S["asd"]) if a in used}
     asd_y = {}
     for a in asds:
-        ys = {k: y for k in CROPS if (y := yields(vals, "a", a, k, yield_from))}
+        ys = {k: y for k, cl in here.items() if (y := yields(vals, "a", a, k, cl, yield_from))}
         if ys:
             asd_y[a] = ys
-    state_y = {k: y for k in CROPS if (y := yields(vals, "s", "", k, yield_from))}
-    return {"source": meta, "crops": {k: c[0] for k, c in CROPS.items()}, "asds": asds, "counties": counties,
-            "asdYields": asd_y, "stateYields": state_y}
+    state_y = {k: y for k, cl in here.items() if (y := yields(vals, "s", "", k, cl, yield_from))}
+    grown = {k for c in counties.values() for k in c["crops"]} | set(state_y)
+    out = {"source": meta, "crops": {k: label(k, cl) for k, cl in here.items() if k not in REGIONAL or k in grown},
+           "asds": asds, "counties": counties, "asdYields": asd_y, "stateYields": state_y}
+    if st in PLANNING_REGIONS:
+        out["regions"] = ("Census planning regions (FIPS 091x0, Census TIGERweb and USDA RMA since 2022) made from the "
+                          "old counties NASS still reports: acres shared out by the part of each old county's land in "
+                          "the region (towns: Census TIGERweb county subdivisions with the 2020 Gazetteer), yields "
+                          "from the old county with most of the region's land; 'from' gives each old county's share")
+    # the NASS classes of the wheat keys, where they are not winter wheat alone
+    wk = {k: here[k] for k in ("wheat", "wheat_spring") if k in here}
+    if wk != {"wheat": ["WHEAT, WINTER"]}:
+        out["classes"] = wk
+    return out
 
 
 def main():
@@ -326,8 +590,15 @@ def main():
         i = args.index("--file")
         path = Path(args[i + 1])
         del args[i:i + 2]
+    out = OUT
+    if "--out" in args:
+        i = args.index("--out")
+        out = Path(args[i + 1])
+        del args[i:i + 2]
     download = "--download" in args
     states = [a.upper() for a in args if a != "--download"] or ["TX"]
+    if states == ["ALL"]:
+        states = sorted(p.name for p in OUT.iterdir() if p.is_dir() and p.name in FIPS)
     bad = [s for s in states if s not in FIPS]
     if bad:
         sys.exit(f"unknown state codes: {bad}")
@@ -356,11 +627,11 @@ def main():
                 f"yields: mean of the latest 5 survey years since {last_year - YIELD_SPAN + 1} (at least 3).",
     }
     for st in states:
-        res = build(data[st], meta, last_year)
+        res = build(data[st], st, meta, last_year)
         if res is None:
             print(f"{st}: no county crop data in the file; skipped")
             continue
-        d = OUT / st
+        d = out / st
         d.mkdir(parents=True, exist_ok=True)
         p = d / "county_crops.json"
         p.write_text(json.dumps(res, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
@@ -372,6 +643,11 @@ def main():
               f"census {sum(r.get('src') == 'CENSUS' and 'acres' in r for r in recs)}, withheld {sum('d' in r for r in recs)}, "
               f"own yields {sum('yUnit' in r for r in recs)}); {len(res['asds'])} districts; "
               f"{data[st]['pooled']:,} pooled county-998 rows left out")
+        if "wheat_spring" in res["crops"]:
+            ws = [c["crops"]["wheat_spring"] for c in cc if "wheat_spring" in c["crops"]]
+            print(f"  wheat_spring ({' + '.join(res['classes']['wheat_spring'])}): {len(ws)} counties, "
+                  f"{sum(r.get('acres') or 0 for r in ws):,} acres ({sum('d' in r for r in ws)} withheld, "
+                  f"{sum('dPart' in r for r in ws)} with a class withheld)")
 
 
 if __name__ == "__main__":

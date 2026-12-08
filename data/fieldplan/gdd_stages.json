@@ -1,0 +1,183 @@
+{
+  "about": "Crop growth stages by growing degree days (GDD) for the Field plan's Crop stages part (js/fieldplan.js, drawStages). Typed in 2026-12-07 from land-grant Extension guides, each value with its source and page (refs). For each crop: method (how a day's GDD is worked out: unit F, base, the caps on the day's high and low, and where the count starts), stages (the GDD from the start to each stage, in the method's unit; gddHi: the top of a range the guide gives; src: refs), and, where the guide gives one, a choice of hybrid or variety maturity (fit: the app sets the first rating shown by this rule at the place; defAt: the option for the states named). beforeWinter: a fall stage the guide wants reached before winter; one the count reaches only after winter starts at the place (the first day after planting whose normal mean is at the base, else 1 January: the app's own cut-off) reads 'not before winter'. Stage values are the guides' own; 'derived' says where the app worked a value out from a guide's table, and how. A crop with no stages says why (none). GDD are never stored with weather: the app reads this season's daily highs and lows and the normals at the point when the part is drawn.",
+  "built": "2026-12-07",
+  "refs": {
+    "osuAgf101": ["Corn growing degree days: A method of maturity rating for hybrids, AGF-0101, D. J. Eckert and P. R. Thomison (2017), revised by O. Ortez and A. Lindsey, Ohio State University Extension, 19 Sep 2023; Table 1 (a hybrid needing 2,650 GDD to black layer, after Abendroth et al. 2011, Iowa State PMR 1009, and Nielsen 2021)", "https://cfaes.osu.edu/fact-sheet/corn-growing-degree-days-method-maturity-rating-hybrids"],
+    "ksuC560": ["Corn Production Handbook, C-560, Kansas State University Research and Extension, 2007; p. 3 Table 1 (VE 125, V6 475, VT 1,150, silking 1,400, R6 2,700 GDD for a mid-season hybrid) and p. 5 (the 86/50 method)", "https://bookstore.ksre.ksu.edu/pubs/corn-production-handbook_C560.pdf"],
+    "purdueAY312": ["Delayed Planting & Hybrid Maturity Decisions, AY-312-W, R. L. Nielsen and P. Thomison, Purdue University and The Ohio State University, rev. 5/2003; p. 1 (the modified 86/50 method), p. 3 (aim for grain maturity about three weeks before a typical, 50% probability, fall frost of 32 °F; 6.8 fewer GDD per day of planting after about 1 May), p. 5 Figure 1 (GDD to black layer = 24.908 × CRM − 82.821)", "https://www.agry.purdue.edu/EXT/corn/pubs/AY-312-W.pdf"],
+    "ndawnCorn": ["NDAWN Corn Growing Degree Days help, North Dakota Agricultural Weather Network, NDSU, read 2026-12-07 (counted from the day after planting; a high or low under 50 °F counted as 50 °F, a high over 86 °F as 86 °F)", "https://ndawn.ndsu.nodak.edu/help-corn-growing-degree-days.html"],
+    "utPB1830": ["Guide to Earliness Management in Short-season Cotton Production, PB 1830, T. B. Raper and C. O. Gwathmey, University of Tennessee Extension, 2015; p. 4 Table 1 (DD60 from planting to each stage in the Mid-South, modified from Oosterhuis 1990) and the DD60 formula", "https://utcrops.com/wp-content/uploads/2021/01/PB1830-1.pdf"],
+    "lsuP3661": ["When to Plant Cotton, Pub. 3661, D. Fromme, B. Padgett and D. Landry, LSU AgCenter, 2018; p. 2 (DD60 = (high + low) ÷ 2 − 60; emergence after 50 to 80 DD60)", "https://www.lsuagcenter.com/~/media/system/3/0/4/d/304dff0d51b6d6a7ab6ab50af2505bdd/3661%20when%20to%20plant%20cotton%2012%2018pdf.pdf"],
+    "txSorghum": ["South & Central Texas Production Handbook (grain sorghum), C. Trostle and D. Fromme, Texas AgriLife Extension, for the United Sorghum Checkoff Program, 2013; p. 5 (heat units: base 50 °F, maximum 100 °F) and pp. 32-33 Table 4 (heat units after planting to each stage, a medium-early hybrid)", "https://legacy.research.agrilife.org/wp-content/uploads/sites/8/2020/12/2013_10SouthCentralTexasGuide.pdf"],
+    "ndsuA1995": ["Sunflower Production Guide, A1995, H. Kandel, G. Endres and R. Buetow (eds.), NDSU Extension, December 2020; p. 12 Table 1 (GDD from planting to each stage, base 44 °F; source NDAWN)", "https://www.ndsu.edu/agriculture/sites/default/files/2023-12/a1995.pdf"],
+    "ncAG331": ["Peanut Production Practices, ch. 3 of 2027 Peanut Information, AG-331, D. L. Jordan, NC State Extension, 2026; p. 23 Table 3-3 (heat units to optimum maturity: 56 °F base, 95 °F ceiling; Bailey II, Emery, NC 20: 2,650) and p. 45 (Virginia types need 2,650 to 2,700)", "https://content.ces.ncsu.edu/pdf/peanut-production-practices/2026-12-01/Peaices_2150.pdf"],
+    "scPeanut2026": ["2026 South Carolina Peanut Production Guide, Clemson University Cooperative Extension, 2026; p. 20 Growth and Development (degree days base 56 °F, 95 °F ceiling, since planting; Bailey about 2,590, Sullivan 2,630, Wynne 2,700; long-season runners such as FloRun 331, Georgia-16HO and TUFRunner 297 around 3,050 or more)", "https://blogs.clemson.edu/sccrops/files/2026/04/Production-Guide-2026_webv.pdf"],
+    "vaPeanut2025": ["2025 Virginia Peanut Production Guide, SPES-652NP, Virginia Cooperative Extension, 2025; Table 5 (heat units: NC 20, Bailey II, Emery 2,650; Sullivan 2,600; Walton, Wynne 2,700) and the degree-day method (base 56 °F)", "https://arec.vaes.vt.edu/content/dam/arec_vaes_vt_edu/tidewater/2025-production-guides/2025%20Peanut%20Production%20Guide%202025SPES-652NPspread.pdf"],
+    "uiBUL827": ["Southern Idaho Dryland Winter Wheat Production Guide, BUL 827, University of Idaho, 2004; p. 10 (GDD = (high + low) ÷ 2 − 32 °F; vernalization), p. 24 (about 180 GDD to emerge from 1 in of soil and 180 for each main-stem leaf; 5 to 6 leaves and 2 to 3 tillers before winter at about 1,080 to 1,260 GDD)", "https://objects.lib.uidaho.edu/uiext/uiext25835.pdf"],
+    "ilSoy": ["Soybean, ch. 3 of the Illinois Agronomy Handbook, G. Preza Fontes and E. Nafziger, University of Illinois Extension, 2026; p. 2 (soybeans are photoperiod-sensitive: flowering is triggered by day length, not by growing degree days as in corn)", "https://extension.illinois.edu/media/8839/download?inline"],
+    "arMP192": ["Arkansas Rice Production Handbook, MP192, J. Hardke (ed.), University of Arkansas System Division of Agriculture, 2018; ch. 6 (J. Hardke and R. Norman) pp. 43-46: the DD50 formula, DD50 from emergence, Table 6-2 (30-year mean DD50 at Stuttgart by half month), Table 6-3 (days from a 1 May emergence to ½-in internode elongation and 50% heading for ten cultivars) and the stage rules; ch. 4 p. 34 (emergence 8, 14 and 20 days after seeding at 4-in soil temperatures of 70, 65 and 60 °F)", "https://www.uaex.uada.edu/publications/pdf/mp192/mp192.pdf"],
+    "pnw708": ["Inland Pacific Northwest Pasture Calendar, PNW708, 2024; Appendix ch. 12 p. 117 (cool-season grasses and alfalfa have a base temperature of 41 °F)", "https://wpcdn.web.wsu.edu/wp-ecommerce/uploads/sites/2/product-4768-sku-PNW708.pdf"],
+    "psuGdd": ["Understanding Growing Degree Days, Z. Curtis, B. Clark and Z. Larson, Penn State Extension, updated 3 June 2026 (alfalfa's base temperature is 41 °F)", "https://extension.psu.edu/understanding-growing-degree-days"],
+    "nmsuA330": ["Alfalfa Growth Stages, Guide A-330, S. T. Ball, New Mexico State University, 1998 (cut at about 10% bloom; stages by sight, not by GDD)", "https://legacy.research.agrilife.org/wp-content/uploads/sites/3/2011/10/nmsugrowthstages_11.pdf"]
+  },
+  "crops": {
+    "corn": {
+      "method": { "unit": "F", "base": 50, "maxCap": 86, "floor": 50, "start": "planting", "src": ["osuAgf101", "ndawnCorn", "purdueAY312"],
+        "how": "the 86/50 method: (high + low) ÷ 2 − 50 °F, a high over 86 °F counted as 86 °F and a high or low under 50 °F counted as 50 °F, from the day after planting" },
+      "choice": { "kind": "scale", "label": "Hybrid maturity (GDD from planting to black layer)", "ref": 2650, "from": "VE", "def": 2650,
+        "opts": [2000, 2100, 2200, 2300, 2400, 2500, 2600, 2650, 2700, 2800, 2900, 3000], "crm": [24.908, -82.821], "src": ["purdueAY312"],
+        "fit": { "stage": "R6", "days": 21, "src": ["purdueAY312"] },
+        "how": "The guide's timeline is for a hybrid needing 2,650 GDD to black layer. For another hybrid the app stretches or shrinks every stage after emergence in proportion (its own approximation: the guides give the timeline for one hybrid). Relative maturity (CRM) from Purdue's line for Pioneer hybrids: GDD to black layer = 24.908 × CRM − 82.821; other companies rate their hybrids differently, so use your seed company's GDD rating where it gives one. The rating first shown is set for the place: the longest in the list, up to the guide's 2,650, that reaches black layer at least three weeks before the typical first fall freeze (32 °F, half the 30 seasons earlier) here, planted on the target date in a normal year, as Purdue and Ohio State aim grain maturity about three weeks before a typical (50%) fall frost of 32 °F; the shortest in the list where none does. Your own choice stays." },
+      "stages": [
+        { "id": "VE", "name": "Emergence (VE)", "gdd": 100, "src": ["osuAgf101"], "note": "100 to 150 GDD in the Ohio guide; 125 in K-State's handbook", "noteSrc": ["osuAgf101", "ksuC560"] },
+        { "id": "V6", "name": "Six leaf collars (V6): growing point above the soil, tassel started", "gdd": 592, "src": ["osuAgf101"] },
+        { "id": "V9", "name": "Nine leaf collars (V9)", "gdd": 838, "src": ["osuAgf101"] },
+        { "id": "V12", "name": "Twelve leaf collars (V12)", "gdd": 1020, "src": ["osuAgf101"] },
+        { "id": "R1", "name": "Tasseling and silking (VT/R1)", "gdd": 1420, "src": ["osuAgf101"] },
+        { "id": "R2", "name": "Blister (R2)", "gdd": 1686, "src": ["osuAgf101"] },
+        { "id": "R3", "name": "Milk (R3)", "gdd": 1830, "src": ["osuAgf101"] },
+        { "id": "R4", "name": "Dough (R4)", "gdd": 1981, "src": ["osuAgf101"] },
+        { "id": "R5", "name": "Dent (R5)", "gdd": 2324, "src": ["osuAgf101"] },
+        { "id": "R6", "name": "Black layer: physiological maturity (R6)", "gdd": 2650, "src": ["osuAgf101"] }
+      ],
+      "frost": true,
+      "notes": ["A hybrid planted late (after about 1 May) may need fewer GDD to black layer, about 6.8 fewer for each day of delay (Purdue AY-312-W); the Ohio guide says this was not seen in 2019 and 2020, so the app does not apply it."]
+    },
+    "sorghum": {
+      "method": { "unit": "F", "base": 50, "maxCap": 100, "start": "planting", "src": ["txSorghum"],
+        "how": "heat units: (high + low) ÷ 2 − 50 °F, a high over 100 °F counted as 100 °F (a day averaging under 50 °F adds nothing), from the day after planting" },
+      "stages": [
+        { "id": "VE", "name": "Emerged", "gdd": 200 },
+        { "id": "L3", "name": "Three leaves", "gdd": 500 },
+        { "id": "L5", "name": "Five leaves", "gdd": 660 },
+        { "id": "GPD", "name": "Growing point differentiation", "gdd": 925 },
+        { "id": "FL", "name": "Flag leaf visible", "gdd": 1290 },
+        { "id": "BT", "name": "Boot", "gdd": 1550 },
+        { "id": "HD", "name": "Heading", "gdd": 1710 },
+        { "id": "FW", "name": "Flowering (half bloom)", "gdd": 1850 },
+        { "id": "SD", "name": "Soft dough", "gdd": 2210 },
+        { "id": "HDG", "name": "Hard dough", "gdd": 2510 },
+        { "id": "BL", "name": "Black layer: physiological maturity", "gdd": 2700 },
+        { "id": "HV", "name": "Grain harvest", "gdd": 3100 }
+      ],
+      "stageSrc": ["txSorghum"],
+      "frost": true,
+      "notes": ["The guide's heat units are for a medium-early hybrid in South and Central Texas; a later hybrid reaches each stage after more. The guide gives no formula for other maturities."]
+    },
+    "cotton": {
+      "method": { "unit": "F", "base": 60, "start": "planting", "src": ["utPB1830", "lsuP3661"],
+        "how": "DD60: (high + low) ÷ 2 − 60 °F (a day averaging under 60 °F adds nothing), from the day after planting" },
+      "stages": [
+        { "id": "VE", "name": "Emergence", "gdd": 55, "lo": 50, "hi": 60 },
+        { "id": "SQ", "name": "First square", "gdd": 505, "lo": 475, "hi": 535 },
+        { "id": "FL", "name": "First flower", "gdd": 813, "lo": 775, "hi": 850 },
+        { "id": "OB", "name": "First open boll", "gdd": 1713, "lo": 1625, "hi": 1800 },
+        { "id": "HV", "name": "Ready to harvest", "gdd": 2400, "lo": 2200, "hi": 2600 }
+      ],
+      "stageSrc": ["utPB1830"],
+      "frost": true,
+      "notes": ["The guide gives a range for each stage (the dates for its low and high ends are shown) and its average, for the Mid-South; varieties differ."]
+    },
+    "wheat": {
+      "method": { "unit": "F", "base": 32, "start": "planting", "src": ["uiBUL827"],
+        "how": "(high + low) ÷ 2 − 32 °F (a day averaging under 32 °F adds nothing), from the day after planting" },
+      "stages": [
+        { "id": "VE", "name": "Emergence (seed 1 in deep)", "gdd": 180, "note": "about 90 GDD more for each inch deeper", "noteSrc": ["uiBUL827"] },
+        { "id": "T", "name": "5 to 6 leaves and 2 to 3 tillers: a good size before winter", "gdd": 1080, "hi": 1260, "beforeWinter": true }
+      ],
+      "stageSrc": ["uiBUL827"],
+      "after": "After winter, winter wheat's jointing, heading and ripening follow its vernalization (4 to 8 weeks between 32 and 50 °F) and the lengthening days, and the guides here give no GDD from planting for them; the water part's season ends at the crop table's harvest date instead.",
+      "notes": ["The fall stages are from southern Idaho's winter wheat (Stephens: about 180 GDD a leaf; other varieties 203 to 227)."]
+    },
+    "soybean": {
+      "stages": [],
+      "none": "A soybean's flowering is set by day length and its maturity group, not by heat units (Illinois Agronomy Handbook), so the app gives no GDD stage dates for it.",
+      "noneSrc": ["ilSoy"]
+    },
+    "peanut": {
+      "method": { "unit": "F", "base": 56, "maxCap": 95, "start": "planting", "src": ["ncAG331", "scPeanut2026", "vaPeanut2025"],
+        "how": "DD56: (high + low) ÷ 2 − 56 °F, a high over 95 °F counted as 95 °F (a day averaging under 56 °F adds nothing), from the day after planting" },
+      "choice": { "kind": "pick", "label": "Market type and variety", "def": "runner", "defAt": { "va": ["VA", "NC"] }, "src": ["ncAG331", "scPeanut2026", "vaPeanut2025"],
+        "opts": [
+          { "id": "va", "label": "Virginia type, medium maturity (Bailey II, Emery, NC 20)", "gdd": { "MAT": 2650 } },
+          { "id": "vaSul", "label": "Virginia type, Sullivan", "gdd": { "MAT": 2600 }, "hi": { "MAT": 2630 } },
+          { "id": "vaLate", "label": "Virginia type, later (Walton, Wynne)", "gdd": { "MAT": 2700 } },
+          { "id": "runner", "label": "Runner, long season (FloRun 331, Georgia-16HO, TUFRunner 297)", "gdd": { "MAT": 3050 } }
+        ] },
+      "stages": [
+        { "id": "MAT", "name": "Optimum maturity (dig), with enough soil water", "gdd": 3050 }
+      ],
+      "stageSrc": ["ncAG331", "scPeanut2026", "vaPeanut2025"],
+      "frost": true,
+      "notes": ["The guides give only the heat units to optimum digging maturity, and say they are imprecise: a dry spell delays maturity, so check pods (the hull-scrape method) before digging. Bailey II, Emery and NC 20 need 2,650 and Sullivan 2,600 in North Carolina's and Virginia's tables; Clemson, counting from planting, gives Sullivan about 2,630 and the older Bailey about 2,590 (Virginia's text gives Bailey's 2,590 after emergence)."]
+    },
+    "rice": {
+      "method": { "unit": "F", "base": 50, "maxCap": 94, "minCap": 70, "start": "emergence", "src": ["arMP192"],
+        "how": "DD50: (high + low) ÷ 2 − 50 °F, a high over 94 °F counted as 94 °F and a low over 70 °F as 70 °F (at most 32 a day), from the day the rice emerges" },
+      "emerge": { "rule": [[70, 8], [65, 14], [60, 20]], "days": 7, "src": ["arMP192"],
+        "how": "Emergence is taken 8, 14 or 20 days after seeding when the 4-in soil averages 70, 65 or 60 °F (in between, in proportion); the app has no soil temperature, so the mean air temperature of the first week after seeding stands in for it." },
+      "early": { "before": "05-01", "add": 50, "upTo": ["T4", "TE", "BIE", "IE"], "src": ["arMP192"] },
+      "choice": { "kind": "pick", "label": "Cultivar (the handbook's 2018 table)", "def": "Diamond", "derived": true, "src": ["arMP192"],
+        "how": "The DD50 program's own thresholds for each cultivar are not published outside it. The app works them out from the handbook's Table 6-3 (days from a 1 May emergence to ½-in internode elongation and to 50% heading) and Table 6-2 (the 30-year mean DD50 at Stuttgart by half month, the second half of July taken at the first half's rate): the DD50 those days hold in a normal year at Stuttgart.",
+        "opts": [
+          { "id": "CL151", "label": "CL151 (long grain)", "gdd": { "IE": 1129, "HD": 1958 }, "grain": "long" },
+          { "id": "RT XP753", "label": "RT XP753 (long grain hybrid)", "gdd": { "IE": 1129, "HD": 1958 }, "grain": "long" },
+          { "id": "RT CLXL745", "label": "RT CLXL745 (long grain hybrid)", "gdd": { "IE": 1188, "HD": 1958 }, "grain": "long" },
+          { "id": "CL153", "label": "CL153 (long grain)", "gdd": { "IE": 1158, "HD": 2077 }, "grain": "long" },
+          { "id": "LaKast", "label": "LaKast (long grain)", "gdd": { "IE": 1276, "HD": 2018 }, "grain": "long" },
+          { "id": "Diamond", "label": "Diamond (long grain)", "gdd": { "IE": 1276, "HD": 2077 }, "grain": "long" },
+          { "id": "CL172", "label": "CL172 (long grain)", "gdd": { "IE": 1276, "HD": 2107 }, "grain": "long" },
+          { "id": "Roy J", "label": "Roy J (long grain)", "gdd": { "IE": 1364, "HD": 2256 }, "grain": "long" },
+          { "id": "Titan", "label": "Titan (medium grain)", "gdd": { "IE": 1305, "HD": 2018 }, "grain": "medium" },
+          { "id": "Jupiter", "label": "Jupiter (medium grain)", "gdd": { "IE": 1423, "HD": 2107 }, "grain": "medium" }
+        ] },
+      "stages": [
+        { "id": "T4", "name": "Tillering begins (4- to 5-leaf): the time for early (preflood) N opens", "gdd": 350 },
+        { "id": "TE", "name": "End of the best time for early (preflood) N", "gdd": 550 },
+        { "id": "BIE", "name": "Beginning internode elongation (green ring, panicle initiation)", "rel": { "to": "IE", "add": -210 } },
+        { "id": "IE", "name": "½-inch internode elongation (panicle differentiation)", "gdd": 1276 },
+        { "id": "HD", "name": "50% heading", "gdd": 2077 },
+        { "id": "HV", "name": "About 20% grain moisture (harvest)", "days": { "after": "HD", "long": 35, "medium": 40, "late": { "after": "09-01", "add": 5 } } }
+      ],
+      "stageSrc": ["arMP192"],
+      "frost": true,
+      "notes": ["Rice that emerges before 1 May gets 50 DD50 more to each stage up to ½-in internode elongation, as the DD50 program does for cool early seedlings. The handbook says the program's dates are good to about two days for dry-seeded rice, and that a late flood, late preflood N, herbicide injury or a nutrient shortage can slow the rice; water-seeded rice often develops faster."]
+    },
+    "sunflower": {
+      "method": { "unit": "F", "base": 44, "start": "planting", "src": ["ndsuA1995"],
+        "how": "(high + low) ÷ 2 − 44 °F (a day averaging under 44 °F adds nothing), from the day after planting" },
+      "stages": [
+        { "id": "VE", "name": "Emergence (VE)", "gdd": 206 },
+        { "id": "V4", "name": "Four true leaves (V4)", "gdd": 347 },
+        { "id": "V8", "name": "Eight true leaves (V8)", "gdd": 487 },
+        { "id": "V12", "name": "Twelve true leaves (V12)", "gdd": 627 },
+        { "id": "R1", "name": "Miniature terminal bud (R1)", "gdd": 1048 },
+        { "id": "R3", "name": "Bud more than 1 in from the leaf (R3)", "gdd": 1328 },
+        { "id": "R51", "name": "Early flower (R5.1)", "gdd": 1609 },
+        { "id": "R55", "name": "Half flowered (R5.5)", "gdd": 1749 },
+        { "id": "R6", "name": "Flowering complete (R6)", "gdd": 1889 },
+        { "id": "R7", "name": "Back of head pale yellow (R7)", "gdd": 2030 },
+        { "id": "R8", "name": "Bracts green, back of head yellow (R8)", "gdd": 2170 },
+        { "id": "R9", "name": "Bracts yellow, back of head brown: physiological maturity (R9)", "gdd": 2310 }
+      ],
+      "stageSrc": ["ndsuA1995"],
+      "frost": true,
+      "notes": ["Average GDD from North Dakota's hybrids; the time between stages depends on the hybrid and the season."]
+    },
+    "alfalfa": {
+      "method": { "unit": "F", "base": 41, "start": "planting", "src": ["pnw708", "psuGdd"],
+        "how": "(high + low) ÷ 2 − 41 °F (a day averaging under 41 °F adds nothing), from the day after green-up" },
+      "stages": [],
+      "none": "Alfalfa grows from 41 °F, but the free land-grant guides this app could read give no GDD for each cutting, so only the GDD since green-up are shown. Cut by the stage in the field: about 10% bloom balances yield and quality (NMSU A-330).",
+      "noneSrc": ["pnw708", "psuGdd", "nmsuA330"]
+    },
+    "bermuda": {
+      "stages": [],
+      "none": "The guides in this app give no growing degree days for the stages or cuttings of bermudagrass or other grass hay; the water part's cuttings go by days."
+    },
+    "potato": {
+      "stages": [],
+      "none": "The free guides this app could read give no growing degree days for a potato's stages (tuber initiation, bulking, maturity), so none are dated here; the water part's stages go by days."
+    }
+  }
+}

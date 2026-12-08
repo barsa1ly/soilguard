@@ -1,7 +1,8 @@
 """Build data/fieldplan/TX/n_guidance.json: Texas A&M AgriLife guidance the Field plan needs beyond the soil lab's rate
 tables (nitrate credits by depth, irrigation-water nitrate, legume credits, N timing by crop, placement, tillage, zinc,
 iron, lime, peanut calcium, NRCS Texas 590 rules), typed in from the documents listed in refs (each opened
-2026-12-02; Kansas State items marked nonTexas). Usage: python -I tools/build_n_guidance.py data/fieldplan/TX/n_guidance.json"""
+2026-12-02, the potato documents 2026-12-07 as drafted in tools/fieldplan_states/potato/tx_draft.md; Kansas State items
+marked nonTexas). Usage: python -I tools/build_n_guidance.py data/fieldplan/TX/n_guidance.json"""
 import json, sys
 
 B = "https://soiltesting.tamu.edu/soiltesting/wp-content/uploads/sites/13/2023/05/"
@@ -45,6 +46,13 @@ refs = {
  "scscpu015": ["Forage Bermudagrass: Selection, Establishment and Management, SCSC-PU-015 (Stichler, Bade), Texas A&M AgriLife Extension, April 2003", "https://cdn-de.agrilife.org/extension/departments/scsc/scsc-pu-015/publications/files/forage-bermudagrass-selection-establishment-and-management-1.pdf"],
  "tx590": ["Conservation Practice Standard, Nutrient Management, Code 590, NRCS Texas, March 2021", "https://efotg.sc.egov.usda.gov/api/CPSFile/30019/590_TX_CPS_Nutrient_Management_2021"],
  "tx590app": ["Appendices to the 590 Nutrient Management Standard, TX-590-1, NRCS Texas, February 2021 (Appendix 1, 2, 5)", "https://nutrientmanagement.tamu.edu/wp-content/uploads/sites/25/legacy-files/content/tools/590_TX_GD_Nutrient_Management-Appendices_to_the_Standard_2021.pdf"],
+ # potato (opened 2026-12-07)
+ "swftl_vegN": ["Nitrogen Soil Fertility Recommendations for Texas Vegetable, Nut and Fruit Production, SWFTL, Texas A&M AgriLife Extension, updated 3-30-2012 (file posted 2023/05)", B + "vegN.pdf"],
+ "swftl_vegP": ["Phosphorus Soil Fertility Recommendations for Texas Vegetable, Nut and Fruit Production (Mehlich III by ICP only), SWFTL, updated 3-30-2012", B + "vegP.pdf"],
+ "roberts": ["Texas Potatoes (Roberts), Texas Agricultural Extension Service, web page on the AgriLife Research & Extension Center at Lubbock site (text c. 1998: it gives 1994-1996 figures and estimates for 1998; posted Oct. 13, 2011)", "https://lubbock.tamu.edu/programs/crops/vegetables/texas-potatoes/"],
+ "masabni": ["Potato, crop guide (Masabni), Department of Horticulture, Texas AgriLife Extension Service, undated (file posted 2011/10)", "https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/potato.pdf"],
+ "eht068": ["Easy Gardening: Irish Potatoes, EHT-068 (6-14) (Masabni), Texas A&M AgriLife Extension, 2014 (home gardens; revises E-511)", "https://texaslocalproduce.tamu.edu/files/2018/07/How-to-Produce-Irish-potatoes.pdf"],
+ "sanangelo2026": ["Phosphorus for Potatoes: Fertilization Strategies in West Texas (Hussain, Noland, Schwarz), Texas A&M AgriLife Research and Extension Center at San Angelo, 2026 (file posted 2026/02)", "https://sanangelo.tamu.edu/wp-content/uploads/sites/4/2026/02/PHOSPHORUS-FOR-POTATOES-Reduced-size.pdf"],
 }
 
 nitrate = {
@@ -163,6 +171,12 @@ timing = {
  ],
  "soybean": [
   {"text": "Soybean makes its own N once nodules work (2-4 weeks after emergence). SWFTL's table gives only 10 lb N/A at 0 ppm nitrate-N and none from 4 ppm. Starter fertilizer has been used on low-fertility soils.", "share": None, "when": "at planting only", "src": ["l5158", "scs1998_22", "swftl_oilN"]}
+ ],
+ "potato": [
+  {"text": "Put all P and K and at least half the N on at or just before planting; side-dress the rest of the N, on light sandy soils especially, and use regular petiole tests to manage N.", "share": 0.5, "when": "at or just before planting (at least half)", "src": ["roberts"]},
+  {"text": "80 lb N preplant, the rest side-dressed at bloom; on light soils fertigate by periodic petiole tests.", "share": None, "when": "80 lb preplant; side-dress at bloom", "src": ["masabni"]},
+  # from potato.petioleNitrate below
+  {"text": "Petiole tests, target nitrate in the petiole for top yield and quality (Norgold Russet M): vegetative growth (crop days 1-40) 20,000-25,000 ppm; tuber formation 18,000-20,000 ppm (its days are printed 1-40, likely a misprint); tuber growth (days 60-100) 10,000-16,000 ppm; tuber maturation (days 100-120) 4,000-6,000 ppm.", "share": None, "when": "in season (petiole tests)", "src": ["roberts"]}
  ]
 }
 
@@ -175,7 +189,14 @@ rateRules = {
  "bermuda": [{"text": "About 50 lb N, 15 lb P and 42 lb K per ton of dry forage.", "src": ["scscpu015", "b6053"]}],
  "rice": [{"text": "By variety and soil (Table 12a); not from a soil N test.", "src": ["rice2014"]}],
  "peanut": [{"text": "Normally none; at most 30 lb N/A. SWFTL table: 20 lb N/A at 0 ppm nitrate-N, none from 8 ppm.", "src": ["pnt2023", "swftl_oilN"]}],
- "soybean": [{"text": "SWFTL table: 10 lb N/A at 0 ppm nitrate-N, none from 4 ppm.", "src": ["swftl_oilN"]}]
+ "soybean": [{"text": "SWFTL table: 10 lb N/A at 0 ppm nitrate-N, none from 4 ppm.", "src": ["swftl_oilN"]}],
+ "potato": [
+  {"text": "SWFTL vegetable table: early varieties 160 lb N/A at 0 ppm nitrate-N, late varieties 200; 2 lb N less per ppm in the 0-6 in sample; none from 80 ppm (early) or 100 ppm (late).", "src": ["swftl_vegN"]},
+  {"text": "Generalized rate 175-80-80 lb/A N-P2O5-K2O, adjusted by soil test; N needs vary with variety. P and K 80-200 lb/A each, preplant.", "src": ["masabni"]},
+  {"text": "A 400 cwt/A crop's tubers and vines hold about 210 lb N, 30 lb P and 275 lb K. Where soil levels are low, about 180-250 lb N, 300-400 lb P2O5 and 300-400 lb K2O per acre are needed for good yields.", "src": ["roberts"]},
+  {"text": "High Plains: soils are very high in available K (except the Tivoli sands) and most need no K for yield or quality, though some growers apply 50-100 lb K2O; 100-200 lb P2O5 has raised yields there even where the soil test was high to very high.", "src": ["roberts"]},
+  {"text": "West Texas (San Angelo, 2025 trial on a pH 7.7 clay loam with 12 ppm P, Yukon Gold): yield levelled off at 53 lb P2O5/A; 35 lb gave 90% more yield than none. Soil test first to set the P rate.", "src": ["sanangelo2026"]}
+ ]
 }
 
 tillage = [
@@ -199,7 +220,10 @@ placement = [
  {"text": "Mehlich III (the SWFTL test) is a compromise extractant; for P on high-pH soils (Blacklands, West Texas including the High Plains) it 'may be less than optimum'. Olsen bicarbonate is more accurate for P there, but only where calibrated for the crop. In West and South Texas, crop response to P is inconsistent at 30-40 ppm Mehlich III P and not measurable above 40 ppm; SWFTL P rates may run 5-10 lb P2O5/A higher than needed there.", "src": ["stp3", "uscp2013"]},
  {"text": "SWFTL P recommendations fall to zero at 50 ppm Mehlich III P for grain and row crops (e.g. corn 150 bu: 105 lb P2O5 at 0 ppm to 0 at 50 ppm). They are valid only for Mehlich III by ICP and a 0-6 in sample.", "src": ["swftl_rowP", "swftl_idx", "swftl_methods"]},
  {"text": "Philosophy: most university labs (and, the sorghum handbook says, most likely the state labs) use the crop-nutrient-requirement approach (this year's need for the yield goal); build-and-maintain is more common at private labs and gives higher rates for the same test. NRCS Texas: when P or K tests Very High, add none in years 2-3 after the test except small banded or pop-up amounts.", "src": ["stp1", "uscp2013", "tx590app"]},
- {"text": "Most medium- to fine-textured Texas soils are high in K; K is most likely short on sandy, low-organic-matter soils in the eastern third of the state. Removing stover or hay removes much more K than grain.", "src": ["b6048", "uscp2013"]}
+ {"text": "Most medium- to fine-textured Texas soils are high in K; K is most likely short on sandy, low-organic-matter soils in the eastern third of the state. Removing stover or hay removes much more K than grain.", "src": ["b6048", "uscp2013"]},
+ # one crop's own lines ("crops"): the app shows them for that crop, before the first two general ones
+ {"text": "Potato: P in split bands 2 in deep and 2 in to the side of the seed pieces (crop guide); or band fertilizer 2 in to the side and 1 in below the seed piece on both sides, though most growers no longer band (Roberts); West Texas: band all the P below the seed potatoes at planting.", "src": ["masabni", "roberts", "sanangelo2026"], "crops": ["potato"]},
+ {"text": "Potato: sample the top 6 to 8 in for the P test (West Texas fact sheet; the lab tables assume 0-6 in).", "src": ["sanangelo2026", "swftl_idx"], "crops": ["potato"]}
 ]
 
 micro = {
@@ -263,6 +287,7 @@ lime = {
    "soybean": [6.0, 7.0], "soybeanSouthTexas": [6.0, 7.8], "cowpea": [5.5, 8.0], "alfalfa": [6.5, 7.5], "crimsonClover": [6.0, 7.0], "arrowleafClover": [6.0, 7.0], "hairyVetch": [5.5, 7.0], "whiteClover": [5.5, 7.5],
    "peanut": [6.0, 6.5],
    "cotton": None, "grainSorghum": None, "rice": None, "sunflower": None,
+   "potato": None,  # a soil preference only (potato.soilPh), not a liming target: below pH 5.5 the general rule
    "src": {"most": "scs2013_11", "soybeanSouthTexas": "l5158", "peanut": "b1514"}
  },
  "why": "Below pH 5.5 soluble aluminum becomes toxic to roots (above 1 ppm); below pH 5.2 manganese can become toxic. Fertilizer recovery drops with pH (N 70% at pH 7.0 vs 38% at 5.0; P 30% vs 10%). Ammonium N fertilizers acidify soil (about 1.8 lb CaCO3 per lb N for ammonia, urea, ammonium nitrate; 5.4 lb for ammonium sulfate).",
@@ -287,6 +312,27 @@ legumes = {
  }
 }
 
+potato = {
+ "petioleNitrate": {
+  "variety": "Norgold Russet M", "unit": "ppm nitrate in the petiole",
+  "rows": [{"stage": "I. Vegetative growth", "days": [1, 40], "ppm": [20000, 25000]},
+           {"stage": "II. Tuber formation", "days": None, "daysPrinted": "1-40", "ppm": [18000, 20000]},
+           {"stage": "III. Tuber growth", "days": [60, 100], "ppm": [10000, 16000]},
+           {"stage": "IV. Tuber maturation", "days": [100, 120], "ppm": [4000, 6000]}],
+  "note": "Stage II's crop days are printed 1-40, the same as stage I (likely a misprint; the gap is days 40-60). Shown on the card as the third timing.potato line.",
+  "src": ["roberts"]
+ },
+ "nitrateCredit": "No AgriLife potato document gives a deeper nitrate credit. The lab table takes 2 lb N a ppm in the 0-6 in sample (the same line as the field crops); the app keeps the general rule (all nitrate-N to 24 in, nitrate.deep), which comes from the cotton, wheat and sorghum guides.",
+ "goal": "The lab's potato rows have no yield goal, so the app asks for none. Expected yields: 250-350 cwt/A (crop guide); 300-500 sacks (cwt)/A on the High Plains with cool nights, below 250 with hot nights (Roberts).",
+ "soilPh": "Soil preference in the crop guide: well-drained sandy loam, loamy sand or sandy clay loam, pH 6.0-7.8. The home-garden guide (EHT-068 p. 1) says potatoes do best in a 'slightly acid' soil. Neither is a liming rule, so lime.targetPh.potato is null: the app's lime caution starts below pH 5.5, as for the other crops with no range.",
+ "src": ["masabni", "roberts", "eht068"]
+}
+
+# cautions for one crop ("crops"), shown on the fertilizer card under How and when (a revision's caution joins this list)
+cautions = [
+ {"text": "Potato phosphorus: the lab's line runs high next to AgriLife's newer West Texas work. At 10 ppm P the lab gives 205 lb P2O5/A; a 2025 San Angelo trial at 12 ppm P (pH 7.7 clay loam, Yukon Gold) levelled off at 53 lb P2O5/A, and 35 lb gave 90% more yield than none. Roberts (c. 1998) found that 100-200 lb P2O5 raised High Plains yields even where soil P tested high. Most High Plains soils need no K (except the Tivoli sands).", "src": ["swftl_vegP", "sanangelo2026", "roberts"], "crops": ["potato"]}
+]
+
 rules = [
  {"text": "Base fertilizer on a current soil test: 'Soil testing should be the basis for any fertility program on any crop.' Nutrient applications 'should always be balanced with a recent soil test.'", "src": ["b6053", "sorg_hp2026"]},
  {"text": "'Always follow soil test recommendations to avoid over- or underfertilizing the crop.'", "src": ["b1514"]},
@@ -301,10 +347,11 @@ rules = [
  {"text": "Soil test frequency (NRCS Texas Appendix 1): every year where manure or organic by-products are used; before planting for establishing a stand; for inorganic fertilizer at least 1 year in 5 (rainfall under 25 in) or 1 in 3 (irrigation plus rainfall over 25 in); annual testing strongly encouraged; resample and revise the plan when yield is under 75% of the goal. Hay meadows yearly, pastures every 2-3 years (Forage Fax).", "src": ["tx590app", "ff_sun2024"]}
 ]
 
-out = {"about": "Texas A&M AgriLife Extension (and NRCS Texas 590) guidance for turning a soil test into a fertilizer plan, beyond the SWFTL rate tables. Compiled 2026-12-02 from documents opened that day; numbers only from those documents. Items marked nonTexas come from a non-Texas land-grant source and are used only where no Texas number was found. 'share' is a fraction of the season's N; an array lists the shares of successive applications, or [min,max] for a single range where stated in the text.",
+out = {"about": "Texas A&M AgriLife Extension (and NRCS Texas 590) guidance for turning a soil test into a fertilizer plan, beyond the SWFTL rate tables. Compiled 2026-12-02 from documents opened that day (potato items 2026-12-07); numbers only from those documents. Items marked nonTexas come from a non-Texas land-grant source and are used only where no Texas number was found. 'share' is a fraction of the season's N; an array lists the shares of successive applications, or [min,max] for a single range where stated in the text.",
        "refs": refs, "nitrate": nitrate, "irrigationWater": irrigationWater, "legumeCredits": legumeCredits,
        "previousCropOther": previousCropOther, "manure": manure, "timing": timing, "rateRules": rateRules,
-       "tillage": tillage, "placement": placement, "micro": micro, "lime": lime, "legumes": legumes, "rules": rules}
+       "tillage": tillage, "placement": placement, "micro": micro, "lime": lime, "legumes": legumes, "rules": rules,
+       "potato": potato, "cautions": cautions}
 
 # check all src ids exist
 missing = set()
