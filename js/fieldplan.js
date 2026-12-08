@@ -546,15 +546,20 @@ WG.fieldplan = (function () {
      which branch a formula takes, not a number (KS's target pH 6.7 for 6.8 gave no lime at all), so it is refused.
      tools/check_revisions.py refuses the same (the same text test, and tools/fert_eval.py choice_uses()'s parser) */
   const CODES = new WeakMap(), TESTS = new WeakMap();
-  // every formula of a recipe, as text (as tools/fert_eval.py formulas())
-  function recipeFormulas(R) {
-    const fs = [];
-    (R.inputs || []).forEach(i => { if (i.convert) fs.push(i.convert); });
-    const ns = x => { if (x && typeof x === "object" && x.nonStateIf) fs.push(x.nonStateIf); };
-    Object.values(R.crops || {}).forEach(c => { Object.values(c.vars || {}).forEach(f => fs.push(f)); Object.values(c.outputs || {}).forEach(o => { fs.push(o.f); ns(o); }); (c.notes || []).forEach(ns); });
-    Object.values(R.timing || {}).forEach(L => (Array.isArray(L) ? L : []).forEach(ns)); (R.cautions || []).forEach(ns);
-    return fs.map(String);
+  /* every formula of a recipe as [the crop whose own formula it is, else null; the text] (as tools/fert_eval.py
+     formulas(): a crop's vars, results and notes, and its timing lines, are its own) */
+  function recipeSites(R) {
+    const fs = [], crops = R.crops || {}, mine = k => (Object.prototype.hasOwnProperty.call(crops, k) ? k : null);
+    (R.inputs || []).forEach(i => { if (i.convert) fs.push([null, i.convert]); });
+    const ns = k => x => { if (x && typeof x === "object" && x.nonStateIf) fs.push([k, x.nonStateIf]); };
+    Object.entries(crops).forEach(([k, c]) => { Object.values(c.vars || {}).forEach(f => fs.push([k, f])); Object.values(c.outputs || {}).forEach(o => { fs.push([k, o.f]); ns(k)(o); }); (c.notes || []).forEach(ns(k)); });
+    Object.entries(R.timing || {}).forEach(([k, L]) => (Array.isArray(L) ? L : []).forEach(ns(mine(k)))); (R.cautions || []).forEach(ns(null));
+    // and the tables' formula cells ({v, f})
+    Object.values(R.tables || {}).forEach(t => (Array.isArray(t && t.cells) ? t.cells.flat() : []).forEach(c => { if (c && typeof c === "object" && typeof c.f === "string") fs.push([null, c.f]); }));
+    return fs.map(([k, f]) => [k, String(f)]);
   }
+  // every formula of a recipe, as text
+  function recipeFormulas(R) { return recipeSites(R).map(x => x[1]); }
   function codeChoices(R) {
     if (!R) return new Set();
     if (CODES.has(R)) return CODES.get(R);
@@ -581,24 +586,30 @@ WG.fieldplan = (function () {
     const tree = f => { try { return EXPR.tree(String(f)); } catch (e) { return null; } };
     // the nodes whose value a formula can take unchanged: itself, and each branch of a ?:
     const ends = e => (!Array.isArray(e) ? [] : e[0] === "?:" ? [...ends(e[2]), ...ends(e[3])] : [e]);
-    const lit = e => (!Array.isArray(e) ? null : e[0] === "num" ? e[1] : e[0] === "u-" && Array.isArray(e[1]) && e[1][0] === "num" ? -e[1][1] : null);
+    /* a number: a literal, or one of the guide's named numbers: the recipe's "coef", else a crop's own (in a crop's own
+       formula, that crop's value; in a formula for every crop, as a conversion or a table cell, each crop's value) */
+    const has = (m, n) => !!m && Object.prototype.hasOwnProperty.call(m, n), RC = R.coef || {};
+    const OWN = Object.fromEntries(Object.entries(R.crops || {}).map(([k, c]) => [k, c.coef || {}]));
+    const lits = (e, cr) => (!Array.isArray(e) ? [] : e[0] === "num" ? [e[1]] : e[0] === "var" && has(RC, e[1]) ? [+RC[e[1]].value]
+      : e[0] === "var" ? [...new Set(cr !== null ? (has(OWN[cr], e[1]) ? [+OWN[cr][e[1]].value] : []) : Object.values(OWN).filter(m => has(m, e[1])).map(m => +m[e[1]].value))]
+      : e[0] === "u-" && Array.isArray(e[1]) && (e[1][0] === "num" || e[1][0] === "var") ? lits(e[1], cr).map(x => -x) : []);
     const FLIP = { "<": ">", "<=": ">=", ">": "<", ">=": "<=" };
     const vars = [];
     Object.values(R.crops || {}).forEach(c => Object.entries(c.vars || {}).forEach(([n, f]) => vars.push([n, tree(f)])));
-    const trees = recipeFormulas(R).map(tree), out = {};
+    const trees = recipeSites(R).map(([k, f]) => [k, tree(f)]), out = {};
     (R.choices || []).forEach(ch => {
       const names = new Set([String(ch.key)]), is = e => ends(e).some(x => x[0] === "var" && names.has(x[1]));
       for (let more = true; more; ) { more = false; vars.forEach(([n, t]) => { if (!names.has(n) && is(t)) { names.add(n); more = true; } }); }
       const tests = [], seen = new Set();
-      const walk = e => {
+      const walk = (e, cr) => {
         if (!Array.isArray(e) || e[0] === "num" || e[0] === "var") return;
         if (FLIP[e[0]]) {
-          const a = lit(e[2]), b = lit(e[1]), t = a !== null && is(e[1]) ? [e[0], a] : b !== null && is(e[2]) ? [FLIP[e[0]], b] : null;
-          if (t && !seen.has(t.join(" "))) { seen.add(t.join(" ")); tests.push(t); }
+          const a = lits(e[2], cr), b = lits(e[1], cr), ts = a.length && is(e[1]) ? a.map(x => [e[0], x]) : b.length && is(e[2]) ? b.map(x => [FLIP[e[0]], x]) : [];
+          ts.forEach(t => { if (!seen.has(t.join(" "))) { seen.add(t.join(" ")); tests.push(t); } });
         }
-        (e[0] === "call" ? e[2] : e.slice(1)).forEach(walk);
+        (e[0] === "call" ? e[2] : e.slice(1)).forEach(x => walk(x, cr));
       };
-      trees.forEach(walk);
+      trees.forEach(([k, t]) => walk(t, k));
       if (tests.length) out[ch.key] = tests;
     });
     TESTS.set(R, out);
@@ -628,6 +639,109 @@ WG.fieldplan = (function () {
     const t = typeof s === "string" ? [s, ""] : [[s.title, s.where].filter(Boolean).join(", "), webUrl(s.url) || (s.doi ? `https://doi.org/${s.doi}` : "")];
     refs[`rev:${r.id}`] = t;
     return [`rev:${r.id}`];
+  }
+  /* a state guide's named numbers and printed tables (fert_recipe.json "coef", crops[crop].coef and "tables";
+     tools/fieldplan_recipe_format.md), revised one by one: fert-coef names a number (item; crop for a crop's own number,
+     none for the guide's number for every crop), fert-cell a table's cell (sub: the table; item: "<row id>" for a 1-D
+     table or a whole row, else "<row id>|<col id>"), fert-key where a row or column of a table starts (item: "rows|<id>",
+     "cols|<id>", or "cols|<row id>|<col id>" in a ragged table). Ids are the addresses: they never change when a key is
+     revised. A number or table renamed keeps its old names in "aliases", so rows made before still find it. */
+  const own = (m, k) => !!m && typeof m === "object" && Object.prototype.hasOwnProperty.call(m, k);
+  // the name a row's name stands for: itself, else the number or table that lists it in its aliases
+  const named = (m, k) => (own(m, k) ? k : m && typeof m === "object" ? Object.keys(m).find(n => m[n] && Array.isArray(m[n].aliases) && m[n].aliases.includes(k)) || null : null);
+  const coefOf = (R, r) => { const m = !R ? null : r.crop ? ((R.crops || {})[r.crop] || {}).coef : R.coef, n = named(m, r.item); return n ? m[n] : null; };
+  const tabOf = (R, r) => { const n = R ? named(R.tables, r.sub) : null; return n ? R.tables[n] : null; };
+  // a row's slot in recipeRun()'s uses: "coef:<name>", "cell:<table>|<cell id>"; a key's: any cell of its table ("cell:<table>|")
+  const revSlot = (R, r) => (r.kind === "fert-coef" ? (n => (n ? `coef:${n}` : null))(named(!R ? null : r.crop ? ((R.crops || {})[r.crop] || {}).coef : R.coef, r.item))
+    : r.kind === "fert-cell" || r.kind === "fert-key" ? (n => (!n ? null : r.kind === "fert-cell" ? `cell:${n}|${r.item}` : `cell:${n}|`))(R ? named(R.tables, r.sub) : null) : null);
+  const idsOf = ax => ax.keys.map((k, i) => (ax.ids ? String(ax.ids[i]) : k === null ? String(i) : String(k))); // as lookup() names the cells
+  const colsAt = (t, i) => (Array.isArray(t.cols) ? t.cols[i] : t.cols);
+  // a cell: [the list that holds it, its index], or null
+  function cellAt(t, item) {
+    const p = String(item).split("|"), i = idsOf(t.rows).indexOf(p[0]);
+    if (i < 0 || p.length > 2 || !Array.isArray(t.cells)) return null;
+    const row = t.cells[i];
+    if (!t.cols || !Array.isArray(row)) return p.length === 1 ? [t.cells, i] : null;
+    const ax = colsAt(t, i), j = ax && p.length === 2 ? idsOf(ax).indexOf(p[1]) : -1;
+    return j < 0 ? null : [row, j];
+  }
+  const cellNum = x => (x && typeof x === "object" ? x.v : x); // a formula cell's own number
+  // a key: [its axis, its index]; an exact axis's keys are codes (a choice's values), and a step axis's last (null) none
+  function keyAt(t, item) {
+    const p = String(item).split("|");
+    let A = null, id = p[1];
+    if (p[0] === "rows" && p.length === 2) A = t.rows;
+    else if (p[0] === "cols" && p.length === 2 && t.cols && !Array.isArray(t.cols)) A = t.cols;
+    else if (p[0] === "cols" && p.length === 3 && Array.isArray(t.cols)) { const i = idsOf(t.rows).indexOf(p[1]); A = i >= 0 ? t.cols[i] : null; id = p[2]; }
+    if (!A || A.read === "exact" || !Array.isArray(A.keys)) return null;
+    const i = idsOf(A).indexOf(id);
+    return i < 0 || A.keys[i] === null ? null : [A, i];
+  }
+  const half2 = v => (v > 0 ? [v / 2, v * 2] : v < 0 ? [v * 2, v / 2] : null);
+  const clip = (b, h) => (!h ? b : [ok(h[0]) && (!ok(b[0]) || b[0] < h[0]) ? h[0] : b[0], ok(h[1]) && (!ok(b[1]) || b[1] > h[1]) ? h[1] : b[1]]);
+  const isPh = u => /^\s*(soil |buffer )?ph\b/i.test(u || "");
+  /* the range for everyone, from the guide's own recipe: a number's "range" (else half to twice it); a cell's table
+     "range", else half to twice the cell widened by the table's slack (20 lb for a table in lb), within its hard limits
+     (an empty cell has none: it is never revised); a key: pH the guide's +-0.5, others half to 1.5 times it, always
+     between its neighbours and within the axis's hard limits */
+  const coefRange = (c, r) => { const co = coefOf(c.guide.here.recipe, r); return !co || co.fixed ? null : co.range || (co.oneOf ? null : half2(+co.value)); };
+  const cellRange = (c, r) => {
+    const t = tabOf(c.guide.here.recipe, r), at = t && cellAt(t, r.item), v = at ? cellNum(at[0][at[1]]) : null;
+    if (!ok(v)) return null;
+    if (t.range) return t.range;
+    const s = ok(t.slack) ? t.slack : 0, b = v >= 0 ? [v / 2, v * 2] : [v * 2, v / 2];
+    return clip([b[0] - s, b[1] + s], t.hard);
+  };
+  const keyRange = (c, r) => {
+    const t = tabOf(c.guide.here.recipe, r), at = t && keyAt(t, r.item);
+    if (!at) return null;
+    const [A, i] = at, k = A.keys, g = k[i], b = isPh(A.unit) ? [g - 0.5, g + 0.5] : g >= 0 ? [g / 2, g * 1.5] : [g * 1.5, g / 2];
+    return clip(clip(b, [i > 0 ? k[i - 1] : null, i + 1 < k.length && k[i + 1] !== null ? k[i + 1] : null]), A.hard);
+  };
+  // the unit a number's, a cell's or a key's value is in, as the guide prints it (never converted)
+  const unitOfRow = (R, r) => {
+    if (r.kind === "fert-coef") { const co = coefOf(R, r); return co ? co.unit || "" : ""; }
+    const t = tabOf(R, r);
+    if (!t) return "";
+    if (r.kind === "fert-cell") return t.unit || "";
+    const at = keyAt(t, r.item);
+    return at ? at[0].unit || "" : "";
+  };
+  /* why a value cannot be used, even for your own plan (R: the recipe it is laid on), else null: no such number, cell
+     or key; a unit conversion or definition; a value a number cannot take ("oneOf"); an empty cell; a key out of order;
+     an impossible value (past "hard") */
+  function guideRefused(R, r, v) {
+    if (r.kind === "fert-coef") {
+      const co = coefOf(R, r);
+      if (!co) return r.crop && coefOf(R, { item: r.item }) ? `the guide's number for every crop (${Object.keys((R && R.crops) || {}).join(", ")}): leave the crop out`
+        : !r.crop && Object.values((R && R.crops) || {}).some(x => named(x && x.coef, r.item)) ? "a crop's own number: name the crop" : "no such number in this state's guide";
+      if (co.fixed) return "a unit conversion or definition: not revised";
+      if (Array.isArray(co.oneOf) && !co.oneOf.includes(v)) return `one of ${co.oneOf.join(", ")} only (a table's columns)`;
+      return outside(co.hard, v) ? `impossible value ${v} ${co.unit || ""}`.trim() : null;
+    }
+    const t = tabOf(R, r);
+    if (!t) return "no such table in this state's guide";
+    if (r.kind === "fert-cell") {
+      const at = cellAt(t, r.item);
+      if (!at) return "no such cell in this table";
+      if (at[0][at[1]] === null) return "the guide gives no value here";
+      return outside(t.hard, v) ? `impossible value ${v} ${t.unit || ""}`.trim() : null;
+    }
+    const at = keyAt(t, r.item);
+    if (!at) return "no such row or column (or its keys are codes)";
+    const [A, i] = at, k = A.keys;
+    if ((i > 0 && !(v > k[i - 1])) || (i + 1 < k.length && k[i + 1] !== null && !(v < k[i + 1]))) return "the rows would be out of order";
+    return outside(A.hard, v) ? `impossible value ${v} ${A.unit || ""}`.trim() : null;
+  }
+  // the number, cell or key a row changes in the copy (c.set keeps the guide's value for the mark), else the reason not
+  function setGuide(c, r, lvl, v) {
+    const R = c.file("recipe"), why = guideRefused(R, r, v);
+    if (why) return why;
+    if (r.kind === "fert-coef") return void c.set(r, lvl, coefOf(R, r), "value", v);
+    const t = tabOf(R, r);
+    if (r.kind === "fert-key") { const [A, i] = keyAt(t, r.item); return void c.set(r, lvl, A.keys, i, v); }
+    const [a, i] = cellAt(t, r.item), x = a[i];
+    if (x && typeof x === "object") c.set(r, lvl, x, "v", v); else c.set(r, lvl, a, i, v);
   }
   const KINDS = [
     { kind: "crops-grown", group: "Crops grown", label: "Crops grown in the county (list order, default crop)", who: "PE", scopes: ["county", "field"], crop: true,
@@ -793,7 +907,7 @@ WG.fieldplan = (function () {
         else (F0.cautions = F0.cautions || []).push({ ...x, crops: [r.crop] });
         c.mark(r, lvl, null, v);
       } },
-    { kind: "fert-output", group: "Fertilizer", label: "A state guide's final rate (each state with its own guide in this app; the formulas' numbers come with Phase 4)", who: "PE", scopes: PLACES, crop: true,
+    { kind: "fert-output", group: "Fertilizer", label: "A state guide's final rate (each state with its own guide in this app)", who: "PE", scopes: PLACES, crop: true,
       anyItem: it("", "the result's key in the guide (N, P2O5, K2O, S, Zn, Lime...)", "lb/ac", outMax, [0, null]),
       file: "<ST>/fert_recipe.json crops[crop].outputs[key]", read: "recipeRun() (spec.rev)",
       apply(c, r, lvl, v) {
@@ -812,6 +926,24 @@ WG.fieldplan = (function () {
         if (why) return why;
         c.set(r, lvl, o, "value", v);
       } },
+    /* a state guide's numbers and printed tables (above: coefOf, cellAt, keyAt). Shown and typed in the guide's own units,
+       never converted (printed). A fitted equation's numbers (a "set") are revised together: the form asks for all of
+       them and tools/check_revisions.py fails a suggestion without the rest; an approved row has passed it. */
+    { kind: "fert-coef", group: "Fertilizer", label: "A number in a state guide's formulas (lb N a bushel, a credit, a limit, a critical level)", who: "PE", scopes: PLACES, printed: true,
+      anyItem: it("", "the number's name (with a crop: the crop's own number; without: the guide's number for every crop)", "the number's own unit", coefRange, null),
+      refuse: (c, r, v) => guideRefused(c.guide.here.recipe, { ...r, kind: "fert-coef" }, v), unitOf: (c, r) => unitOfRow(c.guide.here.recipe, { ...r, kind: "fert-coef" }),
+      file: "<ST>/fert_recipe.json coef[name], crops[crop].coef[name]", read: "recipeRun() (env: the formulas name it)",
+      apply(c, r, lvl, v) { return setGuide(c, r, lvl, v); } },
+    { kind: "fert-cell", group: "Fertilizer", label: "A cell of a state guide's printed table", who: "PE", scopes: PLACES, sub: "the table's name", subNeed: true, printed: true,
+      anyItem: it("", "the cell: the row's id, and in a table with columns | and the column's id", "the table's unit", cellRange, null),
+      refuse: (c, r, v) => guideRefused(c.guide.here.recipe, { ...r, kind: "fert-cell" }, v), unitOf: (c, r) => unitOfRow(c.guide.here.recipe, { ...r, kind: "fert-cell" }),
+      file: "<ST>/fert_recipe.json tables[name].cells", read: "lookup() in recipeRun()",
+      apply(c, r, lvl, v) { return setGuide(c, r, lvl, v); } },
+    { kind: "fert-key", group: "Fertilizer", label: "Where a row of a state guide's table starts (a soil test level, a class limit)", who: "PE", scopes: PLACES, sub: "the table's name", subNeed: true, printed: true,
+      anyItem: it("", "rows|<row id>, cols|<column id>, or cols|<row id>|<column id> in a ragged table", "the axis's unit", keyRange, null),
+      refuse: (c, r, v) => guideRefused(c.guide.here.recipe, { ...r, kind: "fert-key" }, v), unitOf: (c, r) => unitOfRow(c.guide.here.recipe, { ...r, kind: "fert-key" }),
+      file: "<ST>/fert_recipe.json tables[name].rows.keys, cols.keys", read: "lookup() in recipeRun()",
+      apply(c, r, lvl, v) { return setGuide(c, r, lvl, v); } },
     { kind: "crop-units", group: "Yield goal", label: "Bushel weights, yield goal units, hay cuttings", who: "E", scopes: ALL, crop: true,
       items: [it("buLb", "Bushel weight", "lb/bu", [40, 70], [1, 200]), it("cuttings", "Hay cuttings a season", "cuttings", [1, 7], [1, 12]),
         it("goalUnit", "Yield goal unit (the Texas lab's)", "unit", null, null, ["bu/A", "lb/A", "bales/A", "cwt/A", "t/A a year", "t/A a cutting"])],
@@ -858,7 +990,7 @@ WG.fieldplan = (function () {
     const i = itemOf(k, r);
     if (!i) return `unknown item ${r.item}`;
     const v = valueOf(i, r.value);
-    if (v === undefined) return `not a valid ${i.unit}: ${JSON.stringify(r.value)}`;
+    if (v === undefined) return `not a valid ${i.unit === "date" || i.unit === "text" || i.choices ? i.unit : `number (${i.unit})`}: ${JSON.stringify(r.value)}`;
     if (typeof v === "number" && outside(i.hard, v)) return `impossible value ${v} ${i.unit}`;
     return null;
   }
@@ -1101,12 +1233,15 @@ WG.fieldplan = (function () {
      your own "your value"; an approved row's credit sits in the (i) and is numbered under the card's Sources. A card
      lists its revised values in one box, less those already marked in place (a tile, a row of Your field). */
   const K_FIELD = ["soil", "freeze-dates", "freeze"], K_CROP = ["crops-grown"], K_WATER = ["efficiency", "start", "kc", "runoff", "water-stat"], K_DATE = ["window", "rma", "season"],
-    K_TEST = ["yield", "soil-yield", "crop-units"], K_FERT = ["lab", "n-credit", "lime", "advice", "fert-output", "fert-choice"], K_BUY = ["product"];
+    K_TEST = ["yield", "soil-yield", "crop-units"], K_FERT = ["lab", "n-credit", "lime", "advice", "fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"], K_BUY = ["product"];
+  // a unit the app never converts: a state guide's number, cell or key, shown as the guide prints it ("as printed: lb N/bu")
+  const PRINTED = "as printed: ", printedU = u => PRINTED + (u || ""), plainU = u => String(u || "").replace(PRINTED, "");
   const numTxt = x => String(+(+x).toPrecision(4));
   const nutTxt = t => String(t).replace(/P2O5/g, "P₂O₅").replace(/K2O/g, "K₂O");
   const sameV = (a, b) => (typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 1e-9 : JSON.stringify(a ?? null) === JSON.stringify(b ?? null));
   // a table's unit as the app shows it: the unit chosen in js/units.js where it has one, a share as %; to: the table's number as shown, from: back
   function unitOf(u) {
+    if (typeof u === "string" && u.startsWith(PRINTED)) return { sym: u.slice(PRINTED.length), to: v => v, from: x => x, raw: true };
     const q = { "°C": ["temp", 1], "in/in": ["awc", 1], cm: ["depth", 1], m: ["depth", 100], "lb/ac": ["massArea", 1], "t/ac": ["massAreaHeavy", 1], "lb/ac per ppm": ["massArea", 1, " per ppm"], "lb N/ac per ppm": ["massArea", 1, " per ppm", 1] }[u];
     if (q) return { sym: (q[3] ? UN.sym(q[0]).replace("/", " N/") : UN.sym(q[0])) + (q[2] || ""), to: v => UN.conv(q[0], v * q[1]), from: x => UN.back(q[0], x) / q[1] };
     if (u === "share") return { sym: "%", to: v => v * 100, from: x => x / 100 };
@@ -1120,22 +1255,39 @@ WG.fieldplan = (function () {
     if (u === "date") return Array.isArray(v) ? v.map(mdText).join(" – ") : mdText(v);
     if (u === "yes/no") return +v ? "yes" : "no";
     if (u === "text") { const t = String(v); return `“${t.length > 70 ? `${t.slice(0, 67)}…` : t}”`; }
-    const U = unitOf(u);
-    if (Array.isArray(v)) return `${v.map(x => numTxt(U.to(x))).join("–")}${sfx(U)}`;
-    return typeof v === "number" ? `${numTxt(U.to(v))}${sfx(U)}` : String(v);
+    const U = unitOf(u), t = x => (U.raw ? String(x) : numTxt(U.to(x))); // as printed: every digit the guide gives
+    if (Array.isArray(v)) return `${v.map(t).join("–")}${sfx(U)}`;
+    return typeof v === "number" ? `${t(v)}${sfx(U)}` : String(v);
   }
   const rangeTxt = (u, rg) => (ok(rg[0]) && ok(rg[1]) ? `${valTxt(u, rg[0])} to ${valTxt(u, rg[1])}` : ok(rg[0]) ? `${valTxt(u, rg[0])} or more` : `up to ${valTxt(u, rg[1])}`);
   // a row's unit: the kind's, or the NASS or soil survey unit the row keeps
-  const rowUnit = (r, i) => (i && /^the (crop's NASS|survey's) unit/.test(i.unit || "") ? yUnit(r.unit) || "" : (i && i.unit) || r.unit || "");
+  const rowUnit = (r, i) => (KIND[r.kind] && KIND[r.kind].printed ? printedU(guideUnit(r) || r.unit) : i && /^the (crop's NASS|survey's) unit/.test(i.unit || "") ? yUnit(r.unit) || "" : (i && i.unit) || r.unit || "");
+  // a guide number's, cell's or key's unit in the state guide on show (a row for another state: none)
+  const guideUnit = r => { const h = view && view.base && view.base.here; return h && h.recipe && (!r.state || r.state === h.st) ? unitOfRow(h.recipe, r) : ""; };
   // the marks of the place on show for some kinds: a crop's own (crop "*": every crop's) and those for every crop
   const marksOf = (kinds, crop = S.crop) => (view && view.rev ? [...view.rev.marks.values()].filter(m => kinds.includes(m.kind) && (crop === "*" || !m.crop || m.crop === crop)) : []);
-  const KSHORT = { rma: "Insurance: ", season: "Season: ", start: "Soil water at planting: ", runoff: "Curve number, ", "water-stat": "", lab: "Lab line: ", "n-credit": "N credit: ", yield: "NASS average, ", "soil-yield": "This soil's yield, ", "crop-units": "" };
+  const KSHORT = { rma: "Insurance: ", season: "Season: ", start: "Soil water at planting: ", runoff: "Curve number, ", "water-stat": "", lab: "Lab line: ", "n-credit": "N credit: ", yield: "NASS average, ", "soil-yield": "This soil's yield, ", "crop-units": "",
+    "fert-coef": "Guide number: ", "fert-cell": "Guide table: ", "fert-key": "Guide table limit: " };
+  /* a state guide's number, cell or key in words, from the guide on show: "N use efficiency ie, irrigated",
+     "Chloride by profile Cl: 4-6", "P2O5 by soil test P and yield goal: 20 ppm, 150 bu/A", "Chloride by profile Cl: the
+     under 4 class limit" (a line axis's key: "the 20 ppm level") */
+  const axTxt = (ax, id) => (/^-?\d+(\.\d+)?$/.test(id) && ax && ax.unit ? `${id} ${ax.unit}` : id);
+  function guideWhat(r) {
+    const h = view && view.base && view.base.here, R = h && h.recipe && (!r.state || r.state === h.st) ? h.recipe : null;
+    if (r.kind === "fert-coef") { const co = coefOf(R, r); return nutTxt(co ? co.label || r.item : r.item); } // a crop's own: the callers name the crop where it is not the one on show
+    const t = tabOf(R, r), p = String(r.item).split("|"), lab = nutTxt(t ? t.label || r.sub : r.sub);
+    if (!t) return `${lab}: ${p.join(", ")}`;
+    if (r.kind === "fert-cell") { const i = idsOf(t.rows).indexOf(p[0]); return `${lab}: ${axTxt(t.rows, p[0])}${p.length > 1 ? `, ${axTxt(i >= 0 ? colsAt(t, i) : null, p[1])}` : ""}`; }
+    const ax = p[0] === "rows" ? t.rows : p.length === 3 ? colsAt(t, idsOf(t.rows).indexOf(p[1])) : t.cols, id = p[p.length - 1];
+    return `${lab}: the ${axTxt(ax, id)} ${ax && ax.read === "step" ? "class limit" : "level"}${p.length === 3 ? ` (row ${p[1]})` : ""}`;
+  }
   // what a row changes, in words ("Latest", "Center pivot, LESA…: Efficiency", "Insurance: Final planting")
   function markName(m) {
     const r = m.row, k = KIND[m.kind] || {}, i = itemOf(k, r) || {}, R = view && view.here && view.here.recipe;
     const q = m.kind === "product" ? PRODUCTS.find(x => x[0] === r.sub) : null, ch = m.kind === "fert-choice" && R ? (R.choices || []).find(x => x.key === r.sub) : null;
     const sub = m.kind === "kc" && r.sub ? `${r.sub}, ` : m.kind === "runoff" ? `${r.sub === "hay" ? "hay" : "row crops"}, ` : m.kind === "crops-grown" ? `${cropShort(r.crop)}: ` : "";
     const of = m.kind === "efficiency" ? ` of ${(SYS[r.sub] || {}).name || r.sub}` : q ? ` in ${pname(q)}` : ""; // "Efficiency of Center pivot, LESA…", "N in Urea"
+    if (KIND[m.kind] && KIND[m.kind].printed) return `${KSHORT[m.kind]}${guideWhat(r)}`;
     const lab = m.kind === "fert-output" ? nutTxt((((R && R.crops[r.crop]) || {}).outputs || {})[r.item] ? R.crops[r.crop].outputs[r.item].label || r.item : r.item)
       : ch ? `${ch.label}: ${((ch.options || []).find(o => o.id === r.item) || {}).label || r.item}` : i.label || r.item;
     return `${KSHORT[m.kind] || ""}${sub}${lab}${of}`;
@@ -1177,15 +1329,16 @@ WG.fieldplan = (function () {
     marksOf(kinds, "*").filter(m => !m.mine).forEach(m => { out[`rev:${m.row.id}`] = [creditOf(m.row), srcUrl(m.row.source)]; });
     return out;
   }
-  // a card's box of revised values (skip: the marks it shows in place)
-  function revLine(kinds, C, skip, crop) {
+  // a card's box of revised values (skip: the marks it shows in place; note(m): words after a mark, such as "not used here")
+  function revLine(kinds, C, skip, crop, note) {
     const seen = new Set(), out = [];
     marksOf(kinds, crop).forEach(m => {
       if (skip && skip.has(m)) return;
       const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), t = `${markName(m)}|${valTxt(u, m.value)}|${m.row.id}`;
       if (seen.has(t)) return;
       seen.add(t);
-      out.push(`<li>${esc(markName(m))}: <b>${esc(valTxt(u, m.value))}</b> ${revTag(m, C)}</li>`);
+      const nt = note ? note(m) : "";
+      out.push(`<li>${esc(markName(m))}: <b>${esc(valTxt(u, m.value))}</b> ${revTag(m, C)}${nt ? ` <small>(${esc(nt)})</small>` : ""}</li>`);
     });
     return out.length ? `<div class="fp-revd"><p class="fp-gl">Revised values used here</p><ul class="fp-list">${out.join("")}</ul></div>` : "";
   }
@@ -1880,7 +2033,9 @@ WG.fieldplan = (function () {
   /* ---------- a state's own guide (data/fieldplan/<ST>/fert_recipe.json, tools/fieldplan_states/<st>.py) ----------
      Its formulas are strings in a small expression language, the same as the checker the data was tested with
      (fert_eval.py): numbers, variables, + - * / ^, comparisons, && || !, a ? b : c, min, max, abs, round, floor, ceil,
-     clamp, step, has(name). Parsed here, never run as code. A missing input makes a formula null unless has() guards it. */
+     clamp, step, has(name), and lookup(table, x) or lookup(table, x, y) (a printed table of the recipe's "tables"). A
+     name may be a named number of the guide (the recipe's "coef" and the crop's own). Parsed here, never run as code. A
+     missing input makes a formula null unless has() guards it. */
   const EXPR = (() => {
     const TOK = /\s*(?:(\d+\.\d*|\.\d+|\d+)|([A-Za-z_][A-Za-z_0-9]*)|(<=|>=|==|!=|&&|\|\||[-+*/^()<>!?:,]))/y;
     function tokens(s) {
@@ -1920,13 +2075,74 @@ WG.fieldplan = (function () {
     }
     const FN = { min: Math.min, max: Math.max, abs: Math.abs, round: x => Math.floor(x + 0.5), floor: Math.floor, ceil: Math.ceil, clamp: (x, a, b) => Math.max(a, Math.min(b, x)), step: (x, n) => Math.floor(x / n + 1e-9) * n };
     const has = v => v !== null && v !== undefined;
-    let T = null; // when given: the names read, and the has() checks that found nothing, on the path taken
+    let T = null; // when given: the names read, the has() checks that found nothing, and the table cells read, on the path taken
+    let TABS = null; // the recipe's tables while a formula is worked out
+    /* a printed table (fert_recipe.json "tables"), read as tools/fert_eval.py read_axis() does (the two are written
+       statement for statement alike). An axis: step (row i when x < keys[i], or <= by the axis's edge; the last key
+       null), line (straight lines between rows; an exact key its own cell; below/above hold, extend, ratio, none or a
+       number), exact (the key itself, else other: last, none or a number). A cell: a number, null (the guide gives none:
+       an empty result), or {v, f}: the number v used through the formula f (read only when that cell is read). lookup()
+       reads its arguments lazily: the outer axis's first (the rows', or the columns' when outer is "cols"); empty, the
+       result is empty and the other is never read; the inner argument only when a cell needs it (a whole row, one value
+       for every column, needs none). */
+    const cache = new Map(), tree = s => { if (!cache.has(s)) cache.set(s, parse(s)); return cache.get(s); };
+    const bad = m => { throw new Error(`table: ${m}`); };
+    const seg = (keys, i, x, at) => { const y0 = at(i); if (!has(y0)) return null; const y1 = at(i + 1); return !has(y1) ? null : y0 + (y1 - y0) * (x - keys[i]) / (keys[i + 1] - keys[i]); };
+    function end(rule, keys, i, x, at) {
+      if (rule === undefined || rule === "hold") return at(i);
+      if (rule === "extend") return seg(keys, i === 0 ? 0 : keys.length - 2, x, at);
+      if (rule === "ratio") { const y = at(i); return !has(y) ? null : y * x / keys[i]; }
+      if (rule === "none") return null;
+      return typeof rule === "number" ? rule : bad(`below/above ${JSON.stringify(rule)}`);
+    }
+    function readAxis(ax, x, at) {
+      const keys = ax.keys, n = keys.length;
+      if (ax.read === "step") { const e = ax.edge || "<"; for (let i = 0; i < n; i++) { const k = keys[i]; if (k === null) return at(i); if ((Array.isArray(e) ? e[i] : e) === "<" ? x < k : x <= k) return at(i); } return bad("a step axis ends with a null key"); }
+      if (ax.read === "exact") { for (let i = 0; i < n; i++) if (x === keys[i]) return at(i); const o = ax.other ?? "none"; return o === "last" ? at(n - 1) : o === "none" ? null : typeof o === "number" ? o : bad(`other ${JSON.stringify(o)}`); }
+      if (ax.read !== "line") return bad(`read ${JSON.stringify(ax.read)}`);
+      if (n < 2) return bad("a line axis needs two keys");
+      if (x < keys[0]) return end(ax.below, keys, 0, x, at);
+      if (x > keys[n - 1]) return end(ax.above, keys, n - 1, x, at);
+      for (let i = 0; i < n; i++) { if (x === keys[i]) return at(i); if (x < keys[i + 1]) return seg(keys, i, x, at); }
+      return at(n - 1);
+    }
+    const idOf = (ax, i) => (ax.ids ? String(ax.ids[i]) : ax.keys[i] === null ? String(i) : String(ax.keys[i]));
+    const colsOf = (t, i) => (Array.isArray(t.cols) ? t.cols[i] : t.cols); // a ragged table: each row its own columns
+    // a cell's value: a number, null, or {v, f} worked out with v (its formula reads the run's names, tracked as any other)
+    function cellVal(c, env) {
+      if (c === null || typeof c === "number") return c;
+      if (c && typeof c === "object" && typeof c.v === "number" && typeof c.f === "string") { const r = ev(tree(c.f), { ...env, v: c.v }); return has(r) && Number.isFinite(r) ? r : null; }
+      return bad(`cell ${JSON.stringify(c)}`);
+    }
+    function lookup(args, env) {
+      const name = args[0] && args[0][0] === "var" ? args[0][1] : null, t = name && TABS && Object.prototype.hasOwnProperty.call(TABS, name) ? TABS[name] : null;
+      if (!t) throw new Error(`unknown table ${name}`);
+      const get = (c, id) => { if (T && T.cells) T.cells.add(`${name}|${id}`); return cellVal(c, env); };
+      if (!t.cols) { if (args.length !== 2) bad(`${name} wants one value`); const x = ev(args[1], env); return !has(x) ? null : readAxis(t.rows, x, i => get(t.cells[i], idOf(t.rows, i))); }
+      if (args.length !== 3) bad(`${name} wants two values`);
+      let inner, read = false;
+      const second = a => () => { if (!read) { inner = ev(a, env); read = true; } return inner; };
+      if (t.outer === "cols") { // the columns' argument first (the guide's chain tested it first)
+        const y = ev(args[2], env), X = second(args[1]);
+        if (!has(y)) return null;
+        return readAxis(t.cols, y, j => { const x = X(); return !has(x) ? null : readAxis(t.rows, x, i => get(t.cells[i][j], `${idOf(t.rows, i)}|${idOf(t.cols, j)}`)); });
+      }
+      const x = ev(args[1], env), Y = second(args[2]);
+      if (!has(x)) return null;
+      return readAxis(t.rows, x, i => {
+        const row = t.cells[i], rid = idOf(t.rows, i);
+        if (!Array.isArray(row)) return get(row, rid); // a whole row: the columns' argument is not read
+        const y = Y(), ax = colsOf(t, i);
+        return !has(y) ? null : readAxis(ax, y, j => get(row[j], `${rid}|${idOf(ax, j)}`));
+      });
+    }
     function ev(e, env) {
       const k = e[0];
       if (k === "num") return e[1];
       if (k === "var") { if (!Object.prototype.hasOwnProperty.call(env, e[1])) throw new Error(`unknown variable ${e[1]}`); if (T) { T.read.add(e[1]); if (!has(env[e[1]])) T.miss.add(e[1]); } return env[e[1]]; }
       if (k === "call") {
         if (e[1] === "has") { const n = e[2][0][1], h = has(env[n]); if (!h && T) { T.miss.add(n); T.read.add(n); } return h ? 1 : 0; }
+        if (e[1] === "lookup") { const r = lookup(e[2], env); return has(r) && Number.isFinite(r) ? r : null; }
         if (!FN[e[1]]) throw new Error(`unknown function ${e[1]}`);
         const a = e[2].map(x => ev(x, env));
         if (a.some(x => !has(x))) return null;
@@ -1941,8 +2157,8 @@ WG.fieldplan = (function () {
       const r = { "+": a + b, "-": a - b, "*": a * b, "/": a / b, "^": a ** b, "<": +(a < b), "<=": +(a <= b), ">": +(a > b), ">=": +(a >= b), "==": +(a === b), "!=": +(a !== b) }[k];
       return Number.isFinite(r) ? r : null;
     }
-    const cache = new Map(), tree = s => { if (!cache.has(s)) cache.set(s, parse(s)); return cache.get(s); };
-    const run = (s, env, trk) => { const e = tree(s); T = trk || null; try { return ev(e, env); } finally { T = null; } };
+    // tabs: the recipe's "tables" (a formula with lookup() needs them)
+    const run = (s, env, trk, tabs) => { const e = tree(s); T = trk || null; TABS = tabs || null; try { return ev(e, env); } finally { T = null; TABS = null; } };
     run.tree = tree; // a formula's parsed form, for reading it (goalRangeOf)
     return run;
   })();
@@ -1976,17 +2192,28 @@ WG.fieldplan = (function () {
   const rChoice = (R, ch) => optOf(ch, F.v[`c:${ch.key}`], placeAt());
   /* a crop's results by the state's recipe, from given = { goal, irrigated, <input key>: typed value, <choice key>: option
      id }: { out: {name: lb or null}, specs, miss: {name: [empty inputs its has() checks met]}, reads: {name: Set of the
-     names it read on the path taken, through the vars and results it read}, err }. The same steps as tools/fert_eval.py
-     run(). */
+     names it read on the path taken, through the vars and results it read}, uses: {name: ["coef:<name>",
+     "cell:<table>|<row id>[|<col id>]", ...]: the guide's named numbers and table cells it was worked out from, on the
+     path taken, through the vars, results and input conversions it read}, replaced: {name: true for a result a revised
+     final rate replaced (its uses do not change it)}, err }. The same steps as tools/fert_eval.py run(). */
   function recipeRun(R, crop, given, bare) {
-    const c = R.crops[crop], env = { goal: ok(given.goal) ? given.goal : null, irrigated: given.irrigated ? 1 : 0 }, out = {}, miss = {}, reads = {};
-    // a var's or output's value, noting the empty inputs it fell back on (its own has() checks and those of what it read) and the names it read
-    const track = (k, f) => { const t = { read: new Set(), miss: new Set() }, v = EXPR(f, env, t); t.read.forEach(n => (miss[n] || []).forEach(x => t.miss.add(x))); miss[k] = [...t.miss];
-      const rd = new Set(t.read); t.read.forEach(n => (reads[n] || []).forEach(x => rd.add(x))); reads[k] = rd; return v; };
+    const c = R.crops[crop], env = { goal: ok(given.goal) ? given.goal : null, irrigated: given.irrigated ? 1 : 0 }, out = {}, miss = {}, reads = {}, uses = {}, replaced = {}, tabs = R.tables || null;
+    // the guide's named numbers: the recipe's, then the crop's own
+    const coef = new Set();
+    [R.coef, c && c.coef].forEach(m => Object.entries(m || {}).forEach(([k, x]) => { env[k] = +x.value; coef.add(k); }));
+    /* a var's or output's value, noting the empty inputs it fell back on (its own has() checks and those of what it
+       read), the names it read, and the named numbers and table cells it was worked out from */
+    const track = (k, f) => { const t = { read: new Set(), miss: new Set(), cells: new Set() }, v = EXPR(f, env, t, tabs); t.read.forEach(n => (miss[n] || []).forEach(x => t.miss.add(x))); miss[k] = [...t.miss];
+      const rd = new Set(t.read); t.read.forEach(n => (reads[n] || []).forEach(x => rd.add(x))); reads[k] = rd;
+      const u = new Set([...t.cells].map(x => `cell:${x}`)); t.read.forEach(n => { if (coef.has(n)) u.add(`coef:${n}`); (uses[n] || []).forEach(x => u.add(x)); }); uses[k] = [...u]; return v; };
     try {
       (R.inputs || []).forEach(inp => {
         let x = num(given[inp.key]);
-        if (ok(x) && inp.convert) x = EXPR(inp.convert, { ...env, x });
+        if (ok(x) && inp.convert) { // a conversion's named numbers and cells count as read by every formula that reads the input
+          const t = { read: new Set(), miss: new Set(), cells: new Set() };
+          x = EXPR(inp.convert, { ...env, x }, t, tabs);
+          uses[inp.key] = [...[...t.read].filter(n => coef.has(n)).map(n => `coef:${n}`), ...[...t.cells].map(n => `cell:${n}`)];
+        }
         env[inp.key] = ok(x) ? x : null;
       });
       (R.choices || []).forEach(ch => { env[ch.key] = +optOf(ch, given[ch.key], given).value; }); // a check may name its place (fips, asd, mlra)
@@ -1994,10 +2221,10 @@ WG.fieldplan = (function () {
       Object.entries(c.outputs || {}).forEach(([k, spec]) => {
         let v = track(k, spec.f);
         if (ok(v)) { v = Math.max(0, v); const r = spec.round ?? R.round; if (r) v = Math.floor(v / r + 1e-9) * r; } else v = null;
-        if (ok(spec.rev) && !bare) v = spec.rev; // a revised final rate (applyRevisions); bare: the guide's own
+        if (ok(spec.rev) && !bare) { v = spec.rev; replaced[k] = true; } // a revised final rate (applyRevisions); bare: the guide's own
         out[k] = v; env[k] = v;
       });
-      return { out, specs: c.outputs, env, miss, reads };
+      return { out, specs: c.outputs, env, miss, reads, uses, replaced };
     } catch (e) { console.warn("field plan: recipe", R.state, crop, e); return { out, specs: c.outputs || {}, err: e.message || String(e) }; }
   }
   // the farmer's: the typed inputs (none without a soil test), the choices, irrigated or not
@@ -2039,14 +2266,17 @@ WG.fieldplan = (function () {
       : p.by === "fips" ? (h.county.name || "this county") : `the ${titleCase(((h.crops || {}).asds || {})[h.asd] || h.asd)} district (USDA NASS)`;
     return `Set for ${esc(where)}${ch.defaultNote ? ` by ${esc(ch.defaultNote)}` : ""}: choose yours if your field differs.`;
   }
-  // does any of a crop's rates use the yield goal (else the card asks for none)
-  const usesGoal = c => [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].some(f => /\bgoal\b/.test(String(f)));
+  // does any of a crop's rates use the yield goal (else the card asks for none): its formulas, or the cells of a table they read
+  const usesGoal = (c, R) => {
+    const fs = [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].map(String), T = (R && R.tables) || {};
+    return fs.some(f => /\bgoal\b/.test(f)) || Object.keys(T).some(n => /\bgoal\b/.test(JSON.stringify(T[n].cells || [])) && fs.some(f => new RegExp(`\\blookup\\(\\s*${n}\\b`).test(f)));
+  };
   /* does a result read the yield goal with the water and the choices as they are now: the rates worked out with the soil
      test as typed, with none, and with the values of each of the guide's own examples for this crop (its checks); a goal
      no result reads there is not asked for (Minnesota's dryland potatoes: NDSU's rates go without one) */
   function goalRead(R, crop, v) {
     const c = R.crops[crop];
-    if (!c || !usesGoal(c)) return false;
+    if (!c || !usesGoal(c, R)) return false;
     const dg = goalDefault(crop, v.here, soilModel()), given = runRecipe(R, crop, dg ? dg.g : 100).given, keys = (R.inputs || []).map(i => i.key);
     const as = vals => ({ ...given, ...Object.fromEntries(keys.map(k => [k, vals ? vals[k] : null])) });
     const tries = [given, as(null), ...(R.checks || []).filter(ck => ck.crop === crop && ck.given).slice(0, 12).map(ck => as(ck.given))];
@@ -2070,12 +2300,20 @@ WG.fieldplan = (function () {
   }
   /* the yield goals a state's rule covers: the crop's "goalRange" ({ lo, hi, past, what, src, water }; a list when it
      differs with the water: its "water", irrigated or dryland; past "end": a goal beyond takes the end row's rates,
-     "line": the guide's line runs on past it), else a cap its formulas put on the goal itself (clamp(goal, lo, hi),
-     min(goal, hi), max(goal, lo): past "cap"), else null */
-  function goalRangeOf(c, irrigated) {
-    if (c.goalRange) { const L = [].concat(c.goalRange), w = irrigated ? "irrigated" : "dryland"; return L.find(r => r.water === w) || L.find(r => !r.water) || null; }
+     "line": the guide's line runs on past it; an entry with "from": a table of R and "axis" ("rows" or "cols") in place
+     of lo and hi: that axis's first and last keys in the recipe in force, so a revised key moves the range with it; past
+     as the entry gives it, else "end" (a step axis, or "hold" beyond) or "line"), else a cap its formulas put on the
+     goal itself (clamp(goal, lo, hi), min(goal, hi), max(goal, lo), the cap a number or one of the guide's named numbers:
+     past "cap"), else null */
+  function goalRangeOf(c, irrigated, R) {
+    const CO = { ...((R && R.coef) || {}), ...(c.coef || {}) };
+    const fromTable = r => { const t = R && R.tables && R.tables[r.from], ax = t && (r.axis === "rows" ? t.rows : t.cols); if (!ax || Array.isArray(ax)) return null;
+      const k = ax.keys.filter(x => x !== null), end = ax.read === "step" || ax.above === undefined || ax.above === "hold" ? "end" : "line";
+      return { ...r, lo: k[0], hi: k[k.length - 1], past: r.past || end }; };
+    if (c.goalRange) { const L = [].concat(c.goalRange).map(r => (r && r.from ? fromTable(r) : r)).filter(Boolean), w = irrigated ? "irrigated" : "dryland"; return L.find(r => r.water === w) || L.find(r => !r.water) || null; }
     let lo = null, hi = null;
-    const isG = e => Array.isArray(e) && e[0] === "var" && e[1] === "goal", n = e => (Array.isArray(e) && e[0] === "num" ? e[1] : null);
+    const isG = e => Array.isArray(e) && e[0] === "var" && e[1] === "goal";
+    const n = e => (Array.isArray(e) && e[0] === "num" ? e[1] : Array.isArray(e) && e[0] === "var" && Object.prototype.hasOwnProperty.call(CO, e[1]) ? +CO[e[1]].value : null);
     const walk = e => {
       if (!Array.isArray(e)) return;
       if (e[0] === "call") {
@@ -2093,7 +2331,7 @@ WG.fieldplan = (function () {
   function goalCaution(R, crop, goal, typed, here, given) {
     const c = R.crops[crop], unit = uTxt(c.goalUnit), g = x => `${fmt(x, x < 10 ? 1 : 0)} ${unit}`;
     if (!ok(goal)) return "";
-    const r = goalRangeOf(c, !!given.irrigated), out = x => JSON.stringify(recipeRun(R, crop, { ...given, goal: x }, true).out);
+    const r = goalRangeOf(c, !!given.irrigated, R), out = x => JSON.stringify(recipeRun(R, crop, { ...given, goal: x }, true).out);
     if (r) {
       const what = r.what || "this state's rule", tail = { end: "the rates for that goal are used", line: "the guide's line is carried on past it, where the guide has no figures", cap: "the rule holds the goal at that value" }[r.past] || "";
       const hi = ok(r.hi) && goal > r.hi * 1.0001, lo = ok(r.lo) && goal < r.lo * 0.9999;
@@ -2164,10 +2402,13 @@ WG.fieldplan = (function () {
   function drawFertRecipe(v, el) {
     const R = v.here.recipe, crop = S.crop, c = R.crops[crop], name = cropShort(crop);
     if (!c) { el.innerHTML = ""; drawBuy(null); return; }
-    const unit = usesGoal(c) ? c.goalUnit : null, typed = fv(`goal:${crop}`), dg = goalDefault(crop, v.here, soilModel()), goal = ok(typed) ? typed : dg ? dg.g : null;
+    const unit = usesGoal(c, R) ? c.goalUnit : null, typed = fv(`goal:${crop}`), dg = goalDefault(crop, v.here, soilModel()), goal = ok(typed) ? typed : dg ? dg.g : null;
     const res = runRecipe(R, crop, goal), refs = revRefs(K_FERT, R.refs), C = citer(refs), inl = new Set();
-    // the results as the form shows them now, and the guide's own where a final rate was revised
-    v.fertOut = { crop, out: res.out, out0: Object.values(res.specs || {}).some(sp => ok(sp.rev)) ? recipeRun(R, crop, res.given, true).out : res.out };
+    /* the results as the form shows them now, with the guide's numbers and cells each was worked out from (uses), and
+       the guide's own results (the cached recipe, no revised value) where a revised value is in force */
+    const R0 = v.base.here.recipe, FK = ["fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"];
+    v.fertOut = { crop, out: res.out, uses: res.uses || {}, reads: res.reads || {}, replaced: res.replaced || {},
+      out0: marksOf(FK).length && R0 && R0.crops && R0.crops[crop] ? recipeRun(R0, crop, res.given, true).out : res.out };
     const lb = x => UN.as("massArea", x, "lb/ac", x < 10 && Math.abs(x - Math.round(x)) > 1e-9 ? 1 : 0); // a rate under 10 lb that is not whole keeps a decimal (boron 1.5, zinc 5.4)
     // "I have a soil test" with nothing typed yet gives the guide's no-test rates: say so
     // the soil test values this crop's card shows ("optional" inputs, such as a deeper sample or the irrigation water, are not)
@@ -2176,8 +2417,11 @@ WG.fieldplan = (function () {
     const stat = (k, val, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
     // an output that fell back on an empty input (the guide's rate without it) names that input
     const short = k => { const i = (R.inputs || []).find(q => q.key === k); const t = (i ? labelFor(i, crop) : k).split(/[(:]/)[0].trim().replace(/,$/, ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
-    // does a result read a soil test value (its formula, or the crop's helper values, names one)
-    const vText = Object.values(c.vars || {}).join(" "), readsTest = spec => tests.some(i => new RegExp(`\\b${i.key}\\b`).test(`${spec.f} ${vText}`));
+    /* does a result read a soil test value (its formula, or the crop's helper values, names one; a table they look up
+       counts its cells' formulas, so a test moved into a cell's formula still counts) */
+    const cellFs = t => { const T = (R.tables || {})[t], fs = []; const walk = x => (Array.isArray(x) ? x.forEach(walk) : x && typeof x === "object" ? fs.push(x.f) : 0); if (T) walk(T.cells); return fs.join(" "); };
+    const withCells = s => `${s} ${[...s.matchAll(/\blookup\(\s*([A-Za-z_]\w*)/g)].map(m => cellFs(m[1])).join(" ")}`;
+    const vText = Object.values(c.vars || {}).join(" "), readsTest = spec => { const s = withCells(`${spec.f} ${vText}`); return tests.some(i => new RegExp(`\\b${i.key}\\b`).test(s)); };
     /* a result's line says only what is out of the ordinary (the headline says whether the soil test was used): an empty
        result, none needed at this level, a rate that reads no soil test value, or one that went without an input */
     const subOf = (k, spec, x) => {
@@ -2194,9 +2438,23 @@ WG.fieldplan = (function () {
       return miss.length ? `no ${esc(short(miss[0]))} entered: the rate without it` : "";
     };
     const subs = t => String(t).replace(/P2O5/g, "P₂O₅").replace(/K2O/g, "K₂O"); // the guides' plain-text formulas, written with subscripts
-    const tag = k => { const m = marksOf(["fert-output"]).find(x => x.item === k); if (!m) return ""; inl.add(m); return ` ${revTag(m, C)}`; };
+    /* a tile's mark: a revised final rate (it replaces the result whatever the guide's numbers say), else the guide's
+       numbers, cells, limits and choices revised that the result was worked out from at your numbers (each listed with
+       its source in the box below), and the guide's own result */
+    const reads = (k, m) => { if (m.kind === "fert-choice") return !!((res.reads || {})[k] && res.reads[k].has(m.row.sub)); const s = revSlot(R0, m.row); return !!s && ((res.uses || {})[k] || []).some(u => (m.kind === "fert-key" ? u.startsWith(s) : u === s)); };
+    const rate = x => (ok(x) ? (x > 0 ? lb(x) : "none") : "—");
+    const tag = k => {
+      const m = marksOf(["fert-output"]).find(x => x.item === k);
+      if (m) { inl.add(m); return ` ${revTag(m, C)}`; }
+      const ms = marksOf(FK.slice(1)).filter(x => reads(k, x)), o0 = v.fertOut.out0[k];
+      if (!ms.length) return "";
+      return ` <span class="fp-rvd">revised: ${esc(ms.map(markName).join("; "))}; ${sameV(res.out[k], o0) ? "the same result as the guide's here" : `the guide's ${esc(rate(o0))}`}</span>`;
+    };
+    // a revised value no result reads at your numbers, or only results a final rate replaces
+    const noteOf = m => { if (!FK.slice(1).includes(m.kind)) return ""; const L = Object.keys(res.specs || {}).filter(k => reads(k, m)); return !L.length ? "not read at your numbers here" : L.every(k => (res.replaced || {})[k]) ? "not used: a final rate replaces this result" : ""; };
     const OTHER = " <small>(another state's guide)</small>", ns = x => (nsOf(x, res.env) ? OTHER : "");
-    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k], sb = ok(spec.rev) ? "" : subOf(k, spec, x); return stat(esc(subs(spec.label || k)), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `${sb ? `<b>${sb}</b>` : ""}${C.cite(spec.src)}${ns(spec)}${tag(k)}`); });
+    // a rate worked out from a revised number is not "the guide's rate" (its mark says so, with the guide's own)
+    const tiles = Object.entries(res.specs).map(([k, spec]) => { const x = res.out[k], tg = tag(k), s0 = ok(spec.rev) ? "" : subOf(k, spec, x), sb = tg && s0 === "the guide's rate" ? "" : s0; return stat(esc(subs(spec.label || k)), ok(x) ? (x > 0 ? lb(x) : "none") : "—", `${sb ? `<b>${sb}</b>` : ""}${C.cite(spec.src)}${ns(spec)}${tg}`); });
     const works = Object.entries(res.specs).filter(([, sp]) => sp.where).map(([k2, sp]) => `<li><b>${esc(subs(sp.label || k2))}:</b> ${esc(sp.where)}${C.cite(sp.src)}</li>`);
     // a result named by its label's first words ("Sulfur (S), sulfate, up to" -> sulfur); "up to" in a label marks an upper bound
     const word = spec => (spec.label || "").split(/\s*[(,]/)[0].trim().toLowerCase() || "?", upTo = spec => /\bup to\b/i.test((spec && spec.label) || "");
@@ -2216,9 +2474,9 @@ WG.fieldplan = (function () {
     const heroSub = `${goalCounts ? `With the ${esc(goalWord(c))} at ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(uTxt(unit))}${esc(goalAlt(goal, unit))}${allNote}${gw ? " (see the caution below)" : ""}. ` : ""}${fromTest ? "From your soil test values." : F.has ? "No soil test values entered yet: the guide's rates without a test." : "No soil test: the guide's rates without one."}`;
     el.innerHTML = `${fertHero(name, HL, heroSub, fromTest)}<div class="card fp-ans"><div class="card-h"><h3>Each nutrient</h3>${rvLink("Fertilizer")}</div>
         ${res.err ? `<p class="fine">This state's rule could not be worked out (${esc(res.err)}).</p>` : ""}
-        ${gw ? `<p class="fp-goalw" data-nofold><b>Yield goal:</b> ${esc(gw)}${C.cite((goalRangeOf(c, S.irr) || {}).src)}</p>` : ""}
+        ${gw ? `<p class="fp-goalw" data-nofold><b>Yield goal:</b> ${esc(gw)}${C.cite((goalRangeOf(c, S.irr, R) || {}).src)}</p>` : ""}
         <div class="stat-grid">${tiles.join("")}</div>
-        ${revLine(K_FERT, C, inl)}
+        ${revLine(K_FERT, C, inl, undefined, noteOf)}
         ${foldHow(how, warn)}
         ${C.list(`<p class="fine">Rates in pounds an acre, rounded down ${rnd}, by ${esc(cropGuide(R, c))}${R.org ? ` (${esc(R.org)})` : ""}. A planning figure: your soil lab's own recommendation and your county Extension agent come first.</p>${works.length ? `<p class="fp-gl">How each rate is worked out</p><ul class="fp-list">${works.join("")}</ul>` : ""}`)}
       </div>`;
@@ -2558,7 +2816,7 @@ WG.fieldplan = (function () {
   function rvRows() {
     const v = view, h = v.here, crop = RV.crop, c = v.P.crops[crop] || {}, g = RV.group, secs = [];
     const D = (kind, item, now, o = {}) => { const k = KIND[kind], i = (k.items || []).find(x => x.key === item) || { ...k.anyItem, key: item };
-      return { kind, item, k, i, now: now === undefined ? null : now, sub: o.sub || "", crop: o.crop !== undefined ? o.crop : k.crop ? crop : "", label: o.label || i.label, unit: o.unit || i.unit, choices: o.choices || i.choices, fixed: o.fixed || "" }; };
+      return { kind, item, k, i, now: now === undefined ? null : now, sub: o.sub || "", crop: o.crop !== undefined ? o.crop : k.crop ? crop : "", label: o.label || i.label, unit: o.unit || i.unit, choices: o.choices || i.choices, fixed: o.fixed || "", at: o.at || "", set: o.set || "" }; };
     const sec = (title, rows, note) => secs.push({ title, rows: rows || [], note: note || "" });
     if (g === "Planting date") {
       const W = windows(crop, h), water = S.irr || crop === "rice", a = mainWin(W, water), r = mainRma(W, water), org = winOrg(h);
@@ -2601,6 +2859,9 @@ WG.fieldplan = (function () {
       } else if (R && R.crops && R.crops[crop]) {
         const fo = v.fertOut && v.fertOut.crop === crop ? v.fertOut : null, forCrop = x => !x.crops || x.crops.includes(crop);
         sec(`Final rates, ${R.org || "the state's guide"}`, Object.entries(R.crops[crop].outputs || {}).map(([k2, sp]) => D("fert-output", k2, fo ? fo.out[k2] : null, { label: nutTxt(sp.label || k2) })), "Your rate is used whatever the soil test says.");
+        const cl = x => cropShort(x).toLowerCase();
+        if (!fo && crop !== S.crop) sec(`What goes into each result (${cl(crop)})`, null, `Listed for the crop the plan shows (${cl(S.crop)}), at your soil test and goal: select ${cl(crop)} under “1. Select your crop” to see and revise the guide's numbers behind its results (the final rates above show “—” until then).`);
+        guideSecs(D, R, crop, fo).forEach(s => sec(s.title, s.rows, s.note));
         const codes = codeChoices(v.base.here.recipe); // a choice whose values are codes has no box (applyRevisions refuses it too)
         sec("The guide's choices, as numbers in its formulas", (R.choices || []).filter(forCrop).map(ch => { const o = rChoice(R, ch); return D("fert-choice", o.id, num(o.value), { sub: ch.key, label: `${labelFor(ch, crop)}: ${o.label}`, fixed: codes.has(ch.key) ? "a code the formulas test, not a number: not revised" : "" }); }), "For Extension staff: the option chosen in 4. Soil test, and the number the guide's formulas use for it. A choice whose values are codes cannot be revised: its final rates can.");
         how();
@@ -2628,18 +2889,138 @@ WG.fieldplan = (function () {
     }
     return secs;
   }
+  /* "What goes into N (corn), at your numbers, in the guide's own units": for each result of the crop, the guide's named
+     numbers and table cells it was worked out from at the farmer's own numbers (recipeRun's uses, in their order), the
+     limits of each cell's row and column (a step axis's class limits, a line axis's soil test levels), and a fitted
+     equation's numbers together. Headings come from the limits in force (ids stay the addresses). A number or table
+     every crop shares names the crops a change reaches; one listed under an earlier result is named in the note only. */
+  const andList = L => (L.length > 1 ? `${L.slice(0, -1).join(", ")} and ${L[L.length - 1]}` : L[0] || "");
+  // the crops whose formulas read a name (a number or a table): directly, through an input's conversion or a table's formula cell
+  function readersOf(R, name) {
+    const re = n => new RegExp(`\\b${n}\\b`), has = re(name);
+    const via = [...(R.inputs || []).filter(i => i.convert && has.test(i.convert)).map(i => re(i.key)),
+      ...Object.entries(R.tables || {}).filter(([, t]) => (Array.isArray(t.cells) ? t.cells.flat() : []).some(x => x && typeof x === "object" && has.test(String(x.f)))).map(([n]) => re(n))];
+    return Object.keys(R.crops || {}).filter(cr => { const c = R.crops[cr], txt = [...Object.values(c.vars || {}), ...Object.values(c.outputs || {}).map(o => o.f)].join("\n"); return [has, ...via].some(x => x.test(txt)); });
+  }
+  function guideSecs(D, R, crop, fo) {
+    const R0 = view.base.here.recipe, c = R.crops[crop], secs = [], first = new Map();
+    if (!fo || !fo.uses || !R0 || !R0.crops || !R0.crops[crop]) return secs;
+    const lab = k => nutTxt(((c.outputs || {})[k] || {}).label || k), cs = x => cropShort(x).toLowerCase();
+    const reach = n => { const L = readersOf(R0, n); return L.length > 1 ? ` (a change here changes ${andList(L.map(cs))})` : ""; };
+    // a row's or column's heading: its id as printed, "and above" or "and below" at a line's ends, and a limit revised
+    const head = (ax, ax0, i) => {
+      const n = ax0.keys.length, id = idsOf(ax0)[i];
+      let t = axTxt(ax0, id);
+      if (ax0.read === "line" && i === n - 1 && (ax0.above ?? "hold") !== "none") t += " and above";
+      if (ax0.read === "line" && i === 0 && (ax0.below ?? "hold") !== "none") t += " and below";
+      return ax.keys[i] !== ax0.keys[i] ? `${t} (revised: ${ax.keys[i]}${ax0.unit ? ` ${ax0.unit}` : ""})` : t;
+    };
+    const members = sn => [...Object.entries(R0.coef || {}), ...Object.entries(R0.crops[crop].coef || {})].filter(([, x]) => x && x.set === sn).map(([n]) => n);
+    for (const k of Object.keys(c.outputs || {})) {
+      const rows = [], sets = new Set(), again = [];
+      const put = (key, d) => { if (!first.has(key)) { first.set(key, k); rows.push(d); } else if (first.get(key) !== k && !again.includes(d.label)) again.push(d.label); };
+      const coefRow = (n, inSet) => {
+        const mine = own((R.crops[crop] || {}).coef, n), co = mine ? R.crops[crop].coef[n] : own(R.coef, n) ? R.coef[n] : null;
+        if (!co) return;
+        put(`coef:${n}`, D("fert-coef", n, +co.value, { crop: mine ? crop : "", label: `${nutTxt(co.label || n)}${Array.isArray(co.oneOf) ? ` (one of ${co.oneOf.join(", ")})` : ""}${mine ? "" : reach(n)}`,
+          unit: printedU(co.unit), at: co.where || "", set: co.set || "", fixed: co.fixed ? "a unit conversion or definition: not revised" : "" }));
+        if (co.set && !inSet) { sets.add(co.set); members(co.set).forEach(m => { if (m !== n) coefRow(m, true); }); }
+      };
+      const keyRow = (name, t, pre, ax, ax0, j) => {
+        if (!ax || !ax0 || ax.read === "exact" || j < 0 || !ok(ax.keys[j])) return;
+        const id = idsOf(ax0)[j], item = `${pre}|${id}`;
+        put(`key:${name}|${item}`, D("fert-key", item, ax.keys[j], { sub: name, label: `${nutTxt(t.label || name)}: ${ax0.read === "step" ? "class limit" : "level in the table"} ${axTxt(ax0, id)}${ax0.label ? ` (${ax0.label})` : ""}`,
+          unit: printedU(ax0.unit), at: t.where || "" }));
+      };
+      (fo.uses[k] || []).forEach(u => {
+        if (u.startsWith("coef:")) return coefRow(u.slice(5));
+        const m = /^cell:([^|]+)\|(.+)$/.exec(u), t = m && R.tables ? R.tables[m[1]] : null, t0 = m && R0.tables ? R0.tables[m[1]] : null;
+        if (!t || !t0) return;
+        const p = m[2].split("|"), at = cellAt(t, m[2]), i = idsOf(t.rows).indexOf(p[0]);
+        if (!at) return;
+        const x = at[0][at[1]], cax = p.length === 2 ? colsAt(t, i) : null, cax0 = p.length === 2 ? colsAt(t0, i) : null, j = cax ? idsOf(cax).indexOf(p[1]) : -1;
+        const how = x && typeof x === "object" ? `; used as ${String(x.f).replace(/\bv\b/g, "this")}` : "";
+        put(u, D("fert-cell", m[2], cellNum(x), { sub: m[1], label: `${nutTxt(t.label || m[1])}: ${head(t.rows, t0.rows, i)}${cax ? `, ${head(cax, cax0, j)}` : ""}${how}${reach(m[1])}`, unit: printedU(t.unit), at: t.where || "" }));
+        keyRow(m[1], t, "rows", t.rows, t0.rows, i);
+        if (t.rows.read === "step") keyRow(m[1], t, "rows", t.rows, t0.rows, i - 1); // a class's lower limit too
+        if (cax) { const pre = Array.isArray(t.cols) ? `cols|${p[0]}` : "cols"; keyRow(m[1], t, pre, cax, cax0, j); if (cax.read === "step") keyRow(m[1], t, pre, cax, cax0, j - 1); }
+      });
+      if (!rows.length && !again.length) continue;
+      const setNote = [...sets].map(sn => `${(R0.sets || {})[sn] ? R0.sets[sn].label : sn}: its numbers are revised together (type each from the source, as it is where the source keeps it).`).join(" ");
+      const more = again.length ? `Also from ${again.length > 3 ? `${again.slice(0, 3).join("; ")} and ${again.length - 3} more` : again.join("; ")}, listed above.` : "";
+      secs.push({ title: `What goes into ${lab(k)} (${cs(crop)}), at your numbers, in the guide's own units`, rows,
+        note: [fo.replaced[k] ? "A final rate replaces this result: these numbers are not used for it now." : "", setNote, more].filter(Boolean).join(" ") });
+    }
+    return secs;
+  }
+  // the cells that break a table's direction along its rows (down the table) or its columns, numbers only (tools/fert_eval.py monotone_breaks())
+  const monoBreaks = (t, side, dir) => {
+    const s = dir === "up" ? 1 : -1, rows = Array.isArray(t.cells) ? t.cells : [];
+    const lines = !t.cols ? [rows] : side === "cols" ? rows.filter(Array.isArray) : Array.isArray(t.cols) ? [] : Array.from({ length: Math.max(1, ...rows.map(r => (Array.isArray(r) ? r.length : 1))) }, (_, j) => rows.map(r => (Array.isArray(r) ? r[j] : r)));
+    return lines.some(ln => { const v = ln.map(cellNum).filter(x => typeof x === "number"); return v.some((x, i) => i > 0 && s * (x - v[i - 1]) < 0); });
+  };
+  /* the checks across the guide's numbers, cells and limits as typed (tools/check_revisions.py fails the same): a fitted
+     equation given in part; a relation between the guide's numbers ("rules") that would no longer hold; a table that
+     would no longer go the guide's way ("mono"); a table's limits out of order. [{ d, why }]: a warning for your own
+     plan; for everyone, nothing is sent until they are fixed */
+  let gcMemo = { key: null, out: [] };
+  function guideChecks(items) {
+    const R0 = view.base.here.recipe, G = items.filter(x => x.d.k.printed && x.p && !x.p.bad && ok(x.p.v));
+    if (!R0 || !G.length) return [];
+    const key = JSON.stringify([view.tok, G.map(x => [rvKey(x.d), x.p.v])]);
+    if (gcMemo.key === key) return gcMemo.out;
+    const R = structuredClone(R0), out = [], tabs = new Set(), typed = new Set(G.filter(x => x.d.kind === "fert-coef").map(x => `${x.d.crop || ""}|${x.d.item}`));
+    G.forEach(({ d, p }) => {
+      const r = { kind: d.kind, crop: d.crop, sub: d.sub, item: d.item };
+      if (d.kind === "fert-coef") { const co = coefOf(R, r); if (co) co.value = p.v; return; }
+      const t = tabOf(R, r), at = t && (d.kind === "fert-key" ? keyAt(t, d.item) : cellAt(t, d.item));
+      if (!at) return;
+      tabs.add(d.sub);
+      if (d.kind === "fert-key") at[0].keys[at[1]] = p.v; else if (at[0][at[1]] && typeof at[0][at[1]] === "object") at[0][at[1]].v = p.v; else at[0][at[1]] = p.v;
+    });
+    const seen = new Set();
+    G.filter(x => x.d.kind === "fert-coef").forEach(({ d }) => {
+      const co = coefOf(R0, d), sn = co && co.set;
+      if (!sn || seen.has(`${d.crop}|${sn}`)) return;
+      seen.add(`${d.crop}|${sn}`);
+      const ms = [...Object.entries(R0.coef || {}).map(([n, x]) => [`|${n}`, n, x]), ...(d.crop ? Object.entries(((R0.crops || {})[d.crop] || {}).coef || {}).map(([n, x]) => [`${d.crop}|${n}`, n, x]) : [])].filter(m => m[2] && m[2].set === sn);
+      if (ms.some(m => !typed.has(m[0]))) out.push({ d, why: `a fitted equation (${(R0.sets || {})[sn] ? R0.sets[sn].label : sn}) is revised as a whole: give ${andList(ms.map(m => m[1]))} from the source (type a number as it is where the source keeps it)` });
+    });
+    const envOf = (X, cr) => { const e = {}; [X.coef, ((X.crops || {})[cr] || {}).coef].forEach(m => Object.entries(m || {}).forEach(([n, x]) => { e[n] = +x.value; })); return e; };
+    // a rule broken for some crops only names them (one on the guide's numbers for every crop breaks for all alike)
+    (R.rules || []).forEach(rule => {
+      const crs = rule.crop ? [rule.crop] : Object.keys(R.crops || {}), broke = crs.filter(cr => {
+        let a, b;
+        try { a = EXPR(String(rule.f), envOf(R, cr), null, R.tables || null); b = EXPR(String(rule.f), envOf(R0, cr), null, R0.tables || null); } catch (e) { return false; }
+        return !!b && !a;
+      });
+      if (!broke.length) return;
+      const by = G.find(x => x.d.kind === "fert-coef" && new RegExp(`\\b${x.d.item}\\b`).test(rule.f)) || G[0];
+      out.push({ d: by.d, why: `the guide's rule "${rule.why || rule.f}" would no longer hold${rule.crop || broke.length === crs.length ? "" : ` (${andList(broke.map(cr => cropShort(cr).toLowerCase()))})`}` });
+    });
+    tabs.forEach(n => {
+      const t = R.tables[n], t0 = R0.tables[n], by = G.find(x => x.d.sub === n) || G[0];
+      Object.entries(t.mono || {}).forEach(([side, dir]) => { if (monoBreaks(t, side, dir) && !monoBreaks(t0, side, dir)) out.push({ d: by.d, why: `${nutTxt(t.label || n)} would no longer go ${dir} along its ${side} (the guide's does)` }); });
+      const axes = [t.rows, ...(Array.isArray(t.cols) ? t.cols : [t.cols])].filter(a => a && Array.isArray(a.keys) && a.read !== "exact");
+      if (axes.some(a => a.keys.some((k, i) => i > 0 && k !== null && a.keys[i - 1] !== null && !(k > a.keys[i - 1])))) out.push({ d: by.d, why: `${nutTxt(t.label || n)}: the rows would be out of order` });
+    });
+    gcMemo = { key, out };
+    return out;
+  }
   // a value as its box starts: the value now, in the app's units
-  const preOf = d => (d.now === null || d.now === undefined || d.unit === "text" ? "" : d.unit === "date" || d.choices ? String(d.now) : numTxt(unitOf(d.unit).to(d.now)));
+  const preOf = d => (d.now === null || d.now === undefined || d.unit === "text" ? "" : d.unit === "date" || d.choices || unitOf(d.unit).raw ? String(d.now) : numTxt(unitOf(d.unit).to(d.now)));
   // the mark of the value now in a row (the row in force there)
   const markFor = d => marksOf([d.kind], "*").find(m => m.item === d.item && (m.row.sub || "") === d.sub && (m.crop || "") === (d.crop || "") && sameV(m.value, d.now));
   /* a box's value: null when left as it was (or emptied), else { v } in the table's unit, with bad (refused: not possible)
-     or far (outside the range for everyone: a warning for your own plan, refused for everyone) */
+     or far (outside the range for everyone: a warning for your own plan, refused for everyone). A fitted equation's
+     number typed as it is now is { v, same }: given unchanged (the source keeps it), so that the equation goes whole */
   function parseIn(d, raw) {
-    if (raw === undefined || raw === preOf(d) || String(raw).trim() === "") return null;
+    if (raw === undefined || String(raw).trim() === "") return null;
+    if (raw === preOf(d)) return d.set && d.kind === "fert-coef" && ok(d.now) ? { v: d.now, same: true } : null;
     let v;
     if (d.unit === "date" || d.unit === "text") v = valueOf({ unit: d.unit }, raw);
     else if (d.choices) v = d.choices.find(c => String(c) === String(raw));
-    else { const x = num(String(raw).trim().replace(",", ".")); if (!ok(x)) return { bad: "not a number" }; v = +unitOf(d.unit).from(x).toPrecision(6); if (WHOLE.has(d.unit) && !Number.isInteger(v)) return { v, bad: "a whole number, please" }; }
+    else { const x = num(String(raw).trim().replace(",", ".")), U = unitOf(d.unit); if (!ok(x)) return { bad: "not a number" }; v = U.raw ? x : +U.from(x).toPrecision(6); if (WHOLE.has(d.unit) && !Number.isInteger(v)) return { v, bad: "a whole number, please" }; }
     if (v === undefined) return { bad: d.unit === "date" ? "not a real date" : d.unit === "text" ? `${TEXT_MAX} characters at most` : "not one of the choices" };
     if (typeof v === "number" && !d.choices) {
       const hd = d.i.hard, g = { guide: { here: view.base.here } }, r = { crop: d.crop, item: d.item, sub: d.sub }; // the guide's own values, not the revised ones
@@ -2665,7 +3046,7 @@ WG.fieldplan = (function () {
   function rvTr(d, j) {
     const on = d.k.scopes.includes(RV.where) && !d.fixed, m = d.k.scopes.includes(RV.where) ? markFor(d) : null, who = d.k.who === "P" ? "your plan only" : d.k.who === "E" ? "for everyone only, after review" : "";
     return `<tr class="${on ? "" : "off"}"><td><b>${esc(d.label)}</b>${who && !d.fixed ? `<small class="fp-rv-tag">${who}</small>` : ""}${d.fixed ? `<small class="fp-rv-tag">${esc(d.fixed)}</small>` : on ? "" : `<small class="fp-rv-tag">for ${esc(scopeWords(d.k))} only</small>`}</td>
-      <td>${d.unit === "text" ? "—" : esc(valTxt(d.unit, d.now))}${m ? ` ${revTag(m)}` : ""}</td>
+      <td>${d.unit === "text" ? "—" : esc(valTxt(d.unit, d.now))}${d.at ? ` <small>(${esc(d.at)})</small>` : ""}${m ? ` ${revTag(m)}` : ""}</td>
       <td>${on ? rvInput(d, j, RV.typed[rvKey(d)] ?? preOf(d)) : "—"}<small class="fp-rv-chk" data-fp-rv-chk="${j}"></small></td></tr>`;
   }
   function rvTable() {
@@ -2677,9 +3058,15 @@ WG.fieldplan = (function () {
   function showChk(j) {
     const d = RV.defs[j], x = rvSheet && rvSheet.querySelector(`[data-fp-rv-chk="${j}"]`);
     if (!d || !x) return;
-    const p = d.k.scopes.includes(RV.where) ? parseIn(d, RV.typed[rvKey(d)]) : null;
-    x.className = `fp-rv-chk${p && p.bad ? " bad" : p && p.far ? " warn" : ""}`;
-    x.textContent = !p ? "" : p.bad || p.far || (d.k.who === "E" ? "changed: for everyone only (Suggest for everyone…)" : d.unit === "text" || d.now === null ? "new: the guide gives none" : `changed from ${valTxt(d.unit, d.now)}`);
+    const p = d.k.scopes.includes(RV.where) ? parseIn(d, RV.typed[rvKey(d)]) : null, gc = p && !p.bad && !p.far && d.k.printed ? guideChecks(changed()).find(q => q.d === d) : null;
+    x.className = `fp-rv-chk${p && p.bad ? " bad" : (p && p.far) || gc ? " warn" : ""}`;
+    x.textContent = !p ? "" : p.bad || p.far || (gc && gc.why) || (p.same ? "as now: sent with the equation's other numbers" : d.k.who === "E" ? "changed: for everyone only (Suggest for everyone…)" : d.unit === "text" || d.now === null ? "new: the guide gives none" : `changed from ${valTxt(d.unit, d.now)}`);
+  }
+  /* a row typed, and the other guide's numbers, cells and limits typed: their checks across rows (a fitted equation
+     given in part, a rule, a table's direction or order) change with it */
+  function showChks(j) {
+    showChk(j);
+    if (RV.defs[j] && RV.defs[j].k.printed) RV.defs.forEach((d, i) => { if (i !== j && d.k.printed && RV.typed[rvKey(d)] !== undefined) showChk(i); });
   }
   function rvForm() {
     const v = view, h = v.here, places = rvPlaces(), found = fieldHere().find(r => r.name);
@@ -2712,7 +3099,7 @@ WG.fieldplan = (function () {
     if (scope === "field") { r.at = fieldPoint(lat, lon); if (RV.name.trim()) r.name = RV.name.trim().slice(0, 40); }
     if (d.crop) r.crop = d.crop;
     if (d.sub) r.sub = d.sub;
-    return Object.assign(r, { item: d.item, original: null, value: v, unit: d.unit, reason: RV.why.trim().slice(0, TEXT_MAX), status, made: today() });
+    return Object.assign(r, { item: d.item, original: null, value: v, unit: plainU(d.unit), reason: RV.why.trim().slice(0, TEXT_MAX), status, made: today() });
   }
   // each new row laid alone over the guide's files here: the guide's value it replaces (original), or why it cannot be used here
   function probe(rows, whole) {
@@ -2731,7 +3118,7 @@ WG.fieldplan = (function () {
     const b = view.base, { lat, lon } = WG.state.site, slot = r => [r.kind, r.crop || "", r.sub || "", r.item].join("|");
     const apr = new Set(((b.here.revs || []).length ? applyRevisions(b.P, b.here, b.here.revs, [], { params: b.prm, at: { lat, lon } }).used : []).map(slot));
     // the same value as the app shows it (a value typed in other units comes back a hair off)
-    const shown = (d, a, c) => (typeof a === "number" && typeof c === "number" ? numTxt(unitOf(d.unit).to(a)) === numTxt(unitOf(d.unit).to(c)) : sameV(a, c));
+    const shown = (d, a, c) => (typeof a === "number" && typeof c === "number" ? (unitOf(d.unit).raw ? a === c : numTxt(unitOf(d.unit).to(a)) === numTxt(unitOf(d.unit).to(c))) : sameV(a, c));
     items.forEach(({ d, r }, j) => {
       if (pw[j].why) { out.not.push([d.label, pw[j].why]); return; }
       r.original = pw[j].original;
@@ -2761,20 +3148,21 @@ WG.fieldplan = (function () {
   }
   // "Use for my plan": your rows kept and the plan drawn again; values for everyone only wait for "Suggest for everyone…"
   function useMine() {
-    const ch = changed(), bad = ch.filter(x => x.p.bad);
+    const ch0 = changed(), ch = ch0.filter(x => !x.p.same), bad = ch.filter(x => x.p.bad);
     if (!ch.length) return say("Nothing changed yet: type your value in the last column.");
     if (bad.length) return say(`Change or clear first: ${notTxt(bad.map(x => [x.d.label, x.p.bad]))}.`, true);
     const dq = datesOut();
     if (dq) return say(dq, true);
     const all = ch.filter(x => !x.d.k.who.includes("P")), use = ch.filter(x => x.d.k.who.includes("P"));
     if (!use.length) return say(`${notTxt(all.map(x => [x.d.label, "for everyone only"]))}: use “Suggest for everyone…”.`, true);
+    const gw = guideChecks(ch0.filter(x => x.d.k.who.includes("P")));
     const res = keepRows(use.map(x => ({ d: x.d, r: rvRow(x.d, x.p.v, RV.where, "personal") })));
     if (!res.saved) return say("Could not keep your values on this device (its storage is full or switched off).", true);
     RV.typed = {}; RV.why = "";
     refresh();
-    const n = res.kept.length, msg = `${n ? `${n} value${n > 1 ? "s" : ""} used in your plan, marked “revised”.` : ""}${res.gone ? ` ${res.gone} back at the guide's value.` : ""}${res.idle.length ? ` Kept, but not used at this field: ${notTxt(res.idle)}.` : ""}`;
+    const n = res.kept.length, msg = `${n ? `${n} value${n > 1 ? "s" : ""} used in your plan, marked “revised”.` : ""}${res.gone ? ` ${res.gone} back at the guide's value.` : ""}${res.idle.length ? ` Kept, but not used at this field: ${notTxt(res.idle)}.` : ""}${gw.length ? ` Check: ${notTxt(gw.map(q => [q.d.label, q.why]))}.` : ""}`;
     if (res.not.length || all.length) { RV.view = "mine"; drawRev(); say(`${msg} Not kept: ${notTxt([...res.not, ...all.map(x => [x.d.label, "for everyone only: use Suggest for everyone…"])])}.`, true); return; }
-    if (res.idle.length) { RV.view = "mine"; drawRev(); say(msg.trim()); return; }
+    if (res.idle.length || gw.length) { RV.view = "mine"; drawRev(); say(msg.trim()); return; }
     closeRev();
     WG.util.toast(msg.trim() || "Nothing changed.");
   }
@@ -2785,6 +3173,8 @@ WG.fieldplan = (function () {
     if (bad.length) return say(`Change or clear first: ${notTxt(bad.map(x => [x.d.label, x.p.bad]))}.`, true);
     const dq = datesOut();
     if (dq) return say(dq, true);
+    const gq = guideChecks(ch);
+    if (gq.length) return say(`For everyone, change first: ${notTxt(gq.map(q => [q.d.label, q.why]))}.`, true);
     const scope = RV.where === "field" ? (RV.also && h.county ? "county" : null) : RV.where;
     if (!scope) return say(h.county ? `A value for this field stays on this device. To suggest it for everyone, tick “Also suggest this for ${esc(h.county.name)}”, or choose a county, district or state in 1.` : "A value for this field stays on this device: choose the district or the state in 1 to suggest it for everyone.", true);
     const items = [], not = [];
@@ -2794,7 +3184,10 @@ WG.fieldplan = (function () {
       if (p.far) return not.push([d.label, `outside the range for everyone, ${rangeTxt(d.unit, p.rg)}`]);
       items.push({ d, p, r: rvRow(d, p.v, scope, "pending") });
     });
-    const pr = probe(items.map(x => x.r), true), good = items.filter((x, j) => { x.r.original = pr[j].original; if (pr[j].why) not.push([x.d.label, pr[j].why]); else if (sameV(x.r.value, x.r.original)) not.push([x.d.label, "the same as the guide's value"]); else return true; return false; });
+    const pr = probe(items.map(x => x.r), true), good0 = items.filter((x, j) => { x.r.original = pr[j].original; if (pr[j].why) not.push([x.d.label, pr[j].why]); else if (sameV(x.r.value, x.r.original) && !x.d.set) not.push([x.d.label, "the same as the guide's value"]); else return true; return false; });
+    // a fitted equation's numbers as they are go with the ones that change (the source keeps them); alone, they do not
+    const moved = new Set(good0.filter(x => x.d.set && !sameV(x.r.value, x.r.original)).map(x => x.d.set));
+    const good = good0.filter(x => { if (!x.d.set || !sameV(x.r.value, x.r.original) || moved.has(x.d.set)) return true; not.push([x.d.label, "the same as the guide's value"]); return false; });
     if (!good.length) return say(`Nothing here can be suggested for everyone: ${notTxt(not)}.`, true);
     RV.sug = { scope, items: good, not, file: null };
     RV.view = "suggest"; RV.msg = ""; RV.bad = false;
@@ -2854,13 +3247,17 @@ WG.fieldplan = (function () {
     // the plan's headline before and after, at your own field (numbers and dates only, never the place)
     const head = () => [["Water", "#fpOut .risk-level"], ["Fertilizer", "#fpFert .risk-level"]].map(([w, q]) => { const x = view.el.querySelector(q); return [w, x ? x.innerText.replace(/\s+/g, " ").trim() : ""]; })
       .concat([["Pumped, typical year", S.irr && ok(view.irrIn) ? `${view.irrIn.toFixed(1)} in` : ""], ["Planting date", S.plant ? mdText(mdStr(S.plant)) : ""]]);
-    const before = head(), ch = changed().filter(x => !x.p.bad), sent = new Set(s.items.map(x => x.d));
-    const res = keepRows(ch.filter(x => x.d.k.who.includes("P") || sent.has(x.d)).map(x => ({ d: x.d, r: rvRow(x.d, x.p.v, RV.where, sent.has(x.d) ? "sent" : "personal") })));
+    const before = head(), ch = changed().filter(x => !x.p.bad), sent = new Set(s.items.map(x => x.d)), made = today(), id = `s-${rid(6)}`;
+    const fo0 = view.fertOut ? { crop: view.fertOut.crop, out: { ...view.fertOut.out } } : null;
+    // your own rows of one suggestion share its id: switched on and off, and deleted, together
+    const res = keepRows(ch.filter(x => x.d.k.who.includes("P") || sent.has(x.d)).map(x => ({ d: x.d, r: Object.assign(rvRow(x.d, x.p.v, RV.where, sent.has(x.d) ? "sent" : "personal"), sent.has(x.d) ? { suggestion: id } : {}) })));
     refresh();
-    const after = head(), made = today(), id = `s-${rid(6)}`, name = `fieldplan-suggestion-${made}-${id}.json`;
+    const after = head(), name = `fieldplan-suggestion-${made}-${id}.json`, fo1 = view.fertOut, rt = x => (ok(x) ? String(+x.toFixed(1)) : "none");
+    // each of the crop's results the suggestion changes at your own numbers (a guide's number reaches the results whose uses name it)
+    const fx = fo0 && fo1 && fo1.crop === fo0.crop ? Object.keys(fo1.out).filter(k => !sameV(fo0.out[k], fo1.out[k])).map(k => ({ what: `${cropShort(fo0.crop)} ${nutTxt(k)}`, before: rt(fo0.out[k]), after: rt(fo1.out[k]) })) : [];
     const file = { format: 1, type: "fieldplan-suggestion", id, made, by, credit: creditOf({ by, source: src }),
       rows: s.items.map(({ r }) => { const { id: _i, at: _a, name: _n, off: _o, ...q } = r; return { ...q, source: src, status: "pending", made }; }),
-      effect: before.map(([w, b], j) => ({ what: w, before: b, after: after[j][1] })).filter(x => x.before !== x.after) };
+      effect: [...before.map(([w, b], j) => ({ what: w, before: b, after: after[j][1] })).filter(x => x.before !== x.after), ...fx] };
     WG.util.download(name, JSON.stringify(file, null, 2), "application/json");
     s.file = name; RV.typed = {}; RV.why = "";
     drawRev();
@@ -2877,7 +3274,10 @@ WG.fieldplan = (function () {
     return "All states";
   }
   function rvMine() {
-    const rows = mineRows(), rev = view.rev, sk = new Map(rev.skipped.filter(x => x.mine).map(x => [x.row.id, x.why]));
+    const all = mineRows(), rev = view.rev, sk = new Map(rev.skipped.filter(x => x.mine).map(x => [x.row.id, x.why]));
+    // a suggestion's rows together (they share its id), the first with the switch and the delete for all of them
+    const grp = r => (r.suggestion ? all.filter(x => x.suggestion === r.suggestion) : [r]), rows = [];
+    all.forEach(r => { if (!rows.includes(r)) rows.push(...grp(r)); });
     const crop = k => (k ? ` (${esc(cropShort(k).toLowerCase())})` : "");
     const tr = rows.map(r => {
       const i = itemOf(KIND[r.kind] || {}, r), u = rowUnit(r, i), m = { kind: r.kind, row: r, original: r.original }, here = rev.used.some(x => x.id === r.id);
@@ -2886,7 +3286,7 @@ WG.fieldplan = (function () {
       return `<tr><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
           <small class="fp-rv-tag">${r.status === "sent" ? "sent for review" : "your value"} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
         <td>${esc(placeTxt(r))}</td>
-        <td><label class="fp-orig"><input type="checkbox" data-fp-rv-on="${esc(r.id)}" ${r.off ? "" : "checked"}> On</label> <button type="button" class="link" data-fp-rv-del="${esc(r.id)}">Delete</button></td></tr>`;
+        <td>${grp(r)[0] === r ? `<label class="fp-orig"><input type="checkbox" data-fp-rv-on="${esc(r.id)}" ${r.off ? "" : "checked"}> On</label> <button type="button" class="link" data-fp-rv-del="${esc(r.id)}">Delete</button>${grp(r).length > 1 ? `<small class="fp-rv-tag">one suggestion of ${grp(r).length} values: switched and deleted together</small>` : ""}` : `<small class="fp-rv-tag">with the suggestion above</small>`}</td></tr>`;
     }).join("");
     return `<p class="fine">Your own values stay on this phone or computer: not in a shared link, not on another device. Clearing the browser's data or a private window loses them, and Safari may clear them after days without a visit: Export keeps a copy in a file, and Import reads it here or on another device.</p>
       ${rows.length ? `<label class="fp-orig"><input type="checkbox" data-fp-orig ${S.orig ? "checked" : ""}> Show original: no revised value used</label>
@@ -2972,8 +3372,14 @@ WG.fieldplan = (function () {
       else if (ds.fpRvWhere) { RV.where = ds.fpRvWhere; RV.msg = ""; drawRev(); }
       else if (ds.fpRvGroup) { RV.group = ds.fpRvGroup; RV.msg = ""; drawRev(); }
       else if (ds.fpSgSrc) { RV.sg.src = ds.fpSgSrc; drawRev(); }
-      else if (ds.fpRvDel) { const rows = mineRows(), i = rows.findIndex(r => r.id === ds.fpRvDel); if (i < 0) return; RV.undo = { r: rows[i], i }; rows.splice(i, 1); keepMine(rows); refresh(); drawRev(); say(`Deleted. <button type="button" class="link" data-fp-rv-undo>Undo</button>`); }
-      else if ("fpRvUndo" in ds && RV.undo) { const rows = mineRows(); rows.splice(Math.min(RV.undo.i, rows.length), 0, RV.undo.r); RV.undo = null; keepMine(rows); refresh(); drawRev(); }
+      else if (ds.fpRvDel) { // a row, or every row of its suggestion
+        const rows = mineRows(), r0 = rows.find(r => r.id === ds.fpRvDel);
+        if (!r0) return;
+        const gone = rows.map((r, i) => [r, i]).filter(([r]) => r === r0 || (r0.suggestion && r.suggestion === r0.suggestion));
+        RV.undo = gone; keepMine(rows.filter(r => !gone.some(g => g[0] === r))); refresh(); drawRev();
+        say(`Deleted${gone.length > 1 ? ` (${gone.length} values of one suggestion)` : ""}. <button type="button" class="link" data-fp-rv-undo>Undo</button>`);
+      }
+      else if ("fpRvUndo" in ds && RV.undo) { const rows = mineRows(); RV.undo.forEach(([r, i]) => rows.splice(Math.min(i, rows.length), 0, r)); RV.undo = null; keepMine(rows); refresh(); drawRev(); }
       else if (ds.fpRvAct === "use") useMine();
       else if (ds.fpRvAct === "suggest") startSuggest();
       else if (ds.fpRvAct === "back") { RV.view = "form"; RV.msg = ""; drawRev(); }
@@ -2988,16 +3394,16 @@ WG.fieldplan = (function () {
       else if ("fpRvProd" in ds) { RV.prod = t.value; drawRev(); }
       else if ("fpRvAlso" in ds) RV.also = t.checked;
       else if ("fpOrig" in ds) { S.orig = t.checked; refresh(); drawRev(); }
-      else if (ds.fpRvOn) { const rows = mineRows(), r = rows.find(x => x.id === ds.fpRvOn); if (!r) return; if (t.checked) delete r.off; else r.off = true; keepMine(rows); refresh(); drawRev(); }
-      else if (ds.fpRvM !== undefined || ds.fpRvD !== undefined) { const j = +(ds.fpRvM ?? ds.fpRvD); RV.typed[rvKey(RV.defs[j])] = dateOf(j); showChk(j); }
-      else if (t.matches("select[data-fp-rv-in]")) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChk(j); }
+      else if (ds.fpRvOn) { const rows = mineRows(), r0 = rows.find(x => x.id === ds.fpRvOn); if (!r0) return; rows.filter(r => r === r0 || (r0.suggestion && r.suggestion === r0.suggestion)).forEach(r => { if (t.checked) delete r.off; else r.off = true; }); keepMine(rows); refresh(); drawRev(); }
+      else if (ds.fpRvM !== undefined || ds.fpRvD !== undefined) { const j = +(ds.fpRvM ?? ds.fpRvD); RV.typed[rvKey(RV.defs[j])] = dateOf(j); showChks(j); }
+      else if (t.matches("select[data-fp-rv-in]")) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChks(j); }
       else if (t.matches("select[data-fp-sg], input[type=checkbox][data-fp-sg]")) { RV.sg[ds.fpSg] = t.type === "checkbox" ? t.checked : t.value; showCredit(); }
       else if ("fpRvFile" in ds && t.files && t.files[0]) { const f = t.files[0]; t.value = ""; if (f.size > 1e6) { say("This file is too large for a file of revised values.", true); return; } f.text().then(importRows, () => say("Could not read the file.", true)); }
     });
     s.addEventListener("input", e => {
       const t = e.target, ds = t.dataset;
       if (t.matches("select, [type=checkbox]")) return;
-      if (ds.fpRvIn !== undefined) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChk(j); }
+      if (ds.fpRvIn !== undefined) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChks(j); }
       else if ("fpRvWhy" in ds) RV.why = t.value;
       else if ("fpRvName" in ds) RV.name = t.value;
       else if (ds.fpSg) { RV.sg[ds.fpSg] = t.value; showCredit(); }
