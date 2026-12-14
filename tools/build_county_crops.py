@@ -5,7 +5,14 @@ https://www.nass.usda.gov/datasets lists the bulk files; the crops file, qs.crop
 tab-separated, about 24 million rows, rebuilt every day under a new name), is read from
 https://www.nass.usda.gov/sites/default/files/datasets/qs.crops_YYYYMMDD.txt.gz. It is kept outside the repo (default
 folder ../fieldplan-build/nass beside the repo, i.e. E:/LocalAi/fieldplan-build/nass) and streamed with gzip, never
-unpacked (about 70 s). --download reads the current name from the datasets page and fetches the file (skipped if there).
+unpacked (about 70 s). --download reads the current name from the datasets page and fetches the file (skipped if there),
+but only where robots.txt allows it: it sends an honest user agent (UA, no browser name), reads robots.txt first
+(robots_refusal: RFC 9309 groups, * and $, longest match; a group naming an Anthropic agent, e.g. ClaudeBot, that
+disallows the URL counts too; a redirect is checked the same way) and waits 3 s between requests to a host.
+www.nass.usda.gov's robots.txt (read 2026-12-08: "User-agent: *", "Disallow: /") bars all automated readers, so
+--download now stops and says to save the file by hand from the datasets page into the folder above and run again
+without --download (the newest file there is used), or to pass --file; an error reading the page or the file ends the
+same way, and a file cut short is not kept. Quick Stats itself is never scraped.
 
 Kept: annual values (FREQ_DESC ANNUAL, REFERENCE_PERIOD_DESC YEAR) of DOMAIN_DESC TOTAL at county, agricultural
 statistics district (ASD) and state level, for twelve crops matched by their exact SHORT_DESC (see CROPS):
@@ -95,9 +102,13 @@ files from the new data.
 """
 import datetime as dt
 import gzip
+import http.client
 import json
 import re
 import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -107,7 +118,10 @@ OUT = ROOT / "data" / "fieldplan"
 RAW = ROOT.parent / "fieldplan-build" / "nass"
 PAGE = "https://www.nass.usda.gov/datasets"
 BASE = "https://www.nass.usda.gov/sites/default/files/datasets/"
-UA = "Mozilla/5.0 (compatible; county-crops-builder)"
+# honest user agent (no browser name); PRODUCT is its robots.txt product token (RFC 9309 2.2.1)
+UA = "county-crops-builder/1.1 (public agricultural statistics; polite)"
+PRODUCT = "county-crops-builder"
+GAP = 3.0  # seconds between requests to one host (nass.usda.gov is a national host: at least 3 s)
 # state FIPS codes (as in build_states.STATES, which needs requests; this script uses the standard library only)
 FIPS = dict(zip(
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
@@ -290,22 +304,213 @@ ACRE_YEARS, YIELD_YEARS = 3, 5
 YIELD_MIN = 3  # fewer years than this is no yield (one or two years, e.g. 2011's drought alone, mislead)
 
 
+_last = {}    # host -> time of the last request
+_robots = {}  # "scheme://host" -> robots.txt text, or None (404 etc.: none), or an Exception (a refusal to read it)
+_DISALLOW = {"disallow", "dissallow", "dissalow", "disalow", "diasllow", "disallaw"}  # common misspellings
+_UNRESERVED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+# an Anthropic agent's name anywhere in a user-agent value (a comma list or a full user-agent string still names it)
+_ANTHROPIC_NAME = re.compile(r"(?<![A-Za-z0-9_-])(?:claude|anthropic)[A-Za-z0-9_-]*", re.I)
+
+
+def _wait(host):
+    """At least GAP seconds since the last request to host."""
+    wait = GAP - (time.time() - _last.get(host, 0.0))
+    if wait > 0:
+        time.sleep(wait)
+    _last[host] = time.time()
+
+
+class _Refused(Exception):
+    pass
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only where robots.txt allows the new address (and waits GAP for its host)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        why = robots_refusal(newurl)
+        if why:
+            raise _Refused(f"{req.full_url} redirects to {newurl}, but {why}")
+        _wait(urllib.parse.urlsplit(newurl).netloc.lower())
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class _RobotsRedirect(urllib.request.HTTPRedirectHandler):
+    """A robots.txt's redirects are followed as they are (RFC 9309 2.3.1.2), GAP seconds apart for each host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            _wait(urllib.parse.urlsplit(newurl).netloc.lower())
+        return new
+
+
+_OPENER = urllib.request.build_opener(_CheckedRedirect)
+_ROBOTS_OPENER = urllib.request.build_opener(_RobotsRedirect)
+
+
+def _get(url, timeout, robots_fetch=False):
+    """Open url with the honest user agent, at least GAP seconds after the last request to its host. A robots.txt
+    is fetched with plain redirects (RFC 9309 2.3.1.2); any other address only through _CheckedRedirect."""
+    _wait(urllib.parse.urlsplit(url).netloc.lower())
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    return (_ROBOTS_OPENER if robots_fetch else _OPENER).open(req, timeout=timeout)
+
+
+def _norm(s):
+    """RFC 9309 2.2.2 form of a path or of a pattern's text between its * wildcards: %XX of an unreserved character
+    decoded, any other %XX in upper case, a stray % as %25; space, control and non-ASCII characters percent-encoded
+    (UTF-8); a literal * or $ as %2A or %24 (so a pattern's %2A matches a * in the path)."""
+    out, i = [], 0
+    while i < len(s):
+        c, hx = s[i], s[i + 1:i + 3]
+        if c == "%" and len(hx) == 2 and all(h in "0123456789abcdefABCDEF" for h in hx):
+            d = chr(int(hx, 16))
+            out.append(d if d in _UNRESERVED else "%" + hx.upper())
+            i += 3
+            continue
+        if c == "%":
+            out.append("%25")
+        elif ord(c) <= 0x20 or ord(c) >= 0x7F:
+            out.append("".join(f"%{b:02X}" for b in c.encode("utf-8")))
+        elif c in "*$":
+            out.append("%2A" if c == "*" else "%24")
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _pattern(value):
+    """A rule's pattern in matchable form: * stays the wildcard and a final $ the end of the path; the rest as _norm
+    gives it (a $ that is not last is an ordinary character). One starting with neither / nor * gets a leading /."""
+    end = value.endswith("$")
+    body = value[:-1] if end else value
+    if not body.startswith(("/", "*")):
+        body = "/" + body
+    return "*".join(_norm(part) for part in body.split("*")) + ("$" if end else "")
+
+
+def _groups(text):
+    """robots.txt groups: [{"agents": {token or "*"}, "named": {Anthropic names}, "rules": [(allow, pattern)]}]
+    (RFC 9309 2.2: a run of user-agent lines starts a group; rules before the first one are ignored; an empty
+    pattern matches nothing; a pattern starting with neither / nor * gets a leading /)."""
+    groups, cur, in_agents = [], None, False
+    for line in re.split(r"\r\n|\r|\n", text.lstrip("\ufeff")):
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, value = (s.strip() for s in line.split(":", 1))
+        key = key.lower()
+        if key in ("user-agent", "useragent", "user agent"):
+            if cur is None or not in_agents:
+                cur, in_agents = {"agents": set(), "named": set(), "rules": []}, True
+                groups.append(cur)
+            token = "*" if value.startswith("*") else re.match(r"[A-Za-z_-]*", value).group(0).lower()
+            if token:
+                cur["agents"].add(token)
+            cur["named"].update(n.lower() for n in _ANTHROPIC_NAME.findall(value))
+        elif (key == "allow" or key in _DISALLOW) and cur is not None:
+            in_agents = False
+            if value:
+                cur["rules"].append((key == "allow", _pattern(value)))
+    return groups
+
+
+def _decide(groups, path):
+    """(allowed, deciding pattern): the longest matching pattern wins, Allow wins a tie; * is any run of
+    characters and a final $ the end of the path."""
+    best = None
+    for g in groups:
+        for allow, pat in g["rules"]:
+            end = pat.endswith("$")
+            body = pat[:-1] if end else pat
+            if re.match("".join(".*" if c == "*" else re.escape(c) for c in body) + ("$" if end else ""), path,
+                        re.S):
+                if best is None or (len(pat), allow) > best[0]:
+                    best = ((len(pat), allow), allow, pat)
+    return (True, None) if best is None else (best[1], best[2])
+
+
+def robots_refusal(url):
+    """None if robots.txt lets this tool fetch url, else why. RFC 9309, small: the group of PRODUCT, else "*"; paths
+    and patterns compared in the same percent-encoded form (_norm). A robots.txt answering 401, 403 or 429 (a
+    refusal), 5xx or a network error disallows all; another 4xx (none there) allows all. A group naming an
+    Anthropic agent (ClaudeBot, anthropic-ai, any name starting "claude" or "anthropic", anywhere in its
+    user-agent value) that disallows url refuses it too: a site that bars Anthropic agents by name is not read."""
+    p = urllib.parse.urlsplit(url)
+    origin = f"{p.scheme}://{p.netloc.lower()}"
+    path = _norm((p.path or "/") + ("?" + p.query if p.query else ""))
+    if origin not in _robots:
+        try:
+            with _get(origin + "/robots.txt", 30, robots_fetch=True) as r:
+                _robots[origin] = r.read(512 * 1024).decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            _robots[origin] = e if e.code in (401, 403, 429) or e.code >= 500 else None
+        except Exception as e:  # DNS, refused, timeout, TLS
+            _robots[origin] = e
+    text = _robots[origin]
+    if isinstance(text, Exception):
+        return f"{origin}/robots.txt could not be read ({text}): taken as a refusal to read the site"
+    if text is None or (p.path or "/") == "/robots.txt":
+        return None
+    groups = _groups(text)
+    mine = [g for g in groups if PRODUCT in g["agents"]] or [g for g in groups if "*" in g["agents"]]
+    ok, pat = _decide(mine, path)
+    if not ok:
+        return f"{origin}/robots.txt disallows {url} (Disallow: {pat})"
+    for name in sorted({n for g in groups for n in g["named"]}):
+        ok, pat = _decide([g for g in groups if name in g["named"]], path)
+        if not ok:
+            return f"{origin}/robots.txt bars {name}, an Anthropic agent, from {url} (Disallow: {pat})"
+    return None
+
+
+def _by_hand(why, folder):
+    sys.exit(f"{why}.\nNot downloaded. Save the crops file by hand in a web browser: open {PAGE} (USDA NASS's Quick "
+             f"Stats datasets page), download the newest qs.crops_YYYYMMDD.txt.gz into {folder}, and run again "
+             f"without --download (the newest file there is used), or pass --file <path>. Quick Stats itself is not "
+             f"scraped.")
+
+
 def current_file(folder):
-    """Reads the crops file's current name from the datasets page and downloads it into folder (if not there)."""
-    req = urllib.request.Request(PAGE, headers={"User-Agent": UA})
-    html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    """Reads the crops file's current name from the datasets page and downloads it into folder (if not there),
+    only where robots.txt allows each address asked for and each redirect (robots_refusal); otherwise stops and
+    says how to get it by hand."""
+    why = robots_refusal(PAGE)
+    if why:
+        _by_hand(why, folder)
+    try:
+        with _get(PAGE, 60) as r:
+            html = r.read().decode("utf-8", "replace")
+    except _Refused as e:
+        _by_hand(str(e), folder)
+    except (OSError, http.client.HTTPException) as e:  # an HTTP error, DNS, refused, timeout, a connection cut short
+        _by_hand(f"{PAGE} could not be read ({type(e).__name__}: {e})", folder)
     m = re.search(r'href="(/sites/default/files/datasets/(qs\.crops_\d{8}\.txt\.gz))"', html)
     if not m:
         sys.exit(f"no qs.crops file named on {PAGE}")
     path = folder / m.group(2)
     if not path.exists():
         folder.mkdir(parents=True, exist_ok=True)
+        why = robots_refusal(BASE + m.group(2))
+        if why:
+            _by_hand(why, folder)
         print("downloading", BASE + m.group(2), flush=True)
         tmp = path.with_suffix(".part")
-        req = urllib.request.Request(BASE + m.group(2), headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
-            while b := r.read(1 << 22):
-                f.write(b)
+        try:
+            with _get(BASE + m.group(2), 120) as r, open(tmp, "wb") as f:
+                while b := r.read(1 << 22):
+                    f.write(b)
+                if getattr(r, "length", None):  # it ended before its Content-Length: a connection cut short
+                    raise http.client.IncompleteRead(b"", r.length)
+        except BaseException as e:  # nothing half-written is left behind
+            tmp.unlink(missing_ok=True)
+            if isinstance(e, _Refused):
+                _by_hand(str(e), folder)
+            if isinstance(e, (OSError, http.client.HTTPException)):
+                _by_hand(f"{BASE + m.group(2)} could not be downloaded ({type(e).__name__}: {e})", folder)
+            raise
         tmp.replace(path)
     return path
 
@@ -608,7 +813,8 @@ def main():
         else:
             found = sorted(RAW.glob("qs.crops_*.txt.gz"))
             if not found:
-                sys.exit(f"no qs.crops_*.txt.gz in {RAW}; run with --download or --file")
+                sys.exit(f"no qs.crops_*.txt.gz in {RAW}; save the newest one there by hand from {PAGE} (its "
+                         f"robots.txt bars automated downloads) or pass --file")
             path = found[-1]
     m = re.search(r"_(\d{4})(\d{2})(\d{2})\.txt\.gz$", path.name)
     made = dt.date(*map(int, m.groups())) if m else dt.date.fromtimestamp(path.stat().st_mtime)
