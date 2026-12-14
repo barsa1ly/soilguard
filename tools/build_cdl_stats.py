@@ -29,21 +29,42 @@ keeps 2025 from each file, fetches 2026 (about half an hour) and drops 2024; the
 js/fieldplan.js (cdl(2026), cdl(2025), and its def year) and in the docs, and rebuild the county crops
 (python -I tools/build_county_crops.py ALL): their Cropland Data Layer estimates (CDL_EST, "est") are the mean of the
 years in these files.
-Standard library only; 3 requests at a time (--fill: one, 3 s apart), each retried twice."""
-import json, os, re, sys, time, urllib.request
+Standard library only; 3 requests at a time (--fill: one, 3 s apart), each retried twice.
+Polite fetching (since 2026-12-14): an honest user agent (UA, no browser name); robots.txt is read first, once a host
+(build_cdl_accuracy.py's RFC 9309 reading, for the same product token, field-plan-data-builder), and the tool stops
+where it disallows a request, for that token or for an Anthropic agent it names (e.g. ClaudeBot: a site that bars them
+by name is not read), or where it cannot be read; it stops at HTTP 403 or 429 too."""
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I leaves the script's folder off sys.path
+from build_cdl_accuracy import ANTHROPIC, TOKEN, robots_groups, robots_rule  # noqa: E402  (robots.txt, read once a host)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SVC = "https://nassgeodata.gmu.edu/axis2/services/CDLService/GetCDLStat"
 ROW = re.compile(r'\{value:(\d+),\s*count:(\d+),\s*category:"([^"]*)",\s*color:"(#[0-9A-Fa-f]{6})",\s*acreage:([\d.]+)\}')
-UA = {"User-Agent": "field-plan-data-builder/1.0 (static web app; CropScape statistics)"}
+UA = {"User-Agent": f"{TOKEN}/1.0 (static web app; CropScape statistics)"}
 
 
 GAP = 0  # seconds between requests (--fill: 3)
 _last = [0.0]
 
 
+def robots_ok(url):
+    """Stops unless url's robots.txt allows it for this tool's product token, and for each Anthropic agent it names."""
+    u = urllib.parse.urlsplit(url)
+    path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+    groups = robots_groups(f"{u.scheme}://{u.netloc}")
+    if groups is None:
+        sys.exit(f"stopped: the robots.txt of {u.netloc} could not be read (RFC 9309: assume everything disallowed)")
+    for agent in [TOKEN] + sorted({a for g in groups for a in g[0] if ANTHROPIC.match(a)}):
+        rule = robots_rule(groups, agent, path)
+        if rule and not rule[0]:
+            sys.exit(f"stopped: {u.netloc}'s robots.txt disallows {url} for {agent} (Disallow: {rule[1]})")
+
+
 def get(url, tries=3):
+    robots_ok(url)
     for k in range(tries):
         if GAP:
             time.sleep(max(0.0, _last[0] + GAP - time.time()))
@@ -51,6 +72,12 @@ def get(url, tries=3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                sys.exit(f"stopped: HTTP {e.code} on {url}")
+            if k == tries - 1:
+                raise
+            time.sleep(3 * (k + 1))
         except Exception as e:  # network or server: wait and try again
             if k == tries - 1:
                 raise
