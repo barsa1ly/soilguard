@@ -87,6 +87,7 @@ WG.fieldplan = (function () {
   // the visitor's last choices, kept on this device
   const MEM = "fg.fieldplan";
   const mem = (() => { try { return JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) { return {}; } })();
+  delete mem.irr; // the water is not kept (until 2026-12-14 the last choice was): a value saved then is dropped at the next save
   const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch (e) { /* storage off */ } };
 
   /* ---------- the theme and its map ---------- */
@@ -1144,18 +1145,17 @@ WG.fieldplan = (function () {
     if (rev.skipped.length) console.info("field plan: revised values not used here", rev.skipped);
     v.P = rev.P; v.here = rev.here; v.rev = rev; useParams(rev.params); // SYSTEMS, SYS and the rest from the (revised) tables
   }
-  /* irrigated or dryland to start with, outside Texas: dryland (rain only) unless USDA NASS counts nearly all the crop's
-     acres in the county as irrigated, the share params.json "irrStart" (0.95) or more (the 2022 Census of Agriculture's
-     irrigated acres harvested, as a share of the crop's acres; county_crops.json irrPct; potato: the 2002 Census's, the
-     last with county irrigated potato acres, "irrOf" its acres harvested that year), else over the state's counties with
-     both figures (NASS's own counties only: Connecticut's planning regions, made from them, "from", would count them
-     twice); null (dryland, unless irrigated was chosen on this device, mem.irr): Texas (whose county_crops.json has
-     irrPct too, but the plan does not start from it there), rice and a crop with no figures. Returns { irr, pct, yr, of, county } */
-  const irrStart = () => (ok(PV.irrStart) ? PV.irrStart : 0.95);
-  function waterStart(k, here) {
-    if (!here || here.st === "TX" || k === "rice") return null;
+  /* how much of the crop here is irrigated, for information only (the hint beside the Water choice and the yield goal's
+     all-fields notes): it does not set the water, which starts at dryland (rain only) in every state, Texas too (the
+     owner's choice of 2026-12-14; useWater). USDA NASS's 2022 Census of Agriculture: irrigated acres harvested, as a share
+     of the crop's acres (county_crops.json irrPct; potato: the 2002 Census's, the last with county irrigated potato acres,
+     "irrOf" its acres harvested that year), else over the state's counties with both figures (NASS's own counties only:
+     Connecticut's planning regions, made from them, "from", would count them twice); null for rice and a crop with no
+     figures. Returns { pct, yr, of, county } */
+  function irrShare(k, here) {
+    if (!here || k === "rice") return null;
     const x = here.cc && here.cc.crops ? here.cc.crops[k] : null;
-    if (x && ok(x.irrPct) && !x.irrD) return { irr: Math.min(100, x.irrPct) >= 100 * irrStart(), pct: Math.min(100, x.irrPct), yr: x.irrYr, of: ctyName(here.cc), county: true };
+    if (x && ok(x.irrPct) && !x.irrD) return { pct: Math.min(100, x.irrPct), yr: x.irrYr, of: ctyName(here.cc), county: true };
     const C = here.crops && here.crops.counties;
     if (!C) return null;
     let a = 0, i = 0, yr = null;
@@ -1166,15 +1166,15 @@ WG.fieldplan = (function () {
     const irrAc = q => (ok(q.irrOf) && q.irrOf > 0 ? Math.min(1, q.irr / q.irrOf) * q.acres : ok(q.irrPct) ? (Math.min(100, q.irrPct) / 100) * q.acres : Math.min(q.irr, q.acres));
     Object.values(C).forEach(c => { const q = !c.from && c.crops && c.crops[k]; if (q && ok(q.irr) && ok(q.acres) && q.acres > 0 && !q.irrD) { a += q.acres; i += irrAc(q); yr = yr || q.irrYr; } });
     if (!(a > 0)) return null;
-    const pct = Math.round((100 * i) / a); // the whole percent shown decides, so the hint never reads 95% and dryland
-    return { irr: pct >= 100 * irrStart(), pct, yr, of: here.stName || here.st, county: false };
+    const pct = Math.round((100 * i) / a); // the whole percent, as the hint shows it and the all-fields notes compare it
+    return { pct, yr, of: here.stName || here.st, county: false };
   }
   /* the county's other crops' irrigated share, for a crop with none of its own: each one's census share (irrPct) weighed
      by its acres, one with no irrigated acres published counted as none irrigated (county_crops.json: "absent if not
      published, often none irrigated"); null where any is withheld (irrD, or acres withheld with no share), as the share
-     is then unknown, and in Texas (not started from the census there: waterStart). { pct, n } */
+     is then unknown. { pct, n } */
   function othersIrr(k, here) {
-    const C = here && here.st !== "TX" && here.cc && here.cc.crops ? here.cc.crops : null;
+    const C = here && here.cc && here.cc.crops ? here.cc.crops : null;
     if (!C) return null;
     let a = 0, i = 0, n = 0;
     for (const [j, q] of Object.entries(C)) {
@@ -1185,17 +1185,43 @@ WG.fieldplan = (function () {
     }
     return a > 0 ? { pct: Math.round((100 * i) / a), n } : null;
   }
-  /* the water for this place and crop: where waterStart has the acreage figures, your own choice for this crop while the
-     place stays open, else waterStart's (dryland unless nearly all the crop here is irrigated); rice, always flooded
-     (irrigated: its fertilizer, yield goal and revise form read S.irr), without touching the device's choice; with no
-     figures (Texas, a crop NASS does not count), dryland unless irrigated was the last choice on this device (mem.irr),
-     carried from crop to crop and place to place */
+  /* the yield goal's note where it is an all-fields average (NASS's, irrigated and dryland fields together), the goal
+     left empty (typed: the goal typed, dg: goalDefault's); "" where it is not. The fertilizer card's headline: a state
+     guide's (drawFertRecipe) and Texas's lab (drawFert) */
+  function allFieldsNote(crop, dg, typed, here) {
+    // an all-fields average as an irrigated plan's goal: how much of this crop here is irrigated, where NASS says (irrShare)
+    const allAvg = !ok(typed) && dg && dg.all && S.irr, wsh = allAvg ? irrShare(crop, here) : null;
+    /* no share for this crop, here or over the state (withheld, or not counted): "irrigated and dryland fields together"
+       is said only where dryland fields may be. Where the county's other crops are (nearly) all irrigated, 95% or more of
+       their acres by the 2022 Census (othersIrr; Maricopa County, Arizona: its potato figures are withheld, every other
+       crop is 100% irrigated), this crop is too, and the average is an irrigated one. Rice (no share: irrShare) is all
+       irrigated, as goalDefault reads it: its average is an irrigated one everywhere (Dunklin County, Missouri; Colusa
+       County, California). (A NASS yield split by practice gives an irrigated goal itself, goalDefault: no all-fields
+       average there.) */
+    const oth = allAvg && !wsh && crop !== "rice" ? othersIrr(crop, here) : null;
+    /* and as a dryland plan's goal where most of this crop here is irrigated (irrShare: 50% or more, by NASS), as the plan
+       starts at dryland everywhere, nearly all-irrigated places too (Reagan County, Texas, cotton): that average is mostly
+       irrigated fields' */
+    const dryAvg = !ok(typed) && dg && dg.all && !S.irr && crop !== "rice", wshD = dryAvg ? irrShare(crop, here) : null;
+    /* a share over the state's counties (the county's own withheld or not counted: irrShare county false) is named as the
+       state's, as the hint beside the Water choice names it (Bell County, Texas, corn: 40% of the corn in Texas) */
+    const cw = esc(irrWord(crop)), st = w => ` (the all-fields average here; ${w.pct}% of the ${cw} in ${esc(w.of)} is irrigated`;
+    return !allAvg ? (wshD && wshD.pct >= 50 ? (wshD.county ? ` (the all-fields average here, mostly irrigated: ${wshD.pct}% of the ${cw} is irrigated` : st(wshD)) + "; set your dryland goal above)" : "") : !wsh ? (crop === "rice" ? " (the all-fields average here: all rice is irrigated)" : oth && oth.pct >= 95 ? ` (the all-fields average here, where the county's other crops are ${oth.pct}% irrigated, 2022 Census)` : " (the all-fields average here, irrigated and dryland fields together: set your irrigated goal above)")
+      : wsh.pct >= 50 ? (wsh.county ? ` (the all-fields average here, where ${wsh.pct}% of the ${cw} is irrigated)` : `${st(wsh)})`) : (wsh.county ? ` (the all-fields average here, mostly dryland: ${wsh.pct}% irrigated` : st(wsh)) + "; set your irrigated goal above)";
+  }
+  /* the water for this place and crop: dryland (rain only) to start, for every crop and place in every state, Texas too
+     (the owner's choices of 2026-12-14: "we can always begin with dryland/rainfed", and "always dryland" for a returning
+     visitor). No irrigated start from USDA NASS's census share (irrShare gives it beside the choice) nor from a choice
+     made before: your choice counts for that crop at that place during this visit only (S.irrMine, in memory, by the
+     place's point as the page's link writes it, irrKey), so another crop or place starts at dryland, the same place and
+     crop opened again in this visit keeps it, and a reload starts at dryland. The water is not kept on this device (until
+     2026-12-14 the last choice was, mem.irr: a value saved then is dropped). Rice is always flooded (irrigated: its
+     fertilizer, yield goal and revise form read S.irr) */
+  const irrKey = () => `${view.at}|${S.crop}`;
   function useWater() {
-    const v = view, wk = `${v.tok}|${S.crop}`;
+    const wk = `${view.tok}|${S.crop}`;
     if (S.irrFor === wk) return;
-    const w = waterStart(S.crop, v.here), mine = w ? S.irrMine[wk] : undefined;
-    S.water = mine === undefined ? w : null;
-    S.irr = S.crop === "rice" ? true : !w ? mem.irr === true : mine !== undefined ? mine : w.irr;
+    S.irr = S.crop === "rice" || S.irrMine[irrKey()] === true;
     S.irrFor = wk;
   }
   // the choices: a crop grown here first; the water; a planting date from this crop's windows
@@ -1218,8 +1244,8 @@ WG.fieldplan = (function () {
 
   /* ---------- the tab ---------- */
   // the choices on show (orig: Show original, no revised values); to start: dryland, soil half full at planting, FAO-56's crop curve (Texas: TexasET's on choice)
-  const S = { crop: null, plant: null, irr: mem.irr === true, irrFor: null, irrMine: {}, water: null, sys: mem.sys || "lepa", start: mem.start || "half", kc: mem.kc === "tx" ? "tx" : "fao", orig: false, gSeason: "now" };
-  let view = null; // { tok, el, base, P, here, w, rev } for the location on show (base: the guide's files; P and here as revised: applyRevisions)
+  const S = { crop: null, plant: null, irr: false, irrFor: null, irrMine: {}, sys: mem.sys || "lepa", start: mem.start || "half", kc: mem.kc === "tx" ? "tx" : "fao", orig: false, gSeason: "now" };
+  let view = null; // { tok, at, el, base, P, here, w, rev } for the location on show (at: its point as the page's link writes it; base: the guide's files; P and here as revised: applyRevisions)
   const RETRY = `<button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>`;
   const NOTE = `<div class="card fp-note"><p class="fine" data-nofold><b>A planning estimate.</b> It comes from published methods, the soil survey and 30 years of weather here. Your county Extension agent, your crop adviser and your groundwater district's rules come first.</p></div>`;
 
@@ -1237,7 +1263,7 @@ WG.fieldplan = (function () {
     if (!prm) { put("fpPlace", `<div class="card"><p class="fine">The Field plan's values (data/fieldplan/params.json) are not on this site yet. ${RETRY}</p></div>`); return; }
     // revised values: patched copies of the files for this place, approved rows then this browser's own (the cached files never change)
     P = forState(P, here && here.st); // a crop's own row for this state, where the crop table has one
-    view = { tok, el, base: { P, here, prm }, w: null, wErr: null, live };
+    view = { tok, at: `${lat.toFixed(5)},${lon.toFixed(5)}`, el, base: { P, here, prm }, w: null, wErr: null, live };
     useRev();
     pick();
     drawRevBar();
@@ -1504,6 +1530,9 @@ WG.fieldplan = (function () {
   const uTxt = u => String(u || "").replace(/\/A\b/g, "/ac");
   // a crop's short name for headings and sentences ("Corn", "Rice"); outside Texas "other hay" is any grass hay; wheat is "Winter wheat" where spring wheat is grown too
   const cropShort = k => (k === "bermuda" ? (view && view.here && view.here.st && view.here.st !== "TX" ? "Other hay" : "Bermudagrass hay") : k === "wheat" && view && springHere(view.here) ? "Winter wheat" : String(((view && view.P.crops[k]) || {}).name || k).replace(/\s*\(.*\)$/, ""));
+  /* the crop as USDA NASS counts its irrigated acres, in small letters, for the irrigated share (irrShare, othersIrr):
+     Texas's bermudagrass hay is NASS's "Hay (other than alfalfa)" (tools/build_county_crops.py), all hay but alfalfa */
+  const irrWord = k => (k === "bermuda" && view && view.here && view.here.st === "TX" ? "hay other than alfalfa" : cropShort(k).toLowerCase());
   /* a choice's options as a list shows them: a long one cut at its first ":", ";" or "(" (else at a word), two that
      would read alike kept apart; the one chosen is written in full under the list */
   function shortLabels(opts) {
@@ -1544,16 +1573,18 @@ WG.fieldplan = (function () {
       </div>`;
     // 2. the water: lists, the longer notes behind the (i)
     const sel = (k, label, opts, on) => `<label>${label}<select data-fp="${k}">${opts.map(([val, t]) => `<option value="${esc(val)}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
-    const rice = S.crop === "rice", irr = S.irr && !rice, cropW = esc(cropShort(S.crop).toLowerCase()), T = Math.round(100 * irrStart());
-    // the water to start with: dryland unless USDA NASS counts T% or more of the crop here as irrigated (waterStart); no figure: dryland unless irrigated was chosen on this device
-    const W0 = S.water, noFig = !W0 && !rice && !waterStart(S.crop, here);
+    const rice = S.crop === "rice", irr = S.irr && !rice, cropW = esc(irrWord(S.crop));
+    // the water starts at dryland everywhere (useWater); how much of the crop here is irrigated is shown beside it, for information (irrShare)
+    const W0 = rice ? null : irrShare(S.crop, here);
     const waterNote = [rice ? "Rice is grown flooded: the answer is the water the crop itself uses on top of the rain. Filling the field and keeping the flood (seepage, percolation) take more, and are not worked out here." : "",
-      W0 ? `Water starts at ${W0.irr ? "irrigated" : "dryland (rain only)"}: ${W0.pct}% of the ${cropW} acres ${W0.county ? `in ${esc(W0.of)}` : `in ${esc(W0.of)} (no figure for this county)`} were irrigated (USDA NASS, ${W0.yr || 2022} Census of Agriculture), and the plan starts at irrigated ${W0.irr ? "" : "only "}where ${T}% or more are. Change it to match your field.` : "",
-      noFig ? `Water starts at ${S.irr ? "irrigated, your last choice on this device" : "dryland (rain only)"}: ${here.st === "TX" ? "in Texas the plan does not start from the county's irrigated acres" : `this app has no USDA NASS count of the ${cropW} acres irrigated here`}${S.irr ? "" : ", so it starts at irrigated only once you choose it"}. Change it to match your field.` : "",
+      rice ? "" : "The plan starts at dryland (rain only); choose Irrigated for an irrigated field.",
+      W0 ? `${W0.pct}% of the ${cropW} acres in ${esc(W0.of)}${W0.county ? "" : " (no figure for this county)"} were irrigated (USDA NASS, ${W0.yr || 2022} Census of Agriculture). This is shown for what is grown here; it does not change the water the plan starts at.` : "",
+      !W0 && !rice ? `This app has no USDA NASS count of the ${cropW} acres irrigated here.` : "",
       irr ? `The percent after each system is the share of the water pumped that the crop's roots get (application efficiency, a planning value: ${esc(SYS[S.sys].src)}). Sources differ; the range is under How it is worked out, with the answer.` : "",
       hasTx(v, c) ? "Crop water curve: FAO-56's four stages with its Texas or US row and the wind and dryness of each season here (to start), or TexasET's crop coefficients by days after planting (the Grower's Guide, North High Plains; within about 10% elsewhere in Texas, it says). They can differ a good deal: FAO-56's season is longer and starts higher." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
     const sysRev = k => marksOf(["efficiency"]).some(m => m.row.sub === k && m.item === "ea") ? ", revised" : "";
-    const wHint = W0 ? `<small class="fp-hint">Starts at ${W0.irr ? "irrigated" : "dryland"}: ${W0.pct}% of the ${cropW} ${W0.county ? "here" : `in ${esc(W0.of)}`} is irrigated (${W0.county ? `${esc(W0.of)}, ` : ""}USDA NASS ${W0.yr || 2022}), ${W0.irr ? "at or over" : "under"} the ${T}% it takes to start at irrigated</small>` : "";
+    // under the choice: how much of the crop here is irrigated (the (i) says more)
+    const wHint = W0 ? `<small class="fp-hint">${W0.pct}% of the ${cropW} ${W0.county ? "here" : `in ${esc(W0.of)}`} is irrigated (${W0.county ? `${esc(W0.of)}, ` : ""}USDA NASS ${W0.yr || 2022})</small>` : "";
     const waterCard = `<div class="card"><div class="card-h"><h3>2. Water</h3>${rvLink("Water")}${waterNote ? info(waterNote) : ""}</div>
         <div class="fp-row">${rice ? sel("irr", "Water", [["1", "Flooded (irrigated)"]], "1") : sel("irr", "Water", [["0", "Dryland (rain only)"], ["1", "Irrigated"]], S.irr ? "1" : "0").replace(/<\/label>$/, `${wHint}</label>`)}
           ${irr ? sel("sys", "Irrigation system", SYSTEMS.map(s => [s[0], `${s[1]} (${Math.round(s[2] * 100)}%${sysRev(s[0])})`]), S.sys) : ""}
@@ -2616,22 +2647,7 @@ WG.fieldplan = (function () {
     const gw = unit ? goalCaution(R, crop, goal, ok(typed), v.here, res.given) : "";
     // the goal in the headline only where it changes a rate with the choices made (not, say, eastern Oregon's hay N by applications)
     const runAt = x => JSON.stringify(recipeRun(R, crop, { ...res.given, goal: x }, true).out), goalCounts = unit && ok(goal) && (!!gw || [goal * 0.5, goal * 2].some(x => runAt(x) !== runAt(goal)));
-    // an all-fields average as an irrigated plan's goal: how much of this crop here is irrigated, where NASS says (waterStart)
-    const allAvg = !ok(typed) && dg && dg.all && S.irr, wsh = allAvg ? waterStart(crop, v.here) : null;
-    /* no share for this crop, here or over the state (withheld, or not counted): "irrigated and dryland fields together"
-       is said only where dryland fields may be. Where the county's other crops are (nearly) all irrigated, 95% or more of
-       their acres by the 2022 Census (othersIrr; Maricopa County, Arizona: its potato figures are withheld, every other
-       crop is 100% irrigated), this crop is too, and the average is an irrigated one. Rice (no share: waterStart) is all
-       irrigated, as goalDefault reads it: its average is an irrigated one everywhere (Dunklin County, Missouri; Colusa
-       County, California). (A NASS yield split by practice gives an irrigated goal itself, goalDefault: no all-fields
-       average there.) */
-    const oth = allAvg && !wsh && crop !== "rice" ? othersIrr(crop, v.here) : null;
-    /* and as a dryland plan's goal where most of this crop here is irrigated (waterStart: 50% or more, by NASS), as a
-       place under the 95% the water starts irrigated at (params irrStart) now starts dryland: that average is mostly
-       irrigated fields' */
-    const dryAvg = !ok(typed) && dg && dg.all && !S.irr && crop !== "rice", wshD = dryAvg ? waterStart(crop, v.here) : null;
-    const allNote = !allAvg ? (wshD && wshD.pct >= 50 ? ` (the all-fields average here, mostly irrigated: ${wshD.pct}% of the ${esc(cropShort(crop).toLowerCase())} is irrigated; set your dryland goal above)` : "") : !wsh ? (crop === "rice" ? " (the all-fields average here: all rice is irrigated)" : oth && oth.pct >= 95 ? ` (the all-fields average here, where the county's other crops are ${oth.pct}% irrigated, 2022 Census)` : " (the all-fields average here, irrigated and dryland fields together: set your irrigated goal above)")
-      : wsh.pct >= 50 ? ` (the all-fields average here, where ${wsh.pct}% of the ${esc(cropShort(crop).toLowerCase())} is irrigated)` : ` (the all-fields average here, mostly dryland: ${wsh.pct}% irrigated; set your irrigated goal above)`;
+    const allNote = allFieldsNote(crop, dg, typed, v.here);
     const heroSub = `${goalCounts ? `With the ${esc(goalWord(c))} at ${fmt(goal, goal < 10 ? 1 : 0)} ${esc(uTxt(unit))}${esc(goalAlt(goal, unit))}${allNote}${gw ? " (see the caution below)" : ""}. ` : ""}${fromTest ? "From your soil test values." : F.has ? "No soil test values entered yet: the guide's rates without a test." : "No soil test: the guide's rates without one."}`;
     el.innerHTML = `${fertHero(name, HL, heroSub, fromTest)}<div class="card fp-ans"><div class="card-h"><h3>Each nutrient</h3>${rvLink("Fertilizer")}</div>
         ${res.err ? `<p class="fine">This state's rule could not be worked out (${esc(res.err)}).</p>` : ""}
@@ -2833,7 +2849,9 @@ WG.fieldplan = (function () {
       crop === "cotton" && FT.calculator.formulas.cottonN ? `AgriLife <a href="${esc(FT.calculator.formulas.cottonN.url)}" target="_blank" rel="noopener">Cotton N Calculator</a>` : ""].filter(Boolean).join("; ");
     const tested = has && ["no3", "p", "k", "ph", "zn", "no3d"].some(k => ok(fv(k)));
     const HL = [["N", R.nText ? null : R.N || 0, false], ["P₂O₅", has && !m3 ? null : has && ok(R.P) ? R.P : R.maxP, !(has && m3 && ok(R.P))], ["K₂O", has && !m3 ? null : has && ok(R.K) ? R.K : R.maxK, !(has && m3 && ok(R.K))]];
-    const heroSub = `${goalTxt ? `At a yield goal of ${esc(goalTxt)}${R.beyond ? ` (${esc(R.beyond)})` : ""}. ` : ""}${tested ? "From your soil test values." : has ? "No soil test values entered yet: the lab's rates without a test." : "No soil test: nitrogen with no credit for nitrate in the soil, and the most phosphate and potash the crop could need."}${R.nText ? " Nitrogen for rice: the Texas Rice Production Guidelines (How and when)." : ""}${has && !m3 ? " Phosphate and potash: use your lab's recommendation (these rates are for Mehlich III)." : ""}`;
+    // the goal left empty as NASS's all-fields average: how much of the crop here is irrigated, as a state guide's card says
+    const allNote = allFieldsNote(crop, goalDefault(crop, v.here, soil), fv(`goal:${crop}`), v.here);
+    const heroSub = `${goalTxt ? `At a yield goal of ${esc(goalTxt)}${allNote}${R.beyond ? ` (${esc(R.beyond)})` : ""}. ` : ""}${tested ? "From your soil test values." : has ? "No soil test values entered yet: the lab's rates without a test." : "No soil test: nitrogen with no credit for nitrate in the soil, and the most phosphate and potash the crop could need."}${R.nText ? " Nitrogen for rice: the Texas Rice Production Guidelines (How and when)." : ""}${has && !m3 ? " Phosphate and potash: use your lab's recommendation (these rates are for Mehlich III)." : ""}`;
     el.innerHTML = `${fertHero(name, HL, heroSub, tested)}<div class="card fp-ans"><div class="card-h"><h3>Each nutrient</h3>${rvLink("Fertilizer")}</div>
         <div class="stat-grid">${nTile}${pk("Phosphate (P₂O₅)", "P", R.P, R.maxP, R.pCrit, P)}${pk("Potash (K₂O)", "K", R.K, R.maxK, R.kCrit, K)}</div>
         ${revLine(K_FERT, C)}
@@ -2912,7 +2930,7 @@ WG.fieldplan = (function () {
     // the crop, the water and the crop curve: a new crop starts from its own windows; a date typed stays across irrigated and dryland
     if (k === "crop" || k === "irr" || k === "kc") {
       if (k === "crop") { S.crop = t.value; mem.crop = S.crop; S.plant = null; useWater(); }
-      if (k === "irr") { S.irr = t.value === "1"; mem.irr = S.irr; S.irrMine[`${view.tok}|${S.crop}`] = S.irr; S.water = null; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
+      if (k === "irr") { S.irr = t.value === "1"; S.irrMine[irrKey()] = S.irr; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
       if (k === "kc") { S.kc = t.value; mem.kc = S.kc; }
       keepMem();
       if (!S.plant || S.plantFor !== `${view.tok}|${S.crop}|${S.irr}`) { S.plant = defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
