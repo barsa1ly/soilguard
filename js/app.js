@@ -77,11 +77,11 @@
     .setView([32.2, -100.6], 6);
   WG.map = map;
   /* reset view: a "[ ]" button under + and - (alone on phones, where + and - are hidden): the whole state or the chosen
-     states again, with the point and the area put away (wholeView, below). Added before the zoom control, as Leaflet
-     stacks later bottom controls above earlier ones. */
+     states again on the default map, with the point and the area put away (wholeView, below). Added before the zoom
+     control, as Leaflet stacks later bottom controls above earlier ones. */
   const ResetView = L.Control.extend({ options: { position: "bottomright" }, onAdd() {
     const b = L.DomUtil.create("button", "map-reset");
-    b.type = "button"; b.title = "Reset view: the chosen states, the point and area cleared"; b.setAttribute("aria-label", "Reset view: show the chosen states and clear the point or area");
+    b.type = "button"; b.title = "Reset view: the chosen states on Satellite with roads and names, the point and area cleared"; b.setAttribute("aria-label", "Reset view: show the chosen states on Satellite with roads and names, and clear the point or area");
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
     L.DomEvent.disableClickPropagation(b);
     L.DomEvent.on(b, "click", e => { L.DomEvent.preventDefault(e); wholeView(); });
@@ -93,8 +93,9 @@
 
   const esri = p => `https://server.arcgisonline.com/ArcGIS/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
   const usgs = p => `https://basemap.nationalmap.gov/arcgis/rest/services/${p}/MapServer/tile/{z}/{y}/{x}`;
-  /* the Plain base: no tiles at all, a light background (css/app.css .plain-base) under the states' outlines and the
-     layers on show, for a clean map to read or to save as an image (no imagery, roads, rivers or names) */
+  /* the Plain base, a choice in Layers: no tiles at all, a light background (css/app.css .plain-base) under the states'
+     outlines and the layers on show, for a clean map to read or to save as an image (no imagery; the names and roads
+     go off with it, setBase; rivers and county lines only when turned on) */
   const PlainBase = L.Layer.extend({
     onAdd(m) { m.getContainer().classList.add("plain-base"); },
     onRemove(m) { m.getContainer().classList.remove("plain-base"); },
@@ -103,17 +104,17 @@
   // its picker thumb: an outline on the blank background (single quotes outside, %22 inside: it goes into a style="…")
   const PLAIN_THUMB = "#fcfbf8 url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 40%22%3E%3Cpath d=%22M9 9h21l3 5h11l7 9-5 9H31l-5-5H14l-5-8z%22 fill=%22none%22 stroke=%22%2333403a%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E') center / auto 82% no-repeat";
 
+  /* labels: the names and the roads overlays come on with the base (Satellite) and go off with a base that has its own
+     (Topographic) or none (Plain); setBase. USGS imagery + topo was taken out on 2026-12-14: its tile service
+     (USGSImageryTopo) answers HTTP 404. */
   const bases = {
     sat: { name: "Satellite", thumb: "#3d4a3a",
       layer: L.tileLayer(esri("World_Imagery"), { maxZoom: 19, maxNativeZoom: 19, attribution: "Imagery © Esri, Maxar, USDA FSA, USGS" }),
       labels: true },
-    usgsimg: { name: "USGS imagery + topo", thumb: "#56604a",
-      layer: L.tileLayer(usgs("USGSImageryTopo"), { maxZoom: 19, maxNativeZoom: 16, attribution: "USGS The National Map" }),
-      labels: false },
     topo: { name: "Topographic", thumb: "#dfe3cf",
       layer: L.tileLayer(usgs("USGSTopo"), { maxZoom: 19, maxNativeZoom: 16, attribution: "USGS The National Map" }),
       labels: false },
-    plain: { name: "Plain (no base map)", thumb: PLAIN_THUMB, blank: true, layer: new PlainBase(), labels: false }, // the names overlay goes with it, as with the other bases without it
+    plain: { name: "Plain (no base map)", thumb: PLAIN_THUMB, blank: true, layer: new PlainBase(), labels: false },
   };
 
   map.createPane("thematic").style.zIndex = 350;
@@ -138,13 +139,15 @@
     labels: { name: "Place, river and county names", sub: "towns, rivers, lakes, landmarks",
       layer: L.tileLayer(esri("Reference/World_Reference_Overlay"), { pane: "labels", maxZoom: 19, attribution: "Labels © Esri" }), on: true },
     roads: { name: "Roads and street names", sub: "highways, county roads, streets",
-      layer: L.tileLayer(esri("Reference/World_Transportation"), { pane: "refs", maxZoom: 19, opacity: 0.95, attribution: "Roads © Esri" }), on: false }, // off at first: a cleaner map; one tap in Layers brings it
+      layer: L.tileLayer(esri("Reference/World_Transportation"), { pane: "refs", maxZoom: 19, opacity: 0.95, attribution: "Roads © Esri" }), on: true }, // on with Satellite: the default map (defaultMap)
     hydro: { name: "Rivers, streams, lakes", sub: "USGS National Hydrography lines",
-      layer: L.tileLayer(usgs("USGSHydroCached"), { pane: "refs", maxZoom: 19, maxNativeZoom: 16, opacity: 0.9, attribution: "USGS National Hydrography" }), on: false }, // off at first, as the roads
+      layer: L.tileLayer(usgs("USGSHydroCached"), { pane: "refs", maxZoom: 19, maxNativeZoom: 16, opacity: 0.9, attribution: "USGS National Hydrography" }), on: false }, // off at first: one tap in Layers brings it
     counties: { name: "County lines", sub: "U.S. Census TIGER, exact at every zoom",
       layer: new CensusCounties(TIGER_COUNTIES, { pane: "refs", maxZoom: 19, opacity: 0.85, className: "county-lines", attribution: "Counties: U.S. Census TIGER" }),
-      on: false }, // off at first, as the roads and water: a cleaner map
+      on: false }, // off at first, as the rivers
   };
+  // the reference layers of the default map (defaultMap): the names and the roads on, the rivers and county lines off
+  const DEF_REFS = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.on]));
 
   const imgOpts = { pane: "thematic", opacity: 0.6, className: "thematic-img", interactive: false };
   /* A statewide layer is a set of pieces, one for each chosen state that has it. A state's piece is added only while
@@ -213,11 +216,8 @@
         attribution: "USDA-NRCS SSURGO" }), on: false },
   };
 
-  let baseKey = "plain"; // Plain (no base map) under the data layers by default; Satellite and the others are in Layers
-  let autoImg = false; // Satellite put under the outlines by wholeView while no data layer is on (below)
-  let basePicked = false; // a base chosen in Layers: kept when the theme or its layers change (baseFill)
+  let baseKey = "sat"; // the default map: Satellite, with the roads and the names over it and the data layers on top (defaultMap)
   bases[baseKey].layer.addTo(map);
-  if (!bases[baseKey].labels) refs.labels.on = false; // the names overlay comes with the bases that carry it (setBase)
   Object.values(refs).forEach(r => r.on && r.layer.addTo(map));
   Object.values(themes).forEach(t => t.on && t.layer.addTo(map));
   Object.values(soilLayers).forEach(t => t.on && t.layer.addTo(map));
@@ -443,6 +443,7 @@
   const choice = { erosion: Object.keys(themes).find(k => themes[k].on) || null,
     // a theme marked startOff opens with none of its layers on (the Field plan's crop map is slow to draw: on by choice)
     ...Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, (WG.weather.THEMES.find(T => T.key === t) || {}).startOff ? null : (list.find(x => x.def) || list[0] || {}).key || null])) };
+  const START = { ...choice }; // each theme's first layer, which a theme chosen with no data layer on opens on again (setTheme)
   const groups = { refs, themes, soilLayers, live: new Proxy({}, { get: (_, k) => live[state.theme] && live[state.theme][k] }) };
   const showItem = (it, v) => { [it.layer, it.extra].filter(Boolean).forEach(l => (v ? l.addTo(map) : map.removeLayer(l))); };
   /* Wind erosion and Soil maps open on their Overview: their other tabs (data-detail in index.html) are the details.
@@ -493,17 +494,23 @@
     else fitTabRow(); // the row's length changed, not its box: its end fade is measured again
     if (!details) WG.say("The detail tabs are hidden");
   });
-  // tab: the tab to open (a link to another theme's tab), else the one on show if it belongs, else the theme's first
-  function setTheme(t, tab) {
+  /* tab: the tab to open (a link to another theme's tab), else the one on show if it belongs, else the theme's first.
+     picked: chosen by the reader (the theme bar, the layer sheet's themes, the theme on show too; Wind erosion › Soil's
+     link to Soil maps › Soil). A theme chosen opens on the default map (defaultMap) with its own overlay alone on top:
+     the land cover and the soil map units go off. The land cover key's link (not picked) opens Soil maps on the default
+     map with the land cover kept as its map. */
+  function setTheme(t, tab, picked) {
     const was = state.theme;
     state.theme = WG.weather.THEMES.some(x => x.key === t) ? t : "erosion";
+    if (picked) Object.entries(soilLayers).forEach(([k, s]) => { if (s.on) setToggle("soilLayers", k, false); });
+    // chosen with no data layer on (its layers turned off, or after the logo's reset): its first layer again (none for the Field plan)
+    if (picked && !choice[state.theme]) choice[state.theme] = START[state.theme];
     Object.entries(themes).forEach(([k, it]) => { const on = state.theme === "erosion" && k === choice.erosion; if (it.on !== on) { it.on = on; showItem(it, on); } });
     Object.entries(live).forEach(([tk, set]) => Object.entries(set).forEach(([k, it]) => { const on = tk === state.theme && k === choice[tk]; if (it.on !== on) { it.on = on; showItem(it, on); } }));
+    if (picked || state.theme !== was) defaultMap(true);
     applyOpacity();
     renderLegend();
     renderThemeBar();
-    baseFollow();
-    baseFill();
     if (!$("#layerSheet").hidden) buildLayerSheet();
     const T = WG.weather.THEMES.find(x => x.key === state.theme);
     $("#hintText").textContent = T.hint;
@@ -533,7 +540,7 @@
     const on = $("#themeBar .on"); // a narrow screen scrolls the bar: the theme on show stays in view
     if (on) $("#themeBar").scrollLeft = Math.max(0, on.offsetLeft - ($("#themeBar").clientWidth - on.offsetWidth) / 2);
   }
-  $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme); });
+  $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme, null, true); });
   /* rows that scroll sideways (the theme bar, the Methods sheet's sections, the unit systems): the mouse wheel scrolls
      them too, and a fade marks the side that has more (css: .more-l, .more-r) */
   function sideScroll(el) {
@@ -615,15 +622,17 @@
   })();
 
   function setBase(k) {
+    if (!bases[k]) k = "sat"; // a base no longer offered (USGS imagery + topo, taken out on 2026-12-14): Satellite
     map.removeLayer(bases[baseKey].layer);
     baseKey = k;
     bases[k].layer.addTo(map);
     bases[k].layer.bringToBack();
-    // name overlays are tuned for imagery; bases with built-in names don't need them
-    ["labels"].forEach(n => {
-      const lab = refs[n];
-      if (!bases[k].labels && lab.on) { map.removeLayer(lab.layer); lab.on = false; }
-      if (bases[k].labels && !lab.on) { lab.layer.addTo(map); lab.on = true; }
+    /* the names and the roads overlays are drawn for imagery: on with Satellite, off with a base that has its own names
+       and roads (Topographic) or none (Plain); either can be turned on again in Layers */
+    ["labels", "roads"].forEach(n => {
+      const r = refs[n];
+      if (!bases[k].labels && r.on) { map.removeLayer(r.layer); r.on = false; }
+      if (bases[k].labels && !r.on) { r.layer.addTo(map); r.on = true; }
     });
     buildLayerSheet();
   }
@@ -646,58 +655,51 @@
       applyOpacity();
     }
     renderLegend();
-    baseFollow();
-    baseFill();
   }
 
   $("#layerSheet").addEventListener("click", e => {
     const b = e.target.closest("[data-base]");
-    if (b) { autoImg = false; basePicked = true; setBase(b.dataset.base); } // a base chosen here stays: the reset swaps only Plain, and only while no data layer is on
+    if (b) setBase(b.dataset.base); // a base chosen here stays until a theme is chosen, or the reset button or the logo is used (defaultMap)
     const t = e.target.closest("[data-theme]");
-    if (t) setTheme(t.dataset.theme);
+    if (t) setTheme(t.dataset.theme, null, true);
   });
   $("#layerSheet").addEventListener("change", e => {
     const i = e.target;
     if (i.dataset.group) setToggle(i.dataset.group, i.dataset.key, i.checked);
   });
+  /* The default map (the owner's choice of 2026-12-14): Satellite (Esri World Imagery) with the roads and street names
+     and the place, river and county names over it (DEF_REFS), under the data layer on show. Each theme chosen opens on
+     it, the theme's own overlay alone on top (setTheme), the rivers and county lines off too (all); a base or reference
+     layer chosen in Layers stays until then. The reset button and the logo bring it back with the rivers and county lines
+     as they were.
+     Until 2026-12-14 the blank Plain base was the default under a data layer, with Satellite only while none was on. */
+  function defaultMap(all) {
+    if (baseKey !== "sat") setBase("sat"); // the names and the roads come on with it
+    Object.entries(DEF_REFS).forEach(([k, on]) => { if ((all || on) && refs[k].on !== on) setToggle("refs", k, on); });
+  }
   /* The whole state or the chosen states again (the map's reset button): the point and the area are put away (the
      panel's close, the area's Clear and its sheet, a USGS site's or pedon's pin; the Basin tab's watershed goes with the
-     point), and the map fits the states. With no data layer on (no erosion overlay, no live layer of the theme, no land
-     cover), Satellite (Esri World Imagery; USGS imagery + topo often loaded only in part) comes under the outlines instead
-     of the blank Plain base; the next data layer turned on
-     brings Plain back (baseFollow), unless a base was chosen in Layers meanwhile. */
-  const dataOn = () => Object.values(themes).some(t => t.on) || Object.values(live[state.theme] || {}).some(t => t.on) || soilLayers.nlcd.on;
-  function baseFollow() { if (autoImg && baseKey === "sat" && dataOn()) { autoImg = false; setBase("plain"); } }
-  /* no data layer on show (a theme whose layer starts off, as the Field plan's crop map, or the last one turned off):
-     Satellite rather than the blank Plain base, unless a base was chosen in Layers; the next data layer brings Plain
-     back (baseFollow) */
-  function baseFill() { if (!basePicked && !dataOn() && bases[baseKey].blank) { setBase("sat"); autoImg = true; } }
+     point), the map fits the states, and the default map comes back under the data layer on show (defaultMap). */
   function wholeView() {
     pickSeq++; map.getContainer().classList.remove("checking"); // a tap still being checked (buildings, roads, water) is dropped
     const open = !!state.site, resizes = open && (!app.classList.contains("map-big") || phone());
     if (open) $("#closePanelBtn").click();
     if (WG.soilmaps && WG.soilmaps.clearPin) WG.soilmaps.clearPin();
     if (WG.area && WG.area.reset) WG.area.reset();
-    if (!dataOn() && bases[baseKey].blank) { setBase("sat"); autoImg = true; }
+    defaultMap(false);
     // at once, and again once the map has its new size after the panel closed (settleMap)
     if (regionBounds) { map.fitBounds(regionBounds, { animate: !RM }); if (resizes) pendingFit = regionBounds; } else map.setView([32.2, -100.6], 6);
   }
-  /* The logo: a soft reset of the view. The whole state or the chosen states with the point and the area put away
-     (wholeView), every data layer off (the theme's own, the erosion overlays, the land cover, the soil map units) and
-     Satellite under the outlines; the reference layers (names, roads, rivers, county lines) stay as they were. The
-     theme stays, its layers off until one is chosen in Layers; the next data layer brings the Plain base back, as after
-     the reset button. */
+  /* The logo: a soft reset of the view. The reset button's work (wholeView: the point and the area put away, the
+     states fitted, the default map), with every data layer off (the theme's own, the erosion overlays, the land cover,
+     the soil map units); the rivers and county lines stay as they were. The theme stays, its layers off until one is
+     chosen in Layers or the theme is chosen again. */
   function softReset() {
-    const refsOn = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.on]));
     Object.entries(themes).forEach(([k, t]) => { if (t.on) setToggle("themes", k, false); });
     Object.entries(live[state.theme] || {}).forEach(([k, t]) => { if (t.on) setToggle("live", k, false); });
     Object.entries(soilLayers).forEach(([k, t]) => { if (t.on) setToggle("soilLayers", k, false); });
-    if (baseKey !== "sat") setBase("sat");
-    autoImg = true;
-    // the names overlay, which setBase turns on with Satellite (or off with a base that has names of its own), kept as it was
-    Object.entries(refsOn).forEach(([k, on]) => { if (refs[k].on !== on) setToggle("refs", k, on); });
     wholeView();
-    U.toast("Start view: no data layers, Satellite. Choose layers in Layers.", 3500);
+    U.toast("Start view: Satellite with roads and names, no data layers. Choose layers in Layers.", 3500);
   }
   $("#brandBtn").addEventListener("click", softReset);
   /* Statewide overlays are 1 km grids: fade them as you zoom in so imagery, roads and soil lines read through. */
@@ -1273,7 +1275,7 @@
   $("#panel").addEventListener("click", e => {
     const g = e.target.closest("[data-goto]");
     if (!g) return;
-    if (g.dataset.gotoTheme && g.dataset.gotoTheme !== state.theme) setTheme(g.dataset.gotoTheme, g.dataset.goto);
+    if (g.dataset.gotoTheme && g.dataset.gotoTheme !== state.theme) setTheme(g.dataset.gotoTheme, g.dataset.goto, true); // as the theme chosen: its own map on the default map
     else showTab(g.dataset.goto);
     // keyboard focus off the link, now in a hidden tab: to the tab's first heading, else its button (js/soilmaps.js
     // moves it on to the card a data-so-go link names, once scrolled there)

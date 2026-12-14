@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=139">
+  <link rel="stylesheet" href="css/app.css?v=140">
 </head>
 <body>
 <div id="app" class="app">
@@ -22,7 +22,7 @@
     <div id="map"></div>
 
     <div class="topbar">
-      <button type="button" class="brand" id="brandBtn" title="SoilGuard: back to the start view (no data layers, Satellite)" aria-label="SoilGuard: back to the start view">
+      <button type="button" class="brand" id="brandBtn" title="SoilGuard: back to the start view (Satellite with roads and names, no data layers)" aria-label="SoilGuard: back to the start view">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M6 12h13a3 3 0 1 0-3-3M6 17h18a3 3 0 1 1-3 3M6 22h9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
         <span>SoilGuard</span>
       </button>
@@ -398,7 +398,7 @@
       <div class="toggles" id="refToggles"></div>
       <h4>Soils and land cover</h4>
       <div class="toggles" id="soilToggles"></div>
-      <p class="fine">Soil map-unit lines appear at zoom 13+. Statewide overlays fade automatically as you zoom in. Imagery and labels: Esri, USGS The National Map. Plain: no base map, only the state outlines and the layers on show, a clean map to save with the map tools' image button.</p>
+      <p class="fine">Soil map-unit lines appear at zoom 13+. Statewide overlays fade automatically as you zoom in. Choosing a theme brings back the default map: Satellite with roads and names, the theme's own overlay on top, and the rivers, county lines, land cover and soil map units off. [ ] and the logo bring back Satellite with roads and names; the rivers and county lines stay as you set them. Satellite, roads and names: Esri; Topographic and rivers: USGS The National Map. Plain: no base map, only the state outlines and the layers on show, a clean map to save with the map tools' image button.</p>
     </div>
   </div>
 
@@ -496,40 +496,40 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=139"></script>
-<script src="data/states.js?v=139"></script>
-<script src="js/util.js?v=139"></script>
-<script src="js/units.js?v=139"></script>
-<script src="js/export.js?v=139"></script>
-<script src="js/soil.js?v=139"></script>
-<script src="js/wind.js?v=139"></script>
-<script src="js/charts.js?v=139"></script>
-<script src="js/practices.js?v=139"></script>
-<script src="js/methods.js?v=139"></script>
-<script src="js/timemap.js?v=139"></script>
-<script src="js/h5range.js?v=139"></script>
-<script src="js/weather.js?v=139"></script>
-<script src="js/soilmaps.js?v=139"></script>
-<script src="js/soilmoisture.js?v=139"></script>
-<script src="js/basins.js?v=139"></script>
-<script src="js/fieldplan.js?v=139"></script>
-<script src="js/landcover.js?v=139"></script>
-<script src="js/shares.js?v=139"></script>
-<script src="js/timeslider.js?v=139"></script>
-<script src="js/places.js?v=139"></script>
-<script src="js/app.js?v=139"></script>
-<script src="js/fold.js?v=139"></script>
-<script src="js/downloads.js?v=139"></script>
-<script src="js/models.js?v=139"></script>
-<script src="js/writers.js?v=139"></script>
-<script src="js/century.js?v=139"></script>
-<script src="js/daycent.js?v=139"></script>
-<script src="js/preview.js?v=139"></script>
-<script src="js/templates.js?v=139"></script>
-<script src="js/datasheet.js?v=139"></script>
-<script src="js/area.js?v=139"></script>
-<script src="js/gridfiles.js?v=139"></script>
-<script src="js/grid.js?v=139"></script>
-<script src="js/stats.js?v=139"></script>
+<script src="js/config.js?v=140"></script>
+<script src="data/states.js?v=140"></script>
+<script src="js/util.js?v=140"></script>
+<script src="js/units.js?v=140"></script>
+<script src="js/export.js?v=140"></script>
+<script src="js/soil.js?v=140"></script>
+<script src="js/wind.js?v=140"></script>
+<script src="js/charts.js?v=140"></script>
+<script src="js/practices.js?v=140"></script>
+<script src="js/methods.js?v=140"></script>
+<script src="js/timemap.js?v=140"></script>
+<script src="js/h5range.js?v=140"></script>
+<script src="js/weather.js?v=140"></script>
+<script src="js/soilmaps.js?v=140"></script>
+<script src="js/soilmoisture.js?v=140"></script>
+<script src="js/basins.js?v=140"></script>
+<script src="js/fieldplan.js?v=140"></script>
+<script src="js/landcover.js?v=140"></script>
+<script src="js/shares.js?v=140"></script>
+<script src="js/timeslider.js?v=140"></script>
+<script src="js/places.js?v=140"></script>
+<script src="js/app.js?v=140"></script>
+<script src="js/fold.js?v=140"></script>
+<script src="js/downloads.js?v=140"></script>
+<script src="js/models.js?v=140"></script>
+<script src="js/writers.js?v=140"></script>
+<script src="js/century.js?v=140"></script>
+<script src="js/daycent.js?v=140"></script>
+<script src="js/preview.js?v=140"></script>
+<script src="js/templates.js?v=140"></script>
+<script src="js/datasheet.js?v=140"></script>
+<script src="js/area.js?v=140"></script>
+<script src="js/gridfiles.js?v=140"></script>
+<script src="js/grid.js?v=140"></script>
+<script src="js/stats.js?v=140"></script>
 </body>
 </html>

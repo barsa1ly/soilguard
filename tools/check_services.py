@@ -10,7 +10,7 @@ Services known to fail at times are marked in the note but still count.
 
 Prints a Markdown table (service, what was asked, result, time, note); adds it to the GitHub Actions run summary
 when GITHUB_STEP_SUMMARY is set; --report writes it to a file (the issue's text) and --failing the failing services,
-one a line. Exits 1 when any check fails. About 40 requests, 8 at a time, each with a 30 s limit: under 2 minutes.
+one a line. Exits 1 when any check fails. About 50 requests, 8 at a time, each with a 30 s limit: under 2 minutes.
 
 Run: python tools/check_services.py [--report report.md] [--failing failing.txt]
 """
@@ -244,6 +244,10 @@ def checks():
         C("OpenStreetMap Nominatim", "search one town", "https://nominatim.openstreetmap.org/search?" + urlencode({"q": "Temple, Texas", "format": "jsonv2", "limit": 1}),
           json_list, headers={"Accept-Language": "en"}),
         C("Esri World Imagery (base map)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/6/26/14", ctype("image/"), cors=False),
+        C("Esri World Transportation (roads, default map)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/6/26/14",
+          ctype("image/"), cors=False),
+        C("Esri World Reference Overlay (names, default map)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Reference_Overlay/MapServer/tile/6/26/14",
+          ctype("image/"), cors=False),
         C("USGS National Map (base map)", "one tile", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/26/14", ctype("image/"), cors=False),
     ]
 
