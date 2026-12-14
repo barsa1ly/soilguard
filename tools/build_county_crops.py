@@ -11,7 +11,8 @@ but only where robots.txt allows it: it sends an honest user agent (UA, no brows
 disallows the URL counts too; a redirect is checked the same way) and waits 3 s between requests to a host.
 www.nass.usda.gov's robots.txt (read 2026-12-08: "User-agent: *", "Disallow: /") bars all automated readers, so
 --download now stops and says to save the file by hand from the datasets page into the folder above and run again
-without --download (the newest file there is used), or to pass --file. Quick Stats itself is never scraped.
+without --download (the newest file there is used), or to pass --file; an error reading the page or the file ends the
+same way, and a file cut short is not kept. Quick Stats itself is never scraped.
 
 Kept: annual values (FREQ_DESC ANNUAL, REFERENCE_PERIOD_DESC YEAR) of DOMAIN_DESC TOTAL at county, agricultural
 statistics district (ASD) and state level, for twelve crops matched by their exact SHORT_DESC (see CROPS):
@@ -101,6 +102,7 @@ files from the new data.
 """
 import datetime as dt
 import gzip
+import http.client
 import json
 import re
 import sys
@@ -333,7 +335,18 @@ class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+class _RobotsRedirect(urllib.request.HTTPRedirectHandler):
+    """A robots.txt's redirects are followed as they are (RFC 9309 2.3.1.2), GAP seconds apart for each host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            _wait(urllib.parse.urlsplit(newurl).netloc.lower())
+        return new
+
+
 _OPENER = urllib.request.build_opener(_CheckedRedirect)
+_ROBOTS_OPENER = urllib.request.build_opener(_RobotsRedirect)
 
 
 def _get(url, timeout, robots_fetch=False):
@@ -341,15 +354,41 @@ def _get(url, timeout, robots_fetch=False):
     is fetched with plain redirects (RFC 9309 2.3.1.2); any other address only through _CheckedRedirect."""
     _wait(urllib.parse.urlsplit(url).netloc.lower())
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    return (urllib.request.urlopen if robots_fetch else _OPENER.open)(req, timeout=timeout)
+    return (_ROBOTS_OPENER if robots_fetch else _OPENER).open(req, timeout=timeout)
 
 
 def _norm(s):
-    """RFC 9309 2.2.2: %XX of an unreserved character decoded, any other %XX in upper case."""
-    def one(m):
-        c = chr(int(m.group(1), 16))
-        return c if c in _UNRESERVED else "%" + m.group(1).upper()
-    return re.sub(r"%([0-9A-Fa-f]{2})", one, s)
+    """RFC 9309 2.2.2 form of a path or of a pattern's text between its * wildcards: %XX of an unreserved character
+    decoded, any other %XX in upper case, a stray % as %25; space, control and non-ASCII characters percent-encoded
+    (UTF-8); a literal * or $ as %2A or %24 (so a pattern's %2A matches a * in the path)."""
+    out, i = [], 0
+    while i < len(s):
+        c, hx = s[i], s[i + 1:i + 3]
+        if c == "%" and len(hx) == 2 and all(h in "0123456789abcdefABCDEF" for h in hx):
+            d = chr(int(hx, 16))
+            out.append(d if d in _UNRESERVED else "%" + hx.upper())
+            i += 3
+            continue
+        if c == "%":
+            out.append("%25")
+        elif ord(c) <= 0x20 or ord(c) >= 0x7F:
+            out.append("".join(f"%{b:02X}" for b in c.encode("utf-8")))
+        elif c in "*$":
+            out.append("%2A" if c == "*" else "%24")
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _pattern(value):
+    """A rule's pattern in matchable form: * stays the wildcard and a final $ the end of the path; the rest as _norm
+    gives it (a $ that is not last is an ordinary character). One starting with neither / nor * gets a leading /."""
+    end = value.endswith("$")
+    body = value[:-1] if end else value
+    if not body.startswith(("/", "*")):
+        body = "/" + body
+    return "*".join(_norm(part) for part in body.split("*")) + ("$" if end else "")
 
 
 def _groups(text):
@@ -374,8 +413,7 @@ def _groups(text):
         elif (key == "allow" or key in _DISALLOW) and cur is not None:
             in_agents = False
             if value:
-                pat = value if value.startswith(("/", "*")) else "/" + value
-                cur["rules"].append((key == "allow", _norm(pat)))
+                cur["rules"].append((key == "allow", _pattern(value)))
     return groups
 
 
@@ -395,8 +433,8 @@ def _decide(groups, path):
 
 
 def robots_refusal(url):
-    """None if robots.txt lets this tool fetch url, else why. RFC 9309, small: the group of PRODUCT, else "*";
-    percent-encodings of unreserved characters decoded on both sides. A robots.txt answering 401, 403 or 429 (a
+    """None if robots.txt lets this tool fetch url, else why. RFC 9309, small: the group of PRODUCT, else "*"; paths
+    and patterns compared in the same percent-encoded form (_norm). A robots.txt answering 401, 403 or 429 (a
     refusal), 5xx or a network error disallows all; another 4xx (none there) allows all. A group naming an
     Anthropic agent (ClaudeBot, anthropic-ai, any name starting "claude" or "anthropic", anywhere in its
     user-agent value) that disallows url refuses it too: a site that bars Anthropic agents by name is not read."""
@@ -443,9 +481,12 @@ def current_file(folder):
     if why:
         _by_hand(why, folder)
     try:
-        html = _get(PAGE, 60).read().decode("utf-8", "replace")
+        with _get(PAGE, 60) as r:
+            html = r.read().decode("utf-8", "replace")
     except _Refused as e:
         _by_hand(str(e), folder)
+    except (OSError, http.client.HTTPException) as e:  # an HTTP error, DNS, refused, timeout, a connection cut short
+        _by_hand(f"{PAGE} could not be read ({type(e).__name__}: {e})", folder)
     m = re.search(r'href="(/sites/default/files/datasets/(qs\.crops_\d{8}\.txt\.gz))"', html)
     if not m:
         sys.exit(f"no qs.crops file named on {PAGE}")
@@ -461,9 +502,15 @@ def current_file(folder):
             with _get(BASE + m.group(2), 120) as r, open(tmp, "wb") as f:
                 while b := r.read(1 << 22):
                     f.write(b)
-        except _Refused as e:
+                if getattr(r, "length", None):  # it ended before its Content-Length: a connection cut short
+                    raise http.client.IncompleteRead(b"", r.length)
+        except BaseException as e:  # nothing half-written is left behind
             tmp.unlink(missing_ok=True)
-            _by_hand(str(e), folder)
+            if isinstance(e, _Refused):
+                _by_hand(str(e), folder)
+            if isinstance(e, (OSError, http.client.HTTPException)):
+                _by_hand(f"{BASE + m.group(2)} could not be downloaded ({type(e).__name__}: {e})", folder)
+            raise
         tmp.replace(path)
     return path
 
