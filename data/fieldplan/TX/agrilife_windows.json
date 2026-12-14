@@ -143,6 +143,10 @@
   "masabni": [
    "Potato, crop guide (Masabni), Department of Horticulture, Texas AgriLife Extension Service, undated (file posted 2011/10)",
    "https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/potato.pdf"
+  ],
+  "epc2012": [
+   "Home Vegetable Gardening Planting Calendar for El Paso County (White, county Extension agent, horticulture; from USDA Home and Garden Bulletin 202 and frost-free dates April 1 to Nov. 10), Texas A&M AgriLife Extension, El Paso County, Dec. 2012 (home gardens; it notes that crops usually do best planted in the earlier part of each period); the Internet Archive's copy of Aug. 3, 2023 of the original at elp.tamu.edu, which is gone",
+   "https://web.archive.org/web/20230803043308/https://elp.tamu.edu/files/2010/10/TX-AgriLife-EPC-Planting-Calendar-Dec-2012.pdf"
   ]
  },
  "asds": {
@@ -426,7 +430,13 @@
     "82",
     "90"
    ],
-   "mapping": "EHT-068 says 'In most areas of Texas'; applied to the districts with no commercial potato window (ASD 22, 70, 81 only where no county entry applies: asdFallback). Not applied to the High Plains (11, 12), the Trans-Pecos (60) or the south (96, 97), which have their own entries or no potatoes. My mapping."
+   "mapping": "EHT-068 says 'In most areas of Texas'; applied to the districts with no commercial potato window (ASD 22, 70, 81 only where no county entry applies: asdFallback). Not applied to the High Plains (11, 12), the Trans-Pecos (60) or the south (96, 97), which have their own entries (the Trans-Pecos since 2026-12-08: El Paso County's calendar). My mapping."
+  },
+  "El Paso County (potato calendar)": {
+   "asds": [
+    "60"
+   ],
+   "mapping": "El Paso County (ASD 60), whose AgriLife office published the planting calendar (a spring and a fall entry); the default for the other Trans-Pecos counties (asdFallback), which have no AgriLife potato dates of their own, the higher Davis Mountains and Big Bend counties included (the date card names El Paso County on the row). My mapping."
   },
   "Rolling Plains and Blacklands": {
    "asds": [
@@ -1949,6 +1959,57 @@
     ],
     "srcSoil": "eht068",
     "srcAlso": "masabni"
+   },
+   {
+    "asds": [
+     "60"
+    ],
+    "from": "03-01",
+    "to": "03-31",
+    "optimum": null,
+    "latest": null,
+    "soilTemp": "Soil at 4 in about 50 °F, or about 3 weeks before the last spring frost (home-garden guide)",
+    "note": "El Paso County's home-garden planting calendar puts potatoes with the very early crops: plant in March (read as 03-01 to 03-31: the bar fills the month), and again for a fall crop (the next entry). Crops usually do best when planted in the earlier part of each period. The calendar follows USDA's Growing Vegetables bulletin and El Paso's frost-free season, April 1 to November 10. A garden calendar; no commercial window was found for the Trans-Pecos. Default for the other Trans-Pecos counties.",
+    "src": "epc2012",
+    "where": "p. 1, Very Early table, Potato row",
+    "counties": [
+     "48141"
+    ],
+    "countyNames": [
+     "El Paso"
+    ],
+    "region": "El Paso County (potato calendar)",
+    "variant": "home garden, spring",
+    "asdFallback": [
+     "60"
+    ],
+    "srcSoil": "eht068",
+    "derived": "03-01 to 03-31, read from the spring bar against the month columns (no dates are printed)"
+   },
+   {
+    "asds": [
+     "60"
+    ],
+    "from": "07-08",
+    "to": "08-15",
+    "optimum": null,
+    "latest": null,
+    "soilTemp": null,
+    "note": "El Paso County's home-garden planting calendar: potatoes again for a fall crop from about July 8 to about August 15 (read from where the fall bar starts and ends). Crops usually do best when planted in the earlier part of each period. A garden calendar. Default for the other Trans-Pecos counties.",
+    "src": "epc2012",
+    "where": "p. 1, Very Early table, Potato row",
+    "counties": [
+     "48141"
+    ],
+    "countyNames": [
+     "El Paso"
+    ],
+    "region": "El Paso County (potato calendar)",
+    "variant": "home garden, fall crop",
+    "asdFallback": [
+     "60"
+    ],
+    "derived": "about 07-08 to 08-15: the fall bar starts a quarter into the July column and ends half way through the August column (no dates are printed)"
    }
   ]
  }

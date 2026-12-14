@@ -40,13 +40,14 @@
     ]
   },
   "values": {
-    "about": "Single numbers of the water balance, the freeze dates and the water answer.",
+    "about": "Single numbers of the water balance, the freeze dates, the water answer and the water the plan starts at.",
     "rows": [
       {"key": "fallbackAwc", "value": 0.15, "unit": "cm/cm (the same in in/in)", "about": "available water of a loam, used only when the soil survey gives no available water", "src": "FAO-56 Table 19 (θFC − θWP 0.11–0.20)"},
       {"key": "freezeC", "value": 0, "unit": "°C", "about": "a freeze: the day's low at or below this (32 °F); the last one in spring (to 31 July) and the first in fall, each year", "src": "the app's choice (the common 32 °F freeze)"},
       {"key": "dryYear", "value": 0.8, "unit": "share of seasons", "about": "the dry-year irrigation: the amount enough in this share of the seasons (8 in 10)", "src": "NRCS NEH 623 ch. 2, NEH 652 ch. 4"},
       {"key": "drylandDry", "value": 0.2, "unit": "share of seasons", "about": "the dryland dry year: the share of needs met that this share of the seasons fall below (2 in 10)", "src": "the app's choice, the same risk as the dry-year irrigation"},
-      {"key": "peakDays", "value": 7, "unit": "days", "about": "the peak water use: each season's highest mean crop water use over this many days in a row, the typical season's", "src": "the app's choice"}
+      {"key": "peakDays", "value": 7, "unit": "days", "about": "the peak water use: each season's highest mean crop water use over this many days in a row, the typical season's", "src": "the app's choice"},
+      {"key": "irrStart", "value": 0.95, "unit": "share of the crop's acres", "about": "the water the plan starts at: irrigated where USDA NASS counts this share or more of the crop's acres in the county (else the state) as irrigated, dryland (rain only) elsewhere; rice is always flooded; in Texas, which the plan does not start from the county's irrigated acres, and with no figure (a crop NASS does not count) the plan starts at dryland unless irrigated was chosen on this device", "src": "the app's choice (the owner's, 2026-12-08)"}
     ]
   },
   "cropUnits": {

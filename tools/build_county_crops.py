@@ -72,6 +72,16 @@ Per county and crop:
          there are at least 3: all practices "y" and, where published, IRRIGATED "yIrr" and NON-IRRIGATED "yNon" (NASS
          ended that split in 2018, wheat 2019); "yUnit" (BU / ACRE, LB / ACRE, TONS / ACRE) and "yYrs" ("yIrrYrs"/
          "yNonYrs" when their years differ). A crop may have acres but no yield of its own.
+  est    a Cropland Data Layer estimate (CDL_EST, potatoes; added 2026-12-08), only on a withheld ("d") or part
+         ("dPart") record: {"acres": the mean over the years of data/fieldplan/cdl/<ST>.json (2024 and 2025) of the
+         county's acres of the crop's CDL classes (potato: 43), "by": each year's, "yrs"}, where that mean is at least
+         EST_MIN (100) acres (a year may be none), and "max" where the census leaves room for it: the state's census
+         acres less what it publishes for the other counties (their totals, and the parts of other withheld ones).
+         The flag stays; the file's "estimates" says how, with NASS's 2023 accuracy check of the classes in the state
+         (data/fieldplan/cdl/accuracy.json, tools/build_cdl_accuracy.py), the layer's state acres beside NASS's state
+         survey for the same years ("state") and the census's state total ("census"). The app shows it as an estimate,
+         with cautions (js/fieldplan.js estNote), and never orders or picks crops by it. Needs data/fieldplan/cdl/
+         built first (build_cdl_stats.py, then build_cdl_accuracy.py); a state without its CDL file gets no estimates.
   The census files a whole farm under the county of its headquarters, the survey by where the crop grows, so census
   acres (and "irr") can differ from survey acres, even exceed them (Wharton rice 2022: 62,277 vs 43,800 planted);
   "irrPct" compares census with census.
@@ -99,6 +109,9 @@ Rebuilt again the same day (same file) for potato's published parts (CENSUS_PART
 and the regions' "irrD": compared with the files before, only potato records (742) and five Connecticut region records
 (bermuda and alfalfa, "irrD" added) changed, and every state's generator in tools/fieldplan_states wrote byte-identical
 files from the new data.
+Cropland Data Layer estimates (CDL_EST, 2026-12-08, the same file): all 48 states rebuilt and compared with the files
+before: 16 unchanged byte for byte; in the other 32 only "est" (159 withheld or part potato records) and "estimates"
+were added, and every census or survey figure is as it was.
 """
 import datetime as dt
 import gzip
@@ -174,6 +187,17 @@ CENSUS_PARTS = {"potato": ("POTATOES, FRESH MARKET - ACRES HARVESTED", "POTATOES
 # crops whose county irrigated acres the latest census no longer publishes: their irrigated share is the latest census's
 # that does, in the state (potato: 2002), with "irrOf", that census's acres harvested
 IRR_OLD = {"potato"}
+# Cropland Data Layer estimates (CDL_EST; added 2026-12-08): where the census withholds a county's acres of one of these
+# crops ("d") or publishes only a part ("dPart"), the record also gets "est", the county's acres of the crop's CDL
+# classes in NASS's CropScape statistics (data/fieldplan/cdl/<ST>.json, tools/build_cdl_stats.py): {"acres": the mean
+# of the years held there, "by": each year's acres, "yrs", "max": the census's room for it}, where the mean is at least
+# EST_MIN acres (see add_estimates). Filled for potatoes (class 43); another crop needs only its classes here and a
+# rebuild.
+CDL_EST = {"potato": (43,)}
+# Below a mean of 100 acres a year the layer's count says little: in counties whose census publishes under 100 acres of
+# potatoes it finds a median of none (1,020 counties), and in counties with no potatoes in the census it finds up to
+# 1,457 acres (95% of 1,046 counties under 26 acres a year), its misread pixels
+EST_MIN = 100
 PRACTICES = {"y": "", "yIrr": ", IRRIGATED", "yNon": ", NON-IRRIGATED"}
 # NASS's three wheat classes (their SHORT_DESC prefix). Where a county grows (or hides) a class its wheat key does not
 # take, all wheat is not that key's wheat, so a withheld figure stays withheld ({"d": true}) rather than taking all
@@ -785,7 +809,157 @@ def build(S, st, meta, last_year):
     wk = {k: here[k] for k in ("wheat", "wheat_spring") if k in here}
     if wk != {"wheat": ["WHEAT, WINTER"]}:
         out["classes"] = wk
+    add_estimates(out, st, vals, census_year, here)
     return out
+
+
+def cdl_acres(st):
+    """The acres of each CDL_EST crop's classes in the state and by county, year by year, from
+    data/fieldplan/cdl/<ST>.json: ({crop: {fips: [acres, ...]}}, {crop: [state acres, ...]}, [year, ...]), the years
+    with county statistics only; ({}, {}, []) where the file is missing. A county missing a year has None there."""
+    p = OUT / "cdl" / f"{st}.json"
+    if not p.exists():
+        return {}, {}, []
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    years = sorted(y for y, v in doc.get("years", {}).items() if v.get("counties"))
+    out, whole = {}, {}
+    for crop, cls in CDL_EST.items():
+        per = {}
+        for i, y in enumerate(years):
+            for fips, rows in doc["years"][y]["counties"].items():
+                per.setdefault(fips, [None] * len(years))[i] = sum(v for c, v in rows if c in cls)
+        out[crop] = per
+        whole[crop] = [sum(v for c, v in doc["years"][y].get("state", []) if c in cls) for y in years]
+    return out, whole, years
+
+
+def accuracy(st, cls):
+    """The CDL's accuracy for a crop's classes in a state (data/fieldplan/cdl/accuracy.json, tools/build_cdl_accuracy.py):
+    {"yr", "all", "prod", "user", "px", "group"}: prod and user the classes' producer's and user's accuracy (%),
+    weighted by their validation pixels mapped right (px; equally where none was); all the state's overall accuracy over
+    the FSA crops; group, where NASS mapped and checked the state with others as one (the six New England states; DE, MD,
+    NJ and DC; VA and WV), its words naming them; {"yr", "all"} alone where the state's validation fields hold none of
+    the classes (the report lists them with no producer's accuracy, or not at all: Texas's potatoes); None where the
+    file or state is missing."""
+    p = OUT / "cdl" / "accuracy.json"
+    if not p.exists():
+        return None
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    s = doc.get("states", {}).get(st)
+    if s is None:
+        return None
+    rows = [r for c in cls if (r := s["classes"].get(str(c))) and r[0] is not None]
+    out = {"yr": doc["year"]}
+    if s.get("all") is not None:
+        out["all"] = s["all"]
+    if rows:
+        px = sum(r[2] for r in rows)
+        w = [r[2] if px > 0 else 1 for r in rows]
+        out["prod"] = round(sum(r[0] * k for r, k in zip(rows, w)) / sum(w), 1)
+        us = [(r[1], k) for r, k in zip(rows, w) if r[1] is not None]
+        if us:
+            out["user"] = round(sum(u * k for u, k in us) / sum(k for _, k in us), 1)
+        out["px"] = px
+    if s.get("group"):
+        out["group"] = s["group"]
+    return out
+
+
+def census_room(out, vals, crop, cls, census_year):
+    """The census's room for a crop's withheld county acres in a state: (the state's census acres, {fips: what the
+    census publishes in the county: a whole county's acres, a withheld one's published part, else 0}); None where the
+    state total is withheld or not a number, or where a county record of the crop is not the census's own figure (a
+    survey figure, or all cotton or all wheat standing for a class: "cAll"). Connecticut's planning regions are left out
+    (their old counties are in)."""
+    tot, part = add_series([vals.get(("s", "", "CENSUS", descs(crop, k)[1]), {}) for k in cls])
+    tot = tot.get(census_year)
+    if not isinstance(tot, float) or tot <= 0 or census_year in part:
+        return None
+    pub = {}
+    for fips, c in out["counties"].items():
+        rec = c["crops"].get(crop)
+        if rec is None or "from" in c:
+            continue
+        if rec.get("src") != "CENSUS" or rec.get("yrs") != str(census_year) or rec.get("cAll"):
+            return None
+        pub[fips] = rec.get("acres") or 0
+    return int(round(tot)), pub
+
+
+def add_estimates(out, st, vals, census_year, here):
+    """CDL_EST: a withheld ("d") or part ("dPart") county record of such a crop gets "est" from the Cropland Data Layer:
+    {"acres": the mean over the CDL years of the county's acres of the crop's classes, "by": each year's, "yrs"}, where
+    the mean is at least EST_MIN acres and every year has statistics for the county (a Connecticut planning region: its
+    old counties' acres shared out by land, "from"), and "max", the census's room for the county: the state's census
+    acres less what the census publishes for every other county (whole counties' acres and withheld ones' parts), where
+    the state total is published (census_room). The census flag stays: the app shows the estimate as one, never as a
+    census figure, and it does not order the crop list or pick the crop first (js/fieldplan.js). The file then says how
+    under "estimates": per crop NASS's accuracy check of the classes in the state ("acc"), the layer's state acres beside
+    NASS's state survey of acres planted for the same years ("state": {"yrs", "cdl", "survey"}, where the survey has
+    them) and the census's state total ("census": {"yr", "acres", "pub": what it publishes by county})."""
+    per, whole, years = cdl_acres(st)
+    if not years:
+        return
+    yl = years_label([int(y) for y in years])
+    used, skipped, room = {}, [], {}
+    for crop in CDL_EST:
+        if crop in here:
+            room[crop] = census_room(out, vals, crop, here[crop], census_year)
+    for fips, c in out["counties"].items():
+        for crop, rec in c["crops"].items():
+            if crop not in CDL_EST or not (rec.get("d") or rec.get("dPart")):
+                continue
+            P = per.get(crop, {})
+            if "from" in c:  # a planning region: its old counties' acres by their share of land in it
+                parts = [(P.get(old), s) for old, s in c["from"].items()]
+                if any(v is None or None in v for v, _ in parts):
+                    skipped.append(fips)
+                    continue
+                by = [sum(v[i] * s for v, s in parts) for i in range(len(years))]
+            else:
+                by = P.get(fips)
+                if by is None or None in by:
+                    skipped.append(fips)
+                    continue
+            m = sum(by) / len(by)
+            if m < EST_MIN:
+                continue
+            rec["est"] = {"acres": int(round(m)), "by": [int(round(a)) for a in by], "yrs": yl}
+            R = room.get(crop)
+            if R and "from" not in c:
+                tot, pub = R
+                rec["est"]["max"] = max(0, tot - sum(a for f, a in pub.items() if f != fips))
+            used[crop] = used.get(crop, 0) + 1
+    if skipped:
+        print(f"  {st}: no Cropland Data Layer estimate for {len(skipped)} withheld county record(s) missing a year's "
+              f"statistics in data/fieldplan/cdl/{st}.json: {', '.join(sorted(set(skipped)))} "
+              "(fetch them with python -I tools/build_cdl_stats.py <ST> --fill)")
+    if not used:
+        return
+    crops = {}
+    for k in sorted(used):
+        e = {"classes": list(CDL_EST[k]), "n": used[k], "acc": accuracy(st, CDL_EST[k])}
+        sv, spart = add_series([vals.get(("s", "", "SURVEY", descs(k, cl)[0]), {}) for cl in here[k]])
+        pair = [(int(y), whole[k][i], int(round(sv[int(y)]))) for i, y in enumerate(years)
+                if isinstance(sv.get(int(y)), float) and sv[int(y)] > 0 and int(y) not in spart]
+        if pair:
+            e["state"] = {"yrs": [y for y, _, _ in pair], "cdl": [a for _, a, _ in pair], "survey": [s for _, _, s in pair]}
+        if room.get(k):
+            tot, pub = room[k]
+            e["census"] = {"yr": census_year, "acres": tot, "pub": sum(pub.values())}
+        crops[k] = e
+    out["estimates"] = {
+        "src": "USDA NASS Cropland Data Layer: CropScape's acres by class for each county (GetCDLStat; "
+               "data/fieldplan/cdl/<ST>.json, tools/build_cdl_stats.py)",
+        "years": [int(y) for y in years], "min": EST_MIN, "crops": crops,
+        "note": "est: where the census withholds a county's acres of the crop (d) or publishes a part only (dPart), the "
+                "acres of its Cropland Data Layer classes in the county, the mean of the years (by: each year's), where "
+                f"that mean is at least {EST_MIN} acres; an estimate from satellite images, not a census figure; max: the "
+                "census's room for the county (its state total less what it publishes for the other counties). acc: "
+                "NASS's accuracy check of the classes in the state (producer's and user's accuracy, %; px: validation "
+                "pixels mapped right; all: all FSA crops; group: the states NASS mapped and checked as one). state: the "
+                "layer's acres in the state (cdl) beside NASS's state survey of acres planted (survey), by year. census: "
+                "the census's state acres and what it publishes by county"}
 
 
 def main():
@@ -849,6 +1023,13 @@ def main():
               f"census {sum(r.get('src') == 'CENSUS' and 'acres' in r for r in recs)}, withheld {sum('d' in r for r in recs)}, "
               f"own yields {sum('yUnit' in r for r in recs)}); {len(res['asds'])} districts; "
               f"{data[st]['pooled']:,} pooled county-998 rows left out")
+        if "estimates" in res:
+            E = res["estimates"]
+            print(f"  Cropland Data Layer estimates ({'-'.join(map(str, E['years']))}): "
+                  + "; ".join(f"{k} {v['n']} counties, {sum(r[k]['est']['acres'] for c in cc for r in [c['crops']] if k in r and 'est' in r[k]):,} acres, "
+                              f"{sum(r[k]['est']['acres'] > r[k]['est'].get('max', 1e12) for c in cc for r in [c['crops']] if k in r and 'est' in r[k])} above the census's room, "
+                              f"accuracy {v['acc']}, state {v.get('state')}, census {v.get('census')}"
+                              for k, v in E["crops"].items()))
         if "wheat_spring" in res["crops"]:
             ws = [c["crops"]["wheat_spring"] for c in cc if "wheat_spring" in c["crops"]]
             print(f"  wheat_spring ({' + '.join(res['classes']['wheat_spring'])}): {len(ws)} counties, "

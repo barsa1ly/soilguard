@@ -15,12 +15,21 @@ Run:  python -I tools/build_cdl_stats.py [TX KS ...|ALL] [--years 2024 2025] [--
       the output folder with the years asked is skipped unless --force, so an interrupted run picks up where it stopped.
       Otherwise the file is written with the years asked only: one it already holds is kept from it (not asked again,
       unless --force), the others are fetched, and a year not asked is dropped.
+      --fill [ST ...]: for a state's file already built, fetches only the county-years missing from it (a request that
+      failed or timed out when it was built), one request at a time, 3 s apart, and keeps everything else; the source
+      gets "filled" (the date). Missing on 2026-12-08: FL 2024 (Lake, Monroe, Okeechobee, Polk), ID 2024 (Jerome,
+      Latah) and WI 2024 (Fond du Lac, Langlade, Washburn): CropScape names a statistics file for each, but the file is
+      empty (asked again that day with --fill: still empty), so they stay missing; and county codes CropScape does not
+      know (old ones NASS still lists: MO 29193, NV 32025, SD 46131 and 46133, VA 51123). The county crops' estimates
+      need every year, so a withheld county missing one gets none (Lake and Polk, FL: none in 2025 either).
 Yearly refresh: CropScape's GetCDLStat answers "The year must be between 1997 and <latest>" for a year it does not have
 yet (2025 was the latest on 2026-12-07; NASS released the 2025 layer on 27 February 2026). When the next year is out,
   python -I tools/build_cdl_stats.py ALL --years 2025 2026
 keeps 2025 from each file, fetches 2026 (about half an hour) and drops 2024; then name the new pair of years in
-js/fieldplan.js (cdl(2026), cdl(2025), and its def year) and in the docs.
-Standard library only; 3 requests at a time, each retried twice."""
+js/fieldplan.js (cdl(2026), cdl(2025), and its def year) and in the docs, and rebuild the county crops
+(python -I tools/build_county_crops.py ALL): their Cropland Data Layer estimates (CDL_EST, "est") are the mean of the
+years in these files.
+Standard library only; 3 requests at a time (--fill: one, 3 s apart), each retried twice."""
 import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -30,8 +39,15 @@ ROW = re.compile(r'\{value:(\d+),\s*count:(\d+),\s*category:"([^"]*)",\s*color:"
 UA = {"User-Agent": "field-plan-data-builder/1.0 (static web app; CropScape statistics)"}
 
 
+GAP = 0  # seconds between requests (--fill: 3)
+_last = [0.0]
+
+
 def get(url, tries=3):
     for k in range(tries):
+        if GAP:
+            time.sleep(max(0.0, _last[0] + GAP - time.time()))
+            _last[0] = time.time()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return r.read().decode("utf-8", "replace")
@@ -51,6 +67,44 @@ def stat(year, fips):
     return [(int(v), n, c.upper(), float(a)) for v, _, n, c, a in ROW.findall(txt)]
 
 
+def fill(out, states):
+    """--fill: the county-years missing from each state's built file, fetched one at a time, 3 s apart."""
+    global GAP
+    GAP = 3
+    base = os.path.join(ROOT, "data", "fieldplan")
+    cpath = os.path.join(out, "classes.json")
+    classes = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
+    for st in states:
+        p = os.path.join(out, f"{st}.json")
+        if not os.path.exists(p):
+            print(st, "not built yet: run without --fill"); continue
+        doc = json.load(open(p, encoding="utf-8"))
+        fips = sorted(json.load(open(os.path.join(base, st, "county_crops.json"), encoding="utf-8"))["counties"])
+        added = 0
+        for y, yr in sorted(doc["years"].items()):
+            if "counties" not in yr:
+                continue
+            for f in [f for f in fips if f not in yr["counties"]]:
+                try:
+                    R = stat(y, f)
+                except Exception as e:
+                    print(f"  {st} {y} {f}: failed ({e})"); continue
+                if not R:
+                    print(f"  {st} {y} {f}: no statistics (no file named, or CropScape's file for it is empty)"); continue
+                for v, n, c, a in R:
+                    classes.setdefault(str(v), [n, c])
+                yr["counties"][f] = [[v, round(a)] for v, n, c, a in sorted(R, key=lambda r: -r[3]) if a >= 0.5]
+                yr["counties"] = dict(sorted(yr["counties"].items()))
+                added += 1
+                print(f"  {st} {y} {f}: {len(yr['counties'][f])} classes", flush=True)
+        if added:
+            doc["source"]["filled"] = time.strftime("%Y-%m-%d")
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(doc, fh, separators=(",", ":"))
+            json.dump(dict(sorted(classes.items(), key=lambda kv: int(kv[0]))), open(cpath, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
+        print(st, f"{added} county-years added")
+
+
 def main():
     args = sys.argv[1:]
     years = ["2024", "2025"]
@@ -65,6 +119,8 @@ def main():
         i = args.index("--out"); out = args[i + 1]; del args[i:i + 2]
     counties = "--no-counties" not in args
     force = "--force" in args
+    if "--fill" in args:
+        return fill(out, [a.upper() for a in args if not a.startswith("--")])
     states = [a.upper() for a in args if not a.startswith("--")]
     base = os.path.join(ROOT, "data", "fieldplan")
     if not states or states == ["ALL"]:

@@ -1,7 +1,8 @@
 """Build data/fieldplan/TX/agrilife_windows.json: Texas A&M AgriLife planting windows by USDA NASS Agricultural
 Statistics District (and county lists where a guide names only some counties), typed in from the guides listed in
 refs below (each opened 2026-12-02; the potato guides 2026-12-07, drafted in
-tools/fieldplan_states/potato/tx_draft.md; notes: which values were derived, gaps). Usage:
+tools/fieldplan_states/potato/tx_draft.md; El Paso County's planting calendar, the Trans-Pecos potato window, 2026-12-08;
+notes: which values were derived, gaps). Usage:
     python -I tools/build_agrilife_windows.py <county_list.txt> data/fieldplan/TX/agrilife_windows.json
 county_list.txt: NASS county list,
 https://www.nass.usda.gov/sites/default/files/Data_and_Statistics/County_Data_Files/Frequently_Asked_Questions/county_list.txt
@@ -126,6 +127,11 @@ refs = {
             'https://texaslocalproduce.tamu.edu/files/2018/07/How-to-Produce-Irish-potatoes.pdf'],
  'masabni': ['Potato, crop guide (Masabni), Department of Horticulture, Texas AgriLife Extension Service, undated (file posted 2011/10)',
              'https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/potato.pdf'],
+ # opened 2026-12-08: the original file (https://elp.tamu.edu/files/2010/10/TX-AgriLife-EPC-Planting-Calendar-Dec-2012.pdf)
+ # now answers 404, and the copy El Paso County's horticulture page links sits on a host whose robots.txt disallows every
+ # agent, so the Internet Archive's copy of the original was read (E:\LocalAi\FieldResearch\raw\TX\pot3)
+ 'epc2012': ['Home Vegetable Gardening Planting Calendar for El Paso County (White, county Extension agent, horticulture; from USDA Home and Garden Bulletin 202 and frost-free dates April 1 to Nov. 10), Texas A&M AgriLife Extension, El Paso County, Dec. 2012 (home gardens; it notes that crops usually do best planted in the earlier part of each period); the Internet Archive\'s copy of Aug. 3, 2023 of the original at elp.tamu.edu, which is gone',
+             'https://web.archive.org/web/20230803043308/https://elp.tamu.edu/files/2010/10/TX-AgriLife-EPC-Planting-Calendar-Dec-2012.pdf'],
 }
 
 regions = {
@@ -165,7 +171,8 @@ regions = {
  'Southern High Plains (Seminole)': {'asds': ['12'], 'mapping': 'Seminole, Gaines County (ASD 12). My mapping.'},
  'South Plains potato farms (Farwell to Plainview)': {'asds': ['11', '12'], 'mapping': 'Towns named by Roberts: Farwell (Parmer, ASD 11), Springlake and Olton (Lamb, 12), Hart (Castro, 11), Plainview (Hale, 11). Muleshoe (Bailey) and Dimmitt (Castro) appear only in the harvest list. My mapping.'},
  'Northwest Panhandle (Hereford, Dalhart)': {'asds': ['11'], 'mapping': 'Hereford (Deaf Smith) and Dalhart (on the Dallam-Hartley line), ASD 11. My mapping.'},
- 'Texas (potato home-garden statement)': {'asds': ['21', '22', '30', '40', '51', '52', '70', '81', '82', '90'], 'mapping': "EHT-068 says 'In most areas of Texas'; applied to the districts with no commercial potato window (ASD 22, 70, 81 only where no county entry applies: asdFallback). Not applied to the High Plains (11, 12), the Trans-Pecos (60) or the south (96, 97), which have their own entries or no potatoes. My mapping."},
+ 'Texas (potato home-garden statement)': {'asds': ['21', '22', '30', '40', '51', '52', '70', '81', '82', '90'], 'mapping': "EHT-068 says 'In most areas of Texas'; applied to the districts with no commercial potato window (ASD 22, 70, 81 only where no county entry applies: asdFallback). Not applied to the High Plains (11, 12), the Trans-Pecos (60) or the south (96, 97), which have their own entries (the Trans-Pecos since 2026-12-08: El Paso County\'s calendar). My mapping."},
+ 'El Paso County (potato calendar)': {'asds': ['60'], 'mapping': "El Paso County (ASD 60), whose AgriLife office published the planting calendar (a spring and a fall entry); the default for the other Trans-Pecos counties (asdFallback), which have no AgriLife potato dates of their own, the higher Davis Mountains and Big Bend counties included (the date card names El Paso County on the row). My mapping."},
 }
 
 windows = {}
@@ -385,6 +392,21 @@ windows['potato'] = [
    soilTemp='Soil at 4 in about 50 °F, or about 3 weeks before the last spring frost (home-garden guide)', srcSoil='eht068', srcAlso='masabni',
    note="'In most areas of Texas' plant in February or early March (early = to 03-10); if planted too early the tops can be frozen off. Fall crop: about 110 days before the first expected frost, mid-August in most areas. A home-garden guide; no commercial window was found for these districts. AgriLife's potato crop guide gives '2 weeks after last freeze date (soil temp > 50°F)' instead of three weeks before.",
    src='eht068', where='p. 3, Planting; crop guide p. 1, Establishment Methods'),
+ # added 2026-12-08: the Trans-Pecos (ASD 60), from El Paso County's calendar (bars, not printed dates: their ends were
+ # read from the PDF's drawing against the month columns: the spring bar spans the March column exactly; the fall bar
+ # starts a quarter into July and ends half way through August). The fall crop is an entry of its own (changed after
+ # review the same day: the app shows no notes), after the spring one, so spring stays the default
+ W(asds=['60'], region='El Paso County (potato calendar)', frm='03-01', to='03-31', variant='home garden, spring',
+   counties=['El Paso'], asdFallback=['60'],
+   soilTemp='Soil at 4 in about 50 °F, or about 3 weeks before the last spring frost (home-garden guide)', srcSoil='eht068',
+   note="El Paso County's home-garden planting calendar puts potatoes with the very early crops: plant in March (read as 03-01 to 03-31: the bar fills the month), and again for a fall crop (the next entry). Crops usually do best when planted in the earlier part of each period. The calendar follows USDA's Growing Vegetables bulletin and El Paso's frost-free season, April 1 to November 10. A garden calendar; no commercial window was found for the Trans-Pecos. Default for the other Trans-Pecos counties.",
+   derived='03-01 to 03-31, read from the spring bar against the month columns (no dates are printed)',
+   src='epc2012', where='p. 1, Very Early table, Potato row'),
+ W(asds=['60'], region='El Paso County (potato calendar)', frm='07-08', to='08-15', variant='home garden, fall crop',
+   counties=['El Paso'], asdFallback=['60'],
+   note="El Paso County's home-garden planting calendar: potatoes again for a fall crop from about July 8 to about August 15 (read from where the fall bar starts and ends). Crops usually do best when planted in the earlier part of each period. A garden calendar. Default for the other Trans-Pecos counties.",
+   derived='about 07-08 to 08-15: the fall bar starts a quarter into the July column and ends half way through the August column (no dates are printed)',
+   src='epc2012', where='p. 1, Very Early table, Potato row'),
 ]
 
 for crop, lst in windows.items():

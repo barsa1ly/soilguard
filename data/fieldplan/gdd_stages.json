@@ -1,5 +1,5 @@
 {
-  "about": "Crop growth stages by growing degree days (GDD) for the Field plan's Crop stages part (js/fieldplan.js, drawStages). Typed in 2026-12-07 from land-grant Extension guides, each value with its source and page (refs). For each crop: method (how a day's GDD is worked out: unit F, base, the caps on the day's high and low, and where the count starts), stages (the GDD from the start to each stage, in the method's unit; gddHi: the top of a range the guide gives; src: refs), and, where the guide gives one, a choice of hybrid or variety maturity (fit: the app sets the first rating shown by this rule at the place; defAt: the option for the states named). beforeWinter: a fall stage the guide wants reached before winter; one the count reaches only after winter starts at the place (the first day after planting whose normal mean is at the base, else 1 January: the app's own cut-off) reads 'not before winter'. Stage values are the guides' own; 'derived' says where the app worked a value out from a guide's table, and how. A crop with no stages says why (none). GDD are never stored with weather: the app reads this season's daily highs and lows and the normals at the point when the part is drawn.",
+  "about": "Crop growth stages by growing degree days (GDD) for the Field plan's Crop stages part (js/fieldplan.js, drawStages). Typed in 2026-12-07 from land-grant Extension guides, each value with its source and page (refs). For each crop: method (how a day's GDD is worked out: unit F, base, the caps on the day's high and low, and where the count starts), stages (the GDD from the start to each stage, in the method's unit; gddHi: the top of a range the guide gives; src: refs), and, where the guide gives one, a choice of hybrid or variety maturity (fit: the app sets the first rating shown by this rule at the place; defAt: the option for the states named). beforeWinter: a fall stage the guide wants reached before winter; one the count reaches only after winter starts at the place (the first day after planting whose normal mean is at the base, else 1 January: the app's own cut-off) reads 'not before winter'. Stage values are the guides' own; 'derived' says where the app worked a value out from a guide's table, and how. maturity: the stage the crop's own guide calls its physiological or harvest maturity (stage: its id; word: the guide's words, shown in the Expected crop maturity line above the stages), or none: why it is not dated (winter wheat, whose guides stop before winter: its line says so and gives the day the water part's season ends, the crop table's harvest date); a crop with no maturity entry (alfalfa, other hay, potato; soybean, which has no stages) gets no line. A crop with no stages says why (none). GDD are never stored with weather: the app reads this season's daily highs and lows and the normals at the point when the part is drawn.",
   "built": "2026-12-07",
   "refs": {
     "osuAgf101": ["Corn growing degree days: A method of maturity rating for hybrids, AGF-0101, D. J. Eckert and P. R. Thomison (2017), revised by O. Ortez and A. Lindsey, Ohio State University Extension, 19 Sep 2023; Table 1 (a hybrid needing 2,650 GDD to black layer, after Abendroth et al. 2011, Iowa State PMR 1009, and Nielsen 2021)", "https://cfaes.osu.edu/fact-sheet/corn-growing-degree-days-method-maturity-rating-hybrids"],
@@ -40,6 +40,7 @@
         { "id": "R5", "name": "Dent (R5)", "gdd": 2324, "src": ["osuAgf101"] },
         { "id": "R6", "name": "Black layer: physiological maturity (R6)", "gdd": 2650, "src": ["osuAgf101"] }
       ],
+      "maturity": { "stage": "R6", "word": "black layer (R6), physiological maturity" },
       "frost": true,
       "notes": ["A hybrid planted late (after about 1 May) may need fewer GDD to black layer, about 6.8 fewer for each day of delay (Purdue AY-312-W); the Ohio guide says this was not seen in 2019 and 2020, so the app does not apply it."]
     },
@@ -60,6 +61,7 @@
         { "id": "BL", "name": "Black layer: physiological maturity", "gdd": 2700 },
         { "id": "HV", "name": "Grain harvest", "gdd": 3100 }
       ],
+      "maturity": { "stage": "BL", "word": "black layer, physiological maturity" },
       "stageSrc": ["txSorghum"],
       "frost": true,
       "notes": ["The guide's heat units are for a medium-early hybrid in South and Central Texas; a later hybrid reaches each stage after more. The guide gives no formula for other maturities."]
@@ -74,6 +76,7 @@
         { "id": "OB", "name": "First open boll", "gdd": 1713, "lo": 1625, "hi": 1800 },
         { "id": "HV", "name": "Ready to harvest", "gdd": 2400, "lo": 2200, "hi": 2600 }
       ],
+      "maturity": { "stage": "HV", "word": "ready to harvest" },
       "stageSrc": ["utPB1830"],
       "frost": true,
       "notes": ["The guide gives a range for each stage (the dates for its low and high ends are shown) and its average, for the Mid-South; varieties differ."]
@@ -85,6 +88,7 @@
         { "id": "VE", "name": "Emergence (seed 1 in deep)", "gdd": 180, "note": "about 90 GDD more for each inch deeper", "noteSrc": ["uiBUL827"] },
         { "id": "T", "name": "5 to 6 leaves and 2 to 3 tillers: a good size before winter", "gdd": 1080, "hi": 1260, "beforeWinter": true }
       ],
+      "maturity": { "none": "the guides give no heat units for winter wheat after winter (the note under the table)" },
       "stageSrc": ["uiBUL827"],
       "after": "After winter, winter wheat's jointing, heading and ripening follow its vernalization (4 to 8 weeks between 32 and 50 °F) and the lengthening days, and the guides here give no GDD from planting for them; the water part's season ends at the crop table's harvest date instead.",
       "notes": ["The fall stages are from southern Idaho's winter wheat (Stephens: about 180 GDD a leaf; other varieties 203 to 227)."]
@@ -107,6 +111,7 @@
       "stages": [
         { "id": "MAT", "name": "Optimum maturity (dig), with enough soil water", "gdd": 3050 }
       ],
+      "maturity": { "stage": "MAT", "word": "optimum maturity, to dig" },
       "stageSrc": ["ncAG331", "scPeanut2026", "vaPeanut2025"],
       "frost": true,
       "notes": ["The guides give only the heat units to optimum digging maturity, and say they are imprecise: a dry spell delays maturity, so check pods (the hull-scrape method) before digging. Bailey II, Emery and NC 20 need 2,650 and Sullivan 2,600 in North Carolina's and Virginia's tables; Clemson, counting from planting, gives Sullivan about 2,630 and the older Bailey about 2,590 (Virginia's text gives Bailey's 2,590 after emergence)."]
@@ -139,6 +144,7 @@
         { "id": "HD", "name": "50% heading", "gdd": 2077 },
         { "id": "HV", "name": "About 20% grain moisture (harvest)", "days": { "after": "HD", "long": 35, "medium": 40, "late": { "after": "09-01", "add": 5 } } }
       ],
+      "maturity": { "stage": "HV", "word": "about 20% grain moisture, for harvest" },
       "stageSrc": ["arMP192"],
       "frost": true,
       "notes": ["Rice that emerges before 1 May gets 50 DD50 more to each stage up to ½-in internode elongation, as the DD50 program does for cool early seedlings. The handbook says the program's dates are good to about two days for dry-seeded rice, and that a late flood, late preflood N, herbicide injury or a nutrient shortage can slow the rice; water-seeded rice often develops faster."]
@@ -160,6 +166,7 @@
         { "id": "R8", "name": "Bracts green, back of head yellow (R8)", "gdd": 2170 },
         { "id": "R9", "name": "Bracts yellow, back of head brown: physiological maturity (R9)", "gdd": 2310 }
       ],
+      "maturity": { "stage": "R9", "word": "physiological maturity (R9)" },
       "stageSrc": ["ndsuA1995"],
       "frost": true,
       "notes": ["Average GDD from North Dakota's hybrids; the time between stages depends on the hybrid and the season."]
