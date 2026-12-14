@@ -1,0 +1,6 @@
+{
+ "about": "Which of the files the app asks every state for (js/fieldplan.js STATE_FILES) each state has in data/fieldplan/<ST>/: the app asks a state only for these; its other files are always asked. Written by tools/fieldplan_files.py from the folders; its --check fails when this list and the folders disagree.",
+ "states": {
+  "TX": ["agrilife_windows.json", "county_crops.json", "n_guidance.json", "rma_dates.json", "swftl.json"]
+ }
+}

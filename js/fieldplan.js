@@ -15,7 +15,7 @@
    The water balance is FAO-56's single crop coefficient balance of the root zone (ch. 8), day by day for each season;
    the irrigation needed is its net irrigation, the typical amount its median over the seasons and the dry-year amount
    the one enough in 8 seasons out of 10 (NRCS NEH 623 ch. 2, NEH 652 ch. 4). Loaded after weather.js and soilmaps.js
-   (the theme is the last in the bar). */
+   (the theme is the last in THEMES; the bar puts it first by default: js/app.js themeOrder). */
 WG.fieldplan = (function () {
   const { $, esc, fmt, MONTHS, fetchJSON, clamp } = WG.util;
   const UN = WG.units, Wd = WG.wind, Wx = WG.weather;
@@ -32,8 +32,21 @@ WG.fieldplan = (function () {
 
   /* ---------- reference data ---------- */
   const files = new Map(); // path -> promise (a missing file is null, not an error: that state's lists come later)
+  /* Which of the files every state is asked for (STATE_FILES) each state has: data/fieldplan/files.json
+     (tools/fieldplan_files.py writes it from the folders and checks it, and that its list of names is this one). One of
+     them it does not list is not asked for and is missing (null), as the server's 404 made it until v=141 (Texas has no
+     windows.json or fert_recipe.json, the other states no AgriLife files); without the list (not read), every file is
+     asked as before. A state's other files are always asked: they are read only where another file names them (its
+     revisions.json where the national revisions.json lists the state, as tools/check_revisions.py writes them; a
+     recipe's mapUnitYields file). */
+  const STATE_FILES = ["county_crops.json", "rma_dates.json", "agrilife_windows.json", "swftl.json", "n_guidance.json", "windows.json", "fert_recipe.json"];
+  const HAS = () => data("files.json").catch(() => null);
   const data = path => {
-    if (!files.has(path)) files.set(path, fetchJSON(`data/fieldplan/${path}?v=${V}`, {}, 30000).catch(e => { if (/^404\b/.test(e.message || "")) return null; files.delete(path); throw e; }));
+    if (!files.has(path)) {
+      const m = /^([A-Z]{2})\/([\w.-]+)$/.exec(path), ask = () => fetchJSON(`data/fieldplan/${path}?v=${V}`, {}, 30000);
+      files.set(path, (m && STATE_FILES.includes(m[2]) ? HAS().then(I => (I && I.states && !(I.states[m[1]] || []).includes(m[2]) ? null : ask())) : ask())
+        .catch(e => { if (/^404\b/.test(e.message || "")) return null; files.delete(path); throw e; }));
+    }
     return files.get(path);
   };
   const CROPS = () => data("crops.json"); // FAO-56 parameters and critical stages, all states
@@ -51,7 +64,7 @@ WG.fieldplan = (function () {
     return out;
   }
   // a state's files: null where the file is not built, an Error where it could not be read (the place is then asked again)
-  const stateFiles = st => Promise.all(["county_crops.json", "rma_dates.json", "agrilife_windows.json", "swftl.json", "n_guidance.json", "windows.json", "fert_recipe.json"].map(f => data(`${st}/${f}`).catch(e => { console.warn("field plan", st, f, e); return e instanceof Error ? e : new Error(String(e)); })));
+  const stateFiles = st => Promise.all(STATE_FILES.map(f => data(`${st}/${f}`).catch(e => { console.warn("field plan", st, f, e); return e instanceof Error ? e : new Error(String(e)); })));
   // the values that were in this code, as tables with their sources (all states), and the approved revisions' national file
   const PARAMS = () => data("params.json");
   const REVS = () => data("revisions.json");

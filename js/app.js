@@ -36,6 +36,24 @@
   const KEEP_Q = Wd.wtmTrial ? "&wtm=1" : ""; // a local mesonet test survives a reload (the public site ignores ?wtm=1)
   const START_Q = new URLSearchParams(location.search); // the link as opened, before anything rewrites it
   let startTab = null; // a link to a theme that is now a tab (map=rain, map=temp): Drought & weather opens on it
+  /* The theme bar's order. By default (the owner's of 2026-12-14): Field plan, Soil maps, Wind erosion, Drought & weather,
+     then any other theme this copy has, in its own order. The reader can reorder the bar (themeDrag, below): the order is
+     kept on this device (fg.tabOrder), and a saved order is used only when it holds each of this copy's themes once.
+     The order kept until v=140 (fg.themeOrder, the old default order Wind erosion first) is removed, so every device
+     starts on the new default. The app opens on the bar's first theme, unless the link names one (?map=); the address
+     then names the theme on show (bareUrl at the first paint, windQ). A link with no theme but a location, states, a
+     wind period or a model was made before v=141 on Wind erosion (links then left the default theme out, and named the
+     states): it opens Wind erosion, whatever the reader's order. Only the bare address opens the bar's first theme. */
+  const DEF_ORDER = ["fieldplan", "soilmaps", "erosion", "drought"], ORDER_KEY = "fg.tabOrder";
+  try { localStorage.removeItem("fg.themeOrder"); } catch (e) { /* storage off */ }
+  const themeKeys = () => WG.weather.THEMES.map(t => t.key), themeName = k => (WG.weather.THEMES.find(t => t.key === k) || {}).name || k;
+  const defOrder = () => { const k = themeKeys(); return [...DEF_ORDER.filter(x => k.includes(x)), ...k.filter(x => !DEF_ORDER.includes(x))]; };
+  function themeOrder() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(ORDER_KEY) || "null"); } catch (e) { o = null; }
+    const k = themeKeys();
+    return Array.isArray(o) && o.length === k.length && new Set(o).size === k.length && o.every(x => k.includes(x)) ? o : defOrder();
+  }
   {
     const q = new URLSearchParams(location.search);
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("from") || "") && /^\d{4}-\d{2}-\d{2}$/.test(q.get("to") || "")) state.period = { from: q.get("from"), to: q.get("to") };
@@ -43,16 +61,18 @@
     if (q.get("model") === "ecmwf") state.gridModel = "ecmwf"; // checked against the dates with the period controls below
     let mq = q.get("map") === "soil" ? "soilmaps" : q.get("map"); // a hand-typed ?map=soil opens Soil maps
     if (mq === "rain" || mq === "temp") { startTab = mq; mq = "drought"; } // the old Rain and Temperature themes: their tabs under Drought & weather
-    state.theme = WG.weather.THEMES.some(t => t.key === mq) ? mq : "erosion";
+    const old = !q.has("map") && ((q.get("lat") && q.get("lon")) || ["states", "period", "from", "model"].some(k => q.has(k))) && themeKeys().includes("erosion"); // a link from before v=141
+    state.theme = WG.weather.THEMES.some(t => t.key === mq) ? mq : old ? "erosion" : themeOrder()[0]; // no theme in the link: the bar's first
   }
   const L48 = SI.list.filter(x => x.l48).map(x => x.c); // the 48 contiguous states and DC: the picker's Whole US
   // the states this copy lets a visitor choose (js/config.js); the rest are listed as "(later)" and kept in the code and data
   const LIVE = WG.config && WG.config.live ? new Set(WG.config.live) : null, canLive = c => !LIVE || LIVE.has(c);
   const LIVE48 = L48.filter(canLive);
   const statesQ = codes => (codes.length === L48.length ? "US" : codes.join(",")); // the states in the link and on this device: US for all of them
-  // the period and, when not the default, the gridded model: a reloaded or shared link redoes the same analysis
+  /* the period and, when not the default, the gridded model: a reloaded or shared link redoes the same analysis. The theme
+     is always named (&map=): the bar's order, and so the theme a link without one opens on, is each reader's own */
   const windQ = () => (state.period.from ? `&from=${state.period.from}&to=${state.period.to}` : state.period.n !== 10 ? `&period=${state.period.n}` : "")
-    + (state.gridModel !== "merra2" ? `&model=${state.gridModel}` : "") + (state.theme !== "erosion" ? `&map=${state.theme}` : "")
+    + (state.gridModel !== "merra2" ? `&model=${state.gridModel}` : "") + `&map=${state.theme}`
     + (state.region && state.region.join(",") !== "TX" ? `&states=${statesQ(state.region)}` : "");
   // the address without a location: the theme, the states and the units kept in step with the choices
   let booted = false; // the first paint is done (until then the address is the link as opened)
@@ -61,7 +81,7 @@
     try {
       const q = new URLSearchParams(location.search);
       q.delete("lat"); q.delete("lon"); // no location on show
-      if (state.theme === "erosion") q.delete("map"); else q.set("map", state.theme);
+      q.set("map", state.theme); // always named, as in windQ: a shared link opens on the theme it was made on
       if (state.region) q.set("states", statesQ(state.region)); // untouched until the states load; always named, so a shared link doesn't fall back on the reader's own last choice
       q.delete("units"); if (UN.query()) q.set("units", UN.preset);
       const s = q.toString();
@@ -149,7 +169,7 @@
   // the reference layers of the default map (defaultMap): the names and the roads on, the rivers and county lines off
   const DEF_REFS = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.on]));
 
-  const imgOpts = { pane: "thematic", opacity: 0.6, className: "thematic-img", interactive: false };
+  const imgOpts = { pane: "thematic", opacity: 0.75, className: "thematic-img", interactive: false }; // at the slider's default (applyOpacity)
   /* A statewide layer is a set of pieces, one for each chosen state that has it. A state's piece is added only while
      the set is on the map and the state is in or near the view (fill, after every move), so the whole US doesn't load
      at once; pieces added stay until the states change. */
@@ -190,13 +210,17 @@
   Object.entries(themes).forEach(([k, t]) => { t.shares = { id: `erosion-${k}`, png: k, none: k === "susceptibility" || k === "weg" ? "No data (water, built-up or not surveyed)" : "No data" }; });
   map.on("moveend", fillNear);
 
-  /* Downwind arrows for the spring wind layer (direction soil is carried), length by speed. */
+  /* Downwind arrows for the spring wind layer (direction soil is carried), length by speed: navy, with a white edge (a
+     white line and head drawn under them, a little wider) so they read on Satellite as on Topographic and Plain; the
+     saved image draws the same SVG (js/mapimage.js) */
   function windArrows(g, arrows) {
     (arrows || []).forEach(([lat, lon, from, mph]) => {
-      const len = 10 + Math.max(0, mph - 8) * 3.2;
+      const len = 10 + Math.max(0, mph - 8) * 3.2, head = `M0,${-len / 2 - 5} L-4,${-len / 2 + 2} L4,${-len / 2 + 2} Z`;
       const svg = `<svg width="2" height="2" viewBox="-1 -1 2 2"><g transform="rotate(${(from + 180) % 360})">
+        <line x1="0" y1="${len / 2}" x2="0" y2="${-len / 2}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="${head}" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
         <line x1="0" y1="${len / 2}" x2="0" y2="${-len / 2}" stroke="#16324f" stroke-width="2"/>
-        <path d="M0,${-len / 2 - 5} L-4,${-len / 2 + 2} L4,${-len / 2 + 2} Z" fill="#16324f"/></g></svg>`;
+        <path d="${head}" fill="#16324f"/></g></svg>`;
       L.marker([lat, lon], { pane: "refs", interactive: false, keyboard: false,
         icon: L.divIcon({ className: "wind-arrow", html: svg, iconSize: [2, 2], iconAnchor: [1, 1] }) }).addTo(g);
     });
@@ -217,6 +241,7 @@
   };
 
   let baseKey = "sat"; // the default map: Satellite, with the roads and the names over it and the data layers on top (defaultMap)
+  let plainByRule = false, basePicked = false, plainSaid = false; // Drought & weather's Plain base on a point or an area (droughtBase)
   bases[baseKey].layer.addTo(map);
   Object.values(refs).forEach(r => r.on && r.layer.addTo(map));
   Object.values(themes).forEach(t => t.on && t.layer.addTo(map));
@@ -422,7 +447,8 @@
       `<i class="sw2" style="background:linear-gradient(90deg,${(t.meta.legend || []).map(l => l.color).join(",")})"></i>`)).join("");
     $("#soilToggles").innerHTML = Object.entries(soilLayers).map(([k, r]) => toggle("soilLayers", k, r)).join("");
     const th = state.theme, T = WG.weather.THEMES.find(t => t.key === th);
-    $("#themeSeg").innerHTML = WG.weather.THEMES.map(t => `<button data-theme="${t.key}" class="${t.key === th ? "on" : ""}">${esc(t.name)}</button>`).join("");
+    $("#themeSeg").innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => `<button data-theme="${t.key}" class="${t.key === th ? "on" : ""}">${esc(t.name)}</button>`).join("");
+    if ($("#orderReset")) $("#orderReset").title = `The theme bar's tabs in the default order: ${defOrder().map(themeName).join(", ")}`;
     $("#themeNote").textContent = T.note;
     $("#erosionBox").hidden = th !== "erosion";
     $("#liveBox").hidden = th === "erosion";
@@ -501,13 +527,14 @@
      map with the land cover kept as its map. */
   function setTheme(t, tab, picked) {
     const was = state.theme;
-    state.theme = WG.weather.THEMES.some(x => x.key === t) ? t : "erosion";
+    state.theme = WG.weather.THEMES.some(x => x.key === t) ? t : themeOrder()[0];
     if (picked) Object.entries(soilLayers).forEach(([k, s]) => { if (s.on) setToggle("soilLayers", k, false); });
     // chosen with no data layer on (its layers turned off, or after the logo's reset): its first layer again (none for the Field plan)
     if (picked && !choice[state.theme]) choice[state.theme] = START[state.theme];
     Object.entries(themes).forEach(([k, it]) => { const on = state.theme === "erosion" && k === choice.erosion; if (it.on !== on) { it.on = on; showItem(it, on); } });
     Object.entries(live).forEach(([tk, set]) => Object.entries(set).forEach(([k, it]) => { const on = tk === state.theme && k === choice[tk]; if (it.on !== on) { it.on = on; showItem(it, on); } }));
     if (picked || state.theme !== was) defaultMap(true);
+    droughtBase(); // Drought & weather chosen with a point or an area set: the Plain base
     applyOpacity();
     renderLegend();
     renderThemeBar();
@@ -526,20 +553,32 @@
       else bareUrl();
     } catch (e) { /* file:// */ }
   }
-  /* the theme bar's order is the reader's: drag a theme with the mouse, or press and hold it on a touch screen and slide
-     it; Alt+← or Alt+→ moves the theme in focus. Kept on this device; a theme added later goes at the end. */
-  const ORDER_KEY = "fg.themeOrder";
-  function themeOrder() {
-    let o = [];
-    try { o = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); } catch (e) { o = []; }
-    const keys = WG.weather.THEMES.map(t => t.key);
-    return [...(Array.isArray(o) ? o : []).filter(k => keys.includes(k)), ...keys.filter(k => !(Array.isArray(o) && o.includes(k)))];
-  }
+  /* The theme bar: a row of tabs (role tablist in index.html) in the reader's order (themeOrder, at the top). The theme
+     on show is the selected tab and the bar's one stop for Tab; the arrow keys, Home and End move along the tabs, Enter
+     or Space chooses the one reached. Its order is the reader's: drag a tab with the mouse, or press and hold it on a
+     touch screen and slide it, or move the one in focus with Alt+← or Alt+→ (themeDrag); Layers' Default tab order puts
+     it back. A tab with the focus keeps it when the bar is drawn again. */
   function renderThemeBar() {
-    $("#themeBar").innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => `<button data-theme="${t.key}" class="${t.key === state.theme ? "on" : ""}" aria-pressed="${t.key === state.theme}" title="${esc(t.title)}">${t.icon}<span class="full">${esc(t.name)}</span><span class="short">${esc(t.short)}</span></button>`).join("");
+    const bar = $("#themeBar"), had = bar.contains(document.activeElement) ? document.activeElement.dataset.theme : null;
+    bar.innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => { const on = t.key === state.theme;
+      return `<button type="button" role="tab" data-theme="${t.key}" class="${on ? "on" : ""}" aria-selected="${on}" tabindex="${on ? 0 : -1}" aria-controls="map" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" title="${esc(t.title)}">${t.icon}<span class="full">${esc(t.name)}</span><span class="short">${esc(t.short)}</span></button>`; }).join("");
     const on = $("#themeBar .on"); // a narrow screen scrolls the bar: the theme on show stays in view
-    if (on) $("#themeBar").scrollLeft = Math.max(0, on.offsetLeft - ($("#themeBar").clientWidth - on.offsetWidth) / 2);
+    if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+    const f = had && bar.querySelector(`[data-theme="${had}"]`);
+    if (f) f.focus({ preventScroll: true });
   }
+  // the order as the bar shows it, kept on this device (the default order is not kept: a later default then applies)
+  function saveOrder(keys) {
+    try { if (keys.join() === defOrder().join()) localStorage.removeItem(ORDER_KEY); else localStorage.setItem(ORDER_KEY, JSON.stringify(keys)); } catch (e) { /* storage off: for this visit */ }
+    if (!$("#layerSheet").hidden) buildLayerSheet();
+  }
+  if ($("#orderReset")) $("#orderReset").addEventListener("click", () => { // (absent from a page cached before v=141)
+    const was = themeOrder().join() === defOrder().join();
+    saveOrder(defOrder());
+    renderThemeBar();
+    const msg = `${was ? "The tabs are already in the default order" : "The tabs are back in the default order"}: ${defOrder().map(themeName).join(", ")}`;
+    U.toast(msg, 3000); WG.say(msg);
+  });
   $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme, null, true); });
   /* rows that scroll sideways (the theme bar, the Methods sheet's sections, the unit systems): the mouse wheel scrolls
      them too, and a fade marks the side that has more (css: .more-l, .more-r) */
@@ -567,7 +606,7 @@
   (function themeDrag() {
     const bar = $("#themeBar");
     let d = null, skipClick = false;
-    const saveOrder = () => { try { localStorage.setItem(ORDER_KEY, JSON.stringify([...bar.querySelectorAll("[data-theme]")].map(b => b.dataset.theme))); } catch (e) { /* storage off: for this visit */ } };
+    const keep = () => saveOrder([...bar.querySelectorAll("[data-theme]")].map(b => b.dataset.theme));
     const begin = () => { d.on = true; d.b.classList.add("dragging"); bar.classList.add("dragging"); if (d.touch && navigator.vibrate) navigator.vibrate(10); };
     // the dragged theme goes before the first other one whose middle is right of the pointer; it follows the pointer
     const follow = x => {
@@ -599,7 +638,9 @@
       clearTimeout(d.timer);
       if (d.on) {
         d.b.classList.remove("dragging"); bar.classList.remove("dragging"); d.b.style.transform = "";
-        saveOrder(); skipClick = true; setTimeout(() => { skipClick = false; }, 60); // the click that ends a drag opens nothing
+        keep(); skipClick = true; setTimeout(() => { skipClick = false; }, 60); // the click that ends a drag opens nothing
+        const all = [...bar.querySelectorAll("[data-theme]")];
+        WG.say(`${themeName(d.b.dataset.theme)}: place ${all.indexOf(d.b) + 1} of ${all.length}`);
       }
       d = null;
     };
@@ -609,15 +650,23 @@
     bar.addEventListener("touchmove", e => { if (d && d.on) e.preventDefault(); }, { passive: false }); // a drag on a touch screen does not scroll the bar
     bar.addEventListener("contextmenu", e => { if (d && d.touch) e.preventDefault(); }); // the long press's menu
     bar.addEventListener("keydown", e => {
-      if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
       const b = e.target.closest("[data-theme]");
-      if (!b) return;
+      if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const all = [...bar.querySelectorAll("[data-theme]")], i = all.indexOf(b);
+      if (!e.altKey) { // along the tabs: the focus moves, the theme does not change until Enter or Space
+        const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault();
+        all[(j + all.length) % all.length].focus();
+        return;
+      }
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       if (e.key === "ArrowLeft" && b.previousElementSibling) bar.insertBefore(b, b.previousElementSibling);
       if (e.key === "ArrowRight" && b.nextElementSibling) bar.insertBefore(b.nextElementSibling, b);
-      b.focus(); saveOrder();
-      const all = [...bar.querySelectorAll("[data-theme]")];
-      WG.say(`${b.querySelector(".full") ? b.querySelector(".full").textContent : b.dataset.theme}: place ${all.indexOf(b) + 1} of ${all.length}`);
+      b.focus(); keep();
+      const now = [...bar.querySelectorAll("[data-theme]")];
+      WG.say(`${themeName(b.dataset.theme)}: place ${now.indexOf(b) + 1} of ${now.length}`);
     });
   })();
 
@@ -654,12 +703,13 @@
       buildLayerSheet();
       applyOpacity();
     }
+    if (group === "live") droughtBase(); // a Drought & weather layer turned on or off, or the map following a tab (mapFollows)
     renderLegend();
   }
 
   $("#layerSheet").addEventListener("click", e => {
     const b = e.target.closest("[data-base]");
-    if (b) setBase(b.dataset.base); // a base chosen here stays until a theme is chosen, or the reset button or the logo is used (defaultMap)
+    if (b) { basePicked = true; plainByRule = false; setBase(b.dataset.base); closeLabel(); } // a base chosen here stays until a theme is chosen, or the reset button or the logo is used (defaultMap); Drought & weather's Plain on a point leaves it too (droughtBase)
     const t = e.target.closest("[data-theme]");
     if (t) setTheme(t.dataset.theme, null, true);
   });
@@ -674,9 +724,40 @@
      as they were.
      Until 2026-12-14 the blank Plain base was the default under a data layer, with Satellite only while none was on. */
   function defaultMap(all) {
+    plainByRule = false; basePicked = false; // Drought & weather's Plain on a point (droughtBase) starts again from here
     if (baseKey !== "sat") setBase("sat"); // the names and the roads come on with it
     Object.entries(DEF_REFS).forEach(([k, on]) => { if ((all || on) && refs[k].on !== on) setToggle("refs", k, on); });
+    closeLabel();
   }
+  /* Drought & weather on a point or an area (the owner's choice of 2026-12-14: "on the drought map"): while that theme
+     shows a drought layer (one of the Layers sheet's Drought group: the Drought Monitor, the drought indices, the
+     drought outlooks) and a point (a tap, a search, coordinates, Locate, a link's location) or an area (drawn or
+     uploaded) is set, the base map is Plain, so the drought layer reads on its own; the names and the roads go off with
+     it (setBase). Choosing Drought & weather with a point or an area already set does the same. Removing the point (the
+     panel's close, whose label then says so) and the area (Clear area), the reset button and the logo bring the default
+     map back, and so does a map with no drought layer on (none at all, as after the logo, or a rain or temperature
+     layer: radar with no echo or a dry day's rain would leave a blank map). Only a Plain this rule put there is undone:
+     a base chosen in Layers (since the last theme chosen, reset or logo) is the reader's and stays. Another theme chosen
+     opens on the default map as always (setTheme), and the other themes leave the base as it is on a point. */
+  const hasArea = () => !!(WG.area && WG.area.boundary && WG.area.boundary());
+  const droughtOn = () => Object.values(live.drought || {}).some(t => t.on && t.grp === "Drought");
+  function droughtBase() {
+    const pt = !!state.site, ar = hasArea(), want = state.theme === "drought" && (pt || ar) && droughtOn();
+    if (want && !basePicked && !plainByRule && baseKey !== "plain") {
+      setBase("plain"); plainByRule = true;
+      if (!plainSaid) { // once a visit: what it is, and what brings Satellite back
+        plainSaid = true;
+        U.toast(`Plain background under the drought map while ${pt && ar ? "a point and an area are" : pt ? "a point is" : "an area is"} set. ${pt && ar ? "Close the point (×) and clear the area" : pt ? "Close the point (×)" : "Clear the area"} to go back to Satellite.`, 4000);
+      }
+    } else if (!want && plainByRule) { plainByRule = false; if (baseKey === "plain") setBase("sat"); }
+    closeLabel();
+  }
+  function closeLabel() {
+    const b = $("#closePanelBtn"), back = plainByRule && !hasArea();
+    b.title = back ? "Remove the point and go back to the satellite map" : "Close";
+    b.setAttribute("aria-label", back ? "Remove the point and go back to the satellite map" : "Close panel");
+  }
+  document.addEventListener("wg-boundary", () => droughtBase()); // an area drawn, uploaded or cleared (js/area.js)
   /* The whole state or the chosen states again (the map's reset button): the point and the area are put away (the
      panel's close, the area's Clear and its sheet, a USGS site's or pedon's pin; the Basin tab's watershed goes with the
      point), the map fits the states, and the default map comes back under the data layer on show (defaultMap). */
@@ -702,12 +783,18 @@
     U.toast("Start view: Satellite with roads and names, no data layers. Choose layers in Layers.", 3500);
   }
   $("#brandBtn").addEventListener("click", softReset);
-  /* Statewide overlays are 1 km grids: fade them as you zoom in so imagery, roads and soil lines read through. */
-  let userOpacity = 0.6;
+  /* Statewide overlays are 1 km grids: fade them as you zoom in so imagery, roads and soil lines read through. The
+     slider (Overlay opacity, 0.6 at first) sets every data layer: the statewide Wind erosion overlays at 0.75 at first
+     (since v=141, the owner's choice of 2026-12-14, as they read dark on Satellite; 0.6 before): 1.25 times the slider
+     up to its first place, then evenly on to 1 at its top (erosionOp), so every step of the slider changes them; the
+     live layers at their own factor (1.2 unless the layer has its own) and the land cover at it, each at most 1. */
+  const OP0 = 0.6, EROSION0 = 0.75; // the slider's first place (index.html), and the erosion overlays' opacity there
+  let userOpacity = OP0;
+  const erosionOp = v => (v <= OP0 ? v * EROSION0 / OP0 : EROSION0 + (v - OP0) * (1 - EROSION0) / (1 - OP0));
   function applyOpacity() {
     const z = map.getZoom();
     const f = z >= 14 ? 0 : z >= 12 ? 0.4 : z >= 10 ? 0.75 : 1;
-    Object.values(themes).forEach(t => t.layer.setOpacity(userOpacity * f));
+    Object.values(themes).forEach(t => t.layer.setOpacity(Math.min(1, erosionOp(userOpacity)) * f));
     Object.values(live).forEach(set => Object.values(set).forEach(t => t.layer.setOpacity(Math.min(1, userOpacity * (t.opacity || 1.2)))));
     soilLayers.nlcd.layer.setOpacity(Math.min(1, userOpacity * (z >= 12 ? 0.8 : 1)));
   }
@@ -872,7 +959,7 @@
       c.classList.remove("so-flash"); void c.offsetWidth; c.classList.add("so-flash");
     }, big ? 450 : 0);
   });
-  setTheme(state.theme, startTab); // the theme in the link, or wind erosion: its overlay, legend, hint and tabs (and Rain or Temperature for an old link to them)
+  setTheme(state.theme, startTab); // the theme in the link, else the bar's first (Field plan by default): its overlay, legend, hint and tabs (and Rain or Temperature for an old link to them)
 
   /* ============ SEARCH / COORDINATES ============ */
   const input = $("#searchInput"), results = $("#searchResults");
@@ -1204,6 +1291,7 @@
     setLayout("none");
     if (marker) { map.removeLayer(marker); marker = null; }
     state.site = null;
+    droughtBase(); // Drought & weather: the default map again when no area is left
     if (WG.timemap) WG.timemap.refresh(); // the past-date map's line no longer gives the closed pin's value
     bareUrl(); // a reload or a shared link no longer opens the closed location
   });
@@ -1354,6 +1442,7 @@
       marker = L.marker(ll, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="pin"></div>', iconSize: [30, 30], iconAnchor: [15, 30] }) }).addTo(map);
       marker.on("dragend", () => { const p = marker.getLatLng(); pickSite(p.lat, p.lng, { keepZoom: true }); });
     } else marker.setLatLng(ll);
+    droughtBase(); // Drought & weather on a point: the Plain base
 
     const wasOpen = app.classList.contains("has-site") && !app.classList.contains("map-big");
     const z = opts.keepZoom ? Math.max(map.getZoom(), 9) : opts.zoom || Math.max(map.getZoom(), 12);
@@ -2624,6 +2713,6 @@
         if (!stateAt(lat, lon) && region.codes.length) await ensureState(lat, lon);
         if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13 }); // else ensureState's toast says why, and the link keeps the location
       }
-    } finally { booted = true; if (!has && START_Q.has("map") && START_Q.get("map") !== state.theme) bareUrl(); } // a link to a theme this copy has not (or an old one, map=rain): the address names the theme shown
+    } finally { booted = true; if (!has) bareUrl(); } // the address names the theme shown (the bar's first, a link's, or Drought & weather for map=rain) and the states, so a copied address opens on the same whatever the reader's order
   })();
 })();
