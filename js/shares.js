@@ -304,6 +304,7 @@ WG.shares = (function () {
     const A = areaNow();
     if (!A) return null;
     const t = tagNow(it), now = t && typeof t.then === "function" ? lastTag.get(idOf(it)) : t === null || t === undefined ? "" : String(t);
+    if (t && typeof t.then === "function") t.then(null, () => {}); // only looked at here: a date its server could not give is not left unhandled (forLegend asks again, through tagOf)
     const key = now === undefined ? null : lastKey.get(`${idOf(it)}|${A.sig}|${now}`);
     return key && done.has(key) ? done.get(key) : null;
   }
