@@ -1525,6 +1525,11 @@ WG.fieldplan = (function () {
   // how and when with the cautions under it, in one fold (the cautions in their warning box)
   const foldHow = (how, warn) => (how.length || warn.length ? `<details class="fp-more fp-fold" ${keep("how")}><summary>How and when${warn.length ? ", cautions" : ""} (${how.length + warn.length})</summary>${how.length ? `<ul class="fp-list">${how.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}${warn.length ? `<ul class="fp-list fp-warn">${warn.map(h => `<li>${h}</li>`).join("")}</ul>` : ""}</details>` : "");
   document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.matches || !d.matches("details[data-fp-keep]")) return; if (d.open) OPEN.add(d.dataset.fpKeep); else OPEN.delete(d.dataset.fpKeep); }, true);
+  // a printed Field plan keeps its crop stages, as before they were folded: their fold opens for the print, and shuts after if it was shut
+  // (after the print the card on show is shut, and kept shut, even if the part was drawn again while printing)
+  let printOpen = false;
+  addEventListener("beforeprint", () => { const f = document.querySelector('#fpStagesCard details[data-fp-keep="stages"]:not([open])'); if (f) { f.open = true; printOpen = true; } });
+  addEventListener("afterprint", () => { if (!printOpen) return; printOpen = false; OPEN.delete("stages"); const f = document.querySelector('#fpStagesCard details[data-fp-keep="stages"][open]'); if (f) f.open = false; });
   // a guide's best dates as text
   const bestOf = x => (x && x.optimum ? (x.optimum[0] === x.optimum[1] ? `about ${mdText(x.optimum[0])}` : `${mdText(x.optimum[0])} – ${mdText(x.optimum[1])}`) : "—");
   // the window the plan goes by (as defaultPlant: the first regular one that suits the water) and RMA's row for the water
@@ -1934,7 +1939,8 @@ WG.fieldplan = (function () {
     return { day: end, byMean: false };
   }
 
-  let stTok = 0;
+  // stDrawn: the last draw finished (a draw is under way while it is not stTok); stJump: Stages pressed while one was
+  let stTok = 0, stDrawn = 0, stJump = false;
   async function drawStages() {
     const v = view, el = v && v.el.querySelector("#fpStages");
     if (!el || !v.live()) return;
@@ -1949,12 +1955,15 @@ WG.fieldplan = (function () {
       needN ? (Wx.normals ? Wx.normals(lat, lon) : Promise.reject(new Error("this page has no normals"))) : Promise.resolve(null)]);
     clearTimeout(slow);
     if (my !== stTok || !v.live()) return;
+    const jump = stJump; stJump = false; stDrawn = my;
     if (gErr || !G) { el.innerHTML = gErr ? Wx.failed("the crop stage table", gErr) : `<div class="card"><p class="fine">The crop stage table (data/fieldplan/gdd_stages.json) is not on this site yet.</p></div>`; return; }
     const W = wr.status === "fulfilled" ? wr.value : null, N = nr.status === "fulfilled" ? nr.value : null;
     if (wr.status === "rejected") console.warn("field plan: this season's weather", wr.reason);
     if (nr.status === "rejected") console.warn("field plan: normals", nr.reason);
     // a crop the table has no entry for still gets the card, saying it has no stages (so Your field's "Stages" link leads somewhere)
     el.innerHTML = stagesCard(v, G, C || { stages: [] }, { p0, sd, src, W, N, wErr: wr.status === "rejected" ? wr.reason : null, nErr: nr.status === "rejected" ? nr.reason : null, only, needWx });
+    const f = jump && el.querySelector('details[data-fp-keep="stages"]');
+    if (f) { f.open = true; OPEN.add("stages"); }
   }
 
   function stagesCard(v, G, C, o) {
@@ -1974,12 +1983,13 @@ WG.fieldplan = (function () {
     const wk = `about ${Math.round(ch && ch.fit ? ch.fit.days / 7 : 3)} weeks before the typical first fall freeze (32 °F) in a normal year, planted on your target date`;
     const fitHint = !byFit ? "" : `<small class="fp-hint">Set for this place: ${!fit.fits ? `the shortest rating in the list; none reaches black layer ${wk}` : opt < ch.def ? `the longest rating that reaches black layer ${wk}` : `the guide's own hybrid, which reaches black layer ${wk}`}${Cs.cite(ch.fit.src)}. Use your seed's rating.</small>`;
     const optSel = !ch || o.only ? "" : ch.kind === "scale" ? sel("opt", ch.label, ch.opts.map(g => [g, `${gTxt(g)} GDD ${gU}${crm(g)}`]), opt).replace(/<\/label>$/, `${fitHint}</label>`) : sel("opt", ch.label, ch.opts.map(x => [x.id, x.label]), opt);
-    const head = `<div class="card-h"><h3>Crop stages by heat units</h3>${info(`<p>Growing degree days (GDD), or heat units, add up each day's warmth above the temperature a crop grows from. The guides give the GDD a crop needs from ${word} to each stage, so the stages can be dated: this season's days so far, then normal days.</p>`)}</div>
-      <div class="fp-row">${sel("season", `Season (target ${word} date above)`, seasons, S.gSeason === "next" ? "next" : "now")}${optSel}</div>`;
+    // the card's heading (with its "i"), and the row of choices (under the fold below)
+    const head = `<div class="card-h"><h3>Crop stages by heat units</h3>${info(`<p>Growing degree days (GDD), or heat units, add up each day's warmth above the temperature a crop grows from. The guides give the GDD a crop needs from ${word} to each stage, so the stages can be dated: this season's days so far, then normal days.</p>`)}</div>`;
+    const choices = `<div class="fp-row">${sel("season", `Season (target ${word} date above)`, seasons, S.gSeason === "next" ? "next" : "now")}${optSel}</div>`;
     const caution = `<p class="fine fp-gwarn"><b>A guide, not a forecast.</b> Heat units count only the air's warmth. Drought, day length, the variety, the seedbed and planting depth, soil temperature, hail, disease and the difference between the 4 km weather cell and your field all move the real stages. Check the crop in the field before acting on a date.</p>`;
-    // a crop the guides give no stages for here
+    // a crop the guides give no stages for here: its line in view, its sources in their own fold as before (nothing else to fold)
     if (!M || o.only || (!(C.stages || []).length && !C.method)) {
-      return `<div class="card" id="fpStagesCard">${head.replace(/<div class="fp-row">[\s\S]*<\/div>$/, "")}<p class="fine">${esc(C.none || "No heat-unit stages are in this app for this crop.")}${Cs.cite(C.noneSrc)}</p>${Cs.list()}</div>`;
+      return `<div class="card" id="fpStagesCard">${head}<p class="fine">${esc(C.none || "No heat-unit stages are in this app for this crop.")}${Cs.cite(C.noneSrc)}</p>${Cs.list()}</div>`;
     }
     const list = stageList(C, opt), R = stageRun(C, list, p0, o.W, o.N), last = R.last;
     const srcName = WX_SRC[o.src];
@@ -2063,16 +2073,40 @@ WG.fieldplan = (function () {
       fzDay ? `A frost-tender crop's stage expected after this place's typical first fall freeze (${md(fzDay)}, from the 30 seasons of weather above) is marked: a freeze would likely end the season first.` : "",
       wS ? `A fall stage the guide wants reached before winter counts only until winter: ${wTxt}. The guides give no date for winter, so this is the app's own cut-off, from the normals; a stage the count reaches only after it reads "not before winter", as the guide's point is to plant early enough to reach it in the fall.` : "",
       ended ? "Every stage here was reached this season, so the count stops at the last one." : ""].filter(Boolean);
+    // the parts in the order (and so with the source numbers) they always had
+    const say = lead || nNote ? `<p class="fp-say" data-nofold>${lead}${nNote}</p>` : "", mat = matLine ? `<p class="fp-say" data-nofold>${matLine}</p>` : "";
+    const after = C.after ? `<p class="fine">${esc(C.after)}${Cs.cite(C.stageSrc)}</p>` : "", onlyP = C.onlyNote && !o.only ? `<p class="fine">${esc(C.onlyNote)}${Cs.cite(C.noneSrc)}</p>` : "";
+    const none = !R.rows.length && C.none ? `<p class="fine">${esc(C.none)}${Cs.cite(C.noneSrc)}</p>` : "";
+    const howFold = `<details class="fp-more fp-fold" ${keep("gddHow")}><summary>How the dates are worked out</summary>${how.map(t => `<p class="fine">${t}</p>`).join("")}</details>`;
+    /* folded by default (the owner's of 2026-12-14: not a lot at once): in view the heading, a line that could not be
+       read (with its Reload button), the maturity line, and for a crop with no stages its line saying so; the choices,
+       the GDD so far, the table, the notes, the caution, how and the sources wait under one fold, which the reader opens
+       (kept open for this visit as the other folds, OPEN "stages"; the jump bar's Stages opens it too) */
+    const errSay = !!(o.wErr || o.nErr), nT = R.rows.length + (R.emerge ? 1 : 0);
+    // the summary says what is under the fold: the stages (dated, or not dated just now when the normals could not be
+    // read and no stage has a date), else the heat units so far (alfalfa), and the choices: the maturity choice is its
+    // label without the brackets ("Hybrid maturity", "Market type and variety")
+    const chW = ch && !o.only ? String(ch.label || "maturity").replace(/\s*\(.*\)\s*$/, "").toLowerCase() : "";
+    const chs = chW ? `season${/ and /.test(chW) ? "," : " and"} ${chW} choices` : "season choice";
+    const undated = !!o.nErr && !R.emerge && !R.rows.some(r => r.date !== null), fallS = R.rows.some(r => r.beforeWinter) ? "Fall stage" : "Stage";
+    const inside = !nT ? (!errSay && o.needWx && ok(R.cumNow) ? `Heat units since ${word}` : "")
+      : undated ? `${fallS}s (${nT}, not dated just now)` : `${fallS} ${nT > 1 ? "dates" : "date"} (${nT} stage${nT > 1 ? "s" : ""})`;
+    const sum = !inside ? `${chs[0].toUpperCase()}${chs.slice(1)}${chW ? "," : ""} and how the count works` : `${inside}${chW ? "," : " and"} ${chs}`;
+    // the sources sit under the fold, or after it where a line in view cites them (alfalfa's)
+    const srcIn = !none;
     return `<div class="card" id="fpStagesCard">${head}
-      ${lead || nNote ? `<p class="fp-say" data-nofold>${lead}${nNote}</p>` : ""}
-      ${matLine ? `<p class="fp-say" data-nofold>${matLine}</p>` : ""}
+      ${errSay ? say : ""}
+      ${mat}
+      ${none}
+      <details class="fp-more fp-fold" ${keep("stages")}><summary>${sum}</summary>
+      ${choices}
+      ${errSay ? "" : say}
       ${o.only ? `<p class="fine">${esc(C.none)}${Cs.cite(C.noneSrc)}</p>` : table}
-      ${C.after ? `<p class="fine">${esc(C.after)}${Cs.cite(C.stageSrc)}</p>` : ""}
-      ${C.onlyNote && !o.only ? `<p class="fine">${esc(C.onlyNote)}${Cs.cite(C.noneSrc)}</p>` : ""}
-      ${!R.rows.length && C.none ? `<p class="fine">${esc(C.none)}${Cs.cite(C.noneSrc)}</p>` : ""}
+      ${after}
+      ${onlyP}
       ${caution}
-      <details class="fp-more fp-fold" ${keep("gddHow")}><summary>How the dates are worked out</summary>${how.map(t => `<p class="fine">${t}</p>`).join("")}</details>
-      ${Cs.list()}</div>`;
+      ${howFold}
+      ${srcIn ? Cs.list() : ""}</details>${srcIn ? "" : Cs.list()}</div>`;
   }
 
 
@@ -2882,6 +2916,12 @@ WG.fieldplan = (function () {
     const b = e.target.closest && e.target.closest("[data-fp-jump]");
     if (!b || !view || !view.el.contains(b)) return;
     const t = view.el.querySelector(`#${b.dataset.fpJump}`);
+    /* Stages: the reader asked to see them, so their fold opens: now, or when the part is drawn if it is still being
+       read (stJump); a crop with no fold (no stages here) leaves the next crop's folded */
+    if (b.dataset.fpJump === "fpStages") {
+      const card = t && t.querySelector("#fpStagesCard"), f = card && card.querySelector('details[data-fp-keep="stages"]');
+      if (f) { f.open = true; OPEN.add("stages"); } else if (!card || stDrawn !== stTok) stJump = true;
+    }
     if (t) t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   // the text size of the tab (kept on this device): its box is scaled, so every card grows alike

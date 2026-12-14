@@ -88,7 +88,7 @@
         { "id": "VE", "name": "Emergence (seed 1 in deep)", "gdd": 180, "note": "about 90 GDD more for each inch deeper", "noteSrc": ["uiBUL827"] },
         { "id": "T", "name": "5 to 6 leaves and 2 to 3 tillers: a good size before winter", "gdd": 1080, "hi": 1260, "beforeWinter": true }
       ],
-      "maturity": { "none": "the guides give no heat units for winter wheat after winter (the note under the table)" },
+      "maturity": { "none": "the guides give no heat units for winter wheat after winter (the note under the fall stage dates below)" },
       "stageSrc": ["uiBUL827"],
       "after": "After winter, winter wheat's jointing, heading and ripening follow its vernalization (4 to 8 weeks between 32 and 50 °F) and the lengthening days, and the guides here give no GDD from planting for them; the water part's season ends at the crop table's harvest date instead.",
       "notes": ["The fall stages are from southern Idaho's winter wheat (Stephens: about 180 GDD a leaf; other varieties 203 to 227)."]
