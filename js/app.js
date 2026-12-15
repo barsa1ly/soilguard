@@ -484,8 +484,9 @@
      show one panel (#tab-fieldplan) drawn once by js/fieldplan.js, so the crop, the water and the planting date chosen
      on one hold on the other. The tab on show only says which parts show: showTab writes it on the panel (data-fp-view,
      "fert" or "water", FP_VIEW) before the panel is drawn, and css/app.css hides the other tab's parts, so a switch
-     between the two is at once and draws nothing again. More tabs can share the panel the same way (PANE, FP_VIEW and a
-     button in index.html). pane(tab): the panel a tab shows, its "tab-" id and its drawing (wx); tabOf: the old single
+     between the two is at once and draws nothing again. More tabs can share the panel the same way: a button in
+     index.html, PANE and FP_VIEW here, the view's line in css/app.css's hide rule, and data-fp-for on its parts in
+     js/fieldplan.js. pane(tab): the panel a tab shows, its "tab-" id and its drawing (wx); tabOf: the old single
      Field plan tab's name ("fieldplan", a link or a call by it) opens the first of its tabs, Fertilizer. Defined here,
      before the first showTab (setTheme at the start). */
   const PANE = { fertilizer: "fieldplan", irrigation: "fieldplan" }, FP_VIEW = { fertilizer: "fert", irrigation: "water" };

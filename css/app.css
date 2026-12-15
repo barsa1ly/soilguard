@@ -1778,11 +1778,13 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-jump button:hover { background: rgba(255, 255, 255, .24); }
 /* the Field plan's two tabs, Fertilizer and Irrigation (the owner's choice of 2026-12-15): one panel, drawn once
    (js/fieldplan.js); the tab on show is named on it (data-fp-view "fert" or "water", js/app.js showTab) and the other
-   tab's parts (data-fp-for: its cards, the water choices and notes that are Irrigation's own, Your field's jumps) are
-   hidden, not removed, so the choices and the drawing stay one. A print shows the tab on show. No view named: the first
-   tab's, Fertilizer */
-#tab-fieldplan:not([data-fp-view="water"]) [data-fp-for="water"],
-#tab-fieldplan[data-fp-view="water"] [data-fp-for="fert"] { display: none; }
+   tab's parts (data-fp-for: its cards, the water choices, notes and revised values that are Irrigation's own, Your
+   field's jumps) are hidden, not removed, so the choices and the drawing stay one. A print shows the tab on show. No view
+   named: the first tab's, Fertilizer. One line a view: a part shows on the views its data-fp-for names (a list, as
+   "fert water", is allowed); a new tab adds its line here, beside PANE and FP_VIEW (js/app.js) and its button (index.html) */
+#tab-fieldplan:not([data-fp-view]) [data-fp-for]:not([data-fp-for~="fert"]),
+#tab-fieldplan[data-fp-view="fert"] [data-fp-for]:not([data-fp-for~="fert"]),
+#tab-fieldplan[data-fp-view="water"] [data-fp-for]:not([data-fp-for~="water"]) { display: none; }
 #fpCrop, #fpDate, #fpTest, #fpFert, #fpOut { scroll-margin-top: 8px; }
 .fp-field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

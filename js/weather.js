@@ -1349,12 +1349,15 @@ WG.weather = (function () {
   };
 
   /* Spoken status (WG.say, js/util.js) once a section has finished drawing, if it is still on show: ready, or how many
-     of its parts could not be read. Drought's History is drawn with Drought, so its reload buttons count too. */
+     of its parts could not be read. Drought's History is drawn with Drought, so its reload buttons count too (its section
+     on show or not). A reload button in a part css hides within its section is not counted: the Field plan's parts for
+     its other tab (data-fp-for, js/fieldplan.js), which the tab on show does not have (2026-12-15) */
   const SAY = { rain: "Rain", temp: "Temperature", forecast: "Forecast", drought: "Drought", soiloverview: "Soil overview", soilmaps: "Soil maps", soilbasin: "Basin", soilmoist: "Soil moisture", fieldplan: "Field plan" };
+  const shownIn = (b, box) => { for (let x = b; x && x !== box; x = x.parentElement) if (getComputedStyle(x).display === "none") return false; return true; };
   function sayDone(tab, el) {
     const boxes = [el, tab === "drought" ? document.getElementById("tab-droughthist") : null].filter(Boolean);
     if (!boxes.some(b => !b.hidden)) return;
-    const n = boxes.reduce((s, b) => s + b.querySelectorAll("button.wx-retry").length, 0), name = SAY[tab] || tab;
+    const n = boxes.reduce((s, b) => s + [...b.querySelectorAll("button.wx-retry")].filter(r => shownIn(r, b)).length, 0), name = SAY[tab] || tab;
     WG.say(!n ? `${name} ready` : `${name}: ${n} ${n > 1 ? "parts" : "part"} could not be read; ${n > 1 ? "each has" : "it has"} a reload button`);
   }
   async function show(tab, el) {
