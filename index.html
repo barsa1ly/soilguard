@@ -128,7 +128,8 @@
     </header>
     <!-- each tab names the map themes it belongs to: the panel shows the tabs of the theme on the map. data-detail: a tab
          that waits until the details are out (the Details card last on the Overview: js/app.js detailsCard; Drought's History
-         card), so Wind erosion, Drought and Soil maps open on their Overview -->
+         card), so Wind erosion, Drought and Soil maps open on their Overview, unless the address names one of their tabs
+         (&tab=: js/app.js linkTab) -->
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="overview" data-for="erosion" class="active">Overview</button>
       <button role="tab" data-tab="wind" data-for="erosion" data-detail>Wind</button>

@@ -1759,11 +1759,13 @@ WG.fieldplan = (function () {
   function drawOut() {
     const v = view, el = v && v.el.querySelector("#fpOut");
     if (!el || !v.live() || !v.w) return;
-    /* the typical irrigation (v.irrIn, Texas's irrigation-water nitrate credit on the Fertilizer tab, drawn after this) is
-       this draw's own: none until it is worked out below, so a draw that stops early leaves no earlier crop's or date's
-       behind. v.irrFew: the seasons counted when too few for this planting date, so the fertilizer card says the credit
-       is not counted, not that it waits (2026-12-15, the owner: use the lead's recommendations) */
-    v.irrIn = null; v.irrFew = null;
+    /* the typical irrigation (v.irrIn, Texas's irrigation-water nitrate credit on the Fertilizer tab, drawn after this) and
+       bermudagrass's hay cuttings (v.cuts, the Fertilizer tab's default cuttings: cutsNow, the lab row and its N) are this
+       draw's own: none until they are worked out below, so a draw that stops early leaves no earlier crop's or date's
+       behind (the cuttings then are the crop table's, CUTS0, as before the weather is read; the review's fix of
+       2026-12-15). v.irrFew: the seasons counted when too few for this planting date, so the fertilizer card says the
+       credit is not counted, not that it waits (2026-12-15, the owner: use the lead's recommendations) */
+    v.irrIn = null; v.irrFew = null; v.cuts = null;
     const { P, soil, cn, all } = compute(), rice = S.crop === "rice", irrd = S.irr || rice, name = cropShort(S.crop);
     const sys = rice ? { ea: 1, range: [1, 1], name: "a flooded field (the flood's own losses not included)" } : SYS[S.sys];
     if (all.length < 10) { v.irrFew = all.length; el.innerHTML = `<div class="card"><p class="fine">Too few whole seasons in the weather record for this planting date (${all.length}). ${RETRY}</p></div>`; return; }
@@ -2238,14 +2240,18 @@ WG.fieldplan = (function () {
     const [n0, nSlope, pCrit, p0, pSlope, kCrit, k0, kSlope] = row.par;
     /* nitrate below 6 in (ppm × the layer's inches ÷ 3: 6–12 × 2, 6–18 × 4, 6–24 × 6, 6–36 × 10), credited in full to 24 in
        (36 in for sunflower), and the irrigation water's (ppm × 0.23 × inches, the plan's typical pumped irrigation):
-       AgriLife's Cotton N Calculator and its cotton, wheat and sorghum guides (n_guidance.json); the factors: TXN, params.json */
+       AgriLife's Cotton N Calculator and its cotton, wheat and sorghum guides (n_guidance.json); the factors: TXN, params.json.
+       A typical year that needs no irrigation (0 in) is worked out, not missing: the water's credit is none (waterNone,
+       said on the N tile), not waiting for the typical irrigation (the review's fix of 2026-12-15; before, 0 in read as
+       not yet worked out, so the tile said it waited however long the reader waited) */
     const more = (() => {
       const deep = has ? fv("no3d") : null, depthF = TXN[F.deep] || TXN["6-24"];
-      const w = S.irr && crop !== "rice" ? fv("wno3") : null, inches = S.irr && view && view.irrIn ? view.irrIn : null;
+      const w = S.irr && crop !== "rice" ? fv("wno3") : null, inches = S.irr && view && ok(view.irrIn) ? view.irrIn : null;
       const c1 = ok(deep) && (F.deep !== "6-36" || crop === "sunflower") ? deep * depthF : 0, c2 = ok(w) && ok(inches) ? w * TXN.water * inches : 0;
-      return { lb: c1 + c2, list: [["deeper", c1, ok(deep) ? `${fmt(deep, 1)} ppm at ${F.deep.replace("-", "–")} in × ${depthF}` : null], ["water", c2, ok(w) && ok(inches) ? `${fmt(w, 1)} ppm × ${nTxt(TXN.water)} × ${fmt(inches, 1)} in` : null]], waterWait: ok(w) && !ok(inches) };
+      return { lb: c1 + c2, list: [["deeper", c1, ok(deep) ? `${fmt(deep, 1)} ppm at ${F.deep.replace("-", "–")} in × ${depthF}` : null], ["water", c2, ok(w) && ok(inches) ? `${fmt(w, 1)} ppm × ${nTxt(TXN.water)} × ${fmt(inches, 1)} in` : null]],
+        waterWait: ok(w) && !ok(inches), waterNone: ok(w) && w > 0 && ok(inches) && inches <= 0 };
     })();
-    out.waterWait = more.waterWait;
+    out.waterWait = more.waterWait; out.waterNone = more.waterNone;
     if (crop === "cotton") { // AgriLife's Cotton N Calculator
       const bales = ok(goal) ? goal : row.goal, need = TXN.cottonBale * bales;
       out.N = floor5(need - TXN.soil * no3 - more.lb);
@@ -2874,11 +2880,12 @@ WG.fieldplan = (function () {
     const credits = R.credits.filter(c => c[0] !== "need").map(c => `${c[0] === "0–6 in" ? "soil nitrate, 0–6 in" : c[0] === "deeper" ? "soil nitrate below 6 in" : "nitrate in the irrigation water"} ${lb(c[1])}${c[2] ? ` (${esc(c[2])})` : ""}`);
     /* the irrigation water's nitrate with no typical irrigation to count it by: it waits while the weather loads, or for
        a reload when the weather could not be read (v.wErr); with the weather read but too few whole seasons in it for
-       this planting date (drawOut's v.irrFew) none comes, so it is not counted, said plainly (2026-12-15) */
+       this planting date (drawOut's v.irrFew) none comes, so it is not counted, said plainly (2026-12-15). A typical year
+       that needs no irrigation gives the water none (R.waterNone), said so, not "none entered" (the review's fix, 2026-12-15) */
     const wFew = R.waterWait && !v.wErr && ok(v.irrFew);
     // each tile's line: only what the headline does not say (a credit, a value to enter, the test's level)
     const nTile = R.nText ? stat("Nitrogen (N)", "see How and when", "<b>the lab gives no number for rice</b>")
-      : stat("Nitrogen (N)", lb(R.N), R.nFirst !== undefined ? `<b>${lb(R.nFirst)} for the first cutting, ${lb(R.nEach)} after each later one${credits.length ? `; the first less ${credits.join(", ")}` : ""}</b>` : credits.length ? `<b>less ${credits.join(", ")}</b>` : has ? `<b>no nitrate credit${!R.waterWait ? " (none entered)" : wFew ? " (the irrigation water's is not counted: too few whole seasons in the weather record for this planting date)" : " yet (the irrigation water's waits for the typical irrigation)"}</b>` : "");
+      : stat("Nitrogen (N)", lb(R.N), R.nFirst !== undefined ? `<b>${lb(R.nFirst)} for the first cutting, ${lb(R.nEach)} after each later one${credits.length ? `; the first less ${credits.join(", ")}` : ""}</b>` : credits.length ? `<b>less ${credits.join(", ")}</b>` : has ? `<b>no nitrate credit${!R.waterWait ? (R.waterNone ? " (the irrigation water's is none: a typical year here needs no irrigation)" : " (none entered)") : wFew ? " (the irrigation water's is not counted: too few whole seasons in the weather record for this planting date)" : " yet (the irrigation water's waits for the typical irrigation)"}</b>` : "");
     const pk = (nut, el2, val, max, crit, test) => !has ? stat(nut, `up to ${lb(max)}`, "")
       : !m3 ? stat(nut, "—", "<b>use your lab's recommendation</b>")
       : !ok(test) ? stat(nut, `up to ${lb(max)}`, `<b>enter the soil test's ${el2}</b>`)

@@ -75,14 +75,19 @@
      show when it is not the theme's first (&tab=irrigation, rain, wind, soilmoist …), so a reloaded or shared link opens
      on it (the Field plan on Irrigation, not Fertilizer; a detail tab with the details out: setTheme), not on the theme's
      first tab. DOWNLOAD is never named, as a link opens the analysis, not the download sheet: with DOWNLOAD on show the
-     address keeps the tab shown before it (tabOn, written by showTab), and a tab of another theme is not named. The
-     address follows the reader's tab from the first paint on (showTab); a link's tab is read into startTab above and
-     opened by the first setTheme, which ignores one that is not of the link's theme, unknown, or DOWNLOAD. */
+     address keeps the tab shown before it (tabOn, written by showTab) while that tab is still in the row, and a tab of
+     another theme is not named. A tab put away is not named either (a detail tab hidden: the details put away while
+     DOWNLOAD is on show), and DOWNLOAD kept across a change of theme, or on a new place that opens Wind erosion on its
+     Overview, keeps none (setTheme, selectSite: tabOn null), so the address never names a tab the reader's row does
+     not show (2026-12-15, the review's fix). The address follows the reader's tab from the first paint on (showTab); a
+     link's tab is read into startTab above and opened by the first setTheme, which ignores one that is not of the
+     link's theme, unknown, or DOWNLOAD. */
   let tabOn = null; // the panel tab on show, DOWNLOAD aside (showTab)
+  let linkKeep = false; // the link's tab was opened (startTab): the first place shown keeps it, Wind erosion's detail tab too (selectSite)
   const tabOfTheme = (name, theme) => $(`.tabs button[data-tab="${name}"][data-for~="${theme}"]`); // index.html: each tab names its themes
   function linkTab() {
-    const first = $(`.tabs button[data-tab][data-for~="${state.theme}"]`);
-    return tabOn && tabOn !== "download" && first && tabOn !== first.dataset.tab && tabOfTheme(tabOn, state.theme) ? tabOn : "";
+    const first = $(`.tabs button[data-tab][data-for~="${state.theme}"]`), b = tabOn && tabOn !== "download" && tabOfTheme(tabOn, state.theme);
+    return b && !b.hidden && first && tabOn !== first.dataset.tab ? tabOn : "";
   }
   /* the period and, when not the default, the gridded model: a reloaded or shared link redoes the same analysis. The theme
      is always named (&map=): the bar's order, and so the theme a link without one opens on, is each reader's own; then
@@ -491,9 +496,10 @@
   const showItem = (it, v) => { [it.layer, it.extra].filter(Boolean).forEach(l => (v ? l.addTo(map) : map.removeLayer(l))); };
   /* Wind erosion and Soil maps open on their Overview: their other tabs (data-detail in index.html) are the details.
      The Details card, last on the Overview, brings them out and puts them away. They are put away on each visit and
-     whenever the theme changes, so a theme always opens on its Overview. A link to a detail tab (an Overview row's or
-     card's link, Wind erosion › Soil's link to Soil maps › Soil, the land cover key) brings them out first. The choice
-     is not kept: the one older versions saved (fg.details) is removed. */
+     whenever the theme changes, so a theme opens on its Overview, unless the address names one of its detail tabs
+     (&tab=, linkTab: 2026-12-15), which opens with them out. A link to a detail tab (an Overview row's or card's link,
+     Wind erosion › Soil's link to Soil maps › Soil, the land cover key) brings them out first. The choice is not kept:
+     the one older versions saved (fg.details) is removed. */
   let details = false;
   try { localStorage.removeItem("fg.details"); } catch (e) { /* storage off */ }
   const isDetail = name => !!$(`.tabs button[data-tab="${name}"][data-detail]`);
@@ -545,7 +551,7 @@
     // out: the theme's first detail tab opens at its top, with keyboard focus on its tab
     if (details && first) { showTab(first.dataset.tab); first.focus({ preventScroll: true }); return; }
     if (!on || on.hidden) showTab($(".tabs button[data-tab]:not([hidden])").dataset.tab); // put away while one was on show: the Overview
-    else fitTabRow(); // the row's length changed, not its box: its end fade is measured again
+    else { fitTabRow(); urlNow(); } // the row's length changed, not its box: its end fade is measured again; with DOWNLOAD on show, a detail tab shown before it and put away now drops from the address (linkTab)
     if (!details) WG.say("The detail tabs are hidden");
   });
   /* tab: the tab to open (a link to another theme's tab), else the one on show if it belongs, else the theme's first.
@@ -572,7 +578,7 @@
     $("#hintText").textContent = T.hint;
     /* the panel's tabs: those of this theme. Another theme opens with its details put away, and a link to one of its
        detail tabs brings them out; the tab on show stays if it belongs, else the theme's first opens */
-    if (state.theme !== was) details = false;
+    if (state.theme !== was) { details = false; tabOn = null; } // tabOn: DOWNLOAD kept on show names no tab of the theme left or of this one (linkTab)
     if (tab && isDetail(tab)) details = true;
     tabRow();
     const on = $(".tabs button.active"), to = tab && $(`.tabs button[data-tab="${tab}"]:not([hidden])`);
@@ -991,10 +997,12 @@
   /* the theme in the link, else the bar's first (Field plan by default): its overlay, legend, hint and tabs; and the
      link's tab (startTab: its &tab=, or Rain or Temperature for an old link to them) when it is one of that theme's
      other than DOWNLOAD (a link opens the analysis). A tab of another theme, an unknown one or DOWNLOAD is ignored: the
-     theme's first tab opens. The old single Field plan tab (tab=fieldplan) is Fertilizer (tabOf). */
+     theme's first tab opens. The old single Field plan tab (tab=fieldplan) is Fertilizer (tabOf). A tab opened so is
+     kept by the first place shown (linkKeep, selectSite): the link's own, or the first chosen when it has none. */
   {
-    const t = startTab && tabOf(startTab);
-    setTheme(state.theme, t && t !== "download" && tabOfTheme(t, state.theme) ? t : null);
+    const t = startTab && tabOf(startTab), use = t && t !== "download" && tabOfTheme(t, state.theme) ? t : null;
+    linkKeep = !!use;
+    setTheme(state.theme, use);
   }
 
   /* ============ SEARCH / COORDINATES ============ */
@@ -1366,14 +1374,17 @@
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
     if (WG.weather.RENDER[wx(name)] && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name))); // a tab drawn by js/weather.js or a theme module (soil maps, field plan)
     if (name === "download" && state.site) WG.datasheet.show();
-    /* the address follows the tab (linkTab, 2026-12-15), as the other choices' writers do; not before the first paint
-       (booted), while the address is still the link as opened */
-    if (booted) {
-      try {
-        if (state.site) history.replaceState(null, "", `?lat=${state.site.lat.toFixed(5)}&lon=${state.site.lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`);
-        else bareUrl();
-      } catch (e) { /* file:// */ }
-    }
+    urlNow(); // the address follows the tab (linkTab, 2026-12-15)
+  }
+  /* the address now, as the other choices' writers write it: the place with the period, the model, the theme and its
+     tab, the states and the units (windQ), else bareUrl's; not before the first paint (booted), while the address is
+     still the link as opened. showTab and the details card's Hide details (DOWNLOAD on show) */
+  function urlNow() {
+    if (!booted) return;
+    try {
+      if (state.site) history.replaceState(null, "", `?lat=${state.site.lat.toFixed(5)}&lon=${state.site.lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`);
+      else bareUrl();
+    } catch (e) { /* file:// */ }
   }
   /* A tab row wider than the panel (tablets; some themes on phones) scrolls under the sticky DOWNLOAD at its right end.
      The active tab is scrolled clear of it, so a link to another theme's tab lands on a tab that shows. DOWNLOAD's fade
@@ -1507,8 +1518,13 @@
     renderHeader();
     resetPanels();
     WG.timemap.refresh();
-    // a new place opens Wind erosion on its Overview, other tabs stay; a link's place (opts.link) keeps the tab the link named (linkTab)
-    const on = $(".tabs button.active"), keep = on && !on.hidden && (opts.link || !["overview", "wind", "soil", "practices"].includes(on.dataset.tab));
+    /* a new place opens Wind erosion on its Overview, other tabs stay. The first place shown after a link that named a
+       tab (linkKeep: the link's own place, or the first one chosen when the link has none) keeps the tab the link named,
+       Wind erosion's too (2026-12-15). With DOWNLOAD kept on show, a Wind erosion tab shown before it is not the new
+       place's, so the address names none (tabOn null; showTab writes the address) */
+    const WE = ["overview", "wind", "soil", "practices"], on = $(".tabs button.active"), keep = on && !on.hidden && (linkKeep || !WE.includes(on.dataset.tab));
+    if (!linkKeep && WE.includes(tabOn)) tabOn = null;
+    linkKeep = false;
     showTab(keep ? on.dataset.tab : $(".tabs button[data-tab]:not([hidden])").dataset.tab);
     analyzeSite(state.token);
   }
@@ -2766,7 +2782,7 @@
       await setRegion(codes.length ? codes : ["TX"], has ? { at: [lat, lon] } : {});
       if (has) {
         if (!stateAt(lat, lon) && region.codes.length) await ensureState(lat, lon);
-        if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13, link: true }); // on the link's tab; else ensureState's toast says why, and the link keeps the location
+        if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13 }); // on the link's tab (linkKeep); else ensureState's toast says why, and the link keeps the location (and its tab, for the first place chosen)
       }
     } finally { booted = true; if (!has) bareUrl(); } // the address names the theme shown (the bar's first, a link's, or Drought & weather for map=rain), the panel's tab when not the theme's first (linkTab) and the states, so a copied address opens on the same whatever the reader's order
   })();
