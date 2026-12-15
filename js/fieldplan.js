@@ -1759,9 +1759,14 @@ WG.fieldplan = (function () {
   function drawOut() {
     const v = view, el = v && v.el.querySelector("#fpOut");
     if (!el || !v.live() || !v.w) return;
+    /* the typical irrigation (v.irrIn, Texas's irrigation-water nitrate credit on the Fertilizer tab, drawn after this) is
+       this draw's own: none until it is worked out below, so a draw that stops early leaves no earlier crop's or date's
+       behind. v.irrFew: the seasons counted when too few for this planting date, so the fertilizer card says the credit
+       is not counted, not that it waits (2026-12-15, the owner: use the lead's recommendations) */
+    v.irrIn = null; v.irrFew = null;
     const { P, soil, cn, all } = compute(), rice = S.crop === "rice", irrd = S.irr || rice, name = cropShort(S.crop);
     const sys = rice ? { ea: 1, range: [1, 1], name: "a flooded field (the flood's own losses not included)" } : SYS[S.sys];
-    if (all.length < 10) { el.innerHTML = `<div class="card"><p class="fine">Too few whole seasons in the weather record for this planting date (${all.length}). ${RETRY}</p></div>`; return; }
+    if (all.length < 10) { v.irrFew = all.length; el.innerHTML = `<div class="card"><p class="fine">Too few whole seasons in the weather record for this planting date (${all.length}). ${RETRY}</p></div>`; return; }
     const L = P.stages, n = L.reduce((s, x) => s + x, 0), y0 = all[0].y, y1 = all[all.length - 1].y;
     const med = f => median(all.map(f)), q80 = f => quant(all.map(f), PV.dryYear), q20 = f => quant(all.map(f), PV.drylandDry); // the dry year (params: 8 in 10; dryland 2 in 10)
     /* the typical season: the middle one by irrigation (irrigated) or by the share of needs met (dryland); its own
@@ -2867,9 +2872,13 @@ WG.fieldplan = (function () {
     const ph = has ? fv("ph") : null, phSurvey = sv && ok(sv.ph) ? sv.ph : null, phUse = ok(ph) ? ph : phSurvey;
     const stat = (k, val, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${val}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
     const credits = R.credits.filter(c => c[0] !== "need").map(c => `${c[0] === "0–6 in" ? "soil nitrate, 0–6 in" : c[0] === "deeper" ? "soil nitrate below 6 in" : "nitrate in the irrigation water"} ${lb(c[1])}${c[2] ? ` (${esc(c[2])})` : ""}`);
+    /* the irrigation water's nitrate with no typical irrigation to count it by: it waits while the weather loads, or for
+       a reload when the weather could not be read (v.wErr); with the weather read but too few whole seasons in it for
+       this planting date (drawOut's v.irrFew) none comes, so it is not counted, said plainly (2026-12-15) */
+    const wFew = R.waterWait && !v.wErr && ok(v.irrFew);
     // each tile's line: only what the headline does not say (a credit, a value to enter, the test's level)
     const nTile = R.nText ? stat("Nitrogen (N)", "see How and when", "<b>the lab gives no number for rice</b>")
-      : stat("Nitrogen (N)", lb(R.N), R.nFirst !== undefined ? `<b>${lb(R.nFirst)} for the first cutting, ${lb(R.nEach)} after each later one${credits.length ? `; the first less ${credits.join(", ")}` : ""}</b>` : credits.length ? `<b>less ${credits.join(", ")}</b>` : has ? `<b>no nitrate credit${R.waterWait ? " yet (the irrigation water's waits for the typical irrigation)" : " (none entered)"}</b>` : "");
+      : stat("Nitrogen (N)", lb(R.N), R.nFirst !== undefined ? `<b>${lb(R.nFirst)} for the first cutting, ${lb(R.nEach)} after each later one${credits.length ? `; the first less ${credits.join(", ")}` : ""}</b>` : credits.length ? `<b>less ${credits.join(", ")}</b>` : has ? `<b>no nitrate credit${!R.waterWait ? " (none entered)" : wFew ? " (the irrigation water's is not counted: too few whole seasons in the weather record for this planting date)" : " yet (the irrigation water's waits for the typical irrigation)"}</b>` : "");
     const pk = (nut, el2, val, max, crit, test) => !has ? stat(nut, `up to ${lb(max)}`, "")
       : !m3 ? stat(nut, "—", "<b>use your lab's recommendation</b>")
       : !ok(test) ? stat(nut, `up to ${lb(max)}`, `<b>enter the soil test's ${el2}</b>`)
@@ -2886,9 +2895,11 @@ WG.fieldplan = (function () {
     if (has && m3 && (R.P > 0 || R.K > 0)) PL.filter(t => (t.crops || []).includes(crop)).concat(PL.filter(t => !t.crops).slice(0, 2)).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
     if (!R.nText && R.N > 0) (NG.tillage || []).slice(0, 3).filter((t, i) => i !== 1).forEach(t => how.push(`${esc(t.text)}${C.cite(t.src)}`));
     /* the irrigation water's nitrate waits for the typical irrigation (the Irrigation tab's water plan); when the weather
-       could not be read it waits for a reload, said on the card, not in the fold: a number typed is not used (2026-12-15) */
-    if (R.waterWait && !v.wErr) how.push("The irrigation water's nitrate is counted once the typical irrigation is worked out (the Irrigation tab's water plan, from 30 years of weather here).");
-    const wFail = R.waterWait && v.wErr ? `<p class="fine"><b>The irrigation water's nitrate is not counted:</b> its credit needs the typical irrigation, from 30 years of daily weather here, which could not be read just now (reload it under Your field).</p>` : "";
+       could not be read it waits for a reload, said on the card, not in the fold: a number typed is not used (2026-12-15).
+       With too few whole seasons for the planting date (wFew) it does not wait: the card says it is not counted (2026-12-15) */
+    if (R.waterWait && !v.wErr && !wFew) how.push("The irrigation water's nitrate is counted once the typical irrigation is worked out (the Irrigation tab's water plan, from 30 years of weather here).");
+    const wFail = R.waterWait && v.wErr ? `<p class="fine"><b>The irrigation water's nitrate is not counted:</b> its credit needs the typical irrigation, from 30 years of daily weather here, which could not be read just now (reload it under Your field).</p>`
+      : wFew ? `<p class="fine"><b>The irrigation water's nitrate is not counted:</b> its credit needs the typical irrigation, and the weather record here has too few whole seasons for this planting date (${v.irrFew}) to work one out (the Irrigation tab says the same).</p>` : "";
     // cautions: soil pH (lime, calcareous soils), zinc, peanut calcium, high P
     const warn = [];
     // soil pH: below the crop's range, lime (AgriLife's tables from pH and texture; a buffer test is better); high, calcareous soil

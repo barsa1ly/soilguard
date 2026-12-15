@@ -35,15 +35,16 @@
   WG.state = state;
   const KEEP_Q = Wd.wtmTrial ? "&wtm=1" : ""; // a local mesonet test survives a reload (the public site ignores ?wtm=1)
   const START_Q = new URLSearchParams(location.search); // the link as opened, before anything rewrites it
-  let startTab = null; // a link to a theme that is now a tab (map=rain, map=temp): Drought & weather opens on it
+  let startTab = null; // the panel tab a link opens: its &tab= (linkTab), or a theme that is now a tab (map=rain, map=temp: Drought & weather opens on it)
   /* The theme bar's order. By default (the owner's of 2026-12-14): Field plan, Soil maps, Wind erosion, Drought & weather,
      then any other theme this copy has, in its own order. The reader can reorder the bar (themeDrag, below): the order is
      kept on this device (fg.tabOrder), and a saved order is used only when it holds each of this copy's themes once.
      The order kept until v=140 (fg.themeOrder, the old default order Wind erosion first) is removed, so every device
      starts on the new default. The app opens on the bar's first theme, unless the link names one (?map=); the address
-     then names the theme on show (bareUrl at the first paint, windQ). A link with no theme but a location, states, a
-     wind period or a model was made before v=141 on Wind erosion (links then left the default theme out, and named the
-     states): it opens Wind erosion, whatever the reader's order. Only the bare address opens the bar's first theme. */
+     then names the theme on show (bareUrl at the first paint, windQ), and its panel tab when not its first (linkTab). A
+     link with no theme but a location, states, a wind period or a model was made before v=141 on Wind erosion (links
+     then left the default theme out, and named the states): it opens Wind erosion, whatever the reader's order. Only
+     the bare address opens the bar's first theme. */
   const DEF_ORDER = ["fieldplan", "soilmaps", "erosion", "drought"], ORDER_KEY = "fg.tabOrder";
   try { localStorage.removeItem("fg.themeOrder"); } catch (e) { /* storage off */ }
   const themeKeys = () => WG.weather.THEMES.map(t => t.key), themeName = k => (WG.weather.THEMES.find(t => t.key === k) || {}).name || k;
@@ -61,6 +62,7 @@
     if (q.get("model") === "ecmwf") state.gridModel = "ecmwf"; // checked against the dates with the period controls below
     let mq = q.get("map") === "soil" ? "soilmaps" : q.get("map"); // a hand-typed ?map=soil opens Soil maps
     if (mq === "rain" || mq === "temp") { startTab = mq; mq = "drought"; } // the old Rain and Temperature themes: their tabs under Drought & weather
+    else if (/^[a-z]+$/.test(q.get("tab") || "")) startTab = q.get("tab"); // the link's panel tab (linkTab): opened at the first setTheme when it is one of the theme's
     const old = !q.has("map") && ((q.get("lat") && q.get("lon")) || ["states", "period", "from", "model"].some(k => q.has(k))) && themeKeys().includes("erosion"); // a link from before v=141
     state.theme = WG.weather.THEMES.some(t => t.key === mq) ? mq : old ? "erosion" : themeOrder()[0]; // no theme in the link: the bar's first
   }
@@ -69,12 +71,26 @@
   const LIVE = WG.config && WG.config.live ? new Set(WG.config.live) : null, canLive = c => !LIVE || LIVE.has(c);
   const LIVE48 = L48.filter(canLive);
   const statesQ = codes => (codes.length === L48.length ? "US" : codes.join(",")); // the states in the link and on this device: US for all of them
+  /* The panel's tab in the link (2026-12-15, the owner: use the lead's recommendations). The address names the tab on
+     show when it is not the theme's first (&tab=irrigation, rain, wind, soilmoist …), so a reloaded or shared link opens
+     on it (the Field plan on Irrigation, not Fertilizer; a detail tab with the details out: setTheme), not on the theme's
+     first tab. DOWNLOAD is never named, as a link opens the analysis, not the download sheet: with DOWNLOAD on show the
+     address keeps the tab shown before it (tabOn, written by showTab), and a tab of another theme is not named. The
+     address follows the reader's tab from the first paint on (showTab); a link's tab is read into startTab above and
+     opened by the first setTheme, which ignores one that is not of the link's theme, unknown, or DOWNLOAD. */
+  let tabOn = null; // the panel tab on show, DOWNLOAD aside (showTab)
+  const tabOfTheme = (name, theme) => $(`.tabs button[data-tab="${name}"][data-for~="${theme}"]`); // index.html: each tab names its themes
+  function linkTab() {
+    const first = $(`.tabs button[data-tab][data-for~="${state.theme}"]`);
+    return tabOn && tabOn !== "download" && first && tabOn !== first.dataset.tab && tabOfTheme(tabOn, state.theme) ? tabOn : "";
+  }
   /* the period and, when not the default, the gridded model: a reloaded or shared link redoes the same analysis. The theme
-     is always named (&map=): the bar's order, and so the theme a link without one opens on, is each reader's own */
+     is always named (&map=): the bar's order, and so the theme a link without one opens on, is each reader's own; then
+     the panel's tab when not the theme's first (&tab=, linkTab) */
   const windQ = () => (state.period.from ? `&from=${state.period.from}&to=${state.period.to}` : state.period.n !== 10 ? `&period=${state.period.n}` : "")
-    + (state.gridModel !== "merra2" ? `&model=${state.gridModel}` : "") + `&map=${state.theme}`
+    + (state.gridModel !== "merra2" ? `&model=${state.gridModel}` : "") + `&map=${state.theme}` + (linkTab() ? `&tab=${linkTab()}` : "")
     + (state.region && state.region.join(",") !== "TX" ? `&states=${statesQ(state.region)}` : "");
-  // the address without a location: the theme, the states and the units kept in step with the choices
+  // the address without a location: the theme, the panel's tab, the states and the units kept in step with the choices
   let booted = false; // the first paint is done (until then the address is the link as opened)
   function bareUrl() {
     if (!booted) return;
@@ -82,6 +98,7 @@
       const q = new URLSearchParams(location.search);
       q.delete("lat"); q.delete("lon"); // no location on show
       q.set("map", state.theme); // always named, as in windQ: a shared link opens on the theme it was made on
+      if (linkTab()) q.set("tab", linkTab()); else q.delete("tab"); // the panel's tab when not the theme's first, as in windQ
       if (state.region) q.set("states", statesQ(state.region)); // untouched until the states load; always named, so a shared link doesn't fall back on the reader's own last choice
       q.delete("units"); if (UN.query()) q.set("units", UN.preset);
       const s = q.toString();
@@ -971,7 +988,14 @@
       c.classList.remove("so-flash"); void c.offsetWidth; c.classList.add("so-flash");
     }, big ? 450 : 0);
   });
-  setTheme(state.theme, startTab); // the theme in the link, else the bar's first (Field plan by default): its overlay, legend, hint and tabs (and Rain or Temperature for an old link to them)
+  /* the theme in the link, else the bar's first (Field plan by default): its overlay, legend, hint and tabs; and the
+     link's tab (startTab: its &tab=, or Rain or Temperature for an old link to them) when it is one of that theme's
+     other than DOWNLOAD (a link opens the analysis). A tab of another theme, an unknown one or DOWNLOAD is ignored: the
+     theme's first tab opens. The old single Field plan tab (tab=fieldplan) is Fertilizer (tabOf). */
+  {
+    const t = startTab && tabOf(startTab);
+    setTheme(state.theme, t && t !== "download" && tabOfTheme(t, state.theme) ? t : null);
+  }
 
   /* ============ SEARCH / COORDINATES ============ */
   const input = $("#searchInput"), results = $("#searchResults");
@@ -1326,6 +1350,7 @@
   }
   function showTab(name) {
     name = tabOf(name); // the old Field plan tab: Fertilizer
+    if (name !== "download") tabOn = name; // the tab the link names (linkTab): DOWNLOAD never, the tab shown before it stays
     if (!details && isDetail(name)) { details = true; tabRow(); } // a step to a detail tab brings the details out with it (until the theme changes)
     mapFollows(name);
     $$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -1341,6 +1366,14 @@
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
     if (WG.weather.RENDER[wx(name)] && state.site) WG.weather.show(wx(name), $("#tab-" + wx(name))); // a tab drawn by js/weather.js or a theme module (soil maps, field plan)
     if (name === "download" && state.site) WG.datasheet.show();
+    /* the address follows the tab (linkTab, 2026-12-15), as the other choices' writers do; not before the first paint
+       (booted), while the address is still the link as opened */
+    if (booted) {
+      try {
+        if (state.site) history.replaceState(null, "", `?lat=${state.site.lat.toFixed(5)}&lon=${state.site.lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`);
+        else bareUrl();
+      } catch (e) { /* file:// */ }
+    }
   }
   /* A tab row wider than the panel (tablets; some themes on phones) scrolls under the sticky DOWNLOAD at its right end.
      The active tab is scrolled clear of it, so a link to another theme's tab lands on a tab that shows. DOWNLOAD's fade
@@ -1474,7 +1507,8 @@
     renderHeader();
     resetPanels();
     WG.timemap.refresh();
-    const on = $(".tabs button.active"), keep = on && !on.hidden && !["overview", "wind", "soil", "practices"].includes(on.dataset.tab);
+    // a new place opens Wind erosion on its Overview, other tabs stay; a link's place (opts.link) keeps the tab the link named (linkTab)
+    const on = $(".tabs button.active"), keep = on && !on.hidden && (opts.link || !["overview", "wind", "soil", "practices"].includes(on.dataset.tab));
     showTab(keep ? on.dataset.tab : $(".tabs button[data-tab]:not([hidden])").dataset.tab);
     analyzeSite(state.token);
   }
@@ -2732,8 +2766,8 @@
       await setRegion(codes.length ? codes : ["TX"], has ? { at: [lat, lon] } : {});
       if (has) {
         if (!stateAt(lat, lon) && region.codes.length) await ensureState(lat, lon);
-        if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13 }); // else ensureState's toast says why, and the link keeps the location
+        if (stateAt(lat, lon)) selectSite(lat, lon, { zoom: 13, link: true }); // on the link's tab; else ensureState's toast says why, and the link keeps the location
       }
-    } finally { booted = true; if (!has) bareUrl(); } // the address names the theme shown (the bar's first, a link's, or Drought & weather for map=rain) and the states, so a copied address opens on the same whatever the reader's order
+    } finally { booted = true; if (!has) bareUrl(); } // the address names the theme shown (the bar's first, a link's, or Drought & weather for map=rain), the panel's tab when not the theme's first (linkTab) and the states, so a copied address opens on the same whatever the reader's order
   })();
 })();
