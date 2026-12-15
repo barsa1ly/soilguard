@@ -1749,7 +1749,9 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
    rain and the stored soil water meet) and a green line on top of its other cards */
 .fp-hero { margin-bottom: 12px; }
 .fp-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-.fp-hero.fp-field { background: linear-gradient(135deg, #4f9a5a, #2d6236); }
+/* Your field: white text, as the other headline cards (the card also carries .fp-field, the form fields' class below,
+   whose muted grey made the county name about 2:1 on the green; fixed 2026-12-15, the owner's request) */
+.fp-hero.fp-field { background: linear-gradient(135deg, #4f9a5a, #2d6236); color: #fff; }
 .fp-hero.w1 { background: linear-gradient(135deg, #3a7fa8, #1f4f72); }
 .fp-hero.w2 { background: linear-gradient(135deg, #3f9a86, #23634f); }
 .fp-hero.w3 { background: linear-gradient(135deg, #a3505f, #6d2a39); }
@@ -1825,6 +1827,15 @@ p.fp-hint { margin: 0 0 8px; }
 #tab-fieldplan .risk-card { position: relative; }
 :is(.fp-revd, .stat, .fp-kv, .fp-rv-tab) .fp-i { display: inline-block; vertical-align: middle; margin-left: 4px; }
 .fp-hero .fp-i > summary { border-color: rgba(255, 255, 255, .85); color: #fff; }
+/* print: the headline cards print on white (the print block's .risk-card, above), so their white and pale text prints
+   black, with grey lines (before 2026-12-15 their tables and notes printed white on white); the jump links and the
+   text size buttons are for the screen only */
+@media print {
+  #tab-fieldplan .fp-hero, #tab-fieldplan .fp-hero * { color: #000 !important; }
+  #tab-fieldplan .fp-hero :is(.fp-kv td, .fp-revd, .fp-rvd, .fp-revise, .fp-i > summary) { border-color: #bbb !important; }
+  #tab-fieldplan .fp-hero :is(.fp-revd, .fp-rvd, .fp-revise) { background: none !important; }
+  #tab-fieldplan .fp-hero :is(.fp-jump, .fp-zoom) { display: none !important; }
+}
 .fp-rv .sheet-body { padding-bottom: 12px; }
 .fp-rv .sheet-body > .fine:first-child { margin-top: 0; }
 .fp-rv-seg button small { font-weight: 400; opacity: .8; }
