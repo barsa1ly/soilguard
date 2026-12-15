@@ -83,7 +83,7 @@
      link's tab is read into startTab above and opened by the first setTheme, which ignores one that is not of the
      link's theme, unknown, or DOWNLOAD. */
   let tabOn = null; // the panel tab on show, DOWNLOAD aside (showTab)
-  let linkKeep = false; // the link's tab was opened (startTab): the first place shown keeps it, Wind erosion's detail tab too (selectSite)
+  let linkKeep = null; // the tab the link opened (startTab), until the first place shown: that place keeps it while it is the tab on show, Wind erosion's detail tab too (selectSite)
   const tabOfTheme = (name, theme) => $(`.tabs button[data-tab="${name}"][data-for~="${theme}"]`); // index.html: each tab names its themes
   function linkTab() {
     const first = $(`.tabs button[data-tab][data-for~="${state.theme}"]`), b = tabOn && tabOn !== "download" && tabOfTheme(tabOn, state.theme);
@@ -998,10 +998,11 @@
      link's tab (startTab: its &tab=, or Rain or Temperature for an old link to them) when it is one of that theme's
      other than DOWNLOAD (a link opens the analysis). A tab of another theme, an unknown one or DOWNLOAD is ignored: the
      theme's first tab opens. The old single Field plan tab (tab=fieldplan) is Fertilizer (tabOf). A tab opened so is
-     kept by the first place shown (linkKeep, selectSite): the link's own, or the first chosen when it has none. */
+     kept by the first place shown while it is still on show (linkKeep, selectSite): the link's own, or the first chosen
+     when it has none. */
   {
     const t = startTab && tabOf(startTab), use = t && t !== "download" && tabOfTheme(t, state.theme) ? t : null;
-    linkKeep = !!use;
+    linkKeep = use;
     setTheme(state.theme, use);
   }
 
@@ -1519,12 +1520,14 @@
     resetPanels();
     WG.timemap.refresh();
     /* a new place opens Wind erosion on its Overview, other tabs stay. The first place shown after a link that named a
-       tab (linkKeep: the link's own place, or the first one chosen when the link has none) keeps the tab the link named,
-       Wind erosion's too (2026-12-15). With DOWNLOAD kept on show, a Wind erosion tab shown before it is not the new
-       place's, so the address names none (tabOn null; showTab writes the address) */
-    const WE = ["overview", "wind", "soil", "practices"], on = $(".tabs button.active"), keep = on && !on.hidden && (linkKeep || !WE.includes(on.dataset.tab));
-    if (!linkKeep && WE.includes(tabOn)) tabOn = null;
-    linkKeep = false;
+       tab (linkKeep: the link's own place, or the first one chosen when the link has none) keeps the tab the link named
+       while it is the tab on show, Wind erosion's too (2026-12-15); a tab chosen since, or another theme's, follows the
+       rule above, so a Wind erosion tab the link did not name opens the new place on its Overview (the final review's
+       fix of 2026-12-15). With DOWNLOAD kept on show, a Wind erosion tab shown before it is not the new place's, so the
+       address names none (tabOn null; showTab writes the address), unless it is the link's own */
+    const WE = ["overview", "wind", "soil", "practices"], on = $(".tabs button.active"), keep = on && !on.hidden && (on.dataset.tab === linkKeep || !WE.includes(on.dataset.tab));
+    if (tabOn !== linkKeep && WE.includes(tabOn)) tabOn = null;
+    linkKeep = null;
     showTab(keep ? on.dataset.tab : $(".tabs button[data-tab]:not([hidden])").dataset.tab);
     analyzeSite(state.token);
   }
