@@ -101,6 +101,7 @@ WG.fieldplan = (function () {
   const MEM = "fg.fieldplan";
   const mem = (() => { try { return JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) { return {}; } })();
   delete mem.irr; // the water is not kept (until 2026-12-14 the last choice was): a value saved then is dropped at the next save
+  delete mem.kc; // nor the crop water curve: FAO-56's always starts (the owner, 2026-12-15; until then TexasET's, once chosen, was kept)
   const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch (e) { /* storage off */ } };
 
   /* ---------- the theme and its map ---------- */
@@ -1257,8 +1258,9 @@ WG.fieldplan = (function () {
   }
 
   /* ---------- the tab ---------- */
-  // the choices on show (orig: Show original, no revised values); to start: dryland, soil half full at planting, FAO-56's crop curve (Texas: TexasET's on choice)
-  const S = { crop: null, plant: null, irr: false, irrFor: null, irrMine: {}, sys: mem.sys || "lepa", start: mem.start || "half", kc: mem.kc === "tx" ? "tx" : "fao", orig: false, gSeason: "now" };
+  // the choices on show (orig: Show original, no revised values); to start: dryland, soil half full at planting, FAO-56's crop curve
+  // (Texas: TexasET's on choice, for this visit only: every visit starts at FAO-56's, the owner's choice of 2026-12-15)
+  const S = { crop: null, plant: null, irr: false, irrFor: null, irrMine: {}, sys: mem.sys || "lepa", start: mem.start || "half", kc: "fao", orig: false, gSeason: "now" };
   let view = null; // { tok, at, el, base, P, here, w, rev } for the location on show (at: its point as the page's link writes it; base: the guide's files; P and here as revised: applyRevisions)
   const RETRY = `<button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>`;
   const NOTE = `<div class="card fp-note"><p class="fine" data-nofold><b>A planning estimate.</b> It comes from published methods, the soil survey and 30 years of weather here. Your county Extension agent, your crop adviser and your groundwater district's rules come first.</p></div>`;
@@ -1664,7 +1666,10 @@ WG.fieldplan = (function () {
     const org = here.win ? (here.win.org || "Texas A&M AgriLife Extension").replace(/\s*\([^()]*\)$/, "") : ""; // "X (its lab)" -> "X" in the heading
     const dateNote = [S.crop === "bermuda" && here.st && here.st !== "TX" ? "NASS's “other hay” here can be any hay but alfalfa; its water is worked out as bermudagrass hay, a warm-season grass (FAO-56). A cool-season grass hay grows and uses water on another calendar." : "",
       c.season && c.season.why ? `The crop table's ${HAY.has(S.crop) ? "hay season" : "season"} (${esc(c.season.region || "Texas")}) and its basis: ${esc(c.season.why)}` : "",
-      winRows ? "Plant from: the first day of the guide's window. Best yields: the guide's best dates; yields usually fall after them. Latest: the last planting date the guide gives (for good yields, or the last practical one, when yields are already well down), else the end of its window." : ""].filter(Boolean).map(t => `<p class="fine">${t}</p>`).join("");
+      winRows ? ["Plant from: the first day of the guide's window. Best yields: the guide's best dates; yields usually fall after them. Latest: the last planting date the guide gives (for good yields, or the last practical one, when yields are already well down), else the end of its window.", "fert"] : ""].filter(Boolean);
+    // the windows' note is the Fertilizer tab's, as the windows are; an (i) holding only it is the Fertilizer tab's too
+    const dateInfo = dateNote.length ? info(dateNote.map(t => (Array.isArray(t) ? `<p class="fine" data-fp-for="${t[1]}">${t[0]}</p>` : `<p class="fine">${t}</p>`)).join(""))
+      .replace(/^<details /, dateNote.every(Array.isArray) ? `<details data-fp-for="fert" ` : "<details ") : "";
     const district = here.asd && here.crops ? titleCase(here.crops.asds[here.asd] || "") : "";
     // the heading credits the state's own guide only for its own rows: rows from another state's guide say so on the row,
     // and a window with its own body (New York's USDA NASS dates) names that body instead
@@ -1676,17 +1681,23 @@ WG.fieldplan = (function () {
       + (rmaRows ? `<p class="fp-gl">Crop insurance dates, ${esc(here.county ? here.county.name : "this county")} (USDA RMA ${esc(String((here.rma.source || {}).year || ""))})</p>
           <table class="fp-y fp-dates"><thead><tr><th></th><th>Earliest</th><th>Final</th><th>Late planting to</th></tr></thead><tbody>${rmaRows}</tbody></table>
           <p class="fine">Insurance dates say when a crop is still insurable, not when it yields best: planting after the final date reduces the coverage, and after the late planting period ends it; before the earliest date a replanted crop gets no replant payment.</p>` : "");
-    const dateCard = `<div class="card" id="fpDate"><div class="card-h"><h3>3. Target planting date</h3>${rvLink("Planting date")}${dateNote ? info(dateNote) : ""}</div>
+    /* the Irrigation tab shows the date only (the owner, 2026-12-15: "Target planting date on irrigation does not need to
+       show the plant from, best yields, latest, insurance"): the windows' tiles, the soil temperature to plant, the notes on
+       the windows, the revised dates, every window and the insurance tables with their sources, and the card's Revise
+       link are the Fertilizer tab's (data-fp-for "fert"); on Irrigation one line points to them there, where there are any */
+    const winBits = [dTiles.length ? `<div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : "",
+      aMain && aMain.soilTemp ? `<p class="fine">Soil temperature to plant (the guide's): ${esc(aMain.soilTemp)}${C.cite(aMain.srcSoil || aMain.src)}${other(aMain)}</p>` : "",
+      !aMain && here.win ? (W.agrilife.some(a => !lateOf(a, refs) && fitsWater(a, water) === false)
+        ? `<p class="fine">This app's ${esc(c.name.toLowerCase())} windows in this district are for ${water ? "dryland" : "irrigated"} fields only (under “Every window” below); for ${water ? "an irrigated" : "a dryland"} field the crop insurance dates and your county agent can guide the date${S.plant.why === "table" ? ", and the date above is the month of the FAO-56 stage lengths used, a starting point only" : ""}.</p>`
+        : `<p class="fine">This app has no planting window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}: the crop insurance dates and your county agent can guide the date. The state's windows in this app come from ${esc(org)}.</p>`) : "",
+      S.plant.why === "table" && !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : "",
+      revLine(K_DATE, C, inl), C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")].join("");
+    const toFert = dTiles.length || allDates ? `<p class="fine" data-fp-for="water">Planting windows${rmaRows ? " and crop insurance dates" : ""}: <button type="button" class="link" data-goto="fertilizer">on the Fertilizer tab →</button></p>` : "";
+    const dateCard = `<div class="card" id="fpDate"><div class="card-h"><h3>3. Target planting date</h3>${rvLink("Planting date").replace(/^<button /, `<button data-fp-for="fert" `)}${dateInfo}</div>
         <div class="fp-row"><div class="fp-field" role="group" aria-label="Target planting date"><span>Target planting date${hay ? " <small>(hay: when growth starts in spring)</small>" : ""}</span>
           <span class="fp-md"><select data-fp="pm" aria-label="Month">${MONTHS.map((t, i) => `<option value="${i}" ${i === S.plant.m ? "selected" : ""}>${t}</option>`).join("")}</select><select data-fp="pd" aria-label="Day">${dayOpts(DIM[S.plant.m], S.plant.d)}</select></span></div></div>
-        ${dTiles.length ? `<div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : ""}
-        ${aMain && aMain.soilTemp ? `<p class="fine">Soil temperature to plant (the guide's): ${esc(aMain.soilTemp)}${C.cite(aMain.srcSoil || aMain.src)}${other(aMain)}</p>` : ""}
-        ${!aMain && here.win ? (W.agrilife.some(a => !lateOf(a, refs) && fitsWater(a, water) === false)
-          ? `<p class="fine">This app's ${esc(c.name.toLowerCase())} windows in this district are for ${water ? "dryland" : "irrigated"} fields only (under “Every window” below); for ${water ? "an irrigated" : "a dryland"} field the crop insurance dates and your county agent can guide the date${S.plant.why === "table" ? ", and the date above is the month of the FAO-56 stage lengths used, a starting point only" : ""}.</p>`
-          : `<p class="fine">This app has no planting window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}: the crop insurance dates and your county agent can guide the date. The state's windows in this app come from ${esc(org)}.</p>`) : ""}
-        ${S.plant.why === "table" && !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
-        ${revLine(K_DATE, C, inl)}
-        ${C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")}
+        ${S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
+        ${winBits.trim() ? `<div data-fp-for="fert">${winBits}</div>` : ""}${toFert}
       </div>`;
     el.innerHTML = cropCard + waterCard + dateCard;
     drawTest();
@@ -3031,7 +3042,7 @@ WG.fieldplan = (function () {
     if (k === "crop" || k === "irr" || k === "kc") {
       if (k === "crop") { S.crop = t.value; mem.crop = S.crop; S.plant = null; useWater(); }
       if (k === "irr") { S.irr = t.value === "1"; S.irrMine[irrKey()] = S.irr; if (S.plant && S.plant.why === "you") S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
-      if (k === "kc") { S.kc = t.value; mem.kc = S.kc; }
+      if (k === "kc") S.kc = t.value; // this visit only (not kept: FAO-56's starts every visit)
       keepMem();
       if (!S.plant || S.plantFor !== `${view.tok}|${S.crop}|${S.irr}`) { S.plant = defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
       redraw(true);
