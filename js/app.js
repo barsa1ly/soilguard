@@ -480,6 +480,16 @@
   let details = false;
   try { localStorage.removeItem("fg.details"); } catch (e) { /* storage off */ }
   const isDetail = name => !!$(`.tabs button[data-tab="${name}"][data-detail]`);
+  /* Tabs that share a panel. The Field plan's two tabs, Fertilizer and Irrigation (the owner's choice of 2026-12-15),
+     show one panel (#tab-fieldplan) drawn once by js/fieldplan.js, so the crop, the water and the planting date chosen
+     on one hold on the other. The tab on show only says which parts show: showTab writes it on the panel (data-fp-view,
+     "fert" or "water", FP_VIEW) before the panel is drawn, and css/app.css hides the other tab's parts, so a switch
+     between the two is at once and draws nothing again. More tabs can share the panel the same way (PANE, FP_VIEW and a
+     button in index.html). pane(tab): the panel a tab shows, its "tab-" id and its drawing (wx); tabOf: the old single
+     Field plan tab's name ("fieldplan", a link or a call by it) opens the first of its tabs, Fertilizer. Defined here,
+     before the first showTab (setTheme at the start). */
+  const PANE = { fertilizer: "fieldplan", irrigation: "fieldplan" }, FP_VIEW = { fertilizer: "fert", irrigation: "water" };
+  const pane = name => PANE[name] || name, tabOf = name => (name === "fieldplan" ? "fertilizer" : name);
   function tabRow() {
     $$(".tabs button[data-tab]").forEach(b => { b.hidden = !b.dataset.for.split(" ").includes(state.theme) || (!details && b.hasAttribute("data-detail")); });
     syncDetails();
@@ -527,6 +537,7 @@
      map with the land cover kept as its map. */
   function setTheme(t, tab, picked) {
     const was = state.theme;
+    tab = tab && tabOf(tab); // the old Field plan tab's name: its first tab, Fertilizer
     state.theme = WG.weather.THEMES.some(x => x.key === t) ? t : themeOrder()[0];
     if (picked) Object.entries(soilLayers).forEach(([k, s]) => { if (s.on) setToggle("soilLayers", k, false); });
     // chosen with no data layer on (its layers turned off, or after the logo's reset): its first layer again (none for the Field plan)
@@ -1298,8 +1309,9 @@
   window.addEventListener("resize", U.debounce(() => { map.invalidateSize(); Ch.resizeAll(); }, 150));
 
   /* ---------- tabs ---------- */
-  // the weather tab a panel tab is drawn with: Drought's History with Drought's own (js/weather.js RENDER.drought)
-  function wx(n) { return n === "droughthist" ? "drought" : n; }
+  /* the weather tab a panel tab is drawn with: Drought's History with Drought's own (js/weather.js RENDER.drought), the
+     Field plan's Fertilizer and Irrigation with the Field plan's one (pane) */
+  function wx(n) { return n === "droughthist" ? "drought" : pane(n); }
   /* Drought & weather: the map follows the tab to its group. Rain shows a rain layer and Temperature a temperature
      layer, Overview and History a drought layer: the one last chosen in that group, else its first. Only a layer of
      another group is swapped; with no layer on, or on Forecast (rain and temperature both), the map stays as it is. */
@@ -1312,11 +1324,17 @@
     if (k) setToggle("live", k, true);
   }
   function showTab(name) {
+    name = tabOf(name); // the old Field plan tab: Fertilizer
     if (!details && isDetail(name)) { details = true; tabRow(); } // a step to a detail tab brings the details out with it (until the theme changes)
     mapFollows(name);
     $$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
     $$('.tabs [role="tab"]').forEach(b => { const on = b.dataset.tab === name; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-    $$(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
+    const box = $("#tab-" + pane(name)), btn = document.getElementById(`tabbtn-${name}`);
+    /* a shared panel: the parts of the tab on show (the Field plan's data-fp-view, read by css/app.css), written before the
+       drawing below, which returns at once when the panel is already drawn for this place; and the tab that names it */
+    if (box && FP_VIEW[name]) box.dataset.fpView = FP_VIEW[name];
+    if (box && btn) box.setAttribute("aria-labelledby", btn.id);
+    $$(".tab").forEach(t => { t.hidden = t !== box; });
     $("#panelBody").scrollTop = 0;
     fitTabRow();
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
@@ -1345,11 +1363,13 @@
   $("#dataBtn").addEventListener("click", () => showTab("download"));
   $(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
   /* the tab row for the keyboard and screen readers: each tab names its panel, the open one is selected and is the row's
-     one stop for Tab; the arrow keys, Home and End move along the tabs on show, and Enter or Space opens the one reached */
+     one stop for Tab; the arrow keys, Home and End move along the tabs on show, and Enter or Space opens the one reached.
+     A panel two tabs share (the Field plan's) is named by the first, or the one open, until showTab names it by the tab
+     on show */
   $$('.tabs [role="tab"]').forEach(b => {
-    const p = $("#tab-" + b.dataset.tab), on = b.classList.contains("active");
+    const p = $("#tab-" + pane(b.dataset.tab)), on = b.classList.contains("active");
     b.id = `tabbtn-${b.dataset.tab}`;
-    if (p) { b.setAttribute("aria-controls", p.id); p.setAttribute("aria-labelledby", b.id); }
+    if (p) { b.setAttribute("aria-controls", p.id); if (on || !p.hasAttribute("aria-labelledby")) p.setAttribute("aria-labelledby", b.id); }
     b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
   });
   $(".tabs").addEventListener("keydown", e => {
@@ -1367,7 +1387,7 @@
     else showTab(g.dataset.goto);
     // keyboard focus off the link, now in a hidden tab: to the tab's first heading, else its button (js/soilmaps.js
     // moves it on to the card a data-so-go link names, once scrolled there)
-    if (!g.getClientRects().length && !U.focusHead($("#tab-" + g.dataset.goto))) { const b = $(".tabs button.active"); if (b) b.focus({ preventScroll: true }); }
+    if (!g.getClientRects().length && !U.focusHead($("#tab-" + pane(tabOf(g.dataset.goto))))) { const b = $(".tabs button.active"); if (b) b.focus({ preventScroll: true }); }
   });
 
   /* ============ SITE SELECTION ============ */

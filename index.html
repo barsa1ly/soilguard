@@ -146,7 +146,12 @@
       <button role="tab" data-tab="soilmaps" data-for="soilmaps" data-detail hidden>Soil</button>
       <button role="tab" data-tab="soilmoist" data-for="soilmaps" data-detail hidden><span class="full">Soil moisture</span><span class="short">Moisture</span></button>
       <button role="tab" data-tab="soilbasin" data-for="soilmaps" data-detail hidden>Basin</button>
-      <button role="tab" data-tab="fieldplan" data-for="fieldplan" hidden>Field plan</button>
+      <!-- Field plan: Fertilizer and Irrigation (the owner's choice of 2026-12-15), two tabs over one panel (#tab-fieldplan) and
+           one drawing (js/fieldplan.js), so the crop, the water and the planting date chosen on one hold on the other; each
+           tab shows its own parts of the plan (js/app.js PANE and FP_VIEW; css #tab-fieldplan[data-fp-view]). More tabs can
+           share the panel the same way. A link or call to the old single tab ("fieldplan") opens Fertilizer -->
+      <button role="tab" data-tab="fertilizer" data-for="fieldplan" hidden>Fertilizer</button>
+      <button role="tab" data-tab="irrigation" data-for="fieldplan" hidden>Irrigation</button>
       <button role="tab" data-tab="download" data-for="erosion drought soilmaps fieldplan" class="tab-dl" title="Soil and weather files for crop and watershed models, tables and series" aria-label="Download data for models">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg><span class="tab-dl-text"><b>DOWNLOAD</b><small>data for models</small></span></button>
     </nav>
@@ -368,7 +373,8 @@
       <!-- SOIL MOISTURE: filled by js/soilmoisture.js (Wx.RENDER.soilmoist) when shown -->
       <section class="tab" id="tab-soilmoist" role="tabpanel" hidden></section>
       <!-- DOWNLOAD MODEL DATA: the data sheet (js/datasheet.js) -->
-      <!-- FIELD PLAN: filled by js/fieldplan.js when shown -->
+      <!-- FIELD PLAN: filled by js/fieldplan.js when shown, by either of its tabs, Fertilizer or Irrigation: the one on show
+           sets data-fp-view ("fert" or "water"; js/app.js showTab), and css/app.css hides the other tab's parts -->
       <section class="tab" id="tab-fieldplan" role="tabpanel" hidden></section>
       <section class="tab" id="tab-download" role="tabpanel" hidden>
         <div class="dl-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg>

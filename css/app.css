@@ -1776,6 +1776,13 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fp-jump button { border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); color: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .fp-jump button:hover { background: rgba(255, 255, 255, .24); }
+/* the Field plan's two tabs, Fertilizer and Irrigation (the owner's choice of 2026-12-15): one panel, drawn once
+   (js/fieldplan.js); the tab on show is named on it (data-fp-view "fert" or "water", js/app.js showTab) and the other
+   tab's parts (data-fp-for: its cards, the water choices and notes that are Irrigation's own, Your field's jumps) are
+   hidden, not removed, so the choices and the drawing stay one. A print shows the tab on show. No view named: the first
+   tab's, Fertilizer */
+#tab-fieldplan:not([data-fp-view="water"]) [data-fp-for="water"],
+#tab-fieldplan[data-fp-view="water"] [data-fp-for="fert"] { display: none; }
 #fpCrop, #fpDate, #fpTest, #fpFert, #fpOut { scroll-margin-top: 8px; }
 .fp-field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
