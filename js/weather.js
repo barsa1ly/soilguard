@@ -15,13 +15,13 @@ WG.weather = (function () {
   const THEMES = [
     { key: "erosion", name: "Wind erosion", short: "Erosion", title: "Wind erosion: bare-soil susceptibility, erodibility groups, wind climate and spring wind", icon: ICON.erosion,
       hint: "to see wind-erosion risk, seasonal wind, soil profile and control practices. Shaded colors show statewide bare-soil susceptibility.",
-      note: "Statewide 1 km overlays from the soil survey, NRCS climatic factors and NASA POWER's 2001–2025 wind climatology. The panel shows Overview, Wind, Soil and Practices." },
+      note: "Grid: 1 km." },
     /* Drought and the weather: the Drought Monitor, the drought indices and outlooks, and rain and temperature (radar, rain
        observed and forecast, forecast highs and lows, PRISM on a past date) in one theme. Its layers come in three groups
        (head: the first of each); the Overview's last card opens History, Rain, Temperature and Forecast. */
     { key: "drought", name: "Drought & weather", short: "Drought", title: "Drought and weather: the U.S. Drought Monitor, drought between years, rain, temperature and the forecast", icon: ICON.drought, layersTitle: "Drought, rain and temperature",
       hint: "to see this week's drought, how drought has come and gone between years, rain and temperature against their normals, and the forecast.",
-      note: "The Drought Monitor of this week or any week since 2000, gridMET's drought indices (SPI, SPEI, EDDI, PDSI) on any 5-day step since 1980, NOAA's live rain and temperature overlays, and PRISM's rain, highs or lows on any past day, month or year since 1981. The panel shows Overview (drought this week at the point) with History, Rain, Temperature and Forecast." },
+      note: "Grids: drought indices and PRISM 4 km; rain observed about 4 km; forecast 2.5 km." },
   ];
   THEMES.forEach(t => { if (!t.layersNote) t.layersNote = ""; });
 

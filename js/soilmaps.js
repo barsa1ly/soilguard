@@ -206,7 +206,7 @@ WG.soilmaps = (function () {
   Wx.THEMES.splice(Wx.THEMES.findIndex(t => t.key === "erosion") + 1, 0, { key: "soilmaps", name: "Soil maps", short: "Soil", icon: ICON, layersTitle: "Soil maps",
     title: "Soil maps: pH, salinity, sodicity, CEC, organic matter, total nutrients and nitrogen, and land cover",
     hint: "to see the soil's chemistry by depth: pH, salinity, sodicity, CEC and organic matter from the soil survey, total nutrients from USGS sites, and nutrients measured at nearby NRCS lab pedons.",
-    note: "Soil survey maps (pH, CEC and organic matter at 30 m; salinity and sodicity at 800 m), USGS total elements and SoilGrids total nitrogen. The panel shows Overview (the soil, its moisture and its water at a glance), Soil (the dominant soil, its horizons and chemistry by depth, classification and site, the land cover of the states or of your boundary with its curve numbers, the 30 m values, nearby USGS sites and NRCS lab pedons), Soil moisture (soil moisture by depth) and Basin (the watershed, design-storm runoff and soil loss).",
+    note: "Grids: pH, CEC and organic matter 30 m; salinity and sodicity 800 m.",
     layersNote: "Survey and model values describe typical soil, not a soil test. Total elements are not plant-available. No map covers the US for soil-test (plant-available) N, P, K, Ca, Mg or S, or for boron.",
     controls: sheetControls });
   Wx.layers.soilmaps = LAYERS;

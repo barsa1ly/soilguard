@@ -159,8 +159,7 @@ WG.soilmoisture = (function () {
     // GRACE leaves near normal clear: its legend's clear row takes the uncoloured share
     grace: { id: "grace", tiles: { url: `${NIDIS}nasa-rtzsm-0.125d/{z}/{x}/{y}.png`, zmin: 2, zmax: 7, bounds: NIDIS_BOX }, none: "Near normal (30th–70th percentile, not coloured)" } };
   LAYERS.forEach(x => { if (SHARES[x.key]) x.shares = SHARES[x.key]; SM.layers.push(x); });
-  const T = Wx.THEMES.find(t => t.key === "soilmaps");
-  if (T) T.note = `${T.note} Soil moisture: NASA SMAP by day since 2015, the National Water Model's saturation, drought.gov's percentiles and the stations that measure it; the Soil moisture tab gives the models, SMAP and the stations by depth over any period since 1950, year against year.`;
+  // the Soil maps theme's note in Layers gives the grids only (the owner, 2026-12-15: "we dont want too much crowded text"); each soil moisture layer names its own
 
   /* the time slider (js/timeslider.js): SMAP's days since 31 March 2015 that GIBS holds, on both layers, the day the
      legend's picker shows (the slider moves pick.date as the picker does; the legend, drawn again, shows the day) */

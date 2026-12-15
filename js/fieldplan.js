@@ -172,7 +172,7 @@ WG.fieldplan = (function () {
     // the fertilizer first, as the theme opens on its Fertilizer tab (2026-12-15)
     title: "Field plan: the fertilizer a crop needs, when to plant, the water it needs, the irrigation on top of the rain, and when water matters most",
     hint: "to plan a crop: its fertilizer, when to plant, the water it needs, the irrigation on top of the rain in a typical and a dry year, and when water matters most.",
-    note: "The crops grown field by field (USDA Cropland Data Layer): off until you turn it on in Layers, as it is slow to draw. The panel's Fertilizer and Irrigation tabs share the choices of a crop, a planting date and dryland or irrigated, with the planting windows here: Fertilizer gives the fertilizer rates (with or without a soil test) and what to buy; Irrigation the crop's water use, the average rain and the share of the crop's water the rain meets, the irrigation needed and the dates of its critical stages and its maturity.",
+    note: "Grid: crops (USDA Cropland Data Layer) 30 m.",
     layersNote: "A planning estimate from published methods and 30 years of weather here; your county Extension agent and your groundwater district's rules come first." });
   Wx.layers.fieldplan = [cdl(2025), cdl(2024)];
 
