@@ -1,0 +1,82 @@
+New Castle County|39.576|-75.644|k|588093
+Sussex County|38.673|-75.337|k|271134
+Kent County|39.097|-75.503|k|192690
+Wilmington|39.736|-75.532|c|73176
+Dover|39.161|-75.522|c|40191
+Newark|39.678|-75.758|c|30506
+Middletown|39.443|-75.718|w|25686
+Bear|39.619|-75.681|p|19371
+Brookside|39.666|-75.707|p|14353
+Glasgow|39.602|-75.747|p|14303
+Milford|38.910|-75.422|c|14079
+Hockessin|39.784|-75.681|p|13527
+Smyrna|39.292|-75.607|w|13326
+Pike Creek Valley|39.729|-75.698|p|11217
+Seaford|38.657|-75.613|c|8952
+Claymont|39.803|-75.460|p|8253
+Georgetown|38.689|-75.387|w|8098
+North Star|39.753|-75.735|p|7980
+Pike Creek|39.749|-75.695|p|7898
+Wilmington Manor|39.686|-75.585|p|7889
+Millsboro|38.589|-75.310|w|7864
+Elsmere|39.738|-75.595|w|6234
+New Castle|39.670|-75.567|c|5715
+Edgemoor|39.754|-75.506|p|5677
+Clayton|39.274|-75.632|w|4511
+Laurel|38.571|-75.571|w|4395
+Camden|39.099|-75.557|w|4191
+Harrington|38.924|-75.572|c|3934
+Milton|38.775|-75.311|w|3773
+Lewes|38.779|-75.144|c|3702
+Highland Acres|39.116|-75.518|p|3459
+Dover Base Housing|39.116|-75.483|p|3450
+Rising Sun-Lebanon|39.100|-75.506|p|3391
+Selbyville|38.462|-75.215|w|3285
+Ocean View|38.527|-75.110|w|3023
+Townsend|39.405|-75.699|w|2941
+Bridgeville|38.725|-75.603|w|2909
+Cheswold|39.219|-75.588|w|2537
+Riverview|39.030|-75.519|p|2456
+Greenville|39.775|-75.604|p|2326
+Woodside East|39.068|-75.538|p|2316
+Delmar|38.472|-75.544|w|2278
+Millville|38.536|-75.128|w|2108
+Long Neck|38.622|-75.162|p|1980
+Delaware City|39.574|-75.595|c|1933
+Kent Acres|39.132|-75.516|p|1890
+Wyoming|39.112|-75.565|w|1871
+Rodney Village|39.128|-75.540|p|1487
+Felton|39.013|-75.577|w|1375
+Blades|38.635|-75.602|w|1330
+Rehoboth Beach|38.717|-75.081|c|1257
+Bellefonte|39.767|-75.498|w|1249
+Frederica|39.008|-75.467|w|1131
+Greenwood|38.807|-75.590|w|1123
+Bethany Beach|38.538|-75.064|w|1083
+Dagsboro|38.546|-75.246|w|988
+Newport|39.714|-75.604|w|909
+Frankford|38.521|-75.234|w|905
+Ellendale|38.810|-75.425|w|556
+South Bethany|38.516|-75.058|w|520
+Arden|39.811|-75.489|v|437
+Dewey Beach|38.696|-75.075|w|405
+Houston|38.917|-75.504|w|404
+Fenwick Island|38.460|-75.053|w|389
+Odessa|39.456|-75.660|w|366
+Magnolia|39.071|-75.476|w|289
+Bowers|39.062|-75.403|w|285
+Bethel|38.571|-75.620|w|267
+Ardentown|39.808|-75.481|v|258
+Slaughter Beach|38.918|-75.313|w|247
+Ardencroft|39.806|-75.486|v|234
+Kenton|39.227|-75.665|w|223
+Little Creek|39.166|-75.448|w|203
+Woodside|39.071|-75.568|w|198
+Leipsic|39.241|-75.515|w|187
+Henlopen Acres|38.726|-75.085|w|158
+Viola|39.043|-75.571|w|145
+Farmington|38.870|-75.579|w|100
+Hartly|39.168|-75.712|w|78
+Lincoln|38.868|-75.422|p|0
+Port Penn|39.515|-75.581|p|0
+St. Georges|39.559|-75.649|p|0

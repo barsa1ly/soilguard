@@ -1,0 +1,1022 @@
+Miami-Dade County|25.616|-80.504|k|2838461
+Broward County|26.194|-80.477|k|2037472
+Palm Beach County|26.649|-80.448|k|1582055
+Hillsborough County|27.888|-82.374|k|1581426
+Orange County|28.514|-81.323|k|1533646
+Duval County|30.335|-81.648|k|1055159
+Jacksonville|30.337|-81.662|c|1009833
+Pinellas County|27.905|-82.798|k|965870
+Lee County|26.563|-81.984|k|860959
+Polk County|27.954|-81.694|k|852878
+Pasco County|28.310|-82.511|k|659114
+Brevard County|28.298|-80.700|k|658447
+Volusia County|29.058|-81.162|k|602772
+Seminole County|28.690|-81.132|k|494605
+Miami|25.775|-80.209|c|487014
+Sarasota County|27.225|-82.424|k|476604
+Osceola County|28.059|-81.139|k|468058
+Manatee County|27.476|-82.393|k|458352
+Lake County|28.764|-81.712|k|444204
+Marion County|29.203|-82.043|k|428905
+Collier County|26.119|-81.401|k|416233
+Tampa|27.968|-82.475|c|414547
+St. Lucie County|27.380|-80.444|k|390670
+St. Johns County|29.890|-81.400|k|334928
+Orlando|28.409|-81.255|c|334854
+Escambia County|30.530|-87.320|k|331275
+Leon County|30.459|-84.278|k|300488
+Alachua County|29.676|-82.357|k|291782
+St. Petersburg|27.766|-82.643|c|267102
+Port St. Lucie|27.281|-80.388|c|258575
+Clay County|29.987|-81.865|k|236760
+Hialeah|25.870|-80.303|c|235388
+Cape Coral|26.645|-81.993|c|233025
+Okaloosa County|30.614|-86.591|k|220483
+Hernando County|28.556|-82.526|k|218150
+Charlotte County|26.906|-82.004|k|212122
+Santa Rosa County|30.675|-87.019|k|207653
+Tallahassee|30.455|-84.253|c|205089
+Bay County|30.159|-85.534|k|199718
+Fort Lauderdale|26.141|-80.147|c|190641
+Pembroke Pines|26.015|-80.340|c|179326
+Indian River County|27.701|-80.575|k|172139
+Citrus County|28.850|-82.596|k|170174
+Martin County|27.084|-80.398|k|165666
+Hollywood|26.031|-80.165|c|159073
+Sumter County|28.715|-82.070|k|154693
+Gainesville|29.681|-82.349|c|148720
+Miramar|25.973|-80.339|c|143242
+Palm Bay|27.965|-80.658|c|142023
+Coral Springs|26.271|-80.259|c|140808
+Flagler County|29.475|-81.286|k|136744
+West Palm Beach|26.745|-80.127|c|127744
+Lakeland|28.055|-81.955|c|124990
+Pompano Beach|26.242|-80.134|c|118104
+Clearwater|27.980|-82.768|c|116811
+Miami Gardens|25.949|-80.244|c|116173
+Davie|26.079|-80.283|w|112052
+Highlands County|27.341|-81.342|k|109778
+Palm Coast|29.537|-81.243|c|106729
+Nassau County|30.606|-81.765|k|104376
+Brandon|27.936|-82.299|p|103483
+Boca Raton|26.373|-80.104|c|102238
+Plantation|26.126|-80.262|c|100694
+Deltona|28.905|-81.211|c|100513
+Sunrise|26.172|-80.262|c|100128
+Fort Myers|26.620|-81.830|c|99918
+Spring Hill|28.479|-82.530|p|98621
+North Port|27.058|-82.198|c|92875
+Deerfield Beach|26.312|-80.125|c|90507
+Walton County|30.571|-86.163|k|89666
+Melbourne|28.110|-80.663|c|87561
+Lehigh Acres|26.613|-81.639|p|86784
+Daytona Beach|29.191|-81.097|c|86015
+Homestead|25.466|-80.443|c|85796
+Kissimmee|28.303|-81.418|c|84756
+Doral|25.816|-80.358|c|83625
+Miami Beach|25.811|-80.149|c|83251
+Boynton Beach|26.528|-80.081|c|83095
+Largo|27.906|-82.767|c|82337
+Monroe County|25.586|-81.023|k|80908
+Town 'n' Country|28.010|-82.577|p|78442
+Alafaya|28.528|-81.186|p|78113
+Putnam County|29.594|-81.732|k|77301
+Lauderhill|26.162|-80.224|c|76627
+Kendall|25.670|-80.355|p|75371
+Tamarac|26.204|-80.256|c|75147
+Columbia County|30.222|-82.623|k|73977
+Riverview|27.824|-82.304|p|71050
+St. Cloud|28.227|-81.273|c|71036
+Weston|26.100|-80.402|c|70674
+Ocala|29.178|-82.151|c|70251
+Delray Beach|26.456|-80.090|c|70140
+Sanford|28.789|-81.276|c|66919
+Port Orange|29.113|-81.013|c|66556
+Palm Beach Gardens|26.849|-80.167|c|63284
+Wellington|26.649|-80.267|v|63258
+Jupiter|26.919|-80.117|w|62987
+Apopka|28.702|-81.532|c|62777
+North Miami|25.901|-80.169|c|62202
+Margate|26.248|-80.211|c|60650
+Pine Hills|28.582|-81.470|p|60076
+Winter Haven|28.046|-81.733|c|59975
+Fountainebleau|25.772|-80.346|p|59764
+Coconut Creek|26.281|-80.185|c|59721
+Bradenton|27.490|-82.577|c|58184
+Sarasota|27.338|-82.544|c|57764
+Palm Harbor|28.085|-82.758|p|57439
+Bonita Springs|26.355|-81.784|c|57112
+Kendale Lakes|25.707|-80.412|p|56148
+Tamiami|25.756|-80.403|p|55271
+Port Charlotte|26.989|-82.114|p|54392
+Pensacola|30.441|-87.191|c|53898
+Pinellas Park|27.859|-82.708|c|53503
+Poinciana|28.119|-81.479|p|53193
+The Villages|28.899|-81.994|p|51442
+Ocoee|28.579|-81.533|c|51269
+The Hammocks|25.670|-80.449|p|51003
+Clermont|28.533|-81.720|c|50851
+Fort Pierce|27.426|-80.342|c|50805
+Coral Gables|25.683|-80.262|c|50379
+Jackson County|30.789|-85.209|k|49980
+Titusville|28.573|-80.819|c|49883
+Winter Garden|28.541|-81.591|c|48771
+Levy County|29.272|-82.831|k|47765
+Suwannee County|30.189|-82.993|k|47536
+Altamonte Springs|28.661|-81.395|c|47261
+Country Club|25.940|-80.309|p|47105
+North Lauderdale|26.212|-80.221|c|46335
+Hendry County|26.540|-81.152|k|46130
+Cutler Bay|25.576|-80.334|w|45833
+Oakland Park|26.179|-80.152|c|45771
+North Miami Beach|25.930|-80.165|c|45655
+DeLand|29.023|-81.286|c|45587
+Greenacres|26.628|-80.137|c|45197
+Ormond Beach|29.293|-81.101|c|44596
+Lake Worth Beach|26.620|-80.059|c|44417
+Gadsden County|30.579|-84.613|k|44151
+Wesley Chapel|28.205|-82.317|p|44092
+Plant City|28.014|-82.120|c|43046
+Hallandale Beach|25.984|-80.141|c|43043
+Okeechobee County|27.386|-80.887|k|42369
+Haines City|28.110|-81.615|c|42073
+Royal Palm Beach|26.699|-80.228|v|41948
+Oviedo|28.662|-81.187|c|41901
+University|28.077|-82.433|p|41163
+Aventura|25.960|-80.133|c|40531
+Winter Springs|28.688|-81.270|c|39822
+Parkland|26.321|-80.254|c|39700
+Riviera Beach|26.781|-80.076|c|39620
+North Fort Myers|26.718|-81.846|p|39407
+The Acreage|26.774|-80.277|p|38704
+Estero|26.426|-81.800|v|38443
+Leesburg|28.717|-81.903|c|37815
+Lauderdale Lakes|26.167|-80.201|c|37333
+Wakulla County|30.091|-84.359|k|37115
+Panama City|30.166|-85.670|c|37024
+DeSoto County|27.191|-81.806|k|36744
+Kendall West|25.707|-80.441|p|36154
+Dunedin|28.026|-82.815|c|35932
+South Miami Heights|25.588|-80.386|p|35696
+Valrico|27.919|-82.231|p|35545
+Cooper City|26.048|-80.285|c|35541
+Egypt Lake-Leto|28.017|-82.506|p|35282
+Merritt Island|28.309|-80.676|p|34743
+West Little River|25.857|-80.237|p|34699
+Carrollwood|28.058|-82.516|p|33365
+Miami Lakes|25.913|-80.320|w|33247
+Golden Glades|25.913|-80.201|p|33145
+New Smyrna Beach|29.029|-80.955|c|33144
+Dania Beach|26.057|-80.165|c|33076
+Land O' Lakes|28.208|-82.446|p|31996
+Richmond West|25.609|-80.430|p|31973
+Casselberry|28.661|-81.322|c|31650
+Rockledge|28.321|-80.738|c|31429
+Navarre|30.416|-86.889|p|31378
+West Melbourne|28.050|-80.658|c|31378
+University|28.589|-81.200|p|31084
+East Lake|28.123|-82.689|p|30962
+Lakeside|30.137|-81.769|p|30943
+Winter Park|28.597|-81.346|c|30835
+Crestview|30.748|-86.579|c|30727
+Venice|27.117|-82.415|c|29902
+Westchester|25.745|-80.353|p|29862
+Fruit Cove|30.097|-81.621|p|29362
+Baker County|30.324|-82.302|k|29325
+Ferry Pass|30.521|-87.186|p|28921
+Palm Springs|26.636|-80.098|v|28548
+Lake Magdalene|28.082|-82.484|p|28509
+Bradford County|29.952|-82.167|k|28075
+Temple Terrace|28.045|-82.378|c|27588
+Fleming Island|30.099|-81.712|p|27126
+Sebastian|27.782|-80.482|c|27087
+Washington County|30.602|-85.656|k|26503
+Tarpon Springs|28.149|-82.779|c|26168
+Four Corners|28.333|-81.647|p|26116
+Buenaventura Lakes|28.333|-81.352|p|26079
+Hardee County|27.493|-81.822|k|26068
+Meadow Woods|28.373|-81.334|p|25558
+Palmetto Bay|25.622|-80.319|v|25402
+Key West|24.565|-81.776|c|25240
+Eustis|28.856|-81.677|c|25067
+Groveland|28.610|-81.827|c|24602
+Coral Terrace|25.746|-80.304|p|24376
+Edgewater|28.954|-80.941|c|24334
+Citrus Park|28.071|-82.562|p|24252
+Immokalee|26.424|-81.422|p|24154
+Keystone|28.128|-82.608|p|24039
+Golden Gate|26.184|-81.704|p|23961
+Jacksonville Beach|30.272|-81.386|c|23630
+DeBary|28.881|-81.324|c|23468
+Bayonet Point|28.325|-82.684|p|23467
+Bellview|30.465|-87.309|p|23355
+Hialeah Gardens|25.888|-80.360|c|23328
+Wright|30.444|-86.642|p|23127
+Palm City|27.178|-80.286|p|23120
+Vero Beach South|27.613|-80.418|p|23092
+Sunny Isles Beach|25.939|-80.124|c|22903
+The Crossings|25.671|-80.401|p|22758
+East Lake-Orient Park|28.004|-82.365|p|22753
+Bloomingdale|27.877|-82.261|p|22711
+Oak Ridge|28.473|-81.417|p|22685
+Leisure City|25.494|-80.436|p|22655
+Holiday|28.186|-82.743|p|22403
+Zephyrhills|28.241|-82.179|c|22304
+South Bradenton|27.461|-82.585|p|22178
+Bartow|27.887|-81.822|c|22084
+Northdale|28.105|-82.528|p|22079
+Princeton|25.541|-80.398|p|22038
+Tavares|28.766|-81.756|c|22007
+Wekiwa Springs|28.700|-81.425|p|21998
+Lynn Haven|30.234|-85.637|c|21954
+Taylor County|29.967|-83.640|k|21843
+Brent|30.472|-87.251|p|21804
+Westchase|28.063|-82.600|p|21747
+West Pensacola|30.427|-87.268|p|21339
+Sweetwater|25.778|-80.379|c|21321
+Fort Walton Beach|30.425|-86.622|c|21188
+Palm River-Clair Mel|27.924|-82.379|p|21024
+Auburndale|28.110|-81.797|c|20659
+Ensley|30.526|-87.272|p|20602
+Punta Gorda|26.864|-82.032|c|20416
+Oakleaf Plantation|30.174|-81.836|p|20315
+Gilchrist County|29.723|-82.796|k|20233
+Naples|26.150|-81.795|c|20168
+Pace|30.617|-87.165|p|20039
+Palm Valley|30.201|-81.391|p|20019
+Panama City Beach|30.233|-85.877|c|19955
+Cocoa|28.377|-80.763|c|19909
+Lealman|27.820|-82.685|p|19879
+Holmes County|30.862|-85.816|k|19876
+Maitland|28.630|-81.373|c|19776
+Minneola|28.602|-81.729|c|19675
+Stuart|27.195|-80.244|c|19566
+Ives Estates|25.963|-80.183|p|19525
+Seminole|27.843|-82.785|c|19395
+Lutz|28.141|-82.450|p|19344
+Sun City Center|27.714|-82.356|p|19258
+Wildwood|28.806|-82.007|c|19031
+Jasmine Estates|28.296|-82.689|p|18989
+Pinecrest|25.665|-80.305|v|18981
+Madison County|30.447|-83.470|k|18364
+Mount Dora|28.813|-81.633|c|18261
+Florida Ridge|27.583|-80.383|p|18164
+New Port Richey|28.247|-82.718|c|18130
+Ojus|25.955|-80.171|p|18036
+Niceville|30.529|-86.476|c|17919
+Lake Wales|27.921|-81.600|c|17798
+Dixie County|29.553|-83.236|k|17614
+Vero Beach|27.647|-80.393|c|17556
+Belle Glade|26.692|-80.666|c|17363
+Lady Lake|28.924|-81.930|w|17288
+Ruskin|27.708|-82.423|p|17208
+Longwood|28.701|-81.348|c|17089
+Lake Mary|28.759|-81.333|c|16989
+Safety Harbor|28.006|-82.698|c|16972
+Glenvar Heights|25.709|-80.316|p|16898
+San Carlos Park|26.477|-81.820|p|16824
+Davenport|28.161|-81.611|c|16764
+Marco Island|25.932|-81.705|c|16554
+Pinewood|25.869|-80.217|p|16520
+Opa-locka|25.900|-80.255|c|16507
+Sunset|25.706|-80.352|p|16389
+Bayshore Gardens|27.433|-82.578|p|16323
+Midway|30.405|-87.010|p|16115
+St. Augustine|29.896|-81.311|c|16033
+Country Walk|25.633|-80.434|p|15997
+Jefferson County|30.397|-83.922|k|15921
+Southchase|28.379|-81.390|p|15921
+Gulf County|29.859|-85.272|k|15876
+Myrtle Grove|30.415|-87.303|p|15870
+Union County|30.054|-82.367|k|15738
+West Lealman|27.820|-82.739|p|15651
+West Park|25.979|-80.181|c|15641
+Lake Butler|28.483|-81.539|p|15400
+Iona|26.517|-81.961|p|15369
+Brownsville|25.822|-80.242|p|15313
+Orange City|28.937|-81.283|c|15257
+Key Biscayne|25.691|-80.166|v|15111
+Three Lakes|25.643|-80.400|p|15047
+Englewood|26.969|-82.348|p|14863
+Oldsmar|28.048|-82.671|c|14831
+Warrington|30.384|-87.294|p|14531
+Sarasota Springs|27.309|-82.476|p|14395
+Hamilton County|30.491|-82.951|k|14334
+Hunters Creek|28.360|-81.437|p|14321
+Gibsonton|27.828|-82.379|p|14234
+Callaway|30.130|-85.549|c|14138
+Fish Hawk|27.849|-82.215|p|14087
+Apollo Beach|27.763|-82.403|p|14055
+Horizon West|28.440|-81.613|p|14000
+Destin|30.395|-86.479|c|13991
+Elfers|28.215|-82.722|p|13986
+Upper Grand Lagoon|30.176|-85.753|p|13963
+South Venice|27.045|-82.416|p|13949
+South Daytona|29.166|-81.006|c|13906
+Miami Springs|25.820|-80.289|c|13901
+Forest City|28.661|-81.445|p|13854
+Homosassa Springs|28.809|-82.541|p|13791
+Palmetto|27.525|-82.575|c|13682
+Fernandina Beach|30.658|-81.452|c|13672
+Palmetto Estates|25.623|-80.361|p|13535
+Olympia Heights|25.728|-80.339|p|13488
+Conway|28.497|-81.333|p|13467
+North Palm Beach|26.820|-80.057|v|13423
+Bellair-Meadowbrook Terrace|30.179|-81.734|p|13343
+Atlantic Beach|30.340|-81.397|c|13279
+Calhoun County|30.389|-85.198|k|13278
+Gonzalez|30.589|-87.286|p|13273
+Fruitville|27.333|-82.459|p|13224
+South Miami|25.709|-80.295|c|13207
+Holly Hill|29.246|-81.047|c|13183
+Florida City|25.444|-80.468|c|13157
+Glades County|26.955|-81.191|k|13132
+Lockhart|28.627|-81.434|p|13060
+Thonotosassa|28.047|-82.297|p|13014
+Middleburg|30.050|-81.901|p|13008
+Franklin County|29.678|-84.815|k|12979
+Lake City|30.191|-82.647|c|12783
+Azalea Park|28.547|-81.295|p|12556
+Lantana|26.583|-80.055|w|12545
+World Golf Village|29.968|-81.490|p|12310
+Port St. John|28.476|-80.810|p|12267
+Hudson|28.359|-82.690|p|12158
+Goldenrod|28.612|-81.291|p|12039
+Jupiter Farms|26.923|-80.218|p|11994
+Miami Shores|25.867|-80.178|v|11917
+Cypress Lake|26.539|-81.899|p|11846
+Westwood Lakes|25.725|-80.369|p|11838
+Sebring|27.471|-81.452|c|11795
+Wilton Manors|26.159|-80.139|c|11788
+Jensen Beach|27.244|-80.241|p|11707
+Gulfport|27.746|-82.710|c|11645
+Villas|26.551|-81.868|p|11569
+Gladeview|25.840|-80.239|p|11535
+Shady Hills|28.403|-82.545|p|11523
+Hobe Sound|27.073|-80.142|p|11521
+Yulee|30.635|-81.570|p|11491
+Cocoa Beach|28.329|-80.628|c|11386
+Satellite Beach|28.179|-80.599|c|11367
+Lakewood Park|27.539|-80.387|p|11323
+Mango|27.992|-82.307|p|11313
+Milton|30.630|-87.051|c|11182
+East Milton|30.617|-86.964|p|11074
+Lakeland Highlands|27.957|-81.951|p|11056
+Doctor Phillips|28.443|-81.491|p|10981
+Trinity|28.184|-82.661|p|10907
+Lighthouse Point|26.278|-80.089|c|10878
+Palatka|29.645|-81.677|c|10867
+Alachua|29.765|-82.475|c|10856
+Highland City|27.963|-81.879|p|10834
+Pine Castle|28.455|-81.370|p|10805
+Viera East|28.262|-80.715|p|10757
+Cheval|28.148|-82.517|p|10702
+Key Largo|25.123|-80.412|p|10433
+Avon Park|27.590|-81.507|c|10415
+Fairview Shores|28.600|-81.398|p|10239
+Goulds|25.561|-80.388|p|10103
+Port Salerno|27.145|-80.189|p|10091
+Green Cove Springs|29.990|-81.681|c|10087
+Marathon|24.732|-81.025|c|10039
+New Port Richey East|28.263|-82.694|p|10036
+Cape Canaveral|28.393|-80.605|c|10014
+Brooksville|28.517|-82.405|c|9985
+Union Park|28.567|-81.238|p|9765
+Bardmoor|27.856|-82.753|p|9732
+Dade City|28.356|-82.193|c|9662
+Westview|25.882|-80.242|p|9650
+Bee Ridge|27.284|-82.473|p|9598
+Pine Ridge|28.933|-82.476|p|9598
+Gifford|27.676|-80.425|p|9590
+Palm Beach|26.695|-80.042|w|9493
+West Perrine|25.606|-80.364|p|9460
+Lake Park|26.800|-80.067|w|9188
+Mascotte|28.604|-81.906|c|9150
+Hernando|28.955|-82.393|p|9054
+Micco|27.856|-80.511|p|9052
+Indian Harbour Beach|28.157|-80.600|c|9006
+Orange Park|30.171|-81.705|w|8993
+Fruitland Park|28.850|-81.937|c|8962
+Cypress Gardens|28.004|-81.691|p|8917
+Medulla|27.959|-81.981|p|8892
+Rotonda|26.885|-82.278|p|8759
+Fuller Heights|27.923|-81.997|p|8758
+St. Pete Beach|27.717|-82.740|c|8730
+Asbury Lake|30.049|-81.788|p|8700
+Lafayette County|29.990|-83.179|k|8640
+Lake Alfred|28.099|-81.725|c|8632
+Citrus Springs|28.993|-82.459|p|8622
+Richmond Heights|25.633|-80.371|p|8541
+North Weeki Wachee|28.561|-82.553|p|8524
+Springfield|30.171|-85.612|c|8495
+Beverly Hills|28.918|-82.454|p|8445
+Gateway|26.580|-81.748|p|8401
+Newberry|29.632|-82.590|c|8326
+Naranja|25.516|-80.422|p|8303
+Sugarmill Woods|28.740|-82.506|p|8287
+North Bay Village|25.849|-80.151|c|8286
+Bithlo|28.582|-81.092|p|8268
+Macclenny|30.281|-82.125|c|8178
+Laurel|27.153|-82.456|p|8171
+Quincy|30.566|-84.586|c|8119
+Marianna|30.761|-85.256|c|7975
+Westgate|26.699|-80.099|p|7975
+Arcadia|27.221|-81.858|c|7974
+Liberty County|30.260|-84.869|k|7955
+Inverness|28.842|-82.342|c|7887
+Memphis|27.545|-82.556|p|7848
+Southwest Ranches|26.050|-80.374|w|7827
+Belle Isle|28.465|-81.351|c|7741
+Fern Park|28.648|-81.346|p|7704
+Westlake|26.755|-80.301|c|7664
+Williamsburg|28.401|-81.448|p|7646
+Pebble Creek|28.159|-82.341|p|7622
+Seffner|28.002|-82.274|p|7579
+Pasadena Hills|28.280|-82.241|p|7570
+Clewiston|26.753|-80.939|c|7496
+Citrus Hills|28.887|-82.431|p|7470
+Longboat Key|27.400|-82.644|w|7463
+Celebration|28.310|-81.551|p|7427
+McGregor|26.562|-81.913|p|7406
+Ormond-by-the-Sea|29.343|-81.069|p|7406
+St. Augustine Shores|29.806|-81.312|p|7359
+Perry|30.109|-83.582|c|7306
+Odessa|28.182|-82.550|p|7267
+West Miami|25.758|-80.297|c|7247
+Freeport|30.515|-86.136|c|7234
+Beacon Square|28.211|-82.751|p|7224
+Live Oak|30.296|-82.985|c|7200
+Southgate|27.305|-82.512|p|7173
+West Vero Corridor|27.635|-80.483|p|7138
+Broadview Park|26.099|-80.208|p|7125
+Venice Gardens|27.074|-82.413|p|7104
+Mims|28.691|-80.844|p|7058
+DeFuniak Springs|30.713|-86.120|c|7048
+Neptune Beach|30.313|-81.393|c|7032
+Islamorada, Village of Islands|24.984|-80.543|v|7013
+Lake Lorraine|30.441|-86.565|p|7010
+North Sarasota|27.357|-82.522|p|6982
+Gulf Breeze|30.368|-87.173|c|6955
+Indiantown|27.040|-80.488|v|6810
+St. Augustine Beach|29.842|-81.271|c|6808
+High Springs|29.800|-82.589|c|6806
+Willow Oak|27.922|-82.024|p|6732
+Wedgefield|28.486|-81.082|p|6705
+Viera West|28.245|-80.740|p|6641
+Siesta Key|27.275|-82.549|p|6565
+Southeast Arcadia|27.186|-81.852|p|6554
+Pembroke Park|25.985|-80.180|w|6544
+Inverness Highlands South|28.801|-82.337|p|6542
+Silver Springs Shores|29.112|-82.015|p|6539
+Treasure Island|27.765|-82.769|c|6524
+Fort Pierce North|27.475|-80.359|p|6474
+Inwood|28.038|-81.767|p|6403
+Wimauma|27.675|-82.313|p|6373
+Lauderdale-by-the-Sea|26.199|-80.095|w|6365
+Sanibel|26.451|-82.106|c|6358
+Pelican Bay|26.235|-81.810|p|6346
+Kathleen|28.119|-82.040|p|6332
+Tequesta|26.965|-80.113|v|6285
+Dundee|28.012|-81.602|w|6275
+Indian River Estates|27.355|-80.298|p|6220
+Belleview|29.061|-82.056|c|6156
+Sky Lake|28.461|-81.390|p|6153
+Miramar Beach|30.385|-86.344|p|6146
+Orlovista|28.544|-81.463|p|6123
+Osprey|27.190|-82.476|p|6100
+Naples Park|26.263|-81.811|p|5967
+Starke|29.947|-82.113|c|5966
+Bay Harbor Islands|25.888|-80.134|w|5937
+Cocoa West|28.359|-80.771|p|5925
+Heathrow|28.779|-81.371|p|5896
+Lecanto|28.824|-82.501|p|5882
+South Patrick Shores|28.204|-80.611|p|5875
+Zephyrhills West|28.231|-82.205|p|5865
+Pahokee|26.820|-80.662|c|5829
+Okeechobee|27.242|-80.829|c|5731
+Grant-Valkaria|27.934|-80.566|w|5730
+South Apopka|28.657|-81.506|p|5728
+Surfside|25.879|-80.125|w|5719
+South Gate Ridge|27.284|-82.497|p|5688
+West Samoset|27.470|-82.555|p|5583
+Combee Settlement|28.060|-81.904|p|5577
+Eagle Lake|27.976|-81.757|c|5576
+Jan Phyl Village|28.016|-81.794|p|5573
+Flagler Beach|29.474|-81.131|c|5568
+Naples Manor|26.090|-81.725|p|5562
+Fussels Corner|28.058|-81.861|p|5561
+Ocean City|30.440|-86.607|p|5550
+Crystal Lake|28.036|-81.900|p|5514
+Fort Myers Shores|26.714|-81.744|p|5487
+LaBelle|26.721|-81.452|c|5472
+Progress Village|27.886|-82.364|p|5392
+Timber Pines|28.469|-82.602|p|5386
+Fort Meade|27.766|-81.805|c|5341
+Nassau Village-Ratliff|30.511|-81.809|p|5337
+Fort Myers Beach|26.430|-81.914|w|5308
+South Pasadena|27.753|-82.739|c|5280
+Zephyrhills South|28.215|-82.189|p|5276
+Palm Springs North|25.934|-80.331|p|5253
+Daytona Beach Shores|29.171|-80.981|c|5223
+River Park|27.323|-80.332|p|5222
+Floral City|28.707|-82.307|p|5217
+Rio Pinar|28.519|-81.261|p|5211
+Hutchinson Island South|27.305|-80.220|p|5201
+South Highpoint|27.909|-82.716|p|5195
+South Bay|26.688|-80.736|c|5160
+Wahneta|27.959|-81.729|p|5091
+Fort Pierce South|27.410|-80.354|p|5062
+Warm Mineral Springs|27.047|-82.270|p|5061
+Samsula-Spruce Creek|29.052|-81.062|p|5047
+Fellsmere|27.721|-80.610|c|5028
+St. Augustine South|29.845|-81.316|p|4998
+Wauchula|27.547|-81.810|c|4984
+Kenneth City|27.816|-82.715|w|4966
+Butler Beach|29.799|-81.265|p|4951
+South Sarasota|27.286|-82.533|p|4950
+Moon Lake|28.298|-82.606|p|4919
+Plantation|27.062|-82.370|p|4919
+Bay Hill|28.462|-81.515|p|4884
+Sawgrass|30.191|-81.371|p|4880
+Valparaiso|30.490|-86.515|c|4852
+Parker|30.128|-85.600|c|4801
+Ridge Wood Heights|27.286|-82.512|p|4795
+Vamo|27.221|-82.500|p|4727
+River Ridge|28.267|-82.626|p|4702
+Lake Sarasota|27.295|-82.433|p|4679
+Whiskey Creek|26.571|-81.889|p|4655
+Lely Resort|26.096|-81.704|p|4646
+Belleair|27.936|-82.813|w|4614
+Nocatee|30.085|-81.410|p|4524
+Ridge Manor|28.493|-82.190|p|4513
+Mulberry|27.900|-82.012|c|4488
+Tice|26.675|-81.817|p|4470
+Indian River Shores|27.710|-80.382|w|4466
+Brookridge|28.548|-82.490|p|4420
+Orangetree|26.293|-81.576|p|4406
+Suncoast Estates|26.711|-81.869|p|4384
+Highland Beach|26.412|-80.064|w|4368
+Taylor Creek|27.214|-80.791|p|4348
+Ellenton|27.527|-82.527|p|4275
+Big Pine Key|24.685|-81.363|p|4252
+Cortez|27.468|-82.669|p|4241
+Lochmoor Waterway Estates|26.642|-81.907|p|4204
+West Bradenton|27.501|-82.614|p|4192
+Alturas|27.842|-81.682|p|4185
+Bunnell|29.419|-81.319|c|4120
+Goulding|30.440|-87.229|p|4102
+June Park|28.072|-80.688|p|4094
+Mary Esther|30.412|-86.659|c|4070
+Buckingham|26.645|-81.747|p|4036
+Madeira Beach|27.796|-82.792|c|4014
+Mount Plymouth|28.804|-81.534|p|4011
+South Brooksville|28.514|-82.438|p|4007
+The Meadows|27.363|-82.474|p|3994
+Umatilla|28.927|-81.664|c|3976
+Juno Beach|26.875|-80.060|w|3969
+Laguna Beach|30.255|-85.951|p|3932
+Stock Island|24.564|-81.740|p|3919
+Kensington Park|27.357|-82.495|p|3901
+Lower Grand Lagoon|30.143|-85.752|p|3881
+Port St. Joe|29.818|-85.309|c|3856
+Samoset|27.476|-82.543|p|3854
+Oakland|28.552|-81.637|w|3796
+St. James City|26.543|-82.102|p|3784
+Bagdad|30.584|-87.045|p|3761
+Chipley|30.775|-85.541|c|3741
+Tierra Verde|27.662|-82.724|p|3721
+White City|27.372|-80.340|p|3719
+Charlotte Harbor|26.962|-82.059|p|3714
+Crawfordville|30.200|-84.363|p|3702
+Dover|27.987|-82.231|p|3702
+High Point|28.547|-82.521|p|3686
+Holden Heights|28.499|-81.385|p|3679
+Crystal River|28.896|-82.602|c|3661
+Desoto Lakes|27.381|-82.499|p|3646
+Indian Rocks Beach|27.896|-82.846|c|3637
+Port Richey|28.275|-82.725|c|3637
+Lake Clarke Shores|26.646|-80.075|w|3629
+Three Oaks|26.473|-81.797|p|3592
+Pea Ridge|30.599|-87.100|p|3587
+Loxahatchee Groves|26.721|-80.277|w|3559
+Lake Panasoffkee|28.784|-82.123|p|3551
+Jasper|30.525|-82.962|c|3549
+North Brooksville|28.577|-82.332|p|3544
+West DeLand|29.016|-81.334|p|3535
+Port LaBelle|26.761|-81.384|p|3530
+South Beach|27.576|-80.333|p|3501
+Midway|30.503|-84.461|c|3485
+Ponce Inlet|29.088|-80.930|w|3485
+Frostproof|27.750|-81.524|c|3467
+Lely|26.105|-81.728|p|3451
+Williston|29.394|-82.442|c|3433
+Pine Manor|26.574|-81.878|p|3428
+San Castle|26.565|-80.061|p|3428
+Feather Sound|27.910|-82.689|p|3420
+Sharpes|28.444|-80.761|p|3411
+Cedar Grove|30.181|-85.627|p|3397
+Vineyards|26.230|-81.728|p|3375
+Lake Belvedere Estates|26.691|-80.135|p|3334
+Montura|26.643|-81.094|p|3283
+Melbourne Beach|28.067|-80.560|w|3273
+Windermere|28.503|-81.538|w|3223
+Flagler Estates|29.648|-81.458|p|3215
+Pretty Bayou|30.200|-85.698|p|3206
+Bushnell|28.686|-82.113|c|3193
+Malabar|27.987|-80.582|w|3175
+Nokomis|27.124|-82.436|p|3167
+Biscayne Park|25.882|-80.181|v|3123
+Indialantic|28.086|-80.568|w|3117
+Dade City North|28.384|-82.194|p|3113
+Bal Harbour|25.893|-80.123|v|3099
+Tiger Point|30.380|-87.052|p|3090
+North River Shores|27.222|-80.276|p|3079
+Hilliard|30.687|-81.921|w|3077
+Polk City|28.180|-81.830|w|3076
+Holmes Beach|27.511|-82.716|c|3049
+Island Walk|26.251|-81.711|p|3035
+Chattahoochee|30.698|-84.831|c|3028
+Royal Palm Estates|26.682|-80.133|p|3025
+Madison|30.471|-83.413|c|2994
+Tyndall AFB|30.089|-85.599|p|2994
+Point Baker|30.687|-87.052|p|2991
+Clarcona|28.631|-81.501|p|2990
+Cleveland|26.952|-81.990|p|2990
+Lake Helen|28.984|-81.231|c|2988
+Harbour Heights|26.993|-82.006|p|2987
+Woodville|30.315|-84.269|p|2978
+Watergate|26.336|-80.213|p|2942
+Hypoluxo|26.567|-80.052|w|2941
+Geneva|28.736|-81.100|p|2940
+Bay Pines|27.816|-82.778|p|2931
+Whitfield|27.411|-82.567|p|2882
+Edgewood|28.482|-81.370|c|2867
+Tangerine|28.760|-81.638|p|2865
+Harbor Bluffs|27.908|-82.827|p|2860
+Bonifay|30.781|-85.689|c|2838
+Watertown|30.185|-82.603|p|2829
+Zellwood|28.722|-81.573|p|2817
+Monticello|30.542|-83.872|c|2754
+Loughman|28.238|-81.570|p|2680
+Harlem|26.732|-80.952|p|2658
+Mangonia Park|26.759|-80.076|w|2643
+Seminole Manor|26.584|-80.101|p|2621
+De Leon Springs|29.117|-81.352|p|2614
+Zephyrhills North|28.252|-82.165|p|2600
+Alva|26.721|-81.624|p|2596
+Glencoe|29.016|-80.970|p|2582
+Homosassa|28.785|-82.608|p|2578
+Carrabelle|29.854|-84.668|c|2570
+Lake Placid|27.303|-81.371|w|2561
+Ridgecrest|27.889|-82.806|p|2558
+Greenbriar|28.011|-82.753|p|2502
+Chuluota|28.631|-81.109|p|2483
+Campbell|28.259|-81.451|p|2479
+St. Leo|28.336|-82.258|w|2472
+Apalachicola|29.727|-84.994|c|2461
+Big Coppitt Key|24.580|-81.652|p|2458
+Bowling Green|27.638|-81.825|c|2456
+Roosevelt Gardens|26.141|-80.181|p|2456
+Chiefland|29.492|-82.866|c|2444
+Meadow Oaks|28.349|-82.597|p|2442
+Inverness Highlands North|28.865|-82.377|p|2401
+Cabana Colony|26.855|-80.086|p|2391
+Virginia Gardens|25.810|-80.297|v|2358
+Eatonville|28.615|-81.392|w|2356
+Eastpoint|29.757|-84.862|p|2337
+Charlotte Park|26.904|-82.049|p|2325
+Hernando Beach|28.468|-82.667|p|2299
+Belleair Bluffs|27.920|-82.820|c|2284
+Williston Highlands|29.334|-82.536|p|2275
+Eglin AFB|30.461|-86.551|p|2274
+Blountstown|30.443|-85.045|c|2269
+Trenton|29.609|-82.815|c|2267
+Astatula|28.707|-81.734|w|2266
+Manatee Road|29.515|-82.919|p|2244
+Tangelo Park|28.456|-81.446|p|2231
+Haverhill|26.691|-80.122|w|2225
+Graceville|30.960|-85.513|c|2219
+Taft|28.428|-81.368|p|2205
+Wewahitchka|30.126|-85.191|c|2188
+Oak Hill|28.878|-80.815|c|2172
+Redington Shores|27.832|-82.834|w|2167
+Atlantis|26.597|-80.104|c|2160
+Heritage Pines|28.429|-82.623|p|2136
+Tavernier|25.027|-80.502|p|2136
+Lake Hamilton|28.049|-81.627|w|2126
+Connerton|28.308|-82.465|p|2116
+Sewall's Point|27.197|-80.199|w|2072
+Winter Beach|27.715|-80.424|p|2067
+Dunnellon|29.060|-82.425|c|2043
+Hillsboro Beach|26.282|-80.079|w|2043
+Pine Air|26.659|-80.107|p|2024
+Lake Butler|30.018|-82.343|c|1983
+El Portal|25.855|-80.196|v|1980
+Harlem Heights|26.515|-81.928|p|1975
+Olga|26.708|-81.693|p|1952
+Bear Creek|27.758|-82.729|p|1948
+East Bronson|29.459|-82.591|p|1945
+Hill 'n Dale|28.514|-82.291|p|1934
+Pine Ridge|26.230|-81.793|p|1918
+Gotha|28.531|-81.517|p|1915
+Ocean Ridge|26.531|-80.047|w|1888
+Silver Lake|28.832|-81.801|p|1879
+Pine Island Center|26.624|-82.127|p|1854
+Wabasso Beach|27.754|-80.398|p|1853
+Cross City|29.639|-83.125|w|1816
+Montverde|28.594|-81.681|w|1811
+Grove City|26.907|-82.326|p|1804
+Burnt Store Marina|26.767|-82.051|p|1793
+Callahan|30.565|-81.832|w|1785
+Wallace|30.673|-87.196|p|1785
+Woodlawn Beach|30.388|-86.996|p|1785
+Verona Walk|26.086|-81.680|p|1782
+Bokeelia|26.681|-82.142|p|1780
+Century|30.977|-87.265|w|1780
+Sneads|30.709|-84.926|w|1780
+Cudjoe Key|24.679|-81.500|p|1763
+Zolfo Springs|27.493|-81.787|w|1761
+Key Vista|28.194|-82.770|p|1757
+Havana|30.630|-84.414|w|1756
+Grenelefe|28.049|-81.547|p|1752
+Punta Rassa|26.500|-82.002|p|1750
+Crescent City|29.435|-81.513|c|1724
+Crooked Lake Park|27.829|-81.590|p|1722
+Lacoochee|28.466|-82.170|p|1714
+Moore Haven|26.834|-81.098|c|1711
+Midway|28.792|-81.231|p|1705
+Fort Denaud|26.723|-81.554|p|1694
+Howey-in-the-Hills|28.704|-81.784|w|1693
+Washington Park|26.132|-80.182|p|1672
+East Palatka|29.650|-81.599|p|1654
+Malone|30.959|-85.162|w|1642
+Holley|30.453|-86.904|p|1630
+Inglis|29.033|-82.661|w|1622
+Belleair Beach|27.931|-82.837|c|1615
+San Antonio|28.340|-82.279|c|1577
+Lake Mary Jane|28.379|-81.170|p|1575
+Keystone Heights|29.783|-82.036|c|1566
+Pierson|29.242|-81.457|w|1563
+Astor|29.164|-81.535|p|1556
+Hawthorne|29.594|-82.094|c|1529
+Interlachen|29.622|-81.895|w|1508
+South Palm Beach|26.590|-80.038|w|1491
+North Redington Beach|27.820|-82.823|w|1478
+Roseland|27.835|-80.488|p|1472
+Balm|27.753|-82.289|p|1457
+Buckhead Ridge|27.133|-80.885|p|1450
+North DeLand|29.048|-81.297|p|1450
+Oriole Beach|30.372|-87.100|p|1420
+Baldwin|30.308|-81.974|w|1385
+Redington Beach|27.809|-82.812|w|1383
+Yalaha|28.745|-81.823|p|1364
+Palm Beach Shores|26.777|-80.034|w|1359
+Babson Park|27.834|-81.528|p|1356
+Fanning Springs|29.588|-82.925|c|1341
+Crystal Springs|28.183|-82.154|p|1327
+Gretna|30.580|-84.711|c|1284
+Kenwood Estates|26.628|-80.115|p|1283
+Molino|30.703|-87.321|p|1277
+Boulevard Gardens|26.127|-80.181|p|1274
+Five Points|30.223|-82.644|p|1265
+Bronson|29.449|-82.638|w|1263
+Plantation Mobile Home Park|26.703|-80.132|p|1260
+North Key Largo|25.261|-80.322|p|1244
+Manasota Key|26.924|-82.353|p|1229
+Patrick AFB|28.232|-80.610|p|1222
+Cypress Quarters|27.248|-80.810|p|1215
+Paradise Heights|28.624|-81.544|p|1215
+Mexico Beach|29.948|-85.416|c|1210
+Palm Shores|28.192|-80.659|w|1210
+Indian Shores|27.853|-82.845|w|1190
+Archer|29.546|-82.517|c|1176
+Christmas|28.556|-80.990|p|1146
+Palmona Park|26.689|-81.894|p|1146
+Weeki Wachee Gardens|28.537|-82.623|p|1146
+Black Hammock|28.706|-81.177|p|1144
+Schall Circle|26.715|-80.114|p|1117
+Medley|25.865|-80.358|w|1102
+Black Diamond|28.907|-82.495|p|1101
+Mayo|30.051|-83.177|w|1087
+Center Hill|28.622|-82.015|c|1055
+DeLand Southwest|29.008|-81.311|p|1052
+Steinhatchee|29.677|-83.386|p|1047
+Masaryktown|28.442|-82.461|p|1040
+Quail Ridge|28.349|-82.555|p|1040
+Golden Beach|25.963|-80.122|w|1034
+Anna Maria|27.530|-82.734|c|1016
+Limestone Creek|26.943|-80.141|p|1014
+Lake Mack-Forest Hills|29.000|-81.406|p|1010
+Gulf Stream|26.486|-80.057|w|994
+Rio|27.216|-80.241|p|965
+Webster|28.611|-82.049|c|965
+Homestead Base|25.493|-80.390|p|964
+Bristol|30.426|-84.977|c|942
+Crescent Beach|29.730|-81.242|p|931
+Bradenton Beach|27.462|-82.697|c|927
+Grand Ridge|30.704|-85.023|w|925
+Lake Kathryn|28.998|-81.488|p|920
+Allentown|30.770|-87.084|p|894
+Cottondale|30.790|-85.366|w|879
+Pine Lakes|28.940|-81.431|p|862
+Sorrento|28.809|-81.564|p|861
+Franklin Park|26.133|-80.176|p|860
+Stacey Street|26.698|-80.124|p|858
+Chumuckla|30.788|-87.226|p|850
+Jupiter Island|27.027|-80.102|w|837
+Penney Farms|29.981|-81.811|w|835
+Pomona Park|29.503|-81.586|w|824
+Waldo|29.792|-82.167|c|824
+Harold|30.674|-86.847|p|823
+Paisley|28.979|-81.532|p|818
+Panacea|30.026|-84.393|p|816
+Andrews|29.550|-82.888|p|798
+Coleman|28.803|-82.071|c|789
+Gun Club Estates|26.675|-80.108|p|776
+Greenville|30.467|-83.635|w|774
+Branford|29.962|-82.924|w|772
+Jennings|30.597|-83.107|w|772
+Waverly|27.985|-81.625|p|767
+Welaka|29.485|-81.661|w|763
+White Springs|30.332|-82.756|w|760
+Shalimar|30.443|-86.583|w|757
+Key Colony Beach|24.721|-81.021|c|749
+Vernon|30.612|-85.700|c|744
+Solana|26.937|-82.030|p|742
+Cedar Key|29.150|-83.037|c|736
+Juno Ridge|26.849|-80.062|p|718
+Wiscon|28.541|-82.466|p|706
+Pioneer|26.729|-81.217|p|697
+East Williston|29.388|-82.416|p|694
+Bradley Junction|27.795|-81.978|p|686
+Melbourne Village|28.088|-80.665|w|683
+Lawtey|30.048|-82.072|c|682
+Avalon|30.536|-87.105|p|679
+Matlacha|26.636|-82.077|p|677
+Garden Grove|28.472|-82.434|p|674
+Fort White|29.922|-82.714|w|669
+Paxton|30.973|-86.312|w|668
+Micanopy|29.506|-82.280|w|660
+Lemon Grove|27.593|-81.650|p|657
+Hosford|30.403|-84.808|p|650
+Navarre Beach|30.376|-86.894|p|638
+Yankeetown|29.032|-82.763|w|633
+Duck Key|24.773|-80.910|p|621
+St. Lucie Village|27.500|-80.342|w|615
+Seville|29.340|-81.510|p|614
+Wabasso|27.750|-80.443|p|609
+Roeville|30.685|-86.992|p|608
+Laurel Hill|30.961|-86.458|c|606
+Captiva|26.498|-82.187|p|583
+Jay|30.950|-87.152|w|583
+Bell|29.757|-82.862|w|582
+Hastings|29.714|-81.499|p|580
+Sea Ranch Lakes|26.200|-80.098|v|575
+Greenwood|30.873|-85.161|w|561
+Orchid|27.772|-80.424|w|545
+Lake Hart|28.381|-81.232|p|542
+Briny Breezes|26.509|-80.052|w|532
+McIntosh|29.449|-82.221|w|532
+Beverly Beach|29.516|-81.147|w|520
+Alford|30.697|-85.396|w|519
+Ponce de Leon|30.724|-85.937|w|518
+Reddick|29.369|-82.198|w|516
+Page Park|26.578|-81.861|p|514
+Tildenville|28.541|-81.606|p|511
+Glen St. Mary|30.275|-82.160|w|504
+Lake Mystic|30.392|-84.991|p|500
+Hampton|29.864|-82.138|c|498
+Altha|30.573|-85.126|w|495
+Sopchoppy|30.060|-84.485|c|476
+Ferndale|28.620|-81.693|p|472
+Brownsdale|30.894|-87.215|p|471
+Cinco Bayou|30.422|-86.610|w|468
+Greensboro|30.571|-84.723|w|464
+Gardner|27.363|-81.786|p|463
+Spring Lake|28.498|-82.294|p|458
+Jupiter Inlet Colony|26.948|-80.075|w|456
+Hillsboro Pines|26.325|-80.192|p|446
+Berrydale|30.897|-87.034|p|441
+Manalapan|26.567|-80.040|w|441
+Acacia Villas|26.646|-80.110|p|427
+Trilby|28.456|-82.194|p|419
+Pineland|26.661|-82.148|p|407
+Ocean Breeze|27.241|-80.226|w|402
+Spring Ridge|29.822|-82.724|p|398
+Everglades|25.858|-81.386|c|396
+Wausau|30.633|-85.587|w|390
+Wacissa|30.354|-84.001|p|386
+Lee|30.413|-83.304|w|380
+Worthington Springs|29.934|-82.409|w|380
+Raleigh|29.448|-82.468|p|373
+Munson|30.829|-86.890|p|372
+Canal Point|26.863|-80.622|p|367
+Homeland|27.818|-81.827|p|366
+Chokoloskee|25.814|-81.360|p|359
+Esto|30.982|-85.643|w|350
+Garcon Point|30.476|-87.086|p|347
+Brooker|29.888|-82.333|w|339
+La Crosse|29.850|-82.403|w|324
+Caryville|30.775|-85.812|w|318
+St. Marks|30.166|-84.208|c|312
+Aripeka|28.429|-82.668|p|308
+Whitfield|30.873|-87.067|p|295
+Highland Park|27.862|-81.566|v|285
+Hillcrest Heights|27.825|-81.536|w|282
+Nobleton|28.645|-82.262|p|282
+Golf|26.503|-80.106|v|273
+Waukeenah|30.395|-83.976|p|272
+Westville|30.771|-85.838|w|268
+Goodland|25.925|-81.648|p|267
+Okahumpka|28.746|-81.896|p|267
+Lisbon|28.883|-81.774|p|260
+Mulat|30.560|-87.130|p|259
+Windsor|27.787|-80.414|p|256
+Ebro|30.437|-85.882|w|246
+Floridatown|30.582|-87.161|p|244
+Yeehaw Junction|27.703|-80.884|p|240
+Fort Green Springs|27.588|-81.940|p|231
+Jacob City|30.886|-85.414|c|230
+Matlacha Isles-Matlacha Shores|26.629|-82.059|p|229
+Mount Carmel|30.992|-87.124|p|227
+Pine Level|30.889|-87.169|p|227
+Raiford|30.064|-82.241|w|224
+Charleston Park|26.705|-81.581|p|218
+Glen Ridge|26.672|-80.077|w|218
+Lloyd|30.483|-84.026|p|215
+Noma|30.978|-85.621|w|215
+Layton|24.825|-80.812|c|208
+Campbellton|30.958|-85.409|w|203
+Dixonville|30.984|-87.053|p|181
+Pittman|28.998|-81.649|p|180
+Lamont|30.380|-83.813|p|178
+Horseshoe Beach|29.444|-83.288|w|173
+Morriston|29.281|-82.440|p|164
+Plantation Island|25.848|-81.377|p|163
+Springhill|30.747|-86.923|p|160
+Fidelis|30.930|-87.031|p|156
+Sumatra|30.023|-84.983|p|148
+Dickerson City|30.478|-87.069|p|146
+Cloud Lake|26.675|-80.072|w|141
+Fisher Island|25.762|-80.142|p|132
+Limestone|27.367|-81.905|p|132
+Day|30.198|-83.287|p|116
+Istachatta|28.662|-82.275|p|116
+Otter Creek|29.323|-82.775|w|114
+Fort Green|27.625|-81.940|p|101
+Aucilla|30.477|-83.760|p|100
+Bascom|30.928|-85.118|w|93
+Altoona|28.969|-81.648|p|89
+Indian Creek|25.878|-80.137|v|89
+Belleair Shore|27.917|-82.845|w|76
+Lake Lindsey|28.632|-82.362|p|71
+Cobbtown|30.880|-87.129|p|67
+Pine Island|28.572|-82.655|p|64
+Lake Harbor|26.688|-80.808|p|45
+Bayport|28.543|-82.644|p|43
+Lazy Lake|26.156|-80.145|v|35
+Lake Buena Vista|28.377|-81.525|c|25
+Bay Lake|28.389|-81.578|c|23
+Weeki Wachee|28.517|-82.581|c|12
+Marineland|29.666|-81.214|w|9
+Ave Maria|26.323|-81.439|p|0
+Berkshire Lakes|26.162|-81.728|p|0
+Bradfordville|30.574|-84.211|p|0
+Capitola|30.442|-84.079|p|0
+Chaires|30.444|-84.132|p|0
+Desoto Acres|27.383|-82.518|p|0
+Florida Gulf Coast University|26.468|-81.764|p|0
+Fort Braden|30.426|-84.543|p|0
+Gulf Gate|27.258|-82.508|p|0
+Heritage Bay|26.285|-81.662|p|0
+Hurlburt Field|30.426|-86.719|p|0
+Indian Lake Estates|27.799|-81.356|p|0
+Lake Kerr|29.349|-81.792|p|0
+Lakewood Ranch|27.424|-82.387|p|0
+Liberty Triangle|29.076|-82.219|p|0
+Marco Shores-Hammock Bay|25.996|-81.696|p|0
+Marion Oaks|29.001|-82.195|p|0
+Miccosukee|30.593|-84.047|p|0
+North Merritt Island|28.461|-80.713|p|0
+Ocala Estates|29.202|-82.310|p|0
+Ocklawaha|29.046|-81.935|p|0
+Old Miakka|27.319|-82.279|p|0
+On Top of the World|29.106|-82.287|p|0
+Ona|27.483|-81.910|p|0
+Palmer Ranch|27.223|-82.461|p|0
+Pelican Marsh|26.254|-81.786|p|0
+Pensacola Station|30.351|-87.317|p|0
+Pinecraft|27.323|-82.501|p|0
+Rainbow Lakes Estates|29.160|-82.510|p|0
+Rainbow Park|29.165|-82.364|p|0
+Rainbow Springs|29.097|-82.442|p|0
+Scottsmoor|28.768|-80.871|p|0
+Silver Springs|29.219|-82.056|p|0
+Silver Springs Shores East|29.049|-81.883|p|0
+St. George Island|29.652|-84.890|p|0
+Tropical Park|28.381|-80.707|p|0
+Verandah|26.699|-81.740|p|0
+Vero Lake Estates|27.746|-80.528|p|0
+Vilano Beach|29.930|-81.301|p|0
+West Canaveral Groves|28.393|-80.849|p|0
+Winding Cypress|26.062|-81.677|p|0

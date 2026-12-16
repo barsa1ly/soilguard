@@ -1,0 +1,449 @@
+Middlesex County|42.482|-71.395|k|1668956
+Worcester County|42.312|-71.940|k|881248
+Essex County|42.643|-70.865|k|823938
+Suffolk County|42.339|-71.018|k|793144
+Norfolk County|42.172|-71.181|k|740754
+Boston|42.339|-71.018|c|673458
+Bristol County|41.749|-71.089|k|588593
+Plymouth County|41.987|-70.742|k|542090
+Hampden County|42.136|-72.636|k|464151
+Barnstable County|41.706|-70.165|k|232570
+Worcester|42.269|-71.808|c|211286
+Hampshire County|42.339|-72.664|k|165399
+Springfield|42.115|-72.540|c|154888
+Berkshire County|42.371|-73.218|k|128726
+Cambridge|42.376|-71.119|c|121186
+Lowell|42.639|-71.321|c|120418
+Brockton|42.083|-71.025|c|105788
+Lynn|42.475|-70.962|c|103489
+Quincy|42.261|-71.009|c|103434
+New Bedford|41.661|-70.938|c|101318
+Fall River|41.725|-71.094|c|94689
+Newton|42.332|-71.208|c|90700
+Lawrence|42.700|-71.161|c|89332
+Somerville|42.390|-71.101|c|82149
+Framingham|42.308|-71.436|c|73361
+Franklin County|42.585|-72.592|k|70871
+Haverhill|42.783|-71.087|c|68291
+Malden|42.429|-71.059|c|66693
+Plymouth|41.894|-70.619|t|66663
+Waltham|42.389|-71.242|c|65849
+Brookline|42.324|-71.142|t|63925
+Taunton|41.903|-71.095|c|61936
+Revere|42.421|-70.990|c|60702
+Weymouth Town|42.207|-70.944|c|60159
+Medford|42.424|-71.109|c|59898
+Peabody|42.534|-70.969|c|55418
+Chicopee|42.178|-72.570|c|55381
+Everett|42.406|-71.055|c|51825
+Barnstable Town|41.661|-70.357|c|49831
+Methuen Town|42.743|-71.179|c|47255
+Arlington|42.419|-71.164|t|47112
+Attleboro|41.932|-71.295|c|47085
+Salem|42.499|-70.898|c|45677
+Leominster|42.521|-71.771|c|44209
+Woburn|42.489|-71.154|c|43895
+Beverly|42.557|-70.845|c|43223
+Pittsfield|42.452|-73.261|c|43121
+Billerica|42.560|-71.261|t|42978
+Marlborough|42.350|-71.547|c|42169
+Fitchburg|42.602|-71.816|c|42145
+Amherst Town|42.364|-72.507|c|40989
+Westfield|42.139|-72.756|c|40403
+Chelsea|42.397|-71.031|c|40245
+Shrewsbury|42.285|-71.714|t|39620
+Braintree Town|42.206|-71.002|c|39134
+Holyoke|42.212|-72.642|c|37838
+Natick|42.285|-71.349|t|37316
+Chelmsford|42.597|-71.370|t|36953
+Andover|42.648|-71.162|t|36927
+Randolph Town|42.179|-71.053|c|35114
+Lexington|42.445|-71.230|t|34743
+Dartmouth|41.567|-70.958|t|34139
+Franklin Town|42.085|-71.411|c|33742
+Falmouth|41.595|-70.599|t|33227
+Dracut|42.680|-71.301|t|32972
+Needham|42.282|-71.242|t|32931
+North Andover|42.674|-71.091|t|32135
+Watertown Town|42.369|-71.178|c|31915
+Tewksbury|42.612|-71.228|t|31796
+Norwood|42.187|-71.196|t|31764
+Northampton|42.327|-72.675|c|31315
+Wellesley|42.306|-71.283|t|31242
+North Attleborough Town|41.970|-71.335|c|31210
+Milford|42.159|-71.521|t|30640
+Gloucester|42.629|-70.686|c|30491
+Melrose|42.456|-71.059|c|29938
+Stoughton|42.119|-71.104|t|29457
+Wakefield|42.504|-71.064|t|29216
+Bridgewater Town|41.972|-70.979|c|29167
+Saugus|42.468|-71.014|t|29029
+West Springfield Town|42.125|-72.650|c|29028
+Milton|42.242|-71.082|t|28811
+Agawam Town|42.064|-72.653|c|28749
+Danvers|42.574|-70.951|t|28590
+Belmont|42.395|-71.180|t|27442
+Burlington|42.503|-71.202|t|26977
+Walpole|42.146|-71.256|t|26391
+Marshfield|42.115|-70.710|t|26043
+Reading|42.535|-71.105|t|26041
+Easton|42.039|-71.109|t|25568
+Dedham|42.247|-71.179|t|25485
+Yarmouth|41.675|-70.226|t|25208
+Canton|42.176|-71.125|t|25163
+Westford|42.586|-71.440|t|25024
+Middleborough|41.878|-70.869|t|24847
+Stoneham|42.474|-71.098|t|24550
+Acton|42.484|-71.438|t|24539
+Hingham|42.224|-70.881|t|24414
+Mansfield|42.017|-71.216|t|24077
+Winchester|42.453|-71.144|t|23953
+Wilmington|42.565|-71.165|t|23802
+Wareham|41.761|-70.702|t|23526
+Westborough|42.268|-71.613|t|22643
+Gardner|42.584|-71.989|c|21381
+Ludlow|42.184|-72.458|t|21118
+Dukes County|41.381|-70.701|k|21061
+Marblehead|42.496|-70.836|t|20576
+Bourne|41.717|-70.592|t|20508
+Sandwich|41.713|-70.486|t|20507
+Hudson|42.389|-71.546|t|20364
+Grafton|42.209|-71.684|t|20352
+Holden|42.356|-71.863|t|20326
+Hopkinton|42.224|-71.540|t|19971
+Sudbury|42.383|-71.421|t|19805
+Scituate|42.205|-70.743|t|19598
+Norton|41.965|-71.182|t|19392
+Ashland|42.258|-71.474|t|19391
+Newburyport|42.812|-70.887|c|19163
+Foxborough|42.061|-71.246|t|18791
+Sharon|42.108|-71.185|t|18762
+Winthrop Town|42.376|-70.971|c|18739
+Pembroke|42.068|-70.806|t|18428
+Somerset|41.738|-71.165|t|18375
+Southbridge Town|42.060|-72.034|c|18106
+Concord|42.463|-71.364|t|18092
+South Hadley|42.257|-72.580|t|18031
+Bellingham|42.077|-71.474|t|17998
+Webster|42.047|-71.846|t|17817
+Rockland|42.129|-70.909|t|17708
+Greenfield|42.615|-72.597|c|17633
+Swansea|41.758|-71.214|t|17537
+Auburn|42.199|-71.846|t|17323
+Abington|42.116|-70.957|t|17090
+Northbridge|42.129|-71.656|t|16719
+Westport|41.580|-71.082|t|16705
+Westwood|42.220|-71.217|t|16533
+East Longmeadow|42.062|-72.498|t|16515
+North Reading|42.578|-71.084|t|16379
+Duxbury|42.044|-70.706|t|16377
+Amesbury Town|42.851|-70.956|c|16283
+Easthampton Town|42.265|-72.671|c|16053
+Fairhaven|41.634|-70.871|t|16005
+Seekonk|41.840|-71.318|t|15912
+Northborough|42.323|-71.646|t|15867
+Raynham|41.930|-71.046|t|15861
+Clinton|42.412|-71.690|t|15740
+Longmeadow|42.048|-72.569|t|15712
+Swampscott|42.468|-70.891|t|15658
+Mashpee|41.618|-70.493|t|15482
+Whitman|42.079|-70.939|t|15459
+Belchertown|42.279|-72.400|t|15372
+Holliston|42.196|-71.453|t|15347
+Bedford|42.499|-71.282|t|14955
+Hanover|42.123|-70.856|t|14887
+Dennis|41.706|-70.165|t|14862
+Uxbridge|42.061|-71.644|t|14703
+Nantucket|41.293|-70.102|t|14670
+Nantucket County|41.293|-70.102|k|14670
+Wilbraham|42.127|-72.431|t|14663
+East Bridgewater|42.037|-70.942|t|14519
+Kingston|41.987|-70.742|t|14462
+Millbury|42.192|-71.778|t|14173
+Ipswich|42.696|-70.836|t|14110
+Wayland|42.360|-71.361|t|14054
+Medway|42.156|-71.430|t|13836
+Harwich|41.697|-70.070|t|13620
+Charlton|42.134|-71.968|t|13606
+Rehoboth|41.847|-71.245|t|13537
+Oxford|42.128|-71.867|t|13503
+Medfield|42.185|-71.305|t|13334
+Lynnfield|42.534|-71.038|t|13230
+Tyngsborough|42.668|-71.429|t|12779
+Wrentham|42.053|-71.357|t|12516
+North Adams|42.676|-73.118|c|12492
+Palmer Town|42.189|-72.306|c|12388
+Lakeville|41.834|-70.957|t|12262
+Athol|42.576|-72.230|t|12105
+Spencer|42.247|-71.992|t|12090
+Lunenburg|42.583|-71.720|t|12007
+Dudley|42.054|-71.935|t|11984
+Norfolk|42.116|-71.329|t|11962
+Pepperell|42.671|-71.603|t|11877
+Weston|42.361|-71.303|t|11827
+Carver|41.875|-70.747|t|11817
+Groton|42.612|-71.565|t|11580
+Norwell|42.165|-70.819|t|11477
+Holbrook|42.140|-70.998|t|11475
+Leicester|42.238|-71.912|t|11224
+South Yarmouth|41.667|-70.201|p|11092
+Maynard|42.426|-71.456|t|10820
+Hanson|42.050|-70.867|t|10719
+Acushnet|41.718|-70.901|t|10700
+Winchendon|42.668|-72.056|t|10587
+Southborough|42.300|-71.528|t|10569
+Littleton|42.536|-71.491|t|10495
+Brewster|41.748|-70.066|t|10447
+Hull|42.340|-70.883|t|10278
+Ware|42.275|-72.280|t|10142
+Sturbridge|42.105|-72.088|t|10097
+Plainville|42.013|-71.336|t|10067
+Middleton|42.611|-71.007|t|9959
+Rutland|42.388|-71.970|t|9637
+Sutton|42.132|-71.750|t|9599
+Douglas|42.053|-71.752|t|9452
+Salisbury|42.845|-70.841|t|9415
+Freetown|41.779|-71.020|t|9380
+Blackstone|42.040|-71.532|t|9374
+Millis|42.173|-71.364|t|9338
+Southwick|42.053|-72.777|t|9277
+Townsend|42.665|-71.712|t|9220
+Williamstown|42.696|-73.222|t|9189
+Ayer|42.567|-71.575|t|9010
+Lancaster|42.484|-71.676|t|8993
+Georgetown|42.726|-70.983|t|8558
+Cohasset|42.262|-70.799|t|8532
+Westminster|42.555|-71.905|t|8509
+Upton|42.177|-71.604|t|8475
+Montague|42.557|-72.517|t|8437
+Templeton|42.563|-72.075|t|8387
+Boxford|42.683|-71.027|t|8334
+Sterling|42.448|-71.776|t|8310
+Dighton|41.829|-71.152|t|8275
+Monson|42.094|-72.321|t|8164
+Adams|42.626|-73.120|t|7992
+West Boylston|42.369|-71.785|t|7938
+Halifax|42.003|-70.864|t|7786
+West Bridgewater|42.022|-71.027|t|7771
+Hamilton|42.626|-70.857|t|7670
+Orange|42.605|-72.292|t|7583
+Mansfield Center|42.022|-71.218|p|7360
+Stow|42.430|-71.513|t|7335
+Middleborough Center|41.894|-70.926|p|7319
+Great Barrington|42.222|-73.333|t|7245
+Pinehurst|42.534|-71.233|p|7152
+Rockport|42.657|-70.605|t|7091
+Shirley|42.574|-71.641|t|7042
+Harvard|42.504|-71.589|t|7004
+Lincoln|42.426|-71.311|t|6996
+Berkley|41.838|-71.078|t|6892
+Newbury|42.770|-70.872|t|6880
+Groveland|42.754|-71.016|t|6849
+Merrimac|42.839|-71.012|t|6810
+Mattapoisett|41.661|-70.812|t|6763
+Chatham|41.622|-69.982|t|6711
+Whitinsville|42.119|-71.672|p|6704
+Topsfield|42.641|-70.943|t|6620
+Cochituate|42.328|-71.352|p|6569
+Ashburnham|42.649|-71.920|t|6522
+Orleans|41.766|-69.966|t|6485
+Mendon|42.094|-71.545|t|6441
+Rowley|42.721|-70.887|t|6334
+Dalton|42.480|-73.154|t|6198
+Southampton|42.227|-72.742|t|6181
+Granby|42.245|-72.500|t|6064
+Hopedale|42.123|-71.531|t|6063
+Dover|42.234|-71.291|t|6057
+East Falmouth|41.568|-70.557|p|6038
+West Concord|42.452|-71.403|p|6028
+West Yarmouth|41.647|-70.250|p|6012
+Rochester|41.761|-70.839|t|5936
+Eastham|41.842|-69.989|t|5824
+Bolton|42.440|-71.602|t|5809
+Lee|42.303|-73.234|t|5682
+Barre|42.419|-72.112|t|5631
+Boxborough|42.486|-71.521|t|5565
+Manchester-by-the-Sea|42.563|-70.761|t|5467
+Oak Bluffs|41.457|-70.556|t|5407
+Marion|41.707|-70.751|t|5341
+Edgartown|41.376|-70.481|t|5328
+Yarmouth Port|41.707|-70.221|p|5320
+Carlisle|42.537|-71.361|t|5317
+Hadley|42.356|-72.569|t|5284
+Bliss Corner|41.605|-70.942|p|5280
+Deerfield|42.518|-72.613|t|5177
+Warren|42.200|-72.200|t|5086
+North Scituate|42.213|-70.766|p|5077
+Lenox|42.368|-73.270|t|5072
+Boylston|42.355|-71.716|t|5064
+Paxton|42.312|-71.940|t|5043
+Ocean Bluff-Brant Rock|42.102|-70.658|p|4970
+Hampden|42.071|-72.418|t|4964
+Wenham|42.601|-70.883|t|4945
+Tisbury|41.473|-70.617|t|4927
+East Harwich|41.709|-70.032|p|4872
+Avon|42.132|-71.054|t|4801
+North Brookfield|42.268|-72.067|t|4797
+Smith Mills|41.647|-70.998|p|4760
+West Newbury|42.800|-70.964|t|4680
+North Westport|41.673|-71.111|p|4571
+Sherborn|42.232|-71.373|t|4485
+Turners Falls|42.597|-72.556|p|4470
+Hubbardston|42.495|-72.002|t|4433
+Millis-Clicquot|42.167|-71.349|p|4403
+Raynham Center|41.930|-71.046|p|4100
+Forestdale|41.683|-70.511|p|4099
+East Sandwich|41.734|-70.431|p|3940
+Northwest Harwich|41.694|-70.105|p|3929
+West Brookfield|42.257|-72.158|t|3917
+Buzzards Bay|41.754|-70.616|p|3859
+Essex|42.640|-70.771|t|3760
+Brimfield|42.128|-72.205|t|3733
+Provincetown|42.057|-70.190|t|3729
+Wellfleet|41.917|-70.027|t|3645
+South Dennis|41.704|-70.151|p|3643
+West Tisbury|41.394|-70.656|t|3637
+Sunderland|42.467|-72.547|t|3628
+Sagamore|41.783|-70.532|p|3623
+North Plymouth|41.975|-70.681|p|3600
+Princeton|42.454|-71.878|t|3597
+Brookfield|42.181|-72.108|t|3500
+Dunstable|42.676|-71.500|t|3500
+Berlin|42.385|-71.634|t|3479
+South Duxbury|42.018|-70.690|p|3360
+Nahant|42.418|-70.933|t|3338
+Sheffield|42.104|-73.360|t|3324
+Hatfield|42.389|-72.617|t|3321
+North Pembroke|42.098|-70.783|p|3292
+Ashby|42.676|-71.833|t|3270
+Cheshire|42.565|-73.149|t|3190
+Millville|42.037|-71.579|t|3187
+Dennis Port|41.668|-70.137|p|3162
+North Falmouth|41.642|-70.631|p|3084
+Acushnet Center|41.685|-70.907|p|3073
+Lanesborough|42.536|-73.241|t|3004
+Plympton|41.959|-70.803|t|2964
+Mattapoisett Center|41.672|-70.799|p|2915
+Wareham Center|41.747|-70.720|p|2896
+Northfield|42.677|-72.454|t|2880
+Pocasset|41.687|-70.650|p|2851
+Ocean Grove|41.729|-71.209|p|2811
+Monument Beach|41.719|-70.600|p|2790
+Littleton Common|42.534|-71.472|p|2789
+East Dennis|41.735|-70.157|p|2753
+Hardwick|42.353|-72.217|t|2722
+Norton Center|41.974|-71.189|p|2671
+Cordaville|42.272|-71.523|p|2650
+North Seekonk|41.885|-71.330|p|2643
+North Lakeville|41.860|-70.939|p|2630
+Fiskdale|42.125|-72.111|p|2583
+Holland|42.047|-72.180|t|2581
+East Douglas|42.081|-71.719|p|2557
+Truro|42.014|-70.064|t|2484
+Williamsburg|42.405|-72.726|t|2475
+Marshfield Hills|42.143|-70.729|p|2356
+West Dennis|41.667|-70.166|p|2242
+East Brookfield|42.210|-72.040|t|2237
+Vineyard Haven|41.457|-70.607|p|2114
+Bernardston|42.692|-72.560|t|2109
+Monson Center|42.098|-72.296|p|2107
+White Island Shores|41.798|-70.637|p|2106
+Weweantic|41.748|-70.740|p|2105
+Huntington|42.282|-72.863|t|2071
+West Wareham|41.792|-70.758|p|2064
+East Pepperell|42.663|-71.562|p|2059
+Baldwinville|42.605|-72.079|p|2028
+Stockbridge|42.302|-73.323|t|1986
+Becket|42.286|-73.085|t|1922
+Oakham|42.351|-72.044|t|1914
+South Lancaster|42.437|-71.697|p|1894
+Hinsdale|42.436|-73.113|t|1890
+South Deerfield|42.481|-72.590|p|1880
+Shelburne|42.619|-72.679|t|1874
+Leverett|42.469|-72.485|t|1863
+Devens|42.543|-71.614|p|1840
+Wales|42.061|-72.234|t|1828
+Buckland|42.592|-72.789|t|1818
+North Eastham|41.833|-70.004|p|1806
+Harwich Center|41.692|-70.066|p|1798
+Phillipston|42.556|-72.151|t|1759
+Conway|42.509|-72.707|t|1754
+West Falmouth|41.601|-70.639|p|1738
+Shelburne Falls|42.610|-72.747|p|1731
+Shutesbury|42.457|-72.417|t|1717
+Teaticket|41.563|-70.587|p|1692
+Ashfield|42.520|-72.806|t|1685
+Erving|42.613|-72.426|t|1661
+Harwich Port|41.673|-70.065|p|1644
+Colrain|42.695|-72.711|t|1643
+Russell|42.161|-72.854|t|1640
+Clarksburg|42.723|-73.106|t|1637
+Westhampton|42.314|-72.778|t|1629
+Whately|42.431|-72.642|t|1626
+Otis|42.204|-73.085|t|1619
+Onset|41.746|-70.668|p|1573
+Gill|42.624|-72.509|t|1553
+Granville|42.087|-72.908|t|1540
+New Marlborough|42.098|-73.246|t|1503
+West Chatham|41.681|-69.993|p|1410
+Richmond|42.383|-73.359|t|1405
+Egremont|42.174|-73.445|t|1375
+Pelham|42.372|-72.412|t|1343
+West Stockbridge|42.312|-73.388|t|1323
+Royalston|42.689|-72.185|t|1291
+Chilmark|41.303|-70.779|t|1249
+Petersham|42.459|-72.216|t|1246
+Chester|42.270|-72.934|t|1221
+Blandford|42.190|-72.954|t|1209
+Worthington|42.398|-72.943|t|1181
+Charlemont|42.633|-72.855|t|1179
+Chesterfield|42.378|-72.842|t|1174
+Millers Falls|42.579|-72.492|p|1139
+Marion Center|41.697|-70.755|p|1111
+Housatonic|42.241|-73.356|p|1109
+Monterey|42.187|-73.223|t|1085
+South Ashburnham|42.621|-71.943|p|1062
+New Salem|42.459|-72.327|t|1023
+New Braintree|42.326|-72.133|t|1010
+Mashpee Neck|41.613|-70.468|p|1000
+Sandisfield|42.107|-73.119|t|984
+The Pinehills|41.896|-70.595|p|955
+Goshen|42.438|-72.811|t|942
+Wendell|42.556|-72.407|t|916
+Montgomery|42.220|-72.835|t|837
+Cummington|42.465|-72.918|t|819
+Windsor|42.520|-73.050|t|817
+Peru|42.408|-73.035|t|798
+Woods Hole|41.529|-70.666|p|781
+Warwick|42.680|-72.340|t|774
+Hancock|42.530|-73.317|t|740
+Leyden|42.698|-72.628|t|735
+Heath|42.693|-72.823|t|717
+New Seabury|41.575|-70.479|p|717
+Florida|42.680|-73.016|t|673
+Savoy|42.594|-73.022|t|655
+Plainfield|42.512|-72.919|t|649
+Washington|42.370|-73.155|t|497
+Alford|42.254|-73.427|t|483
+Tolland|42.102|-73.035|t|474
+Seabrook|41.585|-70.498|p|455
+Aquinnah|41.334|-70.823|t|451
+Rowe|42.696|-72.909|t|419
+Tyringham|42.241|-73.181|t|419
+Middlefield|42.367|-73.024|t|397
+Hawley|42.576|-72.901|t|352
+New Ashford|42.614|-73.226|t|249
+Madaket|41.282|-70.183|p|236
+Popponesset|41.574|-70.463|p|220
+Siasconset|41.265|-69.973|p|205
+Mount Washington|42.091|-73.470|t|157
+Monomoscoy Island|41.576|-70.499|p|147
+Monroe|42.728|-72.985|t|115
+Seconsett Island|41.567|-70.512|p|100
+Gosnold|41.443|-70.863|t|62
+Popponesset Island|41.584|-70.460|p|26
+Cedar Crest|42.076|-70.661|p|0
+Green Harbor|42.066|-70.649|p|0
+Hanscom AFB|42.458|-71.279|p|0
+Lenox Dale|42.334|-73.249|p|0
+West Warren|42.219|-72.231|p|0

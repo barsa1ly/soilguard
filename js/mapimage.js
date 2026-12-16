@@ -2,9 +2,9 @@
    opens the save dialog (js/downloads.js), with a preview drawn here once, its footer's texts to edit there, and the
    size, resolution and format (PNG, JPEG, TIFF) chosen there; the file is drawn here again at that size.
    The map pane is drawn onto a canvas at its size on the screen, in the order the browser paints it: the base map's
-   tiles, the overlays (each at its opacity, a layer's tiles faded together as on the screen), the reference lines and
-   names, the outline and cover of the chosen states, the vector layers (watersheds, catchments, stations, a drawn
-   field) and the pins. On it and under it, laid out in the page off the screen and drawn the same way, five items: the
+   tiles, the overlays (each at its opacity, a layer's tiles faded together as on the screen), the vector layers
+   (watersheds, catchments, stations, a drawn field) and the reference lines, the outline and cover of the chosen
+   states, the place names (above the cover since v=149, so a name at a state's edge is not cut) and the pins. On it and under it, laid out in the page off the screen and drawn the same way, five items: the
    legend on show with its choices as text (and each class's share of the area, from js/shares.js), a title (the app's
    name, the place and when the image was made), a scale bar, a north arrow and the data credits. They start in a band
    under the map, the north arrow on the map; the dialog moves each anywhere on the image, hides it, and changes or

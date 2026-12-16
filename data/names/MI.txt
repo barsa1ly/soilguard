@@ -1,0 +1,828 @@
+Wayne County|42.285|-83.262|k|1771063
+Oakland County|42.660|-83.384|k|1296888
+Macomb County|42.672|-82.911|k|886175
+Kent County|43.032|-85.547|k|673002
+Detroit|42.383|-83.102|c|645705
+Genesee County|43.021|-83.706|k|402279
+Washtenaw County|42.252|-83.843|k|373875
+Ottawa County|43.055|-86.219|k|306235
+Ingham County|42.604|-84.374|k|290427
+Kalamazoo County|42.246|-85.533|k|264780
+Grand Rapids|42.961|-85.656|c|200117
+Livingston County|42.603|-83.912|k|196976
+Saginaw County|43.328|-84.055|k|187714
+Muskegon County|43.429|-86.421|k|177428
+St. Clair County|42.929|-82.669|k|160308
+Jackson County|42.248|-84.421|k|160233
+Monroe County|41.916|-83.487|k|156045
+Berrien County|41.791|-86.743|k|152703
+Warren|42.493|-83.025|c|137686
+Sterling Heights|42.581|-83.030|c|134342
+Calhoun County|42.243|-85.012|k|133785
+Ann Arbor|42.276|-83.731|c|122925
+Allegan County|42.421|-86.261|k|122429
+Lansing|42.714|-84.561|c|114336
+Eaton County|42.590|-84.846|k|109494
+Dearborn|42.313|-83.211|c|106377
+Bay County|43.700|-83.979|k|102651
+Lenawee County|41.896|-84.074|k|97746
+Grand Traverse County|44.719|-85.554|k|96625
+Livonia|42.397|-83.372|c|93113
+Troy|42.584|-83.146|c|89209
+Lapeer County|43.089|-83.224|k|89168
+Farmington Hills|42.486|-83.376|c|84173
+Midland County|43.648|-84.379|k|84022
+Westland|42.319|-83.381|c|82745
+Clinton County|42.950|-84.592|k|80050
+Flint|43.024|-83.692|c|79735
+Wyoming|42.890|-85.707|c|78559
+Rochester Hills|42.663|-83.159|c|78330
+Southfield|42.475|-83.260|c|76874
+Van Buren County|42.282|-86.306|k|76129
+Kalamazoo|42.275|-85.589|c|73290
+Montcalm County|43.313|-85.149|k|69314
+Shiawassee County|42.952|-84.146|k|67982
+Marquette County|46.657|-87.584|k|67979
+Novi|42.478|-83.487|c|67675
+Ionia County|42.945|-85.074|k|66250
+Isabella County|43.645|-84.839|k|65072
+Barry County|42.583|-85.315|k|64025
+Pontiac|42.649|-83.287|c|62528
+Taylor|42.225|-83.268|c|61544
+St. Joseph County|41.911|-85.523|k|61171
+Dearborn Heights|42.336|-83.289|c|61040
+Royal Oak|42.508|-83.154|c|58251
+St. Clair Shores|42.493|-82.891|c|58077
+Kentwood|42.885|-85.593|c|54768
+Tuscola County|43.488|-83.437|k|52757
+Battle Creek|42.299|-85.229|c|52205
+Cass County|41.917|-86.000|k|51550
+Newaygo County|43.563|-85.791|k|51504
+Portage|42.197|-85.591|c|49975
+East Lansing|42.749|-84.482|c|48964
+Roseville|42.508|-82.937|c|47047
+Branch County|41.918|-85.067|k|46187
+Hillsdale County|41.927|-84.637|k|45590
+Saginaw|43.420|-83.950|c|43001
+Midland|43.625|-84.232|c|42780
+Mecosta County|43.635|-85.333|k|41947
+Gratiot County|43.292|-84.605|k|41372
+Sanilac County|43.449|-82.643|k|40293
+Lincoln Park|42.243|-83.181|c|38774
+Houghton County|46.998|-88.652|k|38041
+Muskegon|43.227|-86.257|c|37287
+Delta County|45.805|-86.902|k|36687
+Chippewa County|46.322|-84.521|k|36253
+Holland|42.768|-86.099|c|35023
+Wexford County|44.331|-85.570|k|34460
+Emmet County|45.590|-84.987|k|33949
+Eastpointe|42.466|-82.946|c|33943
+Bay City|43.590|-83.888|c|32086
+Clare County|43.991|-84.838|k|31405
+Jackson|42.242|-84.402|c|30920
+Huron County|43.908|-82.857|k|30780
+Burton|43.001|-83.618|c|29420
+Oak Park|42.465|-83.182|c|29402
+Mason County|43.957|-86.443|k|29093
+Southgate|42.205|-83.206|c|29081
+Alpena County|44.895|-83.427|k|28903
+Madison Heights|42.507|-83.103|c|28626
+Port Huron|42.994|-82.434|c|28342
+Allen Park|42.259|-83.210|c|27604
+Hamtramck|42.395|-83.056|c|27424
+Oceana County|43.604|-86.467|k|27014
+Garden City|42.324|-83.341|c|26410
+Charlevoix County|45.619|-85.544|k|26105
+Otsego County|45.022|-84.577|k|26083
+Auburn Hills|42.675|-83.244|c|26047
+Dickinson County|46.013|-87.866|k|25995
+Gladwin County|43.990|-84.390|k|25995
+Cheboygan County|45.476|-84.495|k|25964
+Walker|42.997|-85.756|c|25921
+Forest Hills|42.960|-85.490|p|25867
+Manistee County|44.245|-86.328|k|25519
+Iosco County|44.387|-83.380|k|25361
+Inkster|42.294|-83.320|c|25108
+Norton Shores|43.170|-86.235|c|25070
+Romulus|42.224|-83.366|c|24652
+Antrim County|45.005|-85.176|k|24536
+Wyandotte|42.211|-83.157|c|24214
+Holt|42.642|-84.531|p|23973
+Roscommon County|44.340|-84.611|k|23932
+Waverly|42.738|-84.634|p|23925
+Osceola County|43.998|-85.322|k|23484
+Menominee County|45.536|-87.501|k|23050
+Leelanau County|45.146|-86.052|k|22871
+Birmingham|42.545|-83.217|c|22198
+Marquette|46.551|-87.396|c|21845
+Okemos|42.709|-84.414|p|21369
+Mount Pleasant|43.597|-84.776|c|21090
+Ogemaw County|44.333|-84.128|k|20985
+Adrian|41.899|-84.045|c|20259
+Monroe|41.917|-83.384|c|20177
+Ypsilanti|42.244|-83.621|c|20150
+Ferndale|42.459|-83.131|c|19431
+Haslett|42.752|-84.397|p|19220
+Kalkaska County|44.679|-85.089|k|18618
+Benzie County|44.637|-86.232|k|18520
+Trenton|42.140|-83.193|c|17957
+Allendale|42.982|-85.944|p|17579
+Wixom|42.523|-83.531|c|17486
+Wayne|42.277|-83.388|c|17129
+Grandville|42.901|-85.752|c|17094
+Jenison|42.902|-85.827|p|16538
+Grosse Pointe Woods|42.439|-82.899|c|15897
+Traverse City|44.754|-85.603|c|15782
+Mount Clemens|42.598|-82.882|c|15480
+Berkley|42.499|-83.185|c|15313
+Missaukee County|44.325|-85.085|k|15239
+Arenac County|44.037|-83.741|k|15087
+Hazel Park|42.462|-83.098|c|15064
+Harper Woods|42.439|-82.929|c|14936
+Fraser|42.538|-82.947|c|14549
+Owosso|42.995|-84.176|c|14544
+Northview|43.040|-85.603|p|14541
+Cutlerville|42.839|-85.673|p|14370
+Coldwater|41.946|-84.999|c|14314
+Gogebic County|46.488|-89.788|k|14217
+Crawford County|44.680|-84.611|k|13599
+Sault Ste. Marie|46.476|-84.371|c|13288
+Presque Isle County|45.252|-83.432|k|13230
+Lake County|43.995|-85.811|k|13005
+Rochester|42.687|-83.120|c|12978
+Woodhaven|42.135|-83.235|c|12575
+Melvindale|42.279|-83.182|c|12401
+Escanaba|45.746|-87.084|c|12296
+Ionia|42.977|-85.075|c|12265
+South Lyon|42.461|-83.653|c|12219
+New Baltimore|42.685|-82.738|c|12132
+Riverview|42.173|-83.198|c|12011
+Fenton|42.801|-83.718|c|11882
+Niles|41.835|-86.248|c|11738
+Iron County|46.170|-88.541|k|11709
+East Grand Rapids|42.947|-85.607|c|11616
+Farmington|42.461|-83.378|c|11547
+Clawson|42.537|-83.150|c|11440
+Grosse Pointe Park|42.374|-82.923|c|11158
+Mackinac County|46.168|-85.304|k|11144
+Grand Haven|43.055|-86.219|c|11045
+Sturgis|41.798|-85.418|c|11030
+Alcona County|44.658|-83.295|k|10624
+Beverly Hills|42.523|-83.240|v|10552
+Cadillac|44.251|-85.414|c|10521
+Flat Rock|42.098|-83.270|c|10249
+Beecher|43.090|-83.705|p|10232
+Alpena|45.074|-83.444|c|10116
+Comstock Park|43.044|-85.676|p|10088
+Lambertville|41.745|-83.622|p|9953
+Howell|42.608|-83.934|c|9914
+Marysville|42.908|-82.481|c|9868
+Montmorency County|45.024|-84.130|k|9828
+Muskegon Heights|43.202|-86.241|c|9806
+Grosse Pointe Farms|42.398|-82.889|c|9794
+Alma|43.380|-84.654|c|9349
+Charlotte|42.566|-84.832|c|9301
+Plymouth|42.371|-83.468|c|9185
+Lapeer|43.045|-83.327|c|9146
+Greenville|43.180|-85.254|c|9110
+Saline|42.175|-83.777|c|9101
+Ecorse|42.250|-83.140|c|8938
+Benton Harbor|42.113|-86.447|c|8848
+Alger County|46.522|-86.657|k|8695
+Westwood|42.303|-85.629|p|8653
+Tecumseh|42.006|-83.944|c|8606
+Oscoda County|44.687|-84.127|k|8596
+Big Rapids|43.700|-85.481|c|8565
+Houghton|47.112|-88.567|c|8543
+Center Line|42.481|-83.027|c|8533
+Temperance|41.768|-83.572|p|8517
+Highland Park|42.405|-83.098|c|8390
+Mason|42.581|-84.442|c|8314
+Menominee|45.122|-87.624|c|8231
+Flushing|43.063|-83.843|c|8224
+Schoolcraft County|46.021|-86.197|k|8178
+Baraga County|46.696|-88.362|k|8169
+Hudsonville|42.863|-85.862|c|7985
+Hillsdale|41.927|-84.637|c|7983
+Three Rivers|41.949|-85.626|c|7958
+Brighton|42.530|-83.785|c|7933
+St. Joseph|42.100|-86.489|c|7930
+Grand Blanc|42.933|-83.620|c|7924
+Grand Ledge|42.753|-84.745|c|7838
+St. Johns|43.001|-84.556|c|7723
+Fair Plain|42.082|-86.454|p|7631
+Ludington|43.957|-86.443|c|7577
+Iron Mountain|45.827|-88.059|c|7524
+Hastings|42.650|-85.288|c|7513
+Albion|42.248|-84.759|c|7494
+St. Louis|43.409|-84.611|c|7465
+Walled Lake|42.537|-83.474|c|7413
+Freeland|43.518|-84.115|p|6969
+Bridgeport|43.371|-83.882|p|6950
+River Rouge|42.274|-83.124|c|6877
+Buena Vista|43.417|-83.901|p|6816
+Marshall|42.263|-84.959|c|6802
+New Haven|42.730|-82.797|v|6711
+Shields|43.423|-84.074|p|6587
+Milford|42.589|-83.602|v|6554
+South Monroe|41.893|-83.419|p|6433
+Whitmore Lake|42.420|-83.752|p|6423
+Huntington Woods|42.482|-83.168|c|6345
+Eastwood|42.302|-85.545|p|6340
+Luce County|46.511|-85.518|k|6328
+Rockford|43.137|-85.555|c|6291
+Manistee|44.245|-86.328|c|6241
+Ishpeming|46.470|-87.675|c|6207
+Milan|42.081|-83.685|c|6048
+Northville|42.436|-83.488|c|6047
+Dundee|41.966|-83.669|v|6006
+Holly|42.799|-83.623|v|5980
+Belding|43.096|-85.233|c|5967
+Richmond|42.811|-82.752|c|5905
+Swartz Creek|42.964|-83.816|c|5848
+Ontonagon County|46.835|-89.277|k|5824
+St. Clair|42.827|-82.492|c|5824
+Byron Center|42.809|-85.726|p|5822
+Petoskey|45.365|-85.011|c|5810
+Dowagiac|41.983|-86.113|c|5742
+Zeeland|42.814|-86.014|c|5637
+Lake Fenton|42.845|-83.711|p|5559
+Grosse Pointe|42.384|-82.904|c|5526
+Comstock Northwest|42.321|-85.517|p|5455
+Chelsea|42.311|-84.019|c|5393
+Springfield|42.324|-85.235|c|5267
+Gladstone|45.851|-87.026|c|5226
+Frankenmuth|43.333|-83.739|c|5185
+Eaton Rapids|42.509|-84.652|c|5184
+Allegan|42.531|-85.839|c|5152
+Utica|42.629|-83.023|c|5139
+Kingsford|45.806|-88.100|c|5125
+Davison|43.032|-83.519|c|5059
+Ironwood|46.452|-90.150|c|4938
+Coopersville|43.065|-85.934|c|4856
+Cheboygan|45.642|-84.469|c|4831
+Gibraltar|42.105|-83.201|c|4819
+DeWitt|42.839|-84.584|c|4780
+Vandercook Lake|42.191|-84.385|p|4721
+Negaunee|46.497|-87.592|c|4676
+Michigan Center|42.228|-84.323|p|4672
+Hancock|47.137|-88.598|c|4620
+Fremont|43.462|-85.955|c|4617
+Wayland|42.673|-85.642|c|4543
+Dexter|42.332|-83.881|c|4528
+Wolverine Lake|42.553|-83.486|v|4504
+Bloomfield Hills|42.581|-83.246|c|4444
+Middleville|42.715|-85.469|v|4444
+Gaylord|45.019|-84.681|c|4433
+Sparta|43.157|-85.711|v|4323
+Caro|43.489|-83.402|c|4262
+Linden|42.819|-83.781|c|4185
+Buchanan|41.828|-86.366|c|4169
+Lowell|42.935|-85.346|c|4153
+Roosevelt Park|43.198|-86.273|c|4133
+Algonac|42.621|-82.534|c|4111
+Wolf Lake|43.244|-86.112|p|4104
+North Muskegon|43.252|-86.271|c|4089
+Benton Heights|42.122|-86.415|p|4084
+Lathrup Village|42.492|-83.227|c|4067
+Otsego|42.458|-85.697|c|4036
+South Haven|42.401|-86.268|c|4017
+Marine City|42.714|-82.503|c|4006
+Vicksburg|42.123|-85.538|v|3976
+Belleville|42.202|-83.483|c|3874
+Williamston|42.683|-84.284|c|3849
+Boyne City|45.213|-85.012|c|3821
+Portland|42.870|-84.899|c|3770
+Romeo|42.806|-83.004|v|3758
+Cedar Springs|43.220|-85.553|c|3749
+Imlay City|43.017|-83.077|c|3749
+Plainwell|42.452|-85.651|c|3736
+Paw Paw Lake|42.211|-86.276|p|3511
+West Monroe|41.914|-83.432|p|3503
+Oxford|42.821|-83.253|v|3490
+Durand|42.913|-83.989|c|3483
+Houghton Lake|44.301|-84.750|p|3427
+Level Park-Oak Park|42.371|-85.269|p|3409
+Paw Paw|42.214|-85.892|v|3408
+Skidway Lake|44.194|-84.046|p|3392
+Essexville|43.612|-83.842|c|3302
+Clare|43.826|-84.762|c|3293
+Blissfield|41.831|-83.864|v|3258
+Franklin|42.519|-83.303|v|3160
+Rockwood|42.070|-83.242|c|3148
+Gladwin|43.984|-84.487|c|3132
+Whitehall|43.401|-86.340|c|3130
+Potterville|42.629|-84.745|c|3121
+Mount Morris|43.118|-83.699|c|3095
+Iron River|46.096|-88.637|c|3017
+Beechwood|42.799|-86.122|p|3015
+Corunna|42.983|-84.116|c|3014
+Bad Axe|43.805|-82.998|c|2966
+Ferrysburg|43.088|-86.227|c|2963
+Rogers City|45.418|-83.805|c|2890
+Fowlerville|42.659|-84.074|v|2886
+Spring Arbor|42.207|-84.555|p|2881
+Manistique|45.960|-86.251|c|2871
+Mattawan|42.216|-85.796|v|2869
+Lake Orion|42.784|-83.244|v|2858
+Almont|42.921|-83.043|v|2844
+Norway|45.799|-87.914|c|2840
+Pearl Beach|42.632|-82.586|p|2829
+Ithaca|43.291|-84.596|c|2813
+Keego Harbor|42.608|-83.346|c|2765
+Canadian Lakes|43.581|-85.303|p|2756
+Vassar|43.371|-83.578|c|2692
+Sandusky|43.420|-82.833|c|2679
+East Tawas|44.291|-83.484|c|2675
+St. Helen|44.359|-84.412|p|2668
+West Ishpeming|46.488|-87.717|p|2662
+K. I. Sawyer|46.329|-87.365|p|2624
+Pleasant Ridge|42.472|-83.144|c|2619
+Newaygo|43.417|-85.800|c|2556
+Village of Grosse Pointe Shores|42.451|-82.870|c|2555
+Reed City|43.873|-85.507|c|2531
+Argentine|42.790|-83.838|p|2525
+Spring Lake|43.073|-86.194|v|2510
+Clinton|42.068|-83.966|v|2485
+Cass City|43.600|-83.176|v|2484
+Clio|43.177|-83.736|c|2475
+Hartford|42.205|-86.166|c|2465
+Montague|43.413|-86.363|c|2425
+Chesaning|43.186|-84.120|v|2400
+Hudson|41.856|-84.346|c|2361
+Edgemont Park|42.747|-84.593|p|2358
+West Branch|44.274|-84.237|c|2355
+Pinckney|42.455|-83.941|v|2339
+Charlevoix|45.314|-85.256|c|2332
+St. Ignace|45.887|-84.732|c|2331
+Bronson|41.872|-85.191|c|2322
+Carleton|42.057|-83.390|v|2302
+Croswell|43.274|-82.619|c|2289
+Kalkaska|44.732|-85.184|v|2255
+East Jordan|45.152|-85.130|c|2243
+Orchard Lake Village|42.589|-83.371|c|2242
+Morenci|41.723|-84.217|c|2220
+Shelby|43.612|-86.364|v|2176
+Trowbridge Park|46.556|-87.441|p|2176
+Harrison|44.013|-84.811|c|2170
+Jonesville|41.979|-84.666|c|2167
+Keweenaw County|47.367|-88.351|k|2161
+Perry|42.818|-84.233|c|2129
+Brownlee Park|42.328|-85.134|p|2108
+Detroit Beach|41.931|-83.328|p|2087
+Bath|42.819|-84.454|p|2083
+Galesburg|42.291|-85.418|c|2083
+Lake Odessa|42.783|-85.138|v|2065
+Hart|43.697|-86.367|c|2059
+Manchester|42.148|-84.035|v|2056
+Woodland Beach|41.942|-83.314|p|2049
+Bridgman|41.935|-86.567|c|2048
+Auburn|43.602|-84.075|c|2046
+Manitou Beach-Devils Lake|41.982|-84.280|p|2019
+Goodrich|42.911|-83.517|v|2016
+Constantine|41.838|-85.665|v|2000
+Bangor|42.312|-86.113|c|1976
+Lake Isabella|43.644|-85.005|v|1963
+Indian River|45.430|-84.622|p|1959
+Grayling|44.658|-84.711|c|1949
+Munising|46.431|-86.619|c|1948
+Capac|43.004|-82.922|v|1946
+St. Charles|43.298|-84.148|v|1945
+Leslie|42.450|-84.433|c|1936
+Howard City|43.393|-85.466|v|1924
+Gwinn|46.285|-87.442|p|1917
+L'Anse|46.753|-88.448|v|1916
+Laurium|47.235|-88.438|v|1904
+Parchment|42.327|-85.565|c|1901
+Yale|43.128|-82.798|c|1878
+Lawton|42.167|-85.847|v|1876
+Marlette|43.326|-83.081|c|1843
+Tawas City|44.267|-83.523|c|1837
+Mio|44.662|-84.146|p|1826
+Baraga|46.775|-88.501|v|1795
+Berrien Springs|41.947|-86.340|v|1786
+Caledonia|42.795|-85.517|v|1786
+Evart|43.899|-85.271|c|1782
+Bessemer|46.478|-90.050|c|1780
+Fennville|42.595|-86.105|c|1733
+White Pigeon|41.795|-85.650|v|1731
+Union City|42.067|-85.143|v|1730
+Stony Point|41.947|-83.271|p|1724
+Twin Lake|43.369|-86.184|p|1720
+Sylvan Lake|42.617|-83.333|c|1712
+Montrose|43.176|-83.893|c|1708
+Cassopolis|41.912|-86.008|v|1707
+Watervliet|42.188|-86.259|c|1707
+New Buffalo|41.791|-86.743|c|1695
+Sebewaing|43.732|-83.451|v|1695
+Armada|42.842|-82.881|v|1687
+Prudenville|44.301|-84.666|p|1682
+Wakefield|46.477|-89.933|c|1674
+Decatur|42.108|-85.975|v|1660
+Homer|42.146|-84.810|v|1616
+Nashville|42.603|-85.094|v|1609
+Elk Rapids|44.898|-85.405|v|1605
+Crystal Falls|46.090|-88.321|c|1601
+South Rockwood|42.060|-83.272|v|1583
+Harbor Beach|43.845|-82.655|c|1566
+Quincy|41.943|-84.883|v|1566
+Birch Run|43.251|-83.792|v|1536
+Olivet|42.443|-84.930|c|1533
+Greilickville|44.801|-85.670|p|1530
+Manton|44.411|-85.401|c|1530
+Shepherd|43.524|-84.693|v|1526
+White Cloud|43.558|-85.774|c|1519
+Zilwaukee|43.484|-83.924|c|1493
+Ovid|43.003|-84.376|c|1489
+Hemlock|43.422|-84.240|p|1466
+Standish|43.978|-83.964|c|1456
+Schoolcraft|42.117|-85.634|v|1448
+Kingsley|44.581|-85.534|v|1445
+Wacousta|42.817|-84.691|p|1440
+Brooklyn|42.106|-84.249|v|1425
+Coloma|42.187|-86.309|c|1422
+Douglas|42.639|-86.208|c|1412
+Sand Lake|44.329|-83.666|p|1412
+Laingsburg|42.891|-84.350|c|1411
+Au Sable|44.413|-83.339|p|1404
+Ravenna|43.188|-85.941|v|1401
+Three Oaks|41.799|-86.614|v|1396
+Harvey|46.484|-87.357|p|1393
+Stanton|43.293|-85.080|c|1393
+Lewiston|44.878|-84.304|p|1392
+Mancelona|44.902|-85.061|v|1391
+Litchfield|42.040|-84.752|c|1390
+Newberry|46.354|-85.510|v|1390
+Saranac|42.927|-85.210|v|1379
+Kent City|43.226|-85.755|v|1377
+Luna Pier|41.803|-83.442|c|1357
+Scottville|43.951|-86.280|c|1355
+Rapid City|44.838|-85.290|p|1352
+Ortonville|42.848|-83.438|v|1351
+Bellevue|42.444|-85.019|v|1345
+Shorewood-Tower Hills-Harbert|41.882|-86.618|p|1344
+Lakewood Club|43.376|-86.253|v|1334
+Centreville|41.921|-85.526|v|1322
+Webberville|42.661|-84.189|v|1314
+Stockbridge|42.449|-84.176|v|1298
+Brown City|43.211|-82.988|c|1292
+Edwardsburg|41.795|-86.083|v|1287
+Edmore|43.408|-85.036|v|1277
+Frankfort|44.637|-86.232|c|1276
+Breckenridge|43.408|-84.479|v|1269
+Coleman|43.759|-84.587|c|1262
+Harbor Springs|45.432|-84.989|c|1262
+Ontonagon|46.866|-89.312|v|1262
+Reese|43.453|-83.689|v|1261
+Napoleon|42.165|-84.244|p|1258
+Fowler|43.004|-84.742|v|1234
+Burt|43.236|-83.903|p|1228
+Lake Michigan Beach|42.205|-86.377|p|1216
+Beaverton|43.881|-84.488|c|1214
+Colon|41.963|-85.319|v|1196
+Quinnesec|45.803|-87.996|p|1191
+Pigeon|43.829|-83.270|v|1190
+Pinconning|43.857|-83.965|c|1185
+South Gull Lake|42.386|-85.406|p|1182
+Dimondale|42.651|-84.646|v|1179
+Fruitport|43.126|-86.156|v|1165
+Petersburg|41.900|-83.714|c|1162
+Stevensville|42.014|-86.525|v|1153
+Carson City|43.182|-84.845|c|1140
+North Branch|43.229|-83.192|v|1104
+Grass Lake|42.251|-84.206|v|1101
+Concord|42.177|-84.645|v|1088
+Memphis|42.895|-82.768|c|1083
+Bingham Farms|42.518|-83.278|v|1082
+Dollar Bay|47.127|-88.507|p|1082
+Reading|41.840|-84.748|c|1080
+Lakeview|43.443|-85.267|v|1053
+Lake Linden|47.195|-88.406|v|1051
+Marcellus|42.025|-85.814|v|1048
+Bellaire|44.970|-85.205|v|1045
+Dryden|42.946|-83.124|v|1031
+Baldwin|43.898|-85.857|v|1020
+Millington|43.273|-83.524|v|1014
+Lawrence|42.215|-86.058|v|1011
+Hubbard Lake|44.821|-83.555|p|1002
+Onsted|42.006|-84.189|v|999
+Attica|43.024|-83.161|p|994
+Roscommon|44.488|-84.590|v|990
+Grant|43.334|-85.810|c|987
+Morrice|42.836|-84.184|v|986
+Vineyard Lake|42.090|-84.217|p|980
+Central Lake|45.070|-85.263|v|979
+Hesperia|43.569|-86.041|v|977
+Weidman|43.704|-84.978|p|959
+Athens|42.087|-85.236|v|957
+Au Gres|44.044|-83.693|c|957
+Richland|42.372|-85.458|v|953
+Elsie|43.089|-84.389|v|947
+Chums Corner|44.677|-85.658|p|946
+Hubbell|47.177|-88.432|p|946
+Westphalia|42.931|-84.798|v|943
+Ossineke|44.908|-83.432|p|938
+Lake Victoria|42.918|-84.380|p|930
+Lexington|43.267|-82.537|v|923
+Village of Clarkston|42.732|-83.421|c|922
+Baroda|41.954|-86.488|v|913
+Onaway|45.359|-84.227|c|912
+Mayville|43.336|-83.352|v|906
+Oscoda|44.424|-83.332|p|903
+Farwell|43.837|-84.867|v|899
+Pentwater|43.780|-86.430|v|899
+Middletown|42.987|-84.143|p|897
+Deerfield|41.890|-83.779|v|886
+Deckerville|43.527|-82.742|v|879
+Saugatuck|42.661|-86.205|c|879
+Delton|42.495|-85.413|p|872
+Mendon|42.009|-85.454|v|865
+Shoreham|42.060|-86.511|v|860
+Augusta|42.338|-85.352|v|848
+Mackinaw City|45.784|-84.757|v|840
+Gobles|42.362|-85.877|c|839
+Lake City|44.330|-85.208|c|834
+Ubly|43.708|-82.936|v|831
+Atlanta|45.004|-84.155|p|827
+Springport|42.378|-84.696|v|823
+Caspian|46.065|-88.627|c|818
+Otisville|43.165|-83.525|v|807
+Pellston|45.552|-84.783|v|801
+Marion|44.100|-85.141|v|798
+Stephenson|45.414|-87.609|c|798
+Elkton|43.818|-83.181|v|782
+Alanson|45.442|-84.787|v|781
+Lyons|42.987|-84.944|v|777
+Buckley|44.500|-85.674|v|775
+Grawn|44.661|-85.688|p|772
+Sanford|43.678|-84.386|v|768
+Parma|42.265|-84.549|v|765
+Burr Oak|41.847|-85.324|v|759
+Vermontville|42.627|-85.028|v|756
+South Range|47.070|-88.644|v|753
+Climax|42.238|-85.336|v|742
+Tekonsha|42.097|-84.992|v|725
+Robin Glen-Indiantown|43.462|-83.841|p|722
+Sheridan|43.210|-85.080|v|722
+Vernon|42.939|-84.034|v|716
+Columbiaville|43.154|-83.404|v|710
+Parkdale|44.272|-86.281|p|704
+Fostoria|43.253|-83.362|p|694
+Calumet|47.248|-88.453|v|692
+Merrill|43.409|-84.334|v|671
+Hillman|45.067|-83.894|v|660
+Port Austin|44.043|-82.995|v|654
+Muir|42.998|-84.935|v|645
+Caseville|43.942|-83.275|c|640
+McBain|44.196|-85.215|c|639
+Hopkins|42.625|-85.763|v|636
+Mackinac Island|45.860|-84.626|c|613
+Metamora|42.946|-83.293|v|605
+Presque Isle Harbor|45.324|-83.490|p|600
+Peck|43.259|-82.817|v|597
+Addison|41.986|-84.349|v|586
+Interlochen|44.649|-85.763|p|583
+Maple Rapids|43.109|-84.686|v|583
+Rose City|44.421|-84.115|c|582
+New Lothrop|43.117|-83.969|v|581
+Maybee|42.010|-83.509|v|580
+Suttons Bay|44.980|-85.651|v|580
+Republic|46.409|-87.988|p|570
+Oak Hill|44.220|-86.303|p|569
+Benzonia|44.616|-86.099|v|564
+Port Sanilac|43.428|-82.545|v|563
+Britton|41.988|-83.830|v|560
+Freeport|42.764|-85.316|v|552
+Waldron|41.724|-84.419|v|551
+Mulliken|42.763|-84.896|v|550
+Eau Claire|41.984|-86.308|v|543
+Sunfield|42.761|-84.995|v|542
+South Boardman|44.635|-85.287|p|536
+Vanderbilt|45.144|-84.664|v|532
+Byron|42.821|-83.950|v|527
+Morley|43.490|-85.445|v|527
+Dansville|42.555|-84.303|v|525
+Fairgrove|43.524|-83.543|v|523
+Galien|41.802|-86.500|v|523
+Kaleva|44.372|-86.014|v|523
+Pewamo|43.002|-84.847|v|517
+Bloomingdale|42.386|-85.965|v|514
+Camden|41.755|-84.756|v|514
+Ashley|43.187|-84.476|v|512
+Horton Bay|45.281|-85.075|p|512
+Carsonville|43.426|-82.673|v|502
+Northport|45.130|-85.618|v|499
+New Troy|41.882|-86.542|p|497
+Thompsonville|44.520|-85.938|v|489
+Unionville|43.654|-83.467|v|484
+Sand Lake|43.289|-85.524|v|480
+Zeba|46.788|-88.412|p|480
+Bay Port|43.837|-83.369|p|477
+Mecosta|43.618|-85.230|v|475
+Hanover|42.101|-84.555|v|474
+White Pine|46.740|-89.581|p|474
+Bancroft|42.877|-84.066|v|473
+Fife Lake|44.576|-85.348|v|471
+Lennon|42.985|-83.933|v|471
+North Adams|41.971|-84.525|v|466
+New Era|43.560|-86.347|v|462
+Sterling|44.033|-84.019|v|459
+Harrisville|44.658|-83.295|c|457
+Manistee Lake|44.772|-85.024|p|456
+Rothbury|43.518|-86.361|v|450
+Snover|43.455|-82.961|p|448
+Hardwood Acres|44.720|-85.822|p|432
+Kinde|43.941|-82.997|v|431
+Watersmeet|46.295|-89.206|p|428
+Woodland|42.727|-85.134|v|427
+Palmer|46.444|-87.582|p|418
+Estral Beach|41.986|-83.236|v|417
+Whittemore|44.234|-83.803|c|417
+Cement City|42.068|-84.328|v|415
+Mesick|44.404|-85.717|v|415
+Jasper|41.786|-84.040|p|412
+Barryton|43.751|-85.145|v|411
+Brethren|44.305|-86.017|p|410
+Eastlake|44.246|-86.293|v|407
+Clarksville|42.842|-85.243|v|401
+Onekama|44.366|-86.202|v|401
+Martin|42.537|-85.639|v|400
+Henderson|43.088|-84.192|p|399
+Kingston|43.413|-83.186|v|393
+Perrinton|43.181|-84.680|v|392
+Powers|45.688|-87.527|v|378
+Leland|45.021|-85.757|p|377
+Boyne Falls|45.168|-84.913|v|375
+Dowling|42.530|-85.234|p|374
+Gaines|42.873|-83.911|v|374
+Akron|43.567|-83.514|v|368
+Hersey|43.851|-85.442|v|365
+Ellsworth|45.167|-85.243|v|363
+Oden|45.425|-84.826|p|363
+Rosebush|43.704|-84.764|v|363
+Leonard|42.865|-83.143|v|360
+Beal City|43.667|-84.908|p|357
+Carp Lake|45.697|-84.750|p|357
+Otter Lake|43.213|-83.459|v|357
+Empire|44.813|-86.059|v|356
+Lupton|44.429|-84.024|p|348
+Hubbardston|43.094|-84.843|v|344
+Honor|44.666|-86.019|v|334
+Advance|45.218|-85.079|p|328
+Haring|44.282|-85.401|p|328
+Bear Lake|44.718|-84.944|p|327
+Bear Lake|44.420|-86.145|v|327
+Barton Hills|42.317|-83.756|v|324
+Vandalia|41.923|-85.916|v|323
+Hickory Corners|42.434|-85.386|p|322
+Casnovia|43.232|-85.787|v|321
+Big Bay|46.817|-87.708|p|319
+Clayton|41.865|-84.235|v|319
+Gaastra|46.056|-88.605|c|318
+Gagetown|43.658|-83.245|v|318
+Luther|44.039|-85.683|v|318
+Elberta|44.621|-86.234|v|316
+Montgomery|41.776|-84.809|v|314
+Lost Lake Woods|44.799|-83.421|p|312
+Wellston|44.223|-85.968|p|311
+Beulah|44.627|-86.100|v|310
+Clifford|43.315|-83.180|v|309
+Burlington|42.104|-85.078|v|305
+Canada Creek Ranch|45.173|-84.210|p|304
+Lincoln|44.684|-83.413|v|301
+Custer|43.951|-86.220|v|300
+Alba|44.979|-84.969|p|295
+Arcadia|44.493|-86.237|p|291
+Lake Angelus|42.692|-83.326|c|290
+Walloon Lake|45.272|-84.941|p|290
+Oakley|43.143|-84.169|v|289
+Grand Beach|41.775|-86.788|v|288
+Sherwood|42.000|-85.239|v|287
+Omer|44.049|-83.857|c|284
+Amasa|46.229|-88.458|p|283
+Wolverine|45.274|-84.606|v|281
+Posen|45.262|-83.699|v|278
+Port Hope|43.939|-82.715|v|273
+Walkerville|43.715|-86.126|v|273
+Michigamme|46.531|-88.026|p|271
+Omena|45.062|-85.598|p|267
+Jennings|44.332|-85.297|p|264
+De Tour Village|45.983|-83.913|v|263
+Owendale|43.727|-83.267|v|260
+Le Roy|44.038|-85.454|v|255
+Tustin|44.101|-85.459|v|255
+Marenisco|46.374|-89.712|p|254
+Lake Leelanau|44.981|-85.716|p|253
+Lake Ann|44.727|-85.847|v|251
+Wedgewood|44.194|-85.490|p|237
+Emmett|42.993|-82.765|v|236
+Glen Arbor|44.894|-85.989|p|229
+Allen|41.958|-84.768|v|227
+Applegate|43.360|-82.639|v|226
+Prescott|44.192|-83.932|v|225
+McBride|43.352|-85.044|v|222
+Brutus|45.494|-84.782|p|218
+Eastport|45.112|-85.351|p|218
+Chatham|46.344|-86.931|v|215
+Levering|45.635|-84.784|p|215
+Michiana|41.764|-86.811|v|215
+Loomis|43.784|-84.658|p|213
+Copper City|47.284|-88.388|v|210
+Stanwood|43.580|-85.448|v|209
+Bendon|44.637|-85.848|p|208
+Maple City|44.856|-85.857|p|207
+Millersburg|45.334|-84.061|v|207
+Pierson|43.320|-85.498|v|207
+St. James|45.743|-85.530|p|205
+Conway|45.409|-84.871|p|204
+Daggett|45.462|-87.605|v|204
+Breedsville|42.350|-86.067|v|200
+Copemish|44.482|-85.925|v|196
+Garden|45.769|-86.557|v|187
+Fountain|44.048|-86.181|v|181
+Minden City|43.675|-82.773|v|179
+Carney|45.594|-87.555|v|177
+Boon|44.288|-85.601|p|167
+Stronach|44.213|-86.273|p|162
+Harrietta|44.309|-85.701|v|159
+Melvin|43.186|-82.862|v|151
+Free Soil|44.107|-86.211|v|149
+Norwood|45.232|-85.381|p|142
+Twining|44.115|-83.812|v|142
+Ironton|45.257|-85.193|p|140
+Bay View|45.386|-84.929|p|133
+Maple Grove|44.709|-85.854|p|132
+Alden|44.879|-85.273|p|125
+Alpha|46.044|-88.378|v|125
+Turner|44.142|-83.788|v|120
+Ahmeek|47.298|-88.397|v|118
+Filer City|44.215|-86.289|p|116
+Copper Harbor|47.468|-87.870|p|108
+Eagle|42.810|-84.791|v|104
+Nessen City|44.521|-85.872|p|97
+Cedar|44.847|-85.794|p|93
+Cross Village|45.644|-85.031|p|93
+Forestville|43.660|-82.613|v|84
+Eagle Harbor|47.452|-88.153|p|76
+Eagle River|47.404|-88.261|p|71
+Ponshewaing|45.421|-84.806|p|69
+Caberfae|44.249|-85.726|p|64
+Crystal Mountain|44.524|-86.002|p|54
+Crystal Downs Country Club|44.701|-86.231|p|47
+Pilgrim|44.665|-86.250|p|11
+Atlantic Mine|47.104|-88.628|p|0
+Barnes Lake|43.183|-83.303|p|0
+Bay Shore|45.361|-85.112|p|0
+Bergland|46.591|-89.575|p|0
+Brimley|46.407|-84.583|p|0
+Bruce Crossing|46.539|-89.178|p|0
+Cambria|41.815|-84.661|p|0
+Cannonsburg|43.054|-85.474|p|0
+Chassell|47.036|-88.531|p|0
+Covington|46.539|-88.546|p|0
+Crystal|43.259|-84.932|p|0
+Dodgeville|47.091|-88.580|p|0
+Dorr|42.727|-85.717|p|0
+Elm Hall|43.357|-84.831|p|0
+Eureka|43.104|-84.514|p|0
+Ewen|46.533|-89.285|p|0
+Falmouth|44.240|-85.080|p|0
+Fulton|47.299|-88.361|p|0
+Grand Marais|46.676|-85.966|p|0
+Greenland|46.780|-89.095|p|0
+Hartland|42.665|-83.744|p|0
+Hermansville|45.708|-87.607|p|0
+Hurontown|47.109|-88.574|p|0
+Ida|41.904|-83.563|p|0
+Kincheloe|46.269|-84.457|p|0
+Lake Gogebic|46.581|-89.604|p|0
+Lake LeAnn|42.057|-84.430|p|0
+Lakeport|43.107|-82.493|p|0
+Lakes of the North|44.930|-84.885|p|0
+Lamont|43.017|-85.911|p|0
+Mass City|46.762|-89.085|p|0
+Mears|43.683|-86.422|p|0
+Millburg|42.127|-86.345|p|0
+Millers Lake|43.185|-83.326|p|0
+Mohawk|47.310|-88.345|p|0
+Naubinway|46.090|-85.455|p|0
+Nunica|43.085|-86.075|p|0
+Painesdale|47.043|-88.672|p|0
+Palo|43.111|-84.986|p|0
+Paris|43.782|-85.508|p|0
+Pelkie|46.816|-88.642|p|0
+Pittsford|41.862|-84.477|p|0
+Ramsay|46.470|-89.998|p|0
+Rapid River|45.926|-86.974|p|0
+Riverdale|43.382|-84.841|p|0
+Rock|46.069|-87.162|p|0
+Rockland|46.739|-89.180|p|0
+Ruby|43.033|-82.612|p|0
+Scotts|42.194|-85.414|p|0
+Shaftsburg|42.808|-84.300|p|0
+Skanee|46.873|-88.198|p|0
+Three Lakes|46.534|-88.184|p|0
+Tower|45.352|-84.294|p|0
+Trimountain|47.056|-88.659|p|0
+Trufant|43.322|-85.350|p|0
+Winn|43.519|-84.901|p|0

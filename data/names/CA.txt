@@ -1,0 +1,1669 @@
+Los Angeles County|34.196|-118.262|k|9757179
+Los Angeles|34.019|-118.411|c|3878704
+San Diego County|33.024|-116.776|k|3298799
+Orange County|33.676|-117.777|k|3170435
+Riverside County|33.730|-116.002|k|2529933
+San Bernardino County|34.857|-116.182|k|2214281
+Santa Clara County|37.222|-121.690|k|1926325
+Alameda County|37.647|-121.912|k|1649060
+Sacramento County|38.450|-121.344|k|1611231
+San Diego|32.815|-117.136|c|1404452
+Contra Costa County|37.919|-121.952|k|1172607
+Fresno County|36.761|-119.655|k|1024125
+San Jose|37.296|-121.815|c|997368
+Kern County|35.347|-118.730|k|922529
+Ventura County|34.359|-119.133|k|835427
+San Francisco|37.727|-123.032|c|827526
+San Francisco County|37.727|-123.032|k|827526
+San Joaquin County|37.935|-121.272|k|816108
+San Mateo County|37.415|-122.372|k|742893
+Stanislaus County|37.562|-121.003|k|556972
+Fresno|36.783|-119.793|c|550105
+Sacramento|38.568|-121.468|c|535798
+Sonoma County|38.525|-122.926|k|485375
+Tulare County|36.229|-118.781|k|483546
+Solano County|38.267|-121.940|k|455101
+Long Beach|33.781|-118.168|c|450901
+Santa Barbara County|34.537|-120.038|k|444500
+Oakland|37.770|-122.226|c|443554
+Monterey County|36.240|-121.316|k|436251
+Placer County|39.062|-120.723|k|433822
+Bakersfield|35.354|-119.037|c|417468
+Anaheim|33.856|-117.759|c|344561
+Stockton|37.976|-121.313|c|324975
+Riverside|33.938|-117.393|c|323757
+Irvine|33.678|-117.771|c|318683
+Santa Ana|33.736|-117.883|c|316184
+Merced County|37.195|-120.723|k|296774
+San Luis Obispo County|35.388|-120.449|k|281843
+Chula Vista|32.628|-117.015|c|278546
+Santa Cruz County|37.012|-122.008|k|262406
+Marin County|38.051|-122.746|k|256400
+Santa Clarita|34.414|-118.495|c|229159
+Fremont|37.494|-121.941|c|228192
+Yolo County|38.680|-121.903|k|225251
+San Bernardino|34.141|-117.295|c|224775
+Modesto|37.638|-121.003|c|220592
+Fontana|34.109|-117.463|c|218455
+Moreno Valley|33.923|-117.206|c|213919
+Butte County|39.665|-121.603|k|208334
+Oxnard|34.199|-119.208|c|200616
+Huntington Beach|33.698|-118.004|c|193151
+El Dorado County|38.786|-120.534|k|192823
+Glendale|34.181|-118.246|c|187823
+Ontario|34.038|-117.604|c|185285
+Elk Grove|38.415|-121.385|c|182797
+Imperial County|33.041|-115.355|k|181724
+Shasta County|40.761|-122.044|k|181121
+Santa Rosa|38.446|-122.706|c|177524
+Rancho Cucamonga|34.123|-117.564|c|176675
+Garden Grove|33.779|-117.960|c|172361
+Oceanside|33.225|-117.306|c|170941
+Lancaster|34.694|-118.175|c|167426
+Madera County|37.210|-119.750|k|165432
+Roseville|38.770|-121.320|c|163304
+Palmdale|34.591|-118.105|c|162536
+Corona|33.862|-117.565|c|161540
+Salinas|36.690|-121.634|c|160783
+Hayward|37.627|-122.104|c|158440
+Sunnyvale|37.386|-122.026|c|156792
+Kings County|36.072|-119.816|k|154913
+Escondido|33.133|-117.074|c|148847
+Pomona|34.058|-117.761|c|147966
+Visalia|36.328|-119.329|c|146271
+Victorville|34.528|-117.354|c|140721
+Fullerton|33.886|-117.928|c|140054
+Torrance|33.830|-118.357|c|139576
+Orange|33.787|-117.861|c|137941
+Pasadena|34.161|-118.138|c|137195
+Santa Clara|37.365|-121.968|c|133132
+Napa County|38.507|-122.326|k|132727
+Humboldt County|40.707|-123.926|k|132380
+Clovis|36.829|-119.685|c|127993
+East Los Angeles|34.032|-118.169|p|126496
+Simi Valley|34.267|-118.748|c|125778
+Thousand Oaks|34.193|-118.874|c|124229
+Concord|37.972|-122.002|c|124016
+Vallejo|38.107|-122.262|c|123475
+Fairfield|38.262|-122.032|c|122646
+Berkeley|37.866|-122.299|c|121749
+Antioch|37.978|-121.796|c|118453
+Menifee|33.690|-117.184|c|117041
+Richmond|37.952|-122.361|c|115353
+Carlsbad|33.129|-117.284|c|113575
+Murrieta|33.572|-117.190|c|112539
+Temecula|33.493|-117.132|c|112431
+Santa Maria|34.933|-120.444|c|111346
+San Buenaventura (Ventura)|34.268|-119.254|c|109831
+Downey|33.938|-118.131|c|109368
+Costa Mesa|33.666|-117.912|c|109131
+Jurupa Valley|34.003|-117.468|c|108154
+West Covina|34.056|-117.910|c|106920
+Rialto|34.117|-117.389|c|104918
+El Monte|34.075|-118.029|c|104639
+Vacaville|38.359|-121.969|c|103994
+Burbank|34.190|-118.326|c|103533
+El Cajon|32.802|-116.960|c|103291
+San Mateo|37.560|-122.311|c|103006
+Chico|39.759|-121.818|c|102911
+Inglewood|33.956|-118.344|c|102774
+Nevada County|39.298|-120.771|k|102195
+Hesperia|34.397|-117.315|c|101836
+Daly City|37.686|-122.469|c|101418
+Tracy|37.727|-121.452|c|100136
+Vista|33.190|-117.239|c|99322
+Sutter County|39.036|-121.704|k|98545
+Norwalk|33.908|-118.083|c|98230
+San Marcos|33.133|-117.170|c|96620
+Merced|37.306|-120.478|c|96073
+Manteca|37.793|-121.226|c|94292
+Indio|33.732|-116.236|c|94275
+Chino|33.978|-117.658|c|94010
+Redding|40.567|-122.365|c|93502
+Hemet|33.734|-116.997|c|92912
+Arden-Arcade|38.602|-121.384|p|92186
+Mission Viejo|33.609|-117.656|c|91601
+Carson|33.840|-118.250|c|91358
+Compton|33.894|-118.227|c|91129
+South Gate|33.944|-118.193|c|90805
+Santa Monica|34.011|-118.498|c|90729
+Westminster|33.752|-117.994|c|89537
+Mendocino County|39.432|-123.443|k|89175
+Folsom|38.667|-121.142|c|88091
+Yuba County|39.270|-121.344|k|87469
+Mountain View|37.400|-122.079|c|87316
+Santa Barbara|34.401|-119.713|c|87291
+Lake Forest|33.655|-117.676|c|87159
+Citrus Heights|38.695|-121.288|c|86909
+San Leandro|37.703|-122.163|c|86571
+San Ramon|37.765|-121.932|c|85924
+Whittier|33.967|-118.020|c|85589
+Livermore|37.687|-121.760|c|84867
+Rancho Cordova|38.577|-121.236|c|84113
+Hawthorne|33.915|-118.348|c|83633
+Perris|33.790|-117.221|c|83032
+Redwood City|37.515|-122.214|c|82982
+Newport Beach|33.597|-117.890|c|82970
+Buena Park|33.857|-118.007|c|82611
+Alhambra|34.084|-118.136|c|80279
+Milpitas|37.433|-121.891|c|79746
+Upland|34.116|-117.660|c|79684
+Tustin|33.731|-117.811|c|78863
+Alameda|37.742|-122.260|c|78795
+Lakewood|33.847|-118.122|c|78494
+Chino Hills|33.943|-117.726|c|77418
+Pittsburg|38.017|-121.897|c|77131
+Napa|38.298|-122.301|c|76921
+Bellflower|33.888|-118.127|c|75716
+Pleasanton|37.667|-121.881|c|75664
+Rocklin|38.807|-121.250|c|75129
+Apple Valley|34.533|-117.210|w|75029
+Redlands|34.054|-117.170|c|74279
+Lake Elsinore|33.686|-117.335|c|73595
+Turlock|37.505|-120.857|c|72888
+Tulare|36.199|-119.342|c|72601
+Walnut Creek|37.903|-122.040|c|70817
+Eastvale|33.963|-117.582|c|70751
+Dublin|37.716|-121.896|c|70544
+Camarillo|34.222|-119.032|c|69881
+Baldwin Park|34.083|-117.971|c|69247
+San Benito County|36.612|-121.086|k|69159
+Yuba City|39.139|-121.640|c|69148
+Madera|36.963|-120.078|c|69094
+Lodi|38.122|-121.291|c|68642
+Redondo Beach|33.857|-118.377|c|68075
+Lake County|39.095|-122.747|k|67764
+Palo Alto|37.397|-122.143|c|67658
+Davis|38.556|-121.738|c|67125
+Yorba Linda|33.889|-117.772|c|66489
+Brentwood|37.936|-121.719|c|66286
+Union City|37.603|-122.018|c|66196
+South San Francisco|37.655|-122.376|c|64660
+Tehama County|40.126|-122.232|k|64451
+Laguna Niguel|33.529|-117.701|c|64185
+Lynwood|33.924|-118.202|c|63596
+Porterville|36.064|-119.034|c|63517
+Florence-Graham|33.968|-118.245|p|63387
+Woodland|38.671|-121.750|c|62983
+San Clemente|33.449|-117.613|c|62627
+Santa Cruz|36.974|-122.035|c|62581
+Carmichael|38.631|-121.326|p|61762
+La Habra|33.928|-117.952|c|61391
+Castro Valley|37.708|-122.063|p|61388
+Encinitas|33.051|-117.264|c|61137
+La Mesa|32.769|-117.022|c|60767
+Montebello|34.015|-118.111|c|60617
+Hanford|36.327|-119.655|c|60594
+Gilroy|37.006|-121.585|c|60390
+San Rafael|37.981|-122.507|c|59961
+Beaumont|33.877|-116.953|c|59502
+Petaluma|38.242|-122.629|c|59393
+Pico Rivera|33.990|-118.089|c|59363
+Santee|32.855|-116.986|c|59104
+Gardena|33.894|-118.308|c|58921
+Cupertino|37.319|-122.045|c|58710
+National City|32.665|-117.099|c|58460
+Monterey Park|34.048|-118.133|c|57996
+South Whittier|33.933|-118.031|p|57156
+Highland|34.113|-117.166|c|56499
+Lincoln|38.874|-121.293|c|56268
+Fountain Valley|33.711|-117.951|c|56036
+West Sacramento|38.554|-121.549|c|55991
+San Jacinto|33.799|-116.996|c|55515
+Arcadia|34.133|-118.036|c|54472
+Yucaipa|34.034|-117.043|c|54465
+Hacienda Heights|33.996|-117.973|p|54038
+Tuolumne County|38.021|-119.965|k|53893
+Colton|34.055|-117.325|c|53528
+Placentia|33.881|-117.855|c|53395
+Delano|35.766|-119.264|c|53198
+Palm Desert|33.738|-116.364|c|53147
+Cathedral City|33.835|-116.463|c|52517
+Novato|38.085|-122.548|c|52311
+Diamond Bar|34.002|-117.818|c|52292
+Huntington Park|33.979|-118.217|c|52166
+Watsonville|36.920|-121.770|c|51320
+Paramount|33.899|-118.167|c|51169
+Aliso Viejo|33.579|-117.729|c|50457
+Glendora|34.145|-117.848|c|50101
+San Luis Obispo|35.264|-120.662|c|49729
+Rosemead|34.069|-118.083|c|49582
+Poway|32.988|-117.022|c|49435
+Cypress|33.818|-118.038|c|49286
+Ceres|37.599|-120.968|c|49253
+Covina|34.090|-117.882|c|49245
+Rowland Heights|33.970|-117.891|p|48993
+Los Banos|37.063|-120.840|c|48684
+Azusa|34.139|-117.912|c|48383
+Brea|33.925|-117.865|c|47844
+Florin|38.483|-121.404|p|47513
+Oakley|37.996|-121.694|c|47158
+Cerritos|33.868|-118.069|c|46851
+Calaveras County|38.191|-120.554|k|46505
+La Mirada|33.902|-118.009|c|46367
+Rancho Santa Margarita|33.632|-117.599|c|46353
+Newark|37.504|-122.032|c|46254
+Morgan Hill|37.132|-121.642|c|45952
+Antelope|38.715|-121.361|p|45770
+Palm Springs|33.803|-116.538|c|45453
+Coachella|33.691|-116.143|c|45165
+Hollister|36.856|-121.399|c|45033
+Rohnert Park|38.348|-122.701|c|44894
+El Centro|32.786|-115.560|c|44230
+Lompoc|34.663|-120.471|c|43594
+Danville|37.812|-121.970|w|43410
+Campbell|37.280|-121.953|c|42895
+Altadena|34.192|-118.136|p|42777
+North Highlands|38.671|-121.372|p|42694
+Siskiyou County|41.588|-122.533|k|42498
+El Dorado Hills|38.676|-121.048|p|42108
+San Bruno|37.626|-122.431|c|42035
+Amador County|38.444|-120.654|k|42026
+Stanton|33.800|-117.993|c|41188
+Lathrop|37.809|-121.318|c|40860
+Rancho Palos Verdes|33.739|-118.370|c|40064
+La Quinta|33.646|-116.275|c|39907
+Culver City|34.006|-118.397|c|39883
+Calexico|32.685|-115.494|c|38744
+Adelanto|34.581|-117.439|c|37941
+San Gabriel|34.095|-118.098|c|37926
+Monrovia|34.164|-117.985|c|37787
+Wildomar|33.617|-117.258|c|37736
+Montclair|34.071|-117.698|c|37650
+Bell Gardens|33.964|-118.154|c|37565
+Pacifica|37.607|-122.477|c|37056
+Martinez|37.998|-122.114|c|37006
+La Puente|34.032|-117.954|c|36670
+Claremont|34.125|-117.714|c|36139
+Willowbrook|33.921|-118.237|p|35983
+Moorpark|34.286|-118.877|c|35621
+San Juan Capistrano|33.501|-117.654|c|35469
+Temple City|34.102|-118.058|c|34989
+West Hollywood|34.088|-118.372|c|34371
+La Presa|32.712|-117.004|p|34169
+Pleasant Hill|37.954|-122.076|c|34169
+Orangevale|38.689|-121.223|p|33960
+Desert Hot Springs|33.958|-116.542|c|33917
+Manhattan Beach|33.901|-118.421|c|33453
+San Dimas|34.108|-117.809|c|33226
+Foothill Farms|38.687|-121.347|p|33121
+Menlo Park|37.480|-122.148|c|33040
+Los Gatos|37.230|-121.957|w|32952
+Oildale|35.429|-119.031|p|32684
+Foster City|37.565|-122.251|c|32657
+Goleta|34.435|-119.859|c|32611
+Dana Point|33.475|-117.693|c|32585
+Atwater|37.354|-120.597|c|32248
+Bell|33.980|-118.179|c|31930
+Banning|33.946|-116.899|c|31929
+Westmont|33.942|-118.302|p|31853
+Santa Paula|34.355|-119.066|c|31786
+El Paso de Robles (Paso Robles)|35.629|-120.650|c|31568
+San Pablo|37.963|-122.343|c|31562
+Seaside|36.625|-121.818|c|31524
+Beverly Hills|34.079|-118.402|c|31027
+Fair Oaks|38.650|-121.251|p|30912
+Burlingame|37.590|-122.363|c|30885
+Los Altos|37.368|-122.097|c|30864
+Fallbrook|33.374|-117.220|p|30534
+Saratoga|37.268|-122.026|c|30486
+Laguna Hills|33.591|-117.698|c|30378
+La Verne|34.121|-117.770|c|30192
+Lawndale|33.888|-118.353|c|30160
+Atascadero|35.486|-120.688|c|29743
+Suisun City|38.248|-122.010|c|29614
+San Carlos|37.499|-122.268|c|29403
+East Palo Alto|37.468|-122.133|c|29296
+Monterey|36.601|-121.883|c|29015
+Orcutt|34.869|-120.422|p|28905
+Ridgecrest|35.629|-117.664|c|28373
+Lassen County|40.715|-120.621|k|28340
+Glenn County|39.603|-122.402|k|28304
+Spring Valley|32.730|-116.976|p|28205
+Brawley|32.978|-115.529|c|28188
+Lemon Grove|32.733|-117.034|c|27867
+Wasco|35.594|-119.367|c|27409
+Walnut|34.037|-117.856|c|27250
+Belmont|37.514|-122.294|c|27132
+Lemoore|36.295|-119.798|c|27057
+Del Norte County|41.750|-123.981|k|27009
+Sanger|36.699|-119.557|c|26649
+Galt|38.270|-121.301|c|26589
+Twentynine Palms|34.148|-116.066|c|26563
+Hercules|38.021|-122.289|c|26499
+Benicia|38.073|-122.155|c|26477
+El Cerrito|37.920|-122.303|c|26409
+Soledad|36.435|-121.318|c|26345
+Reedley|36.598|-119.447|c|26138
+Windsor|38.542|-122.809|w|25846
+Dinuba|36.545|-119.399|c|25833
+South Pasadena|34.109|-118.157|c|25656
+Riverbank|37.726|-120.945|c|25625
+Imperial Beach|32.569|-117.115|c|25568
+West Whittier-Los Nietos|33.976|-118.069|p|25540
+Patterson|37.476|-121.154|c|25495
+Eureka|40.793|-124.155|c|25412
+Norco|33.926|-117.552|c|25400
+Lafayette|37.891|-122.120|c|25371
+Loma Linda|34.045|-117.250|c|25197
+North Tustin|33.764|-117.795|p|24917
+Barstow|34.867|-117.043|c|24897
+Vineyard|38.474|-121.324|p|24836
+Selma|36.572|-119.614|c|24505
+Seal Beach|33.754|-118.071|c|24421
+Bloomington|34.060|-117.401|p|23851
+Maywood|33.989|-118.188|c|23838
+Duarte|34.161|-117.950|c|23493
+San Fernando|34.289|-118.436|c|23488
+San Lorenzo|37.676|-122.136|p|23452
+Millbrae|37.599|-122.402|c|23321
+Oakdale|37.762|-120.846|c|23209
+Isla Vista|34.412|-119.861|p|23096
+French Valley|33.599|-117.106|p|23067
+Marina|36.680|-121.789|c|23047
+Ladera Ranch|33.549|-117.642|p|22980
+Valinda|34.040|-117.930|p|22822
+Shafter|35.479|-119.201|c|22754
+Lennox|33.938|-118.359|p|22753
+Rosemont|38.548|-121.355|p|22681
+West Puente Valley|34.052|-117.967|p|22636
+Corcoran|36.084|-119.561|c|22627
+Laguna Beach|33.543|-117.762|c|22564
+Calabasas|34.134|-118.666|c|22256
+Imperial|32.839|-115.572|c|22102
+Colusa County|39.178|-122.238|k|22074
+Ashland|37.694|-122.116|p|21925
+Yucca Valley|34.123|-116.422|w|21858
+American Canyon|38.179|-122.260|c|21742
+West Carson|33.823|-118.294|p|21699
+Cudahy|33.964|-118.183|c|21694
+Bay Point|38.032|-121.962|p|21349
+Port Hueneme|34.162|-119.204|c|21325
+South Lake Tahoe|38.939|-119.982|c|21225
+Rancho San Diego|32.762|-116.920|p|21208
+Greenfield|36.325|-121.243|c|21042
+Lakeside|32.857|-116.904|p|20648
+Winter Gardens|32.838|-116.927|p|20631
+South San Jose Hills|34.012|-117.904|p|20551
+Granite Bay|38.760|-121.168|p|20402
+Dixon|38.448|-121.824|c|20296
+Ramona|33.046|-116.878|p|20292
+Lomita|33.793|-118.317|c|19841
+Oroville|39.495|-121.560|c|19712
+Arvin|35.194|-118.831|c|19661
+La Crescenta-Montrose|34.233|-118.236|p|19653
+La CaÃ±ada Flintridge|34.210|-118.200|c|19621
+Orinda|37.882|-122.169|c|19573
+Albany|37.891|-122.318|c|19439
+Agoura Hills|34.149|-118.764|c|19429
+Chowchilla|37.116|-120.242|c|19191
+South El Monte|34.050|-118.048|c|19121
+Castaic|34.478|-118.626|p|19015
+Plumas County|39.992|-120.824|k|18834
+Casa de Oro-Mount Helix|32.764|-116.969|p|18762
+Arcata|40.862|-124.075|c|18748
+Hermosa Beach|33.870|-118.405|c|18687
+Santa Fe Springs|33.934|-118.063|c|18683
+Pinole|38.002|-122.318|c|18663
+Mead Valley|33.833|-117.285|p|18510
+Inyo County|36.562|-117.404|k|18485
+Arroyo Grande|35.124|-120.585|c|18249
+Cameron Park|38.674|-120.988|p|18228
+Rosamond|34.866|-118.215|p|18150
+Coronado|32.658|-117.157|c|18031
+Rancho Mirage|33.764|-116.430|c|18001
+Linda|39.124|-121.542|p|17773
+Prunedale|36.812|-121.655|p|17560
+Stevenson Ranch|34.388|-118.584|p|17557
+Kerman|36.725|-120.062|c|17497
+East Hemet|33.730|-116.941|p|17418
+Blythe|33.654|-114.622|c|17320
+Truckee|39.351|-120.194|w|17240
+Fillmore|34.399|-118.917|c|17216
+Live Oak|36.986|-121.980|p|17158
+Laguna Woods|33.612|-117.730|c|17058
+Mariposa County|37.574|-119.912|k|17048
+Coalinga|36.133|-120.339|c|16722
+Nipomo|35.031|-120.498|p|16714
+Moraga|37.846|-122.123|w|16698
+Clearlake|38.960|-122.633|c|16636
+El Segundo|33.910|-118.425|c|16544
+Ripon|37.742|-121.130|c|16252
+Ukiah|39.147|-123.210|c|16067
+Walnut Park|33.968|-118.222|p|15966
+Artesia|33.868|-118.081|c|15662
+Trinity County|40.648|-123.115|k|15642
+Alum Rock|37.369|-121.824|p|15536
+Avocado Heights|34.039|-117.998|p|15411
+Bostonia|32.819|-116.942|p|15379
+McKinleyville|40.952|-124.077|p|15177
+East Rancho Dominguez|33.895|-118.196|p|15135
+Lamont|35.265|-118.916|p|15120
+Rio Linda|38.688|-121.442|p|15106
+La Palma|33.851|-118.040|c|15092
+East San Gabriel|34.116|-118.080|p|14874
+Coto de Caza|33.597|-117.586|p|14866
+Pacific Grove|36.623|-121.926|c|14851
+Livingston|37.387|-120.725|c|14767
+Cherryland|37.679|-122.104|p|14728
+North Fair Oaks|37.475|-122.203|p|14687
+Parkway|38.499|-121.452|p|14670
+Valle Vista|33.743|-116.889|p|14578
+Alamo|37.855|-122.014|p|14570
+Parlier|36.609|-119.543|c|14429
+McFarland|35.671|-119.233|c|14365
+Woodcrest|33.879|-117.369|p|14347
+Phelan|34.440|-117.525|p|14304
+Red Bluff|40.174|-122.242|c|14286
+Los Osos|35.307|-120.825|p|14276
+Alpine|32.842|-116.756|p|14236
+Avenal|36.031|-120.116|c|14108
+Grass Valley|39.224|-121.052|c|14085
+Rosedale|35.389|-119.206|p|14058
+King City|36.216|-121.132|c|13920
+Emeryville|37.838|-122.302|c|13912
+Mill Valley|37.908|-122.542|c|13904
+Oak Park|34.185|-118.767|p|13811
+Stanford|37.427|-122.168|p|13809
+Auburn|38.895|-121.077|c|13780
+Lemon Hill|38.517|-121.457|p|13729
+Salida|37.709|-121.085|p|13722
+Olivehurst|39.079|-121.557|p|13656
+Hawaiian Gardens|33.830|-118.073|c|13457
+Discovery Bay|37.908|-121.597|p|13352
+California City|35.147|-117.869|c|13174
+Kingsburg|36.525|-119.567|c|13128
+North Auburn|38.931|-121.081|p|13022
+Mono County|37.916|-118.875|k|12991
+Grand Terrace|34.031|-117.313|c|12979
+Carpinteria|34.385|-119.501|c|12876
+Solana Beach|32.991|-117.258|c|12868
+Larkspur|37.941|-122.530|c|12807
+El Sobrante|33.872|-117.463|p|12723
+Marysville|39.152|-121.583|c|12714
+Lindsay|36.208|-119.090|c|12706
+El Sobrante|37.974|-122.303|p|12669
+Palos Verdes Estates|33.774|-118.426|c|12668
+San Anselmo|37.982|-122.570|w|12645
+Mendota|36.756|-120.378|c|12623
+Bonita|32.673|-117.006|p|12538
+Grover Beach|35.121|-120.620|c|12534
+Lake Arrowhead|34.254|-117.178|p|12424
+Susanville|40.434|-120.628|c|12359
+Lake Los Angeles|34.610|-117.830|p|12328
+Big Bear City|34.254|-116.796|p|12304
+Newman|37.316|-121.021|c|12292
+Fortuna|40.587|-124.142|c|12114
+San Marino|34.123|-118.113|c|12105
+Commerce|33.995|-118.150|c|11882
+Los Alamitos|33.797|-118.061|c|11846
+Scotts Valley|37.055|-122.012|c|11828
+Home Gardens|33.878|-117.512|p|11570
+Sun Village|34.560|-117.957|p|11565
+Lakeland Village|33.649|-117.367|p|11541
+Half Moon Bay|37.467|-122.440|c|11324
+Magalia|39.819|-121.608|p|11310
+Signal Hill|33.803|-118.170|c|11279
+Healdsburg|38.623|-122.865|c|11231
+Anderson|40.450|-122.295|c|11171
+Hillsborough|37.557|-122.359|w|11171
+Canyon Lake|33.688|-117.264|c|11161
+Calimesa|33.987|-117.054|c|11150
+Tehachapi|35.143|-118.446|c|11114
+View Park-Windsor Hills|33.994|-118.348|p|11075
+Diamond Springs|38.692|-120.839|p|11037
+Clayton|37.940|-121.930|c|10933
+Quartz Hill|34.652|-118.216|p|10912
+Citrus|34.113|-117.891|p|10866
+Piedmont|37.823|-122.230|c|10816
+La Riviera|38.569|-121.355|p|10802
+Sierra Madre|34.169|-118.050|c|10775
+Crestline|34.254|-117.287|p|10770
+Delhi|37.431|-120.776|p|10755
+Tamalpais-Homestead Valley|37.879|-122.538|p|10735
+Placerville|38.731|-120.798|c|10695
+Garden Acres|37.964|-121.230|p|10648
+Muscoy|34.155|-117.348|p|10644
+Camp Pendleton South|33.232|-117.392|p|10616
+Winton|37.385|-120.617|p|10613
+Sonoma|38.290|-122.460|c|10606
+Morro Bay|35.367|-120.869|c|10591
+Farmersville|36.305|-119.208|c|10501
+Malibu|34.026|-118.760|c|10298
+Rio Vista|38.177|-121.703|c|10248
+Rossmoor|33.789|-118.080|p|10244
+Shasta Lake|40.677|-122.381|c|10244
+Exeter|36.294|-119.146|c|10186
+San Diego Country Estates|33.009|-116.787|p|10109
+Corte Madera|37.932|-122.508|w|10006
+Fairview|37.678|-122.044|p|10003
+Del Aire|33.917|-118.369|p|10001
+Orange Cove|36.621|-119.319|c|9708
+Mountain House|37.767|-121.545|p|9675
+Soquel|36.998|-121.948|p|9644
+Capitola|36.976|-121.954|c|9503
+Live Oak|39.279|-121.662|c|9503
+Ione|38.363|-120.948|c|9411
+Country Club|37.968|-121.340|p|9379
+Blackhawk|37.810|-121.913|p|9354
+Charter Oak|34.102|-117.856|p|9310
+Valley Center|33.233|-117.016|p|9277
+Waterford|37.643|-120.754|c|9271
+Rio del Mar|36.958|-121.885|p|9216
+Good Hope|33.771|-117.277|p|9192
+Madera Acres|37.012|-120.080|p|9163
+Paradise|39.754|-121.606|w|9114
+Montecito|34.419|-119.633|p|8965
+Tiburon|37.887|-122.463|w|8933
+Larkfield-Wikiup|38.513|-122.754|p|8884
+Oak Hills|34.390|-117.403|p|8879
+Marina del Rey|33.976|-118.451|p|8866
+Fort Irwin|35.248|-116.683|p|8845
+Cloverdale|38.796|-123.015|c|8784
+Orosi|36.543|-119.291|p|8770
+Guadalupe|34.965|-120.573|c|8735
+West Athens|33.923|-118.303|p|8729
+Mentone|34.061|-117.115|p|8720
+Rodeo|38.037|-122.254|p|8679
+Golden Hills|35.136|-118.498|p|8656
+Orland|39.746|-122.185|c|8605
+Alondra Park|33.890|-118.336|p|8592
+Mecca|33.577|-116.065|p|8577
+Earlimart|35.891|-119.272|p|8537
+Modoc County|41.593|-120.718|k|8491
+Midway City|33.745|-117.985|p|8485
+Los Altos Hills|37.367|-122.139|w|8435
+Gonzales|36.506|-121.443|c|8431
+Firebaugh|36.854|-120.454|c|8424
+August|37.980|-121.263|p|8390
+Topanga|34.097|-118.606|p|8289
+Oroville East|39.494|-121.484|p|8280
+East Foothills|37.383|-121.814|p|8269
+Spring Valley Lake|34.497|-117.268|p|8220
+Corning|39.928|-122.182|c|8131
+South San Gabriel|34.048|-118.096|p|8070
+Rolling Hills Estates|33.779|-118.327|c|8007
+Pismo Beach|35.153|-120.674|c|7984
+Gold River|38.627|-121.249|p|7912
+Hughson|37.602|-120.866|c|7903
+Winters|38.533|-121.975|c|7825
+Woodlake|36.413|-119.100|c|7774
+Thousand Palms|33.815|-116.354|p|7715
+Yreka|41.724|-122.632|c|7686
+Templeton|35.556|-120.718|p|7674
+Acton|34.496|-118.184|p|7596
+Westlake Village|34.137|-118.817|c|7593
+Ojai|34.449|-119.247|c|7563
+Garnet|33.918|-116.480|p|7543
+Fairfax|37.989|-122.595|w|7476
+Fowler|36.624|-119.674|c|7470
+Escalon|37.791|-121.000|c|7453
+Lemoore Station|36.263|-119.905|p|7438
+Joshua Tree|34.124|-116.313|p|7414
+Cotati|38.328|-122.710|c|7403
+Sebastopol|38.400|-122.828|c|7388
+Gridley|39.362|-121.697|c|7355
+Interlaken|36.951|-121.738|p|7321
+Oceano|35.102|-120.608|p|7286
+Bermuda Dunes|33.743|-116.287|p|7282
+PiÃ±on Hills|34.446|-117.624|p|7272
+El Rio|34.245|-119.157|p|7198
+Mammoth Lakes|37.624|-118.988|w|7124
+Fort Bragg|39.440|-123.802|c|7117
+Sausalito|37.858|-122.492|c|7075
+San Martin|37.083|-121.596|p|7027
+Atherton|37.457|-122.201|w|7022
+Taft|35.127|-119.424|c|6988
+Desert Palms|33.779|-116.298|p|6957
+Loomis|38.809|-121.195|w|6939
+Alta Sierra|39.126|-121.049|p|6911
+Oasis|33.528|-116.126|p|6890
+Pollock Pines|38.758|-120.591|p|6871
+Mira Monte|34.431|-119.287|p|6854
+South Monrovia Island|34.123|-117.996|p|6777
+East Porterville|36.058|-118.975|p|6767
+Huron|36.204|-120.096|c|6737
+Boyes Hot Springs|38.313|-122.489|p|6656
+Thermalito|39.509|-121.601|p|6646
+Colusa|39.206|-122.012|c|6589
+Calipatria|33.169|-115.486|c|6522
+Ladera Heights|33.997|-118.370|p|6498
+Vandenberg Village|34.712|-120.462|p|6497
+Kentfield|37.936|-122.559|p|6485
+Castroville|36.765|-121.753|p|6481
+Nuevo|33.801|-117.141|p|6447
+Cherry Valley|33.980|-116.969|p|6362
+Ben Lomond|37.078|-122.088|p|6234
+Aptos|36.991|-121.893|p|6220
+Crescent City|41.765|-124.201|c|6209
+Jamul|32.718|-116.871|p|6163
+Franklin|37.328|-120.532|p|6149
+East Pasadena|34.137|-118.078|p|6144
+Gustine|37.255|-120.995|c|6138
+Lucas Valley-Marinwood|38.041|-122.576|p|6094
+Willows|39.515|-122.199|c|6079
+Cambria|35.552|-121.084|p|6032
+Solvang|34.594|-120.140|c|5988
+Las Flores|33.584|-117.624|p|5971
+Homeland|33.746|-117.113|p|5969
+Lake Mathews|33.825|-117.368|p|5890
+Plumas Lake|38.979|-121.558|p|5853
+Lucerne Valley|34.443|-116.902|p|5811
+Fruitridge Pocket|38.533|-121.456|p|5800
+University of California-Davis|38.538|-121.758|p|5786
+Dos Palos|36.985|-120.634|c|5759
+South Oroville|39.477|-121.544|p|5742
+Villa Park|33.818|-117.811|c|5698
+West Modesto|37.618|-121.033|p|5682
+West Rancho Dominguez|33.904|-118.268|p|5669
+Silver Lakes|34.748|-117.345|p|5623
+Holtville|32.814|-115.378|c|5612
+Keyes|37.557|-120.911|p|5601
+Williams|39.150|-122.139|c|5598
+Hidden Valley Lake|38.801|-122.551|p|5579
+Greenacres|35.383|-119.118|p|5566
+Durham|39.629|-121.791|p|5518
+Mayflower Village|34.116|-118.010|p|5515
+Elverta|38.718|-121.445|p|5492
+Rancho Murieta|38.501|-121.074|p|5488
+El Granada|37.521|-122.471|p|5467
+Strawberry|37.891|-122.509|p|5393
+La Habra Heights|33.959|-117.949|c|5382
+Palermo|39.431|-121.523|p|5382
+Old Fig Garden|36.799|-119.805|p|5365
+Wilton|38.413|-121.213|p|5363
+Rancho Calaveras|38.127|-120.853|p|5325
+Eucalyptus Hills|32.885|-116.945|p|5313
+St. Helena|38.513|-122.468|c|5257
+Saranap|37.888|-122.076|p|5202
+Hilmar-Irwin|37.405|-120.850|p|5197
+Bear Valley Springs|35.178|-118.670|p|5172
+Bret Harte|37.602|-121.004|p|5152
+Tara Hills|37.994|-122.319|p|5126
+Woodside|37.422|-122.259|w|5123
+Lakeport|39.038|-122.923|c|5104
+El Cerrito|33.838|-117.522|p|5100
+Jackson|38.348|-120.773|c|5079
+Kensington|37.905|-122.284|p|5077
+Big Bear Lake|34.243|-116.894|c|5044
+Buellton|34.615|-120.194|c|5023
+Calistoga|38.581|-122.583|c|5022
+Cutler|36.525|-119.289|p|5000
+Lake Wildwood|39.233|-121.198|p|4991
+Indian Wells|33.703|-116.326|c|4989
+Yosemite Lakes|37.185|-119.772|p|4952
+Burbank|37.321|-121.931|p|4926
+Boulder Creek|37.134|-122.127|p|4923
+Twin Lakes|36.961|-121.992|p|4917
+Running Springs|34.211|-117.105|p|4862
+Sonora|37.982|-120.383|c|4855
+Willits|39.405|-123.349|c|4844
+Needles|34.813|-114.627|c|4839
+Myrtletown|40.789|-124.131|p|4675
+Brisbane|37.676|-122.383|c|4667
+Mayfair|36.769|-119.761|p|4589
+Planada|37.290|-120.322|p|4584
+Guerneville|38.517|-122.990|p|4534
+Wrightwood|34.346|-117.628|p|4525
+Del Monte Forest|36.584|-121.947|p|4514
+Ivanhoe|36.383|-119.220|p|4495
+Mather|38.548|-121.284|p|4451
+Lake San Marcos|33.122|-117.209|p|4437
+Shingle Springs|38.666|-120.936|p|4432
+Santa Ynez|34.617|-120.096|p|4418
+Carmel Valley Village|36.501|-121.732|p|4407
+Denair|37.525|-120.797|p|4404
+Lincoln Village|38.005|-121.334|p|4381
+Santa Venetia|38.006|-122.503|p|4292
+Portola Valley|37.365|-122.233|w|4282
+Emerald Lake Hills|37.466|-122.265|p|4278
+Ford City|35.165|-119.458|p|4278
+Heber|32.732|-115.529|p|4275
+Phoenix Lake|38.011|-120.309|p|4269
+Mojave|35.015|-118.190|p|4238
+Sunnyside|36.729|-119.695|p|4235
+Empire|37.643|-120.907|p|4189
+Broadmoor|37.691|-122.481|p|4176
+McSwain|37.315|-120.587|p|4171
+Armona|36.317|-119.705|p|4156
+Fetters Hot Springs-Agua Caliente|38.328|-122.487|p|4144
+El Verano|38.297|-122.492|p|4123
+Wheatland|39.031|-121.390|c|4110
+Oak View|34.403|-119.299|p|4066
+Felton|37.039|-122.081|p|4057
+Bystrom|37.619|-120.981|p|4008
+Greenfield|35.270|-119.009|p|3991
+Highgrove|34.011|-117.310|p|3988
+Woodbridge|38.172|-121.309|p|3984
+Bonsall|33.275|-117.192|p|3982
+Lake of the Pines|39.039|-121.061|p|3917
+Del Mar|32.964|-117.260|c|3902
+Tarpey Village|36.794|-119.701|p|3888
+Idyllwild-Pine Cove|33.744|-116.731|p|3874
+Arnold|38.249|-120.351|p|3843
+Harbison Canyon|32.827|-116.838|p|3841
+Morada|38.039|-121.246|p|3828
+Desert Edge|33.922|-116.440|p|3822
+Kings Beach|39.248|-120.020|p|3796
+Salton City|33.299|-115.961|p|3763
+Vine Hill|38.007|-122.087|p|3761
+Bishop|37.366|-118.396|c|3746
+Angels|38.071|-120.552|c|3728
+North El Monte|34.103|-118.024|p|3723
+North Richmond|37.965|-122.371|p|3717
+Pacheco|37.988|-122.070|p|3685
+San Joaquin|36.606|-120.190|c|3679
+Copperopolis|37.965|-120.641|p|3671
+West Menlo Park|37.434|-122.203|p|3659
+Weaverville|40.741|-122.929|p|3600
+Mission Hills|34.689|-120.440|p|3576
+Meiners Oaks|34.455|-119.270|p|3571
+Monte Sereno|37.240|-121.988|c|3563
+Valley Springs|38.169|-120.826|p|3553
+Morongo Valley|34.072|-116.563|p|3552
+Lenwood|34.886|-117.108|p|3543
+Hidden Meadows|33.224|-117.120|p|3485
+Amesti|36.959|-121.782|p|3478
+North Shore|33.515|-115.911|p|3477
+Lake Isabella|35.637|-118.483|p|3466
+Jamestown|37.958|-120.407|p|3433
+Borrego Springs|33.241|-116.357|p|3429
+Auburn Lake Trails|38.886|-120.980|p|3426
+Humboldt Hill|40.722|-124.197|p|3414
+Day Valley|37.025|-121.856|p|3409
+San Miguel|37.887|-122.037|p|3392
+French Camp|37.866|-121.274|p|3376
+San Antonio Heights|34.156|-117.659|p|3371
+Kelseyville|38.970|-122.831|p|3353
+Agua Dulce|34.502|-118.321|p|3342
+Vandenberg AFB|34.728|-120.506|p|3338
+Santa Rosa Valley|34.246|-118.902|p|3334
+Cottonwood|40.390|-122.316|p|3316
+North Lakeport|39.087|-122.909|p|3314
+Pixley|35.977|-119.300|p|3310
+Terra Bella|35.960|-119.039|p|3310
+Forestville|38.482|-122.890|p|3293
+Cambrian Park|37.256|-121.929|p|3282
+East Richmond Heights|37.945|-122.314|p|3280
+Yountville|38.394|-122.366|c|3280
+Avalon|33.343|-118.318|c|3267
+Seacliff|36.977|-121.919|p|3267
+Loyola|37.350|-122.098|p|3261
+Rio Dell|40.496|-124.115|c|3259
+Kennedy|37.929|-121.246|p|3254
+Casa Conejo|34.185|-118.945|p|3249
+Brooktrails|39.443|-123.394|p|3235
+Lockeford|38.149|-121.154|p|3233
+Meadow Vista|39.002|-121.038|p|3217
+Nevada City|39.260|-121.033|c|3195
+Meadowbrook|33.726|-117.285|p|3185
+Squaw Valley|36.719|-119.203|p|3162
+Burney|40.889|-121.675|p|3154
+Riverdale|36.430|-119.867|p|3153
+Fairbanks Ranch|32.992|-117.187|p|3148
+Pine Hills|40.733|-124.161|p|3131
+Mountain View Acres|34.498|-117.347|p|3130
+Mono Vista|38.013|-120.270|p|3127
+Carmel-by-the-Sea|36.553|-121.922|c|3124
+Mount Shasta|41.321|-122.315|c|3124
+Rancho Santa Fe|33.026|-117.198|p|3117
+Sierra County|39.577|-120.522|k|3113
+Cutten|40.766|-124.144|p|3108
+Esparto|38.693|-122.024|p|3108
+Channel Islands Beach|34.169|-119.229|p|3103
+Moss Beach|37.518|-122.503|p|3103
+Reliez Valley|37.940|-122.103|p|3101
+Crockett|38.052|-122.220|p|3094
+Clearlake Riviera|38.951|-122.722|p|3090
+Freedom|36.940|-121.795|p|3070
+Pajaro|36.902|-121.742|p|3070
+Lucerne|39.057|-122.770|p|3067
+Lake California|40.358|-122.209|p|3054
+Angwin|38.578|-122.451|p|3051
+Granite Hills|32.803|-116.906|p|3035
+Homestead Valley|34.273|-116.415|p|3032
+Arbuckle|39.014|-122.061|p|3028
+Las Lomas|36.869|-121.732|p|3024
+Ridgemark|36.808|-121.362|p|3016
+Anza|33.562|-116.696|p|3014
+Goshen|36.349|-119.421|p|3006
+Rollingwood|37.965|-122.331|p|2969
+Vista Santa Rosa|33.621|-116.209|p|2926
+Montara|37.548|-122.492|p|2909
+Sutter|39.156|-121.749|p|2904
+Richgrove|35.797|-119.107|p|2882
+Montalvin Manor|37.998|-122.330|p|2876
+Thermal|33.626|-116.131|p|2865
+La Selva Beach|36.927|-121.844|p|2843
+Oakhurst|37.341|-119.626|p|2829
+Strathmore|36.146|-119.064|p|2819
+Rose Hills|34.009|-118.042|p|2803
+Pine Mountain Lake|37.860|-120.182|p|2796
+San Andreas|38.176|-120.669|p|2783
+Bella Vista|40.651|-122.256|p|2781
+East Oakdale|37.784|-120.799|p|2762
+Nice|39.126|-122.855|p|2731
+Sutter Creek|38.392|-120.799|c|2709
+Frazier Park|34.814|-118.955|p|2691
+Campo|32.641|-116.475|p|2684
+Bonny Doon|37.044|-122.137|p|2678
+Warm Springs|33.707|-117.334|p|2676
+Marin City|37.871|-122.514|p|2666
+Weedpatch|35.236|-118.910|p|2658
+Alturas|41.489|-120.551|c|2652
+Aromas|36.875|-121.631|p|2650
+Dixon Lane-MeadowCreek|37.386|-118.415|p|2645
+Weldon|35.644|-118.309|p|2642
+Weed|41.412|-122.381|c|2633
+Parksdale|36.946|-120.021|p|2621
+Coronita|33.876|-117.611|p|2608
+West Bishop|37.363|-118.475|p|2607
+Crest|32.800|-116.867|p|2593
+Cayucos|35.440|-120.890|p|2592
+Kelly Ridge|39.529|-121.466|p|2544
+Tipton|36.057|-119.314|p|2543
+Cabazon|33.913|-116.783|p|2535
+Winchester|33.715|-117.077|p|2534
+Penngrove|38.301|-122.671|p|2522
+Bayview|40.765|-124.179|p|2510
+Hartley|38.420|-121.951|p|2510
+Dogtown|38.209|-121.155|p|2506
+Caruthers|36.540|-119.845|p|2497
+East Quincy|39.916|-120.919|p|2489
+Stallion Springs|35.092|-118.658|p|2488
+Poplar-Cotton Center|36.058|-119.150|p|2470
+Val Verde|34.450|-118.672|p|2468
+Bertsch-Oceanview|41.752|-124.170|p|2436
+Buckhorn|38.455|-120.532|p|2429
+Lexington Hills|37.159|-121.989|p|2421
+Lost Hills|35.633|-119.678|p|2412
+Lake Nacimiento|35.731|-120.870|p|2411
+Sky Valley|33.891|-116.355|p|2406
+Sleepy Hollow|38.012|-122.588|p|2384
+Aptos Hills-Larkin Valley|36.963|-121.835|p|2381
+Mission Canyon|34.456|-119.717|p|2381
+Mountain View|38.009|-122.117|p|2372
+Auberry|37.089|-119.451|p|2369
+Hayfork|40.576|-123.124|p|2368
+Loma Rica|39.320|-121.404|p|2368
+Georgetown|38.911|-120.835|p|2367
+Desert View Highlands|34.590|-118.154|p|2360
+Clearlake Oaks|39.021|-122.657|p|2359
+San Miguel|35.753|-120.692|p|2336
+Corralitos|36.984|-121.789|p|2326
+Pine Mountain Club|34.841|-119.169|p|2315
+Columbia|38.031|-120.413|p|2297
+Ross|37.964|-122.562|w|2297
+Shingletown|40.506|-121.856|p|2283
+Parkwood|36.929|-120.048|p|2268
+East Sonora|37.974|-120.338|p|2266
+Boron|35.020|-117.666|p|2253
+Ahwahnee|37.365|-119.717|p|2246
+Twain Harte|38.037|-120.234|p|2226
+Pine Grove|38.403|-120.657|p|2219
+Soulsbyville|37.991|-120.263|p|2215
+Murphys|38.136|-120.444|p|2213
+Wofford Heights|35.715|-118.473|p|2200
+Camino Tassajara|37.791|-121.885|p|2197
+Three Rivers|36.440|-118.880|p|2182
+Mariposa|37.491|-119.973|p|2173
+South Taft|35.129|-119.457|p|2169
+Chester|40.302|-121.233|p|2144
+Bethel Island|38.028|-121.630|p|2137
+San Juan Bautista|36.845|-121.537|c|2118
+Lakeview|33.828|-117.123|p|2104
+Portola|39.821|-120.474|c|2086
+Easton|36.652|-119.791|p|2083
+Belvedere|37.874|-122.471|c|2080
+Edwards AFB|34.902|-117.922|p|2063
+Piru|34.406|-118.805|p|2063
+Colfax|39.094|-120.953|c|2058
+Bell Canyon|34.208|-118.688|p|2049
+Westmorland|33.039|-115.622|c|2045
+San Pasqual|34.139|-118.103|p|2041
+Los Molinos|40.027|-122.098|p|2037
+Lone Pine|36.574|-118.081|p|2035
+Rouse|37.620|-121.008|p|2005
+Brookdale|37.106|-122.111|p|1991
+Airport|37.634|-120.972|p|1964
+Bodfish|35.573|-118.486|p|1956
+Taft Heights|35.134|-119.471|p|1949
+Biggs|39.410|-121.713|c|1941
+Collierville|38.213|-121.265|p|1934
+Los Alamos|34.742|-120.275|p|1890
+China Lake Acres|35.640|-117.766|p|1876
+London|36.480|-119.445|p|1869
+Coarsegold|37.239|-119.701|p|1840
+Rainbow|33.410|-117.139|p|1832
+Laton|36.431|-119.698|p|1824
+Pine Canyon|36.172|-121.143|p|1822
+Lagunitas-Forest Knolls|38.018|-122.691|p|1819
+Green Acres|33.735|-117.078|p|1805
+Linden|38.018|-121.102|p|1784
+Tuolumne City|37.963|-120.242|p|1779
+Cobb|38.835|-122.722|p|1778
+Shasta|40.592|-122.478|p|1771
+Home Garden|36.303|-119.637|p|1761
+Hamilton City|39.743|-122.011|p|1759
+Big Pine|37.166|-118.296|p|1756
+Elizabeth Lake|34.656|-118.380|p|1756
+Bayview|38.006|-122.320|p|1754
+Patterson Tract|36.380|-119.296|p|1752
+Camino|38.742|-120.681|p|1750
+Woodville|36.093|-119.201|p|1740
+Searles Valley|35.770|-117.397|p|1739
+Seeley|32.790|-115.685|p|1739
+Redwood Valley|39.269|-123.203|p|1729
+Quincy|39.931|-120.955|p|1728
+Boronda|36.695|-121.675|p|1710
+Willow Creek|40.939|-123.641|p|1710
+Graton|38.438|-122.866|p|1707
+Hidden Hills|34.164|-118.661|c|1689
+Romoland|33.765|-117.157|p|1684
+Le Grand|37.229|-120.254|p|1659
+Westwood|40.305|-121.004|p|1647
+Rolling Hills|33.760|-118.347|c|1645
+Del Rey|36.656|-119.598|p|1639
+Mountain Ranch|38.212|-120.531|p|1628
+Avila Beach|35.199|-120.721|p|1627
+Green Valley|38.264|-122.162|p|1625
+Biola|36.800|-120.021|p|1623
+Penn Valley|39.195|-121.194|p|1621
+Bolinas|37.918|-122.710|p|1620
+South Dos Palos|36.971|-120.647|p|1620
+Dunsmuir|41.232|-122.271|c|1618
+Leona Valley|34.608|-118.301|p|1607
+Knightsen|37.962|-121.649|p|1568
+Elkhorn|36.811|-121.719|p|1565
+Sunnyside-Tahoe City|39.148|-120.171|p|1557
+Del Rey Oaks|36.590|-121.830|c|1553
+Monument Hills|38.664|-121.875|p|1542
+Walnut Grove|38.251|-121.535|p|1542
+Taft Mosswood|37.912|-121.282|p|1530
+Lake Sherwood|34.132|-118.885|p|1527
+Pine Valley|32.842|-116.511|p|1510
+Buttonwillow|35.409|-119.441|p|1508
+Toro Canyon|34.423|-119.561|p|1508
+Allendale|38.443|-121.983|p|1506
+Julian|33.074|-116.589|p|1502
+Rancho Tehama Reserve|40.004|-122.428|p|1485
+Foresthill|39.005|-120.831|p|1483
+Los Ranchos|35.213|-120.628|p|1477
+Lebec|34.845|-118.899|p|1468
+Irwindale|34.112|-117.964|c|1459
+Summerland|34.417|-119.587|p|1448
+Fairmead|37.077|-120.194|p|1447
+Temelec|38.258|-122.498|p|1441
+Kettleman City|36.009|-119.963|p|1439
+Tahoe Vista|39.247|-120.059|p|1433
+Colma|37.677|-122.453|w|1428
+Ladera|37.400|-122.199|p|1426
+Berry Creek|39.632|-121.406|p|1424
+Descanso|32.870|-116.628|p|1423
+Dunnigan|38.893|-121.974|p|1416
+Red Corral|38.412|-120.607|p|1413
+Janesville|40.301|-120.490|p|1408
+Kernville|35.755|-118.431|p|1395
+Santa Nella|37.101|-121.016|p|1380
+Littlerock|34.525|-117.982|p|1377
+Ferndale|40.578|-124.261|c|1361
+Woodacre|38.005|-122.638|p|1348
+Parklawn|37.607|-120.980|p|1337
+Big River|34.140|-114.362|p|1327
+Middletown|38.752|-122.622|p|1323
+Beale AFB|39.108|-121.351|p|1319
+Black Point-Green Point|38.111|-122.519|p|1306
+Sea Ranch|38.725|-123.458|p|1305
+Inverness|38.083|-122.855|p|1304
+Castle Hill|37.875|-122.059|p|1299
+Shandon|35.654|-120.383|p|1295
+Lower Lake|38.913|-122.607|p|1294
+Byron|37.876|-121.642|p|1277
+Stratford|36.188|-119.822|p|1277
+Del Rio|37.746|-121.009|p|1270
+Palo Cedro|40.566|-122.243|p|1269
+Deer Park|38.535|-122.470|p|1267
+Callender|35.048|-120.576|p|1262
+Santa Margarita|35.389|-120.608|p|1259
+Covelo|39.800|-123.253|p|1255
+Forest Meadows|38.172|-120.399|p|1249
+Sheridan|38.973|-121.351|p|1238
+Hydesville|40.558|-124.082|p|1237
+Eldridge|38.334|-122.507|p|1233
+Laytonville|39.662|-123.495|p|1227
+Redway|40.120|-123.822|p|1225
+Newcastle|38.867|-121.132|p|1224
+Dollar Point|39.190|-120.109|p|1215
+Teviston|35.929|-119.278|p|1214
+Matheny|36.171|-119.352|p|1212
+Westhaven-Moonstone|41.036|-124.091|p|1205
+Midpines|37.553|-119.929|p|1204
+Clay|38.314|-121.160|p|1195
+Lewiston|40.697|-122.823|p|1193
+Tahoma|39.058|-120.142|p|1191
+Chualar|36.571|-121.510|p|1190
+Happy Camp|41.816|-123.393|p|1190
+Forest Ranch|39.895|-121.670|p|1184
+Herald|38.288|-121.231|p|1184
+Lake Riverside|33.519|-116.812|p|1173
+Montague|41.727|-122.531|c|1170
+Blue Lake|40.883|-123.995|c|1159
+March ARB|33.889|-117.278|p|1159
+Diablo|37.841|-121.956|p|1158
+West Park|36.706|-119.852|p|1157
+Monte Rio|38.474|-123.026|p|1152
+Challenge-Brownsville|39.465|-121.263|p|1148
+Acalanes Ridge|37.905|-122.079|p|1137
+Hasley Canyon|34.482|-118.667|p|1137
+Lompico|37.115|-122.053|p|1137
+Plymouth|38.472|-120.857|c|1137
+Cedar Ridge|38.066|-120.274|p|1132
+Los Olivos|34.662|-120.117|p|1132
+Thornton|38.230|-121.426|p|1131
+Talmage|39.131|-123.164|p|1130
+Greenville|40.134|-120.945|p|1129
+Aguanga|33.452|-116.855|p|1128
+Riverdale Park|37.602|-121.039|p|1128
+Occidental|38.400|-122.935|p|1115
+Desert Shores|33.404|-116.039|p|1104
+Maxwell|39.277|-122.195|p|1103
+McCloud|41.255|-122.136|p|1101
+Alpine County|38.622|-119.798|k|1099
+Inyokern|35.654|-117.819|p|1099
+Silverado Resort|38.356|-122.256|p|1095
+Pioneer|38.434|-120.586|p|1094
+Butte Creek Canyon|39.745|-121.707|p|1086
+Bodega Bay|38.327|-123.029|p|1077
+Lake Don Pedro|37.641|-120.364|p|1077
+Grizzly Flats|38.636|-120.535|p|1066
+Gerber|40.061|-122.148|p|1060
+North Edwards|35.047|-117.809|p|1058
+Upper Lake|39.165|-122.905|p|1052
+Pasatiempo|37.003|-122.026|p|1041
+Mount Hermon|37.051|-122.053|p|1037
+Santa Susana|34.259|-118.664|p|1037
+Boonville|39.011|-123.374|p|1035
+Yosemite Valley|37.743|-119.578|p|1035
+Saticoy|34.282|-119.143|p|1029
+Kenwood|38.415|-122.539|p|1028
+Green Valley|34.617|-118.405|p|1027
+Alpaugh|35.889|-119.486|p|1026
+Johnstonville|40.380|-120.586|p|1024
+Mesa Verde|33.596|-114.732|p|1023
+Soda Bay|39.002|-122.779|p|1016
+Maricopa|35.051|-119.407|c|1012
+Niland|33.239|-115.514|p|1006
+Minkler|36.728|-119.459|p|1003
+Knights Landing|38.798|-121.717|p|995
+Fuller Acres|35.302|-118.914|p|991
+Camanche North Shore|38.244|-120.954|p|979
+Indio Hills|33.841|-116.248|p|972
+Rough and Ready|39.234|-121.138|p|963
+Bootjack|37.474|-119.884|p|960
+Shell Ridge|37.906|-122.034|p|959
+Norris Canyon|37.746|-121.988|p|957
+Grayson|37.565|-121.180|p|952
+Malaga|36.682|-119.732|p|947
+Plainview|36.143|-119.135|p|945
+Mountain Gate|40.718|-122.326|p|943
+Mi-Wuk Village|38.058|-120.177|p|941
+Fruitdale|37.312|-121.936|p|935
+Springville|36.121|-118.823|p|934
+Blacklake|35.050|-120.539|p|930
+La Honda|37.318|-122.258|p|928
+Alhambra Valley|37.967|-122.136|p|924
+Lake of the Woods|34.827|-118.997|p|917
+Greeley Hill|37.757|-120.131|p|915
+Garberville|40.100|-123.794|p|913
+Sunol|37.586|-121.880|p|913
+Butte Valley|39.669|-121.646|p|899
+Mendocino|39.312|-123.792|p|894
+Bradbury|34.153|-117.969|c|883
+Crowley Lake|37.569|-118.746|p|875
+Smith River|41.924|-124.148|p|866
+Geyserville|38.717|-122.903|p|862
+Fieldbrook|40.973|-124.029|p|859
+Tulelake|41.953|-121.475|c|857
+Scotia|40.479|-124.105|p|850
+Linnell Camp|36.309|-119.223|p|849
+Point Reyes Station|38.085|-122.809|p|848
+Camanche Village|38.266|-120.987|p|847
+Cohasset|39.902|-121.745|p|847
+Spring Valley|39.076|-122.585|p|845
+Penryn|38.848|-121.170|p|831
+Diablo Grande|37.399|-121.264|p|826
+Catheys Valley|37.428|-120.096|p|825
+Indianola|40.810|-124.078|p|823
+Dorris|41.965|-121.920|c|817
+Tranquillity|36.648|-120.253|p|799
+Glen Ellen|38.355|-122.543|p|784
+Manila|40.851|-124.163|p|784
+Loleta|40.641|-124.223|p|783
+Isleton|38.161|-121.605|c|781
+Klamath|41.573|-124.056|p|779
+East Tulare Villa|36.204|-119.280|p|778
+Mountain Mesa|35.641|-118.405|p|777
+Sultana|36.546|-119.338|p|775
+Hopland|38.969|-123.117|p|756
+McClellan Park|38.663|-121.402|p|743
+Rolling Hills|36.904|-119.797|p|742
+Graeagle|39.752|-120.645|p|737
+Baker|35.277|-116.072|p|735
+Millville|40.560|-122.176|p|727
+Walker|38.519|-119.473|p|721
+Douglas City|40.645|-122.927|p|713
+Traver|36.454|-119.484|p|713
+Loyalton|39.677|-120.245|c|712
+Alto|37.906|-122.519|p|711
+Concow|39.770|-121.513|p|710
+Delleker|39.813|-120.490|p|705
+Zayante|37.089|-122.041|p|705
+Patton Village|40.141|-120.178|p|702
+Lytle Creek|34.250|-117.504|p|701
+Shelter Cove|40.039|-124.056|p|693
+Ripley|33.524|-114.653|p|692
+Junction City|40.736|-123.085|p|680
+Calpella|39.234|-123.194|p|679
+North Gate|37.906|-121.998|p|679
+Clyde|38.025|-122.028|p|678
+Doyle|40.027|-120.115|p|678
+West Point|38.406|-120.536|p|674
+Spreckels|36.625|-121.646|p|673
+Peters|37.976|-121.044|p|672
+Fort Jones|41.608|-122.841|c|669
+Independence|36.830|-118.208|p|669
+Tuttletown|38.010|-120.441|p|668
+Gasquet|41.836|-123.976|p|661
+Potrero|32.613|-116.607|p|656
+Dustin Acres|35.216|-119.375|p|652
+Chalfant|37.492|-118.390|p|651
+Lake Hughes|34.682|-118.452|p|649
+Avery|38.198|-120.369|p|646
+Bangor|39.376|-121.412|p|646
+Mokelumne Hill|38.308|-120.706|p|646
+Potter Valley|39.317|-123.110|p|646
+Etna|41.458|-122.896|c|643
+Pescadero|37.245|-122.379|p|643
+Hickman|37.619|-120.751|p|641
+Los Berros|35.081|-120.545|p|641
+Oak Glen|34.041|-116.962|p|638
+Shaver Lake|37.099|-119.326|p|634
+Stinson Beach|37.902|-122.650|p|632
+June Lake|37.762|-119.115|p|629
+Dobbins|39.357|-121.210|p|624
+Bend|40.255|-122.211|p|619
+Cleone|39.490|-123.776|p|618
+Ducor|35.893|-119.047|p|612
+Alta|39.216|-120.799|p|610
+Dorrington|38.304|-120.266|p|609
+Westley|37.547|-121.201|p|603
+Groveland|37.832|-120.242|p|601
+Lanare|36.438|-119.932|p|589
+Woodlands|35.029|-120.552|p|576
+Bridgeport|38.255|-119.210|p|575
+Fall River Mills|41.007|-121.441|p|573
+Waterloo|38.036|-121.185|p|572
+Wilkerson|37.277|-118.392|p|563
+Jacumba|32.636|-116.191|p|561
+Squirrel Mountain Valley|35.618|-118.405|p|547
+Fulton|38.494|-122.773|p|541
+Hamilton Branch|40.277|-121.096|p|537
+Coloma|38.803|-120.895|p|529
+Bass Lake|37.327|-119.565|p|527
+Valley Acres|35.209|-119.411|p|527
+Carnelian Bay|39.235|-120.078|p|524
+Smith Corner|35.479|-119.277|p|524
+California Pines|41.414|-120.665|p|520
+Miranda|40.229|-123.818|p|520
+New Cuyama|34.943|-119.682|p|517
+San Ardo|36.024|-120.907|p|517
+Cedarville|41.529|-120.174|p|514
+West Goshen|36.349|-119.457|p|511
+Caspar|39.363|-123.804|p|509
+Friant|36.984|-119.708|p|509
+Madison|38.675|-121.970|p|503
+Coleville|38.581|-119.503|p|495
+East Orosi|36.548|-119.260|p|495
+Seville|36.484|-119.226|p|480
+Sierra Brooks|39.643|-120.215|p|478
+Tres Pinos|36.790|-121.311|p|476
+Nipinnawasee|37.403|-119.729|p|475
+Onyx|35.670|-118.227|p|475
+Rail Road Flat|38.314|-120.507|p|475
+El Portal|37.673|-119.788|p|474
+Allensworth|35.850|-119.389|p|471
+Grangeville|36.344|-119.707|p|469
+Ballard|34.640|-120.111|p|467
+Cantua Creek|36.500|-120.316|p|466
+Meadow Valley|39.932|-121.083|p|464
+San Simeon|35.618|-121.137|p|462
+Lakehead|40.903|-122.400|p|461
+Sierra Village|38.076|-120.159|p|456
+Chilcoot-Vinton|39.807|-120.139|p|454
+Delft Colony|36.514|-119.447|p|454
+Keswick|40.613|-122.461|p|451
+Yolo|38.740|-121.809|p|450
+Newell|41.889|-121.360|p|449
+Point Arena|38.912|-123.696|c|449
+Cold Springs|38.746|-120.874|p|446
+San Geronimo|38.007|-122.663|p|446
+Vallecito|38.084|-120.465|p|442
+Tehama|40.022|-122.127|c|436
+Round Valley|37.414|-118.572|p|435
+Beckwourth|39.844|-120.414|p|432
+Keene|35.232|-118.613|p|431
+Buena Vista|38.297|-120.917|p|429
+Salton Sea Beach|33.376|-116.011|p|422
+Mad River|40.433|-123.492|p|420
+Lake Almanor Country Club|40.258|-121.147|p|419
+Clarksburg|38.419|-121.542|p|418
+Davenport|37.018|-122.188|p|408
+Ballico|37.452|-120.704|p|406
+Lindcove|36.358|-119.065|p|406
+Wallace|38.207|-120.957|p|403
+Cressey|37.421|-120.656|p|394
+Winterhaven|32.737|-114.638|p|394
+Centerville|36.736|-119.496|p|392
+Grimes|39.074|-121.899|p|391
+Paradise Park|37.006|-122.042|p|389
+Garden Farms|35.416|-120.614|p|386
+Terminous|38.115|-121.490|p|381
+Raisin City|36.603|-119.909|p|380
+Lockwood|35.940|-121.078|p|379
+River Pines|38.545|-120.743|p|379
+Honcut|39.333|-121.539|p|370
+Grenada|41.640|-122.527|p|367
+Meridian|39.140|-121.908|p|358
+Orick|41.290|-124.070|p|357
+Lake Almanor Peninsula|40.281|-121.134|p|356
+Rio Oso|38.952|-121.531|p|356
+Courtland|38.333|-121.557|p|355
+Crows Landing|37.394|-121.075|p|355
+Cazadero|38.528|-123.110|p|354
+Philo|39.066|-123.445|p|349
+Manton|40.427|-121.850|p|347
+French Gulch|40.719|-122.629|p|346
+Bloomfield|38.322|-122.834|p|345
+Acampo|38.174|-121.280|p|341
+Anchor Bay|38.813|-123.570|p|340
+Plumas Eureka|39.798|-120.664|p|339
+Tooleville|36.288|-119.115|p|339
+McArthur|41.042|-121.405|p|338
+Oak Shores|35.761|-120.983|p|337
+Yankee Hill|39.701|-121.515|p|333
+El Nido|37.132|-120.499|p|330
+Sand City|36.622|-121.848|c|328
+Dos Palos Y|37.047|-120.639|p|323
+Robbins|38.867|-121.707|p|323
+Derby Acres|35.244|-119.604|p|322
+Benbow|40.060|-123.765|p|321
+Trinidad|41.058|-124.143|c|321
+Forbestown|39.528|-121.266|p|320
+Nord|39.774|-121.955|p|320
+Cowan|37.560|-120.989|p|318
+Tonyville|36.247|-119.090|p|316
+Boulevard|32.664|-116.290|p|315
+Canby|41.452|-120.888|p|315
+Stevinson|37.325|-120.850|p|313
+Bieber|41.138|-121.117|p|312
+Muir Beach|37.862|-122.580|p|310
+Hat Creek|40.790|-121.475|p|309
+Lemon Cove|36.381|-119.028|p|308
+Richfield|39.974|-122.173|p|306
+Princeton|39.402|-122.019|p|303
+Hiouchi|41.794|-124.066|p|301
+Herlong|40.142|-120.140|p|298
+Iron Horse|39.780|-120.482|p|297
+Trinity Village|40.879|-123.513|p|297
+Artois|39.633|-122.190|p|295
+Bombay Beach|33.356|-115.727|p|295
+Stirling City|39.905|-121.537|p|295
+Victor|38.138|-121.199|p|293
+Bear Creek|37.297|-120.418|p|290
+College City|39.006|-122.005|p|290
+Weott|40.323|-123.921|p|288
+Whitley Gardens|35.656|-120.508|p|285
+Dillon Beach|38.243|-122.956|p|283
+Downieville|39.579|-120.816|p|282
+Martell|38.367|-120.807|p|282
+Burnt Ranch|40.811|-123.508|p|281
+Mexican Colony|35.469|-119.269|p|281
+Benton|37.822|-118.488|p|280
+Edmundson Acres|35.227|-118.823|p|279
+La Vina|36.880|-120.115|p|279
+Fields Landing|40.724|-124.219|p|276
+Adin|41.199|-120.957|p|272
+Hood|38.369|-121.515|p|271
+Lake Almanor West|40.234|-121.202|p|270
+North San Juan|39.372|-121.106|p|269
+San Lucas|36.128|-121.022|p|269
+Proberta|40.076|-122.178|p|267
+Trinity Center|40.984|-122.708|p|267
+Ocotillo|32.743|-116.002|p|266
+Cromberg|39.868|-120.690|p|261
+Samoa|40.815|-124.189|p|258
+Industry|34.026|-117.940|c|256
+Guinda|38.827|-122.198|p|254
+Mesa|37.417|-118.539|p|251
+Hornbrook|41.905|-122.558|p|248
+Three Rocks|36.505|-120.394|p|246
+Volta|37.082|-120.914|p|246
+Richvale|39.494|-121.751|p|244
+Hyampom|40.626|-123.469|p|241
+Vina|39.934|-122.052|p|237
+Greenhorn|39.903|-120.759|p|236
+Fiddletown|38.507|-120.760|p|235
+Fort Washington|36.879|-119.761|p|233
+Snelling|37.524|-120.436|p|231
+Valley Home|37.827|-120.914|p|228
+Cherokee Strip|35.470|-119.262|p|227
+Trowbridge|38.926|-121.515|p|226
+East Nicolaus|38.910|-121.544|p|225
+Lee Vining|37.955|-119.122|p|222
+Sierra City|39.573|-120.628|p|221
+Bodega|38.349|-122.971|p|220
+Swall Meadows|37.506|-118.643|p|220
+Coffee Creek|41.080|-122.717|p|217
+Moskowite Corner|38.444|-122.192|p|211
+Nicolaus|38.898|-121.573|p|211
+Vernon|34.001|-118.211|c|211
+Yettem|36.486|-119.256|p|211
+Markleeville|38.684|-119.823|p|210
+Cassel|40.925|-121.548|p|207
+Farmington|37.930|-121.004|p|207
+Amador City|38.419|-120.823|c|205
+Calpine|39.663|-120.439|p|205
+Desert Center|33.738|-115.367|p|204
+Moss Landing|36.805|-121.787|p|204
+Rackerby|39.426|-121.354|p|204
+Tomales|38.247|-122.905|p|204
+Coulterville|37.713|-120.196|p|201
+Greenview|41.545|-122.921|p|201
+Mesa Vista|38.810|-119.803|p|200
+Sierraville|39.582|-120.362|p|200
+Lodoga|39.304|-122.506|p|197
+Crescent Mills|40.101|-120.922|p|196
+Litchfield|40.388|-120.381|p|195
+Manchester|38.974|-123.691|p|195
+Ruth|40.294|-123.348|p|195
+Edna|35.211|-120.606|p|193
+Olancha|36.270|-118.001|p|192
+Port Costa|38.045|-122.185|p|190
+Elmira|38.352|-121.908|p|188
+Monson|36.492|-119.336|p|188
+Las Flores|40.072|-122.157|p|187
+Alderpoint|40.161|-123.616|p|186
+Washington|39.359|-120.790|p|185
+Daphnedale Park|41.507|-120.548|p|184
+Sisquoc|34.862|-120.294|p|183
+Sunny Slopes|37.569|-118.676|p|182
+Cold Springs|38.161|-120.054|p|181
+Spaulding|40.656|-120.786|p|178
+Smartsville|39.205|-121.293|p|177
+Big Creek|37.204|-119.248|p|175
+Fort Bidwell|41.863|-120.159|p|173
+Bluewater|34.175|-114.265|p|172
+Johannesburg|35.372|-117.642|p|172
+Mono City|38.032|-119.147|p|172
+Palo Verde|33.428|-114.727|p|171
+Clear Creek|40.307|-121.055|p|169
+Wawona|37.545|-119.639|p|169
+Albion|39.225|-123.758|p|168
+Drytown|38.441|-120.861|p|167
+Milford|40.149|-120.370|p|167
+Bowles|36.609|-119.753|p|166
+Pine Flat|35.875|-118.644|p|166
+Rutherford|38.459|-122.429|p|164
+Timber Cove|38.541|-123.259|p|164
+Elk Creek|39.599|-122.532|p|163
+Montgomery Creek|40.843|-121.921|p|163
+Verdi|39.527|-120.023|p|162
+Mabie|39.777|-120.545|p|161
+Tupman|35.299|-119.358|p|161
+Dutch Flat|39.208|-120.834|p|160
+Comptche|39.265|-123.590|p|159
+Mohawk Vista|39.805|-120.588|p|159
+Camptonville|39.452|-121.049|p|158
+Kirkwood|38.689|-120.055|p|158
+East Shore|40.245|-121.077|p|156
+Rodriguez Camp|35.809|-119.139|p|156
+Franklin|38.368|-121.462|p|155
+Long Barn|38.093|-120.135|p|155
+Round Mountain|40.797|-121.938|p|155
+Paradise|37.483|-118.602|p|153
+Monmouth|36.566|-119.740|p|152
+C-Road|39.763|-120.577|p|150
+Tecopa|35.821|-116.205|p|150
+Stonyford|39.369|-122.544|p|149
+Valley Ford|38.325|-122.915|p|147
+Myers Flat|40.265|-123.876|p|146
+Pajaro Dunes|36.868|-121.806|p|144
+Kingvale|39.321|-120.438|p|143
+Clipper Mills|39.532|-121.167|p|142
+Phillipsville|40.211|-123.781|p|140
+Taylorsville|40.059|-120.839|p|140
+Casmalia|34.838|-120.531|p|138
+Hardwick|36.403|-119.721|p|138
+Jenner|38.459|-123.127|p|136
+Mettler|35.064|-118.973|p|136
+Pike|39.428|-121.000|p|134
+Macdoel|41.826|-122.006|p|133
+Monterey Park Tract|37.527|-121.011|p|133
+Carrick|41.447|-122.363|p|131
+Chinese Camp|37.870|-120.444|p|126
+Sereno del Mar|38.384|-123.073|p|126
+Bear Valley|37.575|-120.136|p|125
+El Rancho|36.221|-119.068|p|124
+Mineral|40.403|-121.551|p|123
+Leggett|39.864|-123.725|p|122
+Bear Valley|38.472|-120.052|p|121
+Little River|39.270|-123.782|p|117
+McKittrick|35.298|-119.625|p|115
+Volcano|38.451|-120.622|p|115
+Alpine Village|38.779|-119.808|p|114
+Loma Mar|37.266|-122.301|p|113
+Whitehawk|39.721|-120.554|p|113
+Paskenta|39.883|-122.546|p|112
+Valley Ranch|39.740|-120.565|p|109
+Waukena|36.139|-119.511|p|108
+Fellows|35.178|-119.547|p|106
+Tuttle|37.297|-120.379|p|103
+Big Bend|41.012|-121.930|p|102
+Flournoy|39.928|-122.446|p|101
+New Pine Creek|41.987|-120.301|p|98
+Camp Nelson|36.142|-118.611|p|97
+Nicasio|38.061|-122.701|p|96
+Mount Hebron|41.786|-122.008|p|95
+Creston|35.517|-120.518|p|94
+Big Lagoon|41.159|-124.130|p|93
+Bradley|35.863|-120.804|p|93
+Cartago|36.305|-118.027|p|92
+Redcrest|40.399|-123.947|p|89
+Salmon Creek|38.346|-123.059|p|86
+Strawberry|38.198|-120.010|p|86
+Lookout|41.210|-121.153|p|84
+Twain|40.036|-121.040|p|82
+Soda Springs|39.325|-120.379|p|81
+Gold Mountain|39.761|-120.519|p|80
+Robinson Mill|39.486|-121.320|p|80
+Hornitos|37.503|-120.239|p|75
+Floriston|39.393|-120.015|p|73
+Oakville|38.438|-122.407|p|71
+Gazelle|41.512|-122.522|p|70
+Cherokee|39.651|-121.534|p|69
+Randsburg|35.369|-117.660|p|69
+Garey|34.886|-120.314|p|68
+Goodyears Bar|39.552|-120.893|p|68
+Clio|39.754|-120.567|p|66
+Keddie|40.006|-120.952|p|66
+Keeler|36.487|-117.873|p|66
+Aspen Springs|37.549|-118.700|p|65
+Likely|41.227|-120.501|p|63
+Mountain Center|33.711|-116.723|p|63
+Lake City|41.645|-120.222|p|61
+Eagleville|41.319|-120.115|p|59
+Fish Camp|37.480|-119.641|p|59
+Alleghany|39.467|-120.841|p|58
+Cuyama|34.931|-119.615|p|57
+Mount Laguna|32.871|-116.425|p|57
+Paynes Creek|40.342|-121.925|p|57
+Indian Falls|40.059|-120.980|p|54
+Pierpoint|36.140|-118.630|p|52
+Old Station|40.673|-121.413|p|51
+Nubieber|41.097|-121.182|p|50
+Topaz|38.638|-119.502|p|50
+Sattley|39.630|-120.437|p|49
+Carmet|38.374|-123.072|p|47
+Lake Davis|39.852|-120.458|p|45
+Homewood Canyon|35.890|-117.386|p|44
+Darwin|36.269|-117.589|p|43
+Edgewood|41.461|-122.426|p|43
+Idlewild|35.810|-118.670|p|43
+McGee Creek|37.573|-118.791|p|41
+Panorama Heights|35.807|-118.627|p|41
+Tennant|41.579|-121.917|p|41
+Butte Meadows|40.085|-121.543|p|40
+Blairsden|39.775|-120.611|p|39
+Freeport|38.463|-121.502|p|38
+California Hot Springs|35.888|-118.655|p|37
+Prattville|40.206|-121.157|p|33
+Buck Meadows|37.807|-120.075|p|31
+Canyondam|40.170|-121.077|p|31
+Shoshone|35.967|-116.309|p|31
+Hartland|36.654|-118.959|p|30
+Kennedy Meadows|36.008|-118.110|p|28
+La Porte|39.673|-120.985|p|26
+Furnace Creek|36.428|-116.875|p|24
+Belden|40.007|-121.248|p|22
+Johnsville|39.770|-120.700|p|20
+Sugarloaf Saw Mill|35.834|-118.617|p|18
+Trona|35.816|-117.347|p|18
+Pearsonville|35.823|-117.878|p|17
+Ponderosa|36.105|-118.532|p|16
+Spring Garden|39.892|-120.787|p|16
+Paxton|40.034|-121.003|p|14
+Tobin|39.936|-121.296|p|12
+Graniteville|39.444|-120.736|p|11
+Bucks Lake|39.880|-121.199|p|10
+McClenney Tract|35.822|-118.648|p|10
+Posey|35.805|-118.683|p|10
+Sequoia Crest|36.186|-118.626|p|10
+Sugarloaf Village|35.827|-118.635|p|10
+Poso Park|35.811|-118.637|p|9
+Wilsonia|36.735|-118.956|p|5
+Little Grass Valley|39.725|-120.959|p|2
+Warner Valley|40.404|-121.341|p|2
+Almanor|40.214|-121.176|p|0
+Alta Sierra|35.726|-118.545|p|0
+Amador Pines|38.490|-120.533|p|0
+Bakersfield Country Club|35.390|-118.941|p|0
+Baywood Park|37.529|-122.342|p|0
+Benton Park|35.346|-119.030|p|0
+Bonadelle Ranchos|36.969|-119.893|p|0
+Brooks|38.737|-122.147|p|0
+California Polytechnic State University|35.307|-120.667|p|0
+Calwa|36.713|-119.761|p|0
+Camp Pendleton Mainside|33.307|-117.331|p|0
+Caribou|40.073|-121.166|p|0
+Casa Loma|35.343|-118.999|p|0
+Castella|41.177|-122.287|p|0
+Cedar Flat|39.207|-120.095|p|0
+Cedar Slope|36.145|-118.579|p|0
+Centerville|40.543|-122.465|p|0
+Charleston View|35.965|-115.897|p|0
+Choctaw Valley|35.449|-118.887|p|0
+Contra Costa Centre|37.926|-122.054|p|0
+Cottonwood|35.346|-118.985|p|0
+Crane Creek|37.699|-119.748|p|0
+Dales|40.318|-122.054|p|0
+Del Dios|33.076|-117.119|p|0
+Di Giorgio|35.249|-118.844|p|0
+East Bakersfield|35.383|-118.974|p|0
+East Niles|35.368|-118.922|p|0
+East Whittier|33.924|-117.989|p|0
+Eastern Goleta Valley|34.444|-119.785|p|0
+Edison|35.347|-118.870|p|0
+El Adobe|35.245|-118.959|p|0
+El Centro Naval Air Facility|32.825|-115.668|p|0
+El Macero|38.544|-121.685|p|0
+El Monte Mobile Village|36.547|-119.425|p|0
+Elfin Forest|33.081|-117.177|p|0
+Fairfax|35.347|-118.934|p|0
+Fairhaven|40.788|-124.201|p|0
+Fort Dick|41.870|-124.167|p|0
+Fort Hunter Liggett|35.992|-121.235|p|0
+Glennville|35.724|-118.715|p|0
+Goodmanville|35.429|-118.944|p|0
+Happy Valley|40.466|-122.418|p|0
+Harmony Grove|33.101|-117.138|p|0
+Highlands|37.520|-122.346|p|0
+Hillcrest|35.379|-118.958|p|0
+Hoopa|41.080|-123.698|p|0
+Hypericum|36.256|-119.217|p|0
+Igo|40.498|-122.550|p|0
+Johnson Park|40.921|-121.630|p|0
+Jones Valley|40.701|-122.242|p|0
+Jovista|35.794|-119.190|p|0
+Kep'el|41.284|-123.819|p|0
+Knights Ferry|37.821|-120.669|p|0
+La Cresta|35.397|-118.989|p|0
+La Grange|37.663|-120.463|p|0
+Lake Shastina|41.523|-122.376|p|0
+Lakeside|35.235|-119.083|p|0
+Little Valley|40.893|-121.178|p|0
+Lockwood|38.487|-120.603|p|0
+Madeline|41.051|-120.475|p|0
+Madera Ranchos|36.928|-119.877|p|0
+Meyers|38.835|-120.019|p|0
+Millerton|36.977|-119.666|p|0
+Modjeska|33.709|-117.630|p|0
+Mountain Meadows|35.094|-118.433|p|0
+Mt. Bullion|37.509|-120.042|p|0
+North Fork|37.235|-119.521|p|0
+Oak Run|40.694|-122.025|p|0
+Old River|35.267|-119.106|p|0
+Old Stine|35.348|-119.047|p|0
+Olde Stockdale|35.348|-119.079|p|0
+Ono|40.478|-122.625|p|0
+Orange Blossom|37.815|-120.687|p|0
+Pala|33.364|-117.067|p|0
+Pepperdine University|34.042|-118.709|p|0
+Petaluma Center|38.251|-122.789|p|0
+Platina|40.359|-122.904|p|0
+Pleasure Point|36.960|-121.970|p|0
+Post Mountain|40.416|-123.232|p|0
+Potomac Park|35.364|-118.965|p|0
+Pumpkin Center|35.265|-119.032|p|0
+Rancho Mission Viejo|33.514|-117.562|p|0
+Rexland Acres|35.305|-118.997|p|0
+Ridgecrest Heights|35.602|-117.704|p|0
+Rivergrove|35.440|-118.941|p|0
+Rumsey|38.893|-122.244|p|0
+Sage|33.594|-116.910|p|0
+Salyer|40.877|-123.574|p|0
+Silver City|36.466|-118.650|p|0
+Silverado|33.748|-117.628|p|0
+Somis|34.265|-118.998|p|0
+Sonoma State University|38.341|-122.673|p|0
+Stebbins|35.406|-119.314|p|0
+Stones Landing|40.692|-120.735|p|0
+Tancred|38.762|-122.155|p|0
+Tarina|35.381|-118.817|p|0
+Temescal Valley|33.758|-117.467|p|0
+Trabuco Canyon|33.678|-117.594|p|0
+Twin Lakes|38.163|-119.341|p|0
+University of California-Merced|37.364|-120.419|p|0
+University of California-Santa Barbara|34.418|-119.851|p|0
+Valley Wells|35.881|-117.336|p|0
+Vincent|34.098|-117.924|p|0
+Virginia Lakes|38.043|-119.260|p|0
+Wautec|41.354|-123.862|p|0
+Weitchpec|41.195|-123.689|p|0
+Westside|36.404|-120.134|p|0
+Whitewater|33.936|-116.687|p|0
+Whitmore|40.613|-121.936|p|0
+Williams Canyon|33.729|-117.639|p|0
+Woodville Farm Labor Camp|36.083|-119.148|p|0
+Woody|35.708|-118.814|p|0
+Yermo|34.907|-116.823|p|0
+Yosemite West|37.648|-119.718|p|0

@@ -7,7 +7,8 @@
    places of 50,000 people or more, data/names/US.txt). Which names: at each zoom the places of at least so many
    people (MIN), the counties from zoom 9, the biggest first; a name that would overlap one already placed is left out,
    and a town's dot with it. The names are SVG text, its look in attributes, so the map image (js/mapimage.js) draws
-   them as on the screen, sharp at any size. On the Topographic or Plain base (light), dark text with a white edge. */
+   them where they are on the screen, sharp at any size; in the image a system font stands in for Inter (an SVG drawn
+   as a picture can't use the page's web fonts). On the Topographic or Plain base (light), dark text with a white edge. */
 (function () {
   "use strict";
   const WG = (window.WG = window.WG || {});
@@ -89,14 +90,16 @@
 
     _draw() {
       const map = this._map, g = this._rootGroup, b = this._bounds;
-      if (!map || !g || !b) return;
+      // during a zoom's animation the map is already at the new zoom but the SVG still at the old one: drawn at its end
+      if (!map || !g || !b || map._animatingZoom) return;
       const z = Math.round(map.getZoom()), min = z >= MIN.length ? 0 : MIN[Math.max(0, z)];
       const sw = map.layerPointToLatLng([b.min.x, b.max.y]), ne = map.layerPointToLatLng([b.max.x, b.min.y]);
-      const few = this._states.length <= FEW;
+      const few = this._states.length <= FEW, v = map.getBounds(); // a state's file is read only where the map shows it
+      const seen = box => !(box[0] > v.getEast() || box[2] < v.getWest() || box[1] > v.getNorth() || box[3] < v.getSouth());
       const rows = [];
       for (const [st, box] of this._states) {
         if (box && (box[0] > ne.lng || box[2] < sw.lng || box[1] > ne.lat || box[3] < sw.lat)) continue;
-        if (few || z >= 7) this._load(st);
+        if (few || (z >= 7 && (!box || seen(box)))) this._load(st);
         let rs = this._rows[st];
         if (!rs) { if (!few) this._loadUS(); rs = (this._us && this._us[st]) || []; }
         for (const r of rs) if (r.lat >= sw.lat && r.lat <= ne.lat && r.lon >= sw.lng && r.lon <= ne.lng) rows.push(r);

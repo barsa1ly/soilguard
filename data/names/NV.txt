@@ -1,0 +1,149 @@
+Clark County|36.214|-115.014|k|2398871
+Las Vegas|36.233|-115.264|c|678922
+Washoe County|40.731|-119.663|k|507280
+Henderson|36.010|-115.036|c|350039
+North Las Vegas|36.282|-115.088|c|294034
+Reno|39.549|-119.850|c|281714
+Paradise|36.087|-115.136|p|223167
+Sunrise Manor|36.178|-115.049|p|189372
+Spring Valley|36.095|-115.264|p|178395
+Sparks|39.574|-119.715|c|111520
+Enterprise|36.009|-115.228|p|108481
+Lyon County|39.022|-119.197|k|63718
+Carson City|39.153|-119.747|c|58148
+Nye County|37.966|-116.459|k|55990
+Elko County|41.141|-115.351|k|54363
+Douglas County|38.905|-119.609|k|49564
+Whitney|36.101|-115.038|p|38585
+Pahrump|36.224|-115.997|p|36441
+Winchester|36.136|-115.137|p|27978
+Churchill County|39.538|-118.264|k|26033
+Fernley|39.565|-119.189|c|25508
+Summerlin South|36.124|-115.332|p|24085
+Mesquite|36.811|-114.126|c|23599
+Elko|40.838|-115.768|c|20822
+Sun Valley|39.610|-119.777|p|19299
+Humboldt County|41.408|-118.128|k|17116
+Spanish Springs|39.655|-119.669|p|15064
+Boulder City|35.844|-114.912|c|15029
+Spring Creek|40.744|-115.598|p|12361
+Gardnerville Ranchos|38.896|-119.749|p|11312
+Fallon|39.474|-118.778|c|9647
+Dayton|39.272|-119.545|p|8964
+Incline Village|39.266|-119.946|p|8777
+Cold Springs|39.693|-119.977|p|8544
+White Pine County|39.418|-114.901|k|8534
+Winnemucca|40.965|-117.725|c|8225
+Laughlin|35.140|-114.617|p|7323
+Moapa Valley|36.604|-114.449|p|6924
+Pershing County|40.440|-118.409|k|6536
+Johnson Lane|39.064|-119.720|p|6490
+Lander County|39.900|-117.047|k|5785
+Gardnerville|38.939|-119.737|p|5656
+Indian Hills|39.092|-119.798|p|5627
+Silver Springs|39.383|-119.215|p|5296
+Lemmon Valley|39.687|-119.833|p|5040
+West Wendover|40.740|-114.079|c|4528
+Mineral County|38.517|-118.416|k|4475
+Lincoln County|37.635|-114.863|k|4345
+Storey County|39.438|-119.525|k|4112
+Ely|39.265|-114.871|c|3892
+Battle Mountain|40.628|-116.949|p|3635
+Hawthorne|38.525|-118.626|p|3269
+Yerington|38.955|-119.110|c|3199
+Nellis AFB|36.247|-115.057|p|3187
+Washoe Valley|39.292|-119.777|p|3019
+Minden|38.965|-119.767|p|3001
+Tonopah|38.082|-117.225|p|2478
+Kingsbury|38.991|-119.884|p|2152
+Sandy Valley|35.842|-115.631|p|2051
+Carlin|40.719|-116.108|c|2000
+Eureka County|39.978|-116.272|k|1877
+Stagecoach|39.366|-119.383|p|1874
+Lovelock|40.179|-118.477|c|1823
+Smith Valley|38.787|-119.369|p|1603
+Golden Valley|39.618|-119.823|p|1556
+Topaz Ranch Estates|38.736|-119.501|p|1501
+East Valley|38.942|-119.693|p|1474
+Verdi|39.521|-119.984|p|1415
+Bunkerville|36.757|-114.132|p|1303
+Ruhenstroth|38.891|-119.683|p|1293
+Mogul|39.516|-119.923|p|1290
+Wells|41.113|-114.954|c|1242
+Jackpot|41.979|-114.665|p|1195
+Grass Valley|40.797|-117.760|p|1161
+McGill|39.402|-114.778|p|1148
+Alamo|37.377|-115.168|p|1080
+Moapa Town|36.693|-114.636|p|1025
+Beatty|36.996|-116.723|p|1010
+Pioche|37.952|-114.443|p|1002
+Indian Springs|36.572|-115.720|p|991
+Caliente|37.646|-114.493|c|964
+Panaca|37.788|-114.401|p|963
+Owyhee|41.928|-116.212|p|953
+Genoa|39.026|-119.831|p|939
+Virginia City|39.307|-119.648|p|855
+Stateline|38.966|-119.942|p|842
+Wadsworth|39.632|-119.289|p|834
+Round Hill Village|38.998|-119.915|p|759
+Esmeralda County|37.779|-117.632|k|720
+Osino|40.941|-115.661|p|709
+Fallon Station|39.415|-118.717|p|705
+Schurz|38.979|-118.833|p|658
+Fish Springs|38.954|-119.651|p|648
+Eureka|39.511|-115.966|p|610
+Zephyr Cove|39.013|-119.924|p|565
+Carter Springs|38.862|-119.641|p|553
+Searchlight|35.455|-114.920|p|539
+Ruth|39.279|-114.990|p|440
+Crescent Valley|40.420|-116.575|p|392
+Skyland|39.027|-119.919|p|376
+Nixon|39.828|-119.359|p|374
+Lakeridge|39.038|-119.943|p|371
+Mount Charleston|36.263|-115.614|p|357
+Fort McDermitt|41.966|-117.639|p|341
+Crystal Bay|39.230|-120.002|p|305
+Blue Diamond|36.040|-115.413|p|290
+Lund|38.864|-115.010|p|282
+Gabbs|38.863|-117.932|p|269
+Goldfield|37.712|-117.238|p|268
+Dyer|37.656|-118.028|p|259
+Sutcliffe|39.946|-119.631|p|253
+Cal-Nev-Ari|35.300|-114.878|p|244
+Goodsprings|35.832|-115.435|p|229
+Empire|40.576|-119.343|p|217
+Glenbrook|39.100|-119.927|p|215
+Golconda|40.952|-117.500|p|214
+Gerlach|40.645|-119.361|p|206
+Austin|39.498|-117.074|p|192
+McDermitt|41.990|-117.721|p|172
+Imlay|40.658|-118.144|p|171
+Double Spring|38.779|-119.615|p|158
+Topaz Lake|38.699|-119.542|p|157
+Mina|38.390|-118.111|p|155
+Orovada|41.549|-117.824|p|155
+Bennett Springs|37.714|-114.467|p|132
+Hiko|37.645|-115.189|p|119
+Humboldt River Ranch|40.432|-118.272|p|119
+Kingston|39.210|-117.068|p|113
+Paradise Valley|41.484|-117.547|p|109
+Silver Peak|37.758|-117.639|p|107
+Lamoille|40.724|-115.479|p|105
+Ursine|37.977|-114.229|p|91
+Montello|41.267|-114.197|p|84
+Dry Valley|37.884|-114.305|p|78
+Preston|38.915|-115.064|p|78
+Baker|39.019|-114.121|p|68
+Rachel|37.641|-115.768|p|54
+Denio|41.989|-118.637|p|47
+Beaverdam|37.690|-114.449|p|44
+Nelson|35.718|-114.831|p|37
+Valmy|40.791|-117.127|p|37
+Mount Wilson|38.235|-114.450|p|33
+Oasis|41.029|-114.476|p|29
+Logan Creek|39.065|-119.924|p|26
+Amargosa Valley|36.543|-116.484|p|0
+Mountain City|41.837|-115.963|p|0
+Silver City|39.264|-119.636|p|0
+Unionville|40.447|-118.123|p|0
+Walker Lake|38.646|-118.756|p|0

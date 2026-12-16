@@ -1,0 +1,494 @@
+Kanawha County|38.328|-81.524|k|173906
+Berkeley County|39.448|-78.038|k|136287
+Monongalia County|39.634|-80.059|k|108697
+Cabell County|38.420|-82.243|k|91489
+Wood County|39.212|-81.516|k|82757
+Raleigh County|37.762|-81.265|k|72379
+Harrison County|39.279|-80.386|k|64472
+Jefferson County|39.307|-77.863|k|61264
+Mercer County|37.403|-81.106|k|57524
+Putnam County|38.511|-81.906|k|57067
+Marion County|39.506|-80.243|k|55649
+Charleston|38.349|-81.632|c|46482
+Huntington|38.411|-82.435|c|44942
+Ohio County|40.100|-80.620|k|41090
+Fayette County|38.031|-81.086|k|38600
+Wayne County|38.144|-82.423|k|37589
+Preston County|39.469|-79.669|k|34055
+Greenbrier County|37.924|-80.451|k|31851
+Logan County|37.831|-81.941|k|30560
+Morgantown|39.637|-79.947|c|30490
+Marshall County|39.854|-80.672|k|29354
+Parkersburg|39.261|-81.543|c|28834
+Hancock County|40.517|-80.570|k|28054
+Jackson County|38.834|-81.678|k|27718
+Randolph County|38.781|-79.868|k|27190
+Mineral County|39.405|-78.957|k|26778
+Wheeling|40.074|-80.696|c|26060
+Mason County|38.771|-82.029|k|24770
+Nicholas County|38.291|-80.798|k|24017
+Hampshire County|39.312|-78.612|k|23793
+Upshur County|38.903|-80.232|k|23650
+Mingo County|37.721|-82.159|k|21712
+Brooke County|40.273|-80.579|k|21285
+Boone County|38.023|-81.714|k|20496
+Wyoming County|37.604|-81.549|k|19964
+Lincoln County|38.172|-82.078|k|19377
+Martinsburg|39.458|-77.978|c|19047
+Weirton|40.406|-80.566|c|18317
+Fairmont|39.477|-80.149|c|18063
+Morgan County|39.557|-78.257|k|17780
+McDowell County|37.383|-81.658|k|17147
+Beckley|37.773|-81.162|c|16515
+Lewis County|38.989|-80.495|k|16477
+Taylor County|39.332|-80.047|k|16438
+Barbour County|39.140|-79.997|k|15369
+Clarksburg|39.270|-80.362|c|15262
+Hardy County|39.011|-78.842|k|14335
+Wetzel County|39.598|-80.635|k|13766
+Roane County|38.743|-81.354|k|13540
+South Charleston|38.346|-81.717|c|13177
+Teays Valley|38.447|-81.924|p|13175
+Monroe County|37.554|-80.550|k|12462
+Braxton County|38.699|-80.732|k|12051
+Summers County|37.656|-80.856|k|11544
+Grant County|39.106|-79.195|k|10971
+Vienna|39.323|-81.530|c|10406
+St. Albans|38.378|-81.819|c|10301
+Cross Lanes|38.440|-81.774|p|9995
+Bridgeport|39.303|-80.243|c|9397
+Bluefield|37.263|-81.211|c|9157
+Charles Town|39.264|-77.881|c|8869
+Ritchie County|39.177|-81.066|k|8170
+Cheat Lake|39.664|-79.848|p|7988
+Webster County|38.483|-80.449|k|7947
+Tyler County|39.466|-80.877|k|7843
+Oak Hill|37.978|-81.157|c|7732
+Moundsville|39.922|-80.742|c|7703
+Clay County|38.460|-81.082|k|7689
+Pocahontas County|38.333|-80.010|k|7653
+Doddridge County|39.264|-80.711|k|7615
+Pleasants County|39.368|-81.161|k|7358
+Gilmer County|38.916|-80.849|k|7116
+Dunbar|38.370|-81.736|c|7111
+Hurricane|38.427|-82.018|c|6813
+Elkins|38.924|-79.854|c|6698
+Pea Ridge|38.419|-82.321|p|6650
+Tucker County|39.111|-79.560|k|6573
+Nitro|38.412|-81.808|c|6366
+Ranson|39.310|-77.883|c|6035
+Pendleton County|38.674|-79.341|k|5944
+Calhoun County|38.844|-81.115|k|5873
+Princeton|37.369|-81.096|c|5595
+Brookhaven|39.606|-79.883|p|5171
+Buckhannon|38.993|-80.228|c|5049
+New Martinsville|39.646|-80.863|c|5038
+Wirt County|39.020|-81.383|k|4924
+Keyser|39.439|-78.982|c|4802
+Grafton|39.341|-80.016|c|4575
+Barboursville|38.406|-82.295|v|4326
+Westover|39.634|-79.990|c|4088
+Sissonville|38.502|-81.636|p|4028
+Point Pleasant|38.850|-82.132|c|3886
+Ravenswood|38.956|-81.762|c|3821
+Lewisburg|37.809|-80.433|c|3765
+Weston|39.039|-80.462|c|3758
+Pleasant Valley|39.453|-80.155|c|3470
+Welch|37.428|-81.591|c|3413
+Shannondale|39.213|-77.811|p|3358
+Summersville|38.287|-80.841|c|3326
+Pinch|38.406|-81.477|p|3262
+Blennerhassett|39.256|-81.631|p|3089
+Ripley|38.820|-81.709|c|3067
+Culloden|38.415|-82.071|p|3061
+Shady Spring|37.702|-81.092|p|2998
+Inwood|39.354|-78.055|p|2954
+Kingwood|39.472|-79.682|c|2953
+Williamstown|39.398|-81.455|c|2951
+Kenova|38.402|-82.582|c|2877
+Philippi|39.147|-80.050|c|2845
+Milton|38.438|-82.146|w|2799
+Williamson|37.674|-82.271|c|2779
+Fayetteville|38.061|-81.108|w|2753
+Madison|38.064|-81.795|c|2719
+Follansbee|40.337|-80.597|c|2686
+Moorefield|39.067|-78.962|w|2679
+Crab Orchard|37.741|-81.231|p|2678
+Hooverson Heights|40.315|-80.581|p|2590
+Bethlehem|40.044|-80.688|v|2563
+Winfield|38.527|-81.885|w|2428
+Paden City|39.603|-80.935|c|2388
+Wellsburg|40.281|-80.611|c|2280
+Petersburg|38.996|-79.128|c|2277
+Shinnston|39.392|-80.299|c|2258
+Craigsville|38.321|-80.646|p|2213
+Bluewell|37.315|-81.256|p|2184
+Hinton|37.675|-80.881|c|2159
+White Sulphur Springs|37.799|-80.301|c|2154
+Chester|40.613|-80.563|c|2105
+Bradley|37.868|-81.216|p|2040
+Mineralwells|39.181|-81.514|p|1950
+Spencer|38.800|-81.353|c|1936
+Mannington|39.529|-80.340|c|1909
+Daniels|37.722|-81.130|p|1881
+Coal City|37.677|-81.214|p|1815
+Star City|39.659|-79.987|w|1803
+Belington|39.015|-79.941|w|1795
+Mount Gay-Shamrock|37.851|-82.023|p|1779
+Romney|39.346|-78.756|c|1755
+Alum Creek|38.289|-81.839|p|1749
+St. Marys|39.394|-81.204|c|1749
+Stonewood|39.250|-80.305|c|1748
+Fairlea|37.775|-80.459|p|1747
+Mallory|37.728|-81.818|p|1654
+Rand|38.282|-81.565|p|1631
+Richwood|38.222|-80.538|c|1607
+McMechen|39.987|-80.733|c|1604
+Harrisville|39.212|-81.048|w|1547
+Shepherdstown|39.432|-77.805|w|1524
+Eleanor|38.536|-81.925|w|1523
+Ronceverte|37.751|-80.470|c|1510
+MacArthur|37.748|-81.202|p|1500
+Prosperity|37.838|-81.197|p|1498
+Salem|39.285|-80.564|c|1474
+Nutter Fort|39.260|-80.327|w|1450
+West Liberty|40.164|-80.597|w|1434
+Marmet|38.246|-81.575|c|1423
+New Haven|38.988|-81.967|w|1414
+Glen Dale|39.946|-80.755|c|1413
+Terra Alta|39.444|-79.544|w|1413
+Wayne|38.230|-82.442|w|1394
+Fort Ashby|39.492|-78.772|p|1380
+Granville|39.649|-79.999|w|1378
+Newell|40.616|-80.598|p|1376
+Oceana|37.693|-81.630|w|1376
+Lesage|38.487|-82.282|p|1358
+Mullens|37.583|-81.386|c|1357
+Stanaford|37.812|-81.145|p|1350
+Ceredo|38.396|-82.548|c|1334
+Logan|37.852|-81.988|c|1319
+Lubeck|39.230|-81.612|p|1311
+Sistersville|39.560|-80.999|c|1309
+Beaver|37.733|-81.157|p|1308
+Boaz|39.369|-81.488|p|1297
+Ansted|38.135|-81.104|w|1288
+Parsons|39.094|-79.678|c|1287
+Chesapeake|38.223|-81.536|w|1281
+Mabscott|37.769|-81.213|w|1278
+Mount Hope|37.898|-81.174|c|1252
+Coal Fork|38.328|-81.524|p|1233
+Elkview|38.432|-81.474|p|1222
+Benwood|40.005|-80.731|c|1204
+Buffalo|38.612|-81.982|w|1200
+Montgomery|38.173|-81.320|c|1198
+Barrackville|39.502|-80.170|w|1197
+Brush Fork|37.277|-81.239|p|1197
+Rainelle|37.968|-80.771|w|1190
+Athens|37.421|-81.012|w|1178
+Washington|39.245|-81.659|p|1175
+Belle|38.235|-81.537|w|1097
+Gilbert Creek|37.570|-81.891|p|1090
+Sophia|37.707|-81.254|w|1081
+Lavalette|38.322|-82.448|p|1073
+Glenville|38.940|-80.833|w|1054
+Monongah|39.458|-80.221|w|1046
+Wiley Ford|39.615|-78.761|p|1026
+Pennsboro|39.284|-80.966|c|1009
+Despard|39.287|-80.316|p|1004
+Bolivar|39.324|-77.752|w|989
+Piney View|37.841|-81.128|p|989
+New Cumberland|40.527|-80.617|c|974
+Hamlin|38.278|-82.102|w|973
+Enterprise|39.420|-80.283|p|961
+Marlinton|38.224|-80.088|w|954
+Chapmanville|37.971|-82.020|w|946
+Alderson|37.730|-80.642|w|933
+Falling Waters|39.564|-77.888|p|876
+Holden|37.819|-82.081|p|876
+Poca|38.474|-81.812|w|869
+Clendenin|38.484|-81.352|w|866
+Carpendale|39.628|-78.790|w|842
+Mason|39.016|-82.033|w|834
+Rupert|37.965|-80.687|w|834
+Belmont|39.378|-81.264|c|822
+Sutton|38.668|-80.713|w|821
+Cameron|39.830|-80.570|c|818
+Gallipolis Ferry|38.774|-82.204|p|817
+North Hills|39.315|-81.509|w|812
+Rivesville|39.532|-80.121|w|808
+East Bank|38.215|-81.444|w|781
+Chelyan|38.196|-81.493|p|776
+Chattaroy|37.706|-82.274|p|756
+Bethany|40.205|-80.561|w|753
+Bath (Berkeley Springs)|39.625|-78.228|w|752
+Montcalm|37.352|-81.249|p|726
+Gassaway|38.667|-80.770|w|725
+Man|37.744|-81.880|w|717
+White Hall|39.422|-80.186|w|704
+Shenandoah Junction|39.349|-77.837|p|703
+Smithers|38.166|-81.297|c|703
+Cassville|39.681|-80.065|p|701
+Piedmont|39.478|-79.047|w|696
+Lumberport|39.374|-80.348|w|692
+Gary|37.363|-81.536|c|687
+Glasgow|38.213|-81.419|w|687
+Verdunville|37.856|-82.058|p|687
+Cedar Grove|38.222|-81.438|w|685
+Elizabeth|39.062|-81.397|w|681
+Addison (Webster Springs)|38.478|-80.405|w|679
+Jefferson|38.377|-81.787|p|676
+Middlebourne|39.495|-80.911|w|671
+Grant Town|39.561|-80.178|w|669
+Hometown|38.529|-81.855|p|668
+Robinette|37.785|-81.784|p|663
+Triadelphia|40.043|-80.618|w|662
+Fort Gay|38.122|-82.591|w|656
+Harts|38.047|-82.129|p|656
+Pineville|37.585|-81.536|w|654
+Shrewsbury|38.208|-81.467|p|652
+West Union|39.297|-80.776|w|643
+Danville|38.080|-81.834|w|636
+Big Chimney|38.415|-81.532|p|627
+Hilltop|37.939|-81.153|p|624
+Powellton|38.094|-81.322|p|619
+Kopperston|37.750|-81.577|p|616
+Boomer|38.149|-81.275|p|615
+Idamay|39.493|-80.255|p|611
+Switzer|37.787|-81.984|p|595
+Thomas|39.145|-79.495|c|593
+Red Jacket|37.649|-82.132|p|581
+Davis|39.127|-79.463|w|578
+Accoville|37.765|-81.827|p|574
+Beverly|38.844|-79.872|w|574
+Ridgeley|39.641|-78.773|w|574
+Nettie|38.217|-80.699|p|568
+Hepzibah|39.331|-80.334|p|566
+East Dailey|38.779|-79.891|p|557
+Omar|37.758|-81.998|p|552
+Bolt|37.762|-81.416|p|548
+War|37.310|-81.676|c|546
+Bruno|37.691|-81.879|p|544
+Franklin|38.645|-79.333|w|540
+Mill Creek|38.732|-79.972|w|538
+Matheny|37.664|-81.599|p|531
+Kistler|37.765|-81.851|p|528
+Prichard|38.237|-82.604|p|527
+Reedsville|39.510|-79.801|w|527
+Gauley Bridge|38.167|-81.209|w|521
+Beech Bottom|40.223|-80.658|v|516
+McConnell|37.829|-81.964|p|514
+Masontown|39.551|-79.800|w|507
+Anmoore|39.256|-80.294|w|503
+Hartford City|38.995|-81.988|w|499
+West Hamlin|38.285|-82.198|w|495
+Bud|37.525|-81.381|p|487
+Glen Fork|37.701|-81.538|p|487
+Scarbro|37.951|-81.171|p|486
+Valley Bend|38.769|-79.928|p|485
+Lashmeet|37.423|-81.197|p|479
+Springfield|39.444|-78.698|p|477
+Cowen|38.411|-80.554|w|466
+Raysal|37.342|-81.773|p|465
+Grantsville|38.921|-81.093|w|463
+Pratt|38.208|-81.387|w|461
+Clearview|40.139|-80.691|v|457
+Ghent|37.619|-81.106|p|457
+West Milford|39.204|-80.403|w|454
+Peterstown|37.399|-80.795|w|452
+Henlawson|37.900|-81.981|p|442
+Middleway|39.304|-77.981|p|441
+Rowlesburg|39.349|-79.677|w|433
+Mount Carbon|38.144|-81.289|p|428
+Capon Bridge|39.302|-78.433|w|426
+Union|37.591|-80.540|w|417
+Justice|37.601|-81.834|p|412
+Carolina|39.479|-80.272|p|411
+Paw Paw|39.531|-78.455|w|410
+Charlton Heights|38.126|-81.235|p|406
+Jane Lew|39.111|-80.408|w|399
+Reader|39.567|-80.730|p|397
+Waverly|39.333|-81.381|p|395
+Farmington|39.512|-80.250|w|393
+Delbarton|37.705|-82.186|w|388
+Salt Rock|38.330|-82.213|p|388
+Great Cacapon|39.614|-78.286|p|386
+Greenview|37.996|-81.819|p|378
+Junior|38.977|-79.953|w|378
+Burnsville|38.856|-80.653|w|377
+Matewan|37.622|-82.159|w|374
+Bancroft|38.511|-81.841|w|372
+Clay|38.461|-81.085|w|371
+West Logan|37.868|-81.991|w|370
+Fairview|39.593|-80.247|w|369
+Corinne|37.568|-81.363|p|362
+Eccles|37.782|-81.264|p|362
+Amherstdale|37.783|-81.827|p|350
+Spelter|39.343|-80.316|p|346
+Sarah Ann|37.709|-81.988|p|345
+Lost Creek|39.163|-80.348|w|342
+Whitesville|37.980|-81.535|w|342
+Pine Grove|39.564|-80.685|w|340
+Windsor Heights|40.191|-80.665|v|339
+Lester|37.732|-81.303|w|333
+Gypsy|39.365|-80.307|p|328
+Stollings|37.840|-81.958|p|316
+Meadow Bridge|37.862|-80.857|w|311
+Monaville|37.815|-81.989|p|309
+Flemington|39.267|-80.129|w|307
+Comfort|38.132|-81.610|p|306
+Gilbert|37.615|-81.870|w|303
+Rossmore|37.805|-81.993|p|301
+Hedgesville|39.554|-77.994|w|299
+Itmann|37.571|-81.409|p|293
+Mitchell Heights|37.909|-81.987|w|292
+Tunnelton|39.393|-79.747|w|292
+Dixie|38.251|-81.194|p|291
+Kermit|37.842|-82.409|w|289
+Kimberly|38.141|-81.297|p|287
+Chauncey|37.764|-81.979|p|283
+Deep Water|38.120|-81.253|p|280
+Berwind|37.260|-81.656|p|278
+Hico|38.117|-81.011|p|272
+Wolf Summit|39.282|-80.462|p|272
+Valley Grove|40.086|-80.577|v|271
+Valley Head|38.547|-80.032|p|267
+Glen White|37.730|-81.280|p|266
+Bramwell|37.330|-81.308|w|263
+Harpers Ferry|39.325|-77.741|w|263
+Kincaid|38.041|-81.276|p|260
+Wardensville|39.079|-78.590|w|260
+Newburg|39.389|-79.854|w|258
+Racine|38.140|-81.654|p|256
+Flatwoods|38.717|-80.653|w|255
+Brenton|37.601|-81.636|p|249
+Ellenboro|39.270|-81.056|w|248
+Kimball|37.427|-81.508|w|248
+Rachel|39.519|-80.299|p|248
+Albright|39.495|-79.640|w|246
+Durbin|38.547|-79.828|w|243
+Iaeger|37.460|-81.818|w|243
+Hundred|39.684|-80.458|w|242
+Falls View|38.131|-81.255|p|238
+New Richmond|37.574|-81.486|p|238
+Big Creek|38.005|-82.036|p|237
+Maybeury|37.367|-81.358|p|234
+Matoaka|37.418|-81.242|w|227
+Hillsboro|38.138|-80.211|w|225
+Bartley|37.335|-81.734|p|224
+Page|38.052|-81.273|p|224
+Hambleton|39.081|-79.646|w|222
+Henderson|38.831|-82.135|w|222
+Helen|37.637|-81.313|p|219
+Brandywine|38.619|-79.241|p|218
+Green Spring|39.522|-78.635|p|218
+Handley|38.191|-81.375|w|212
+Van|37.970|-81.718|p|211
+Bayard|39.271|-79.366|w|210
+Glen Jean|37.927|-81.153|p|210
+Elk Garden|39.386|-79.156|w|208
+Hendricks|39.076|-79.629|w|208
+Quinwood|38.058|-80.706|w|207
+Northfork|37.420|-81.427|w|205
+Apple Grove|38.667|-82.172|p|204
+Crumpler|37.426|-81.331|p|204
+Glen Ferris|38.155|-81.221|p|203
+Aurora|39.325|-79.555|p|201
+Beards Fork|38.065|-81.228|p|199
+Littleton|39.704|-80.516|p|198
+Roderfield|37.451|-81.700|p|188
+Pageton|37.363|-81.463|p|187
+Davy|37.478|-81.642|w|185
+Neibert|37.783|-81.931|p|183
+Bradshaw|37.349|-81.797|w|182
+Burlington|39.337|-78.922|p|182
+Crum|37.909|-82.447|p|182
+Jacksonburg|39.536|-80.639|p|182
+Womelsdorf (Coalton)|38.898|-79.964|w|179
+Pentress|39.712|-80.171|p|175
+Rhodell|37.610|-81.305|w|173
+Worthington|39.458|-80.264|w|173
+Sand Fork|38.915|-80.746|w|169
+Big Sandy|37.461|-81.706|p|168
+Cairo|39.207|-81.154|w|168
+Falling Spring|37.992|-80.357|w|166
+Huttonsville|38.714|-79.977|w|157
+Keystone|37.416|-81.446|c|153
+Sylvester|38.008|-81.562|w|151
+Anawalt|37.336|-81.441|w|148
+Reedy|38.900|-81.426|w|144
+Galloway|39.234|-80.128|p|143
+Green Bank|38.427|-79.834|p|143
+Covel|37.491|-81.320|p|142
+Montrose|39.067|-79.814|w|138
+Pullman|39.188|-80.949|w|133
+Leon|38.748|-81.954|w|130
+Oakvale|37.332|-80.973|w|130
+Brandonville|39.667|-79.628|w|128
+Camden-on-Gauley|38.369|-80.597|w|120
+Pax|37.910|-81.265|w|120
+Blacksville|39.716|-80.215|w|119
+Fenwick|38.230|-80.581|p|116
+Prince|37.856|-81.086|p|116
+Century|39.100|-80.188|p|115
+Dailey|38.797|-79.897|p|114
+Bartow|38.542|-79.786|p|111
+Birch River|38.495|-80.753|p|107
+Whitmer|38.815|-79.545|p|106
+Smithfield|39.495|-80.560|w|98
+Tioga|38.422|-80.655|p|98
+Belva|38.234|-81.188|p|95
+Bergoo|38.483|-80.298|p|94
+Cucumber|37.279|-81.624|p|94
+Friendly|39.514|-81.062|w|94
+Harman|38.921|-79.525|w|92
+Frank|38.546|-79.808|p|90
+Twilight|37.925|-81.615|p|90
+Vivian|37.417|-81.492|p|82
+Auburn|39.096|-80.856|w|76
+Huntersville|38.186|-80.015|p|73
+Pickens|38.656|-80.216|p|66
+Bruceton Mills|39.659|-79.641|w|63
+Helvetia|38.706|-80.199|p|59
+Cass|38.397|-79.920|p|52
+Bowden|38.909|-79.709|p|9
+Thurmond|37.961|-81.080|w|2
+Adrian|38.907|-80.273|p|0
+Arbovale|38.435|-79.812|p|0
+Arthurdale|39.495|-79.818|p|0
+Baxter|39.541|-80.144|p|0
+Booth|39.598|-80.019|p|0
+Clifton|39.004|-82.039|p|0
+Colcord|37.945|-81.437|p|0
+Colliers|40.365|-80.538|p|0
+Cottageville|38.867|-81.826|p|0
+Crooked Creek|37.884|-81.975|p|0
+Cunard|37.999|-81.040|p|0
+Dorothy|37.956|-81.451|p|0
+Dupont City|38.267|-81.569|p|0
+Earling|37.767|-81.916|p|0
+East View|39.269|-80.305|p|0
+Eskdale|38.093|-81.448|p|0
+Garten|38.035|-81.073|p|0
+Gatewood|38.005|-81.065|p|0
+Greenville|37.722|-81.873|p|0
+Hansford|38.206|-81.398|p|0
+Hinkleville|38.924|-80.264|p|0
+Hollygrove|38.191|-81.394|p|0
+Institute|38.379|-81.766|p|0
+Justice Addition|37.890|-81.993|p|0
+Kanawha|39.204|-81.458|p|0
+Malden|38.301|-81.558|p|0
+Newark|39.120|-81.387|p|0
+Norton|38.932|-79.969|p|0
+Osage|39.659|-80.007|p|0
+Parcoal|38.461|-80.373|p|0
+Peach Creek|37.878|-81.978|p|0
+Raleigh|37.757|-81.169|p|0
+Raymond City|38.486|-81.819|p|0
+Reynoldsville|39.292|-80.441|p|0
+Rock Cave|38.840|-80.338|p|0
+Sprague|37.794|-81.182|p|0
+St. George|39.167|-79.697|p|0
+Tornado|38.327|-81.857|p|0
+Wallace|39.407|-80.491|p|0
+West Dunbar|38.372|-81.756|p|0

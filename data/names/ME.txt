@@ -1,0 +1,524 @@
+Cumberland County|43.808|-70.330|k|313809
+York County|43.426|-70.668|k|220143
+Penobscot County|45.409|-68.667|k|156840
+Kennebec County|44.417|-69.766|k|128461
+Androscoggin County|44.168|-70.207|k|115272
+Portland|43.633|-70.185|c|69568
+Aroostook County|46.709|-68.612|k|66776
+Oxford County|44.495|-70.734|k|60039
+Hancock County|44.565|-68.371|k|56946
+Somerset County|45.504|-69.956|k|51338
+Knox County|44.042|-69.039|k|40981
+Waldo County|44.506|-69.139|k|40617
+Lewiston|44.090|-70.172|c|38772
+Sagadahoc County|43.917|-69.844|k|37582
+Lincoln County|43.995|-69.514|k|36491
+Bangor|44.830|-68.789|c|32446
+Washington County|44.967|-67.609|k|31383
+Franklin County|44.977|-70.415|k|30902
+South Portland|43.631|-70.286|c|26994
+Auburn|44.085|-70.250|c|25200
+Scarborough|43.571|-70.334|t|24010
+Brunswick|43.896|-69.973|t|22631
+Sanford|43.424|-70.758|c|22497
+Biddeford|43.439|-70.393|c|22370
+Westbrook|43.708|-70.353|c|21386
+Saco|43.528|-70.420|c|21064
+Windham|43.795|-70.405|t|19690
+Augusta|44.335|-69.734|c|19168
+Gorham|43.701|-70.463|t|18545
+Piscataquis County|45.916|-69.102|k|17432
+Waterville|44.545|-69.661|c|17336
+York|43.165|-70.591|t|14179
+Falmouth|43.740|-70.277|t|12919
+Orono|44.882|-68.739|t|12199
+Kennebunk|43.380|-70.554|t|12028
+Wells|43.311|-70.633|t|11940
+Kittery|43.005|-70.604|t|11064
+Standish|43.775|-70.582|t|10897
+Topsham|43.965|-69.956|t|9820
+Lisbon|44.019|-70.079|t|9814
+Cape Elizabeth|43.567|-70.204|t|9688
+Brewer|44.784|-68.735|c|9629
+Old Orchard Beach|43.534|-70.357|t|9438
+Yarmouth|43.788|-70.156|t|9060
+Freeport|43.845|-70.090|t|8877
+Cumberland|43.787|-70.251|t|8832
+Ellsworth|44.583|-68.480|c|8822
+Bath|43.933|-69.847|c|8817
+Presque Isle|46.689|-67.992|c|8728
+Skowhegan|44.768|-69.678|t|8664
+Buxton|43.636|-70.539|t|8591
+Gray|43.905|-70.368|t|8583
+Berwick|43.299|-70.842|t|8332
+Farmington|44.677|-70.141|t|8320
+Waterboro|43.604|-70.730|t|8124
+Winslow|44.524|-69.577|t|8072
+Hampden|44.733|-68.883|t|8022
+South Berwick|43.231|-70.752|t|7824
+Old Town|44.954|-68.740|c|7511
+Eliot|43.147|-70.774|t|7447
+Caribou|46.837|-67.936|c|7328
+Rockland|44.124|-69.130|c|7060
+Belfast|44.426|-69.026|c|6993
+Hermon|44.820|-68.917|t|6921
+Lebanon|43.400|-70.913|t|6732
+Fairfield|44.652|-69.661|t|6530
+Oakland|44.579|-69.733|t|6351
+Winthrop|44.310|-69.963|t|6187
+Gardiner|44.195|-69.794|c|6160
+Turner|44.267|-70.247|t|6013
+Poland|44.048|-70.394|t|6010
+Houlton|46.140|-67.842|t|6005
+Rumford|44.560|-70.625|t|5967
+Bridgton|44.048|-70.743|t|5896
+New Gloucester|43.958|-70.296|t|5861
+Paris|44.248|-70.491|t|5379
+Bar Harbor|44.397|-68.264|t|5326
+Norway|44.226|-70.610|t|5326
+Waldoboro|44.122|-69.383|t|5296
+North Berwick|43.352|-70.779|t|5257
+Sabattus|44.094|-70.072|t|5213
+Camden|44.222|-69.063|t|5189
+Harpswell|43.734|-69.971|t|5074
+Warren|44.128|-69.244|t|5060
+Bucksport|44.642|-68.760|t|5039
+Hollis|43.631|-70.614|t|4954
+Lincoln|45.355|-68.440|t|4945
+North Windham|43.826|-70.431|p|4904
+Sidney|44.438|-69.756|t|4904
+Madison|44.826|-69.800|t|4839
+Glenburn|44.893|-68.845|t|4785
+Jay|44.517|-70.202|t|4674
+Raymond|43.918|-70.468|t|4662
+Lyman|43.500|-70.648|t|4655
+Vassalboro|44.429|-69.648|t|4653
+China|44.414|-69.535|t|4599
+Dover-Foxcroft|45.178|-69.193|t|4500
+Arundel|43.440|-70.528|t|4496
+Greene|44.190|-70.145|t|4492
+Oxford|44.145|-70.473|t|4399
+North Yarmouth|43.846|-70.241|t|4362
+Durham|43.956|-70.132|t|4355
+Monmouth|44.234|-70.015|t|4236
+Fort Kent|47.235|-68.566|t|4159
+Limington|43.746|-70.700|t|4126
+Millinocket|45.650|-68.683|t|4116
+Lisbon Falls|44.009|-70.058|p|4100
+Naples|43.976|-70.639|t|4062
+Wiscasset|44.015|-69.689|t|3951
+Pittsfield|44.770|-69.434|t|3944
+Orrington|44.689|-68.763|t|3895
+Wilton|44.628|-70.249|t|3889
+Winterport|44.651|-68.909|t|3865
+Dexter|45.041|-69.282|t|3849
+Madawaska|47.293|-68.252|t|3844
+Litchfield|44.172|-69.934|t|3750
+Casco|43.952|-70.513|t|3741
+Kennebunkport|43.367|-70.431|t|3708
+West Gardiner|44.225|-69.876|t|3700
+Rockport|44.170|-69.093|t|3653
+Richmond|44.117|-69.830|t|3573
+Fryeburg|44.043|-70.934|t|3563
+South Eliot|43.135|-70.793|p|3550
+Limerick|43.688|-70.782|t|3548
+Belgrade|44.523|-69.838|t|3513
+Holden|44.762|-68.676|t|3412
+Clinton|44.665|-69.541|t|3387
+Pittston|44.180|-69.704|t|3305
+Norridgewock|44.733|-69.820|t|3299
+Fort Fairfield|46.776|-67.859|t|3293
+Woolwich|43.960|-69.769|t|3226
+Bowdoin|44.073|-69.971|t|3209
+Levant|44.877|-68.997|t|3203
+Mechanic Falls|44.105|-70.405|t|3196
+Bowdoinham|44.044|-69.864|t|3190
+Livermore Falls|44.445|-70.138|t|3173
+Alfred|43.479|-70.727|t|3163
+Newport|44.867|-69.219|t|3159
+Boothbay|43.797|-69.599|t|3153
+Milford|44.993|-68.576|t|3108
+Calais|45.143|-67.218|c|3105
+Corinth|44.980|-69.011|t|3082
+Lake Arrowhead|43.662|-70.742|p|3071
+York Harbor|43.143|-70.647|p|3033
+Farmingdale|44.261|-69.828|t|3029
+Shapleigh|43.554|-70.833|t|3010
+Carmel|44.800|-69.003|t|2999
+Bristol|43.892|-69.473|t|2964
+Chelsea|44.266|-69.730|t|2829
+Minot|44.138|-70.336|t|2826
+Blue Hill|44.402|-68.528|t|2810
+Benton|44.591|-69.518|t|2806
+Mexico|44.553|-70.495|t|2791
+Thomaston|44.108|-69.171|t|2751
+Windsor|44.315|-69.571|t|2736
+Acton|43.537|-70.940|t|2723
+Bethel|44.444|-70.750|t|2718
+Jefferson|44.172|-69.515|t|2709
+Readfield|44.384|-69.950|t|2709
+Searsport|44.471|-68.929|t|2685
+Hallowell|44.287|-69.818|c|2619
+St. George|43.909|-69.233|t|2592
+Harrison|44.103|-70.652|t|2588
+Cape Neddick|43.172|-70.624|p|2568
+Hancock|44.525|-68.285|t|2544
+Cumberland Center|43.795|-70.244|p|2499
+Manchester|44.342|-69.862|t|2491
+Union|44.229|-69.287|t|2437
+Lincolnville|44.295|-69.066|t|2418
+Whitefield|44.198|-69.620|t|2411
+Leeds|44.295|-70.133|t|2362
+Milo|45.271|-68.990|t|2356
+Unity|44.570|-69.362|t|2342
+Anson|44.836|-69.966|t|2320
+Dixfield|44.534|-70.395|t|2312
+Damariscotta|44.022|-69.491|t|2307
+Eddington|44.806|-68.611|t|2272
+South Paris|44.218|-70.513|p|2267
+Corinna|44.947|-69.259|t|2252
+Orland|44.576|-68.670|t|2230
+Mount Desert|44.334|-68.330|t|2207
+Phippsburg|43.741|-69.826|t|2204
+Canaan|44.782|-69.546|t|2201
+Livermore|44.412|-70.216|t|2190
+Dayton|43.551|-70.574|t|2188
+St. Albans|44.927|-69.387|t|2137
+Deer Isle|44.231|-68.792|t|2133
+Buckfield|44.261|-70.367|t|2097
+Albion|44.508|-69.445|t|2091
+Boothbay Harbor|43.853|-69.637|t|2085
+Machias|44.696|-67.444|t|2060
+Palmyra|44.843|-69.368|t|2033
+Van Buren|47.181|-68.008|t|1999
+Sebago|43.888|-70.655|t|1969
+West Bath|43.872|-69.859|t|1951
+Mapleton|46.702|-68.112|t|1905
+Newcastle|44.052|-69.568|t|1900
+Nobleboro|44.101|-69.483|t|1899
+Otisfield|44.091|-70.549|t|1885
+Southwest Harbor|44.257|-68.313|t|1846
+Hartland|44.880|-69.520|t|1845
+Veazie|44.847|-68.714|t|1844
+Parsonsfield|43.733|-70.894|t|1824
+Mount Vernon|44.466|-69.960|t|1814
+Lamoine|44.492|-68.320|t|1799
+Dresden|44.086|-69.737|t|1794
+West Paris|44.319|-70.523|t|1782
+Randolph|44.237|-69.751|t|1773
+Gouldsboro|44.431|-68.077|t|1753
+Hope|44.241|-69.189|t|1726
+Newburgh|44.705|-69.013|t|1719
+Brownfield|43.931|-70.919|t|1710
+Hiram|43.849|-70.831|t|1703
+Surry|44.467|-68.507|t|1681
+Greenville|45.462|-69.544|t|1677
+Newfield|43.638|-70.876|t|1677
+Dedham|44.701|-68.558|t|1658
+Wales|44.151|-70.062|t|1656
+Porter|43.838|-70.947|t|1648
+Trenton|44.466|-68.391|t|1643
+Franklin|44.601|-68.244|t|1642
+Waterford|44.203|-70.722|t|1639
+Palermo|44.396|-69.431|t|1631
+Northport|44.359|-68.990|t|1629
+Baldwin|43.839|-70.745|t|1627
+Pownal|43.904|-70.182|t|1624
+Charleston|45.078|-69.031|t|1621
+Ogunquit|43.232|-70.585|t|1601
+Stockton Springs|44.514|-68.839|t|1592
+Cornish|43.767|-70.809|t|1583
+New Sharon|44.650|-70.000|t|1582
+Washington|44.261|-69.392|t|1572
+Bradley|44.894|-68.547|t|1566
+East Millinocket|45.654|-68.597|t|1566
+Tremont|44.257|-68.458|t|1544
+South Thomaston|44.040|-69.134|t|1524
+Greenbush|45.072|-68.589|t|1514
+Falmouth Foreside|43.732|-70.218|p|1511
+Washburn|46.792|-68.110|t|1510
+Peru|44.461|-70.452|t|1506
+Owls Head|44.065|-69.075|t|1503
+Limestone|46.907|-67.863|t|1496
+Cushing|44.014|-69.259|t|1483
+Searsmont|44.368|-69.186|t|1462
+Appleton|44.298|-69.270|t|1452
+Hudson|44.993|-68.888|t|1448
+Enfield|45.284|-68.582|t|1443
+Swanville|44.517|-69.012|t|1429
+Woodstock|44.401|-70.558|t|1422
+Kenduskeag|44.916|-68.928|t|1410
+Chesterville|44.539|-70.109|t|1381
+Chisholm|44.493|-70.193|p|1380
+South Windham|43.739|-70.422|p|1374
+Milbridge|44.460|-67.864|t|1369
+Cornville|44.867|-69.674|t|1363
+Castine|44.409|-68.816|t|1361
+Sangerville|45.124|-69.287|t|1348
+East Machias|44.776|-67.416|t|1333
+Plymouth|44.785|-69.236|t|1323
+Rangeley|44.969|-70.725|t|1322
+Easton|46.633|-67.848|t|1318
+Mars Hill|46.559|-67.853|t|1317
+Baileyville|45.182|-67.442|t|1311
+Hodgdon|46.050|-67.830|t|1306
+Guilford|45.206|-69.340|t|1303
+Eastport|44.911|-67.009|c|1292
+Hebron|44.209|-70.389|t|1277
+Sullivan|44.535|-68.153|t|1273
+Vinalhaven|44.022|-68.793|t|1259
+Fayette|44.434|-70.067|t|1257
+Hartford|44.394|-70.331|t|1253
+Jonesport|44.561|-67.482|t|1251
+Frankfort|44.599|-68.928|t|1246
+Denmark|43.996|-70.814|t|1242
+Etna|44.764|-69.128|t|1238
+Lubec|44.805|-67.032|t|1237
+Bradford|45.088|-68.907|t|1225
+Stetson|44.872|-69.114|t|1225
+Edgecomb|43.976|-69.611|t|1217
+Woodland|46.884|-68.120|t|1216
+Dixmont|44.698|-69.144|t|1210
+Sedgwick|44.347|-68.634|t|1202
+Ashland|46.650|-68.388|t|1194
+Medway|45.642|-68.479|t|1192
+Addison|44.523|-67.707|t|1179
+Rome|44.571|-69.893|t|1179
+West Kennebunk|43.414|-70.581|p|1176
+Howland|45.267|-68.715|t|1164
+Steuben|44.482|-67.939|t|1160
+Wayne|44.342|-70.068|t|1158
+Lovell|44.192|-70.886|t|1157
+Brownville|45.357|-69.018|t|1156
+Friendship|43.953|-69.347|t|1152
+Penobscot|44.483|-68.706|t|1152
+South Bristol|43.882|-69.550|t|1140
+Steep Falls|43.791|-70.614|p|1139
+Strong|44.786|-70.209|t|1128
+Canton|44.491|-70.295|t|1118
+Burnham|44.674|-69.386|t|1116
+Troy|44.674|-69.252|t|1106
+Cherryfield|44.631|-67.927|t|1095
+Georgetown|43.708|-69.758|t|1092
+Stonington|44.150|-68.645|t|1057
+Garland|45.077|-69.159|t|1031
+Frenchville|47.274|-68.398|t|1030
+Montville|44.433|-69.292|t|1029
+Brooks|44.538|-69.122|t|1024
+Belmont|44.389|-69.119|t|1021
+Morrill|44.428|-69.170|t|1021
+Kingfield|44.976|-70.194|t|1015
+Kittery Point|43.094|-70.691|p|1012
+Machiasport|44.629|-67.378|t|1011
+Littleton|46.236|-67.843|t|1007
+Sumner|44.381|-70.449|t|1007
+Solon|44.939|-69.808|t|1005
+Exeter|44.963|-69.125|t|992
+Harrington|44.528|-67.800|t|986
+Athens|44.965|-69.667|t|961
+Linneus|46.050|-67.972|t|955
+Embden|44.926|-69.933|t|952
+Woodland|45.158|-67.410|p|952
+Liberty|44.369|-69.336|t|947
+Smithfield|44.642|-69.800|t|944
+Monroe|44.598|-69.058|t|943
+Phillips|44.842|-70.370|t|940
+Brooksville|44.351|-68.759|t|932
+Detroit|44.773|-69.302|t|921
+Lee|45.376|-68.298|t|919
+Andover|44.591|-70.772|t|895
+Patten|45.991|-68.493|t|894
+Clifton|44.795|-68.479|t|873
+Waldo|44.466|-69.093|t|852
+Bremen|43.980|-69.430|t|848
+Alton|45.043|-68.774|t|833
+Bingham|45.018|-69.813|t|833
+Brooklin|44.258|-68.546|t|830
+Harmony|44.977|-69.546|t|827
+Knox|44.518|-69.217|t|811
+Industry|44.751|-70.049|t|808
+Sherman|45.890|-68.359|t|807
+Thorndike|44.594|-69.237|t|803
+Perry|44.984|-67.101|t|794
+Pembroke|44.917|-67.135|t|783
+Jackman|45.619|-70.177|t|781
+Greenwood|44.346|-70.656|t|773
+New Vineyard|44.799|-70.097|t|768
+Parkman|45.107|-69.423|t|765
+New Portland|44.899|-70.070|t|763
+Eagle Lake|47.058|-68.656|t|758
+Princeton|45.145|-67.527|t|752
+Westport Island|43.905|-69.699|t|750
+Island Falls|45.986|-68.203|t|749
+Alna|44.098|-69.629|t|741
+St. Agatha|47.236|-68.317|t|733
+Freedom|44.494|-69.348|t|732
+Monticello|46.329|-67.847|t|729
+Mercer|44.645|-69.908|t|712
+Carrabassett Valley|45.064|-70.273|t|709
+Prospect|44.565|-68.873|t|709
+Little Falls|43.735|-70.435|p|708
+Sebec|45.243|-69.105|t|677
+Eustis|45.171|-70.511|t|674
+Otis|44.722|-68.490|t|668
+Blaine|46.488|-67.847|t|661
+Oakfield|46.074|-68.114|t|659
+Abbot|45.193|-69.494|t|642
+Lagrange|45.166|-68.808|t|641
+Monson|45.297|-69.499|t|637
+Southport|43.813|-69.663|t|635
+Somerville|44.289|-69.486|t|625
+Starks|44.737|-69.954|t|620
+Jackson|44.616|-69.142|t|616
+Vienna|44.555|-70.000|t|610
+Jonesboro|44.666|-67.595|t|608
+Mattawamkeag|45.542|-68.292|t|604
+Islesboro|44.299|-68.915|t|595
+Danforth|45.634|-67.833|t|592
+New Sweden|46.976|-68.115|t|572
+New Limerick|46.117|-67.976|t|564
+Robbinston|45.067|-67.150|t|553
+Chester|45.433|-68.506|t|552
+Temple|44.697|-70.267|t|551
+Marshfield|44.750|-67.475|t|535
+Bridgewater|46.414|-67.849|t|526
+Cutler|44.649|-67.225|t|522
+Alexander|45.086|-67.476|t|520
+Verona Island|44.536|-68.781|t|514
+Carthage|44.599|-70.411|t|513
+Wallagrass|47.150|-68.613|t|513
+Whiting|44.760|-67.255|t|501
+Arrowsic|43.864|-69.789|t|500
+Mariaville|44.746|-68.386|t|499
+Chapman|46.599|-68.119|t|494
+Moscow|45.136|-69.876|t|491
+Cousins Island|43.767|-70.143|p|490
+Ripley|44.997|-69.404|t|485
+Columbia Falls|44.699|-67.714|t|484
+Winter Harbor|44.354|-68.138|t|482
+Westfield|46.533|-67.966|t|462
+Beals|44.446|-67.603|t|456
+Cambridge|45.044|-69.450|t|456
+Smyrna|46.161|-68.104|t|453
+Avon|44.777|-70.308|t|452
+Stow|44.201|-70.972|t|446
+Ludlow|46.162|-67.968|t|442
+Columbia|44.673|-67.810|t|436
+Burlington|45.262|-68.394|t|435
+Eastbrook|44.674|-68.223|t|432
+St. Francis|47.134|-68.865|t|431
+Newry|44.520|-70.856|t|429
+North Haven|44.102|-68.953|t|424
+Sweden|44.123|-70.805|t|424
+Weld|44.687|-70.449|t|421
+Winn|45.477|-68.339|t|405
+Chebeague Island|43.735|-70.081|t|401
+Lowell|45.214|-68.508|t|383
+Perham|46.892|-68.216|t|380
+Stacyville|45.897|-68.495|t|374
+Castle Hill|46.698|-68.227|t|369
+Springfield|45.399|-68.174|t|367
+Roxbury|44.664|-70.602|t|366
+Grand Isle|47.251|-68.143|t|362
+Portage Lake|46.787|-68.493|t|362
+Swans Island|44.127|-68.441|t|360
+Passadumkeag|45.193|-68.595|t|356
+Waltham|44.664|-68.312|t|343
+Charlotte|45.011|-67.273|t|339
+Dennysville|44.924|-67.246|t|314
+Roque Bluffs|44.618|-67.492|t|313
+Dallas|44.982|-70.592|t|312
+New Canada|47.162|-68.486|t|311
+Hanover|44.495|-70.734|t|304
+Caswell|47.018|-67.864|t|291
+Sorrento|44.476|-68.180|t|278
+Shirley|45.358|-69.630|t|276
+Stoneham|44.263|-70.875|t|272
+St. John|47.161|-68.731|t|263
+Amherst|44.870|-68.400|t|260
+Amity|45.913|-67.845|t|251
+Stockholm|47.069|-68.123|t|249
+Crystal|45.989|-68.384|t|246
+Weston|45.723|-67.865|t|241
+Medford|45.287|-68.895|t|234
+Allagash|47.094|-69.103|t|233
+Long Island|43.677|-70.155|t|233
+Wade|46.796|-68.249|t|232
+Wellington|45.077|-69.586|t|232
+Dyer Brook|46.092|-68.250|t|214
+Merrill|46.171|-68.267|t|209
+Whitneyville|44.757|-67.540|t|206
+Masardis|46.519|-68.376|t|203
+Woodville|45.525|-68.450|t|203
+Baring|45.092|-67.305|t|200
+Gilead|44.403|-70.943|t|199
+Winterville|46.969|-68.630|t|195
+Mount Chase|46.097|-68.494|t|188
+Moose River|45.703|-70.221|t|186
+Topsfield|45.443|-67.772|t|180
+Northfield|44.820|-67.615|t|178
+Cooper|44.989|-67.423|t|171
+Hamlin|47.078|-67.885|t|163
+Cranberry Isles|44.259|-68.227|t|161
+Lake View|45.372|-68.881|t|155
+Orient|45.822|-67.855|t|152
+Bowerbank|45.319|-69.239|t|138
+Carroll|45.402|-68.025|t|138
+Willimantic|45.303|-69.380|t|137
+Meddybemps|45.049|-67.355|t|136
+Coplin|45.094|-70.470|t|134
+Beaver Cove|45.562|-69.431|t|133
+Edinburg|45.169|-68.689|t|133
+Sandy River|44.913|-70.539|t|129
+Grand Lake Stream|45.220|-67.754|t|127
+Reed|45.692|-68.089|t|125
+Wesley|44.915|-67.637|t|121
+Littlejohn Island|43.761|-70.127|p|118
+Byron|44.703|-70.648|t|105
+Lakeville|45.303|-68.086|t|104
+Vanceboro|45.573|-67.472|t|104
+Haynesville|45.783|-67.993|t|102
+Crawford|45.048|-67.576|t|95
+Aurora|44.875|-68.267|t|94
+Hammond|46.227|-67.975|t|92
+Maxfield|45.316|-68.740|t|90
+Pleasant Ridge|45.094|-69.970|t|88
+Isle au Haut|44.047|-68.627|t|85
+Caratunk|45.212|-69.903|t|83
+Westmanland|46.975|-68.247|t|81
+Garfield|46.607|-68.509|t|79
+Cyr|47.081|-68.005|t|78
+Hersey|46.077|-68.358|t|78
+Deblois|44.727|-67.985|t|76
+Talmadge|45.338|-67.772|t|70
+Upton|44.729|-70.984|t|70
+Waite|45.335|-67.605|t|68
+Webster|45.463|-68.204|t|66
+Osborn|44.796|-68.245|t|65
+Dennistown|45.658|-70.339|t|63
+Monhegan|43.759|-69.319|t|63
+Beddington|44.814|-68.018|t|62
+Brighton|45.066|-69.706|t|62
+Great Pond|44.950|-68.305|t|62
+Macwahoc|45.633|-68.240|t|62
+West Forks|45.383|-69.999|t|62
+Highland|45.093|-70.101|t|53
+Matinicus Isle|43.863|-68.902|t|50
+The Forks|45.300|-69.928|t|48
+Moro|46.170|-68.377|t|43
+Lincoln|44.951|-70.984|t|41
+Seboeis|45.393|-68.758|t|40
+Frenchboro|44.150|-68.248|t|30
+Kingsbury|45.154|-69.598|t|30
+Frye Island|43.836|-70.520|t|29
+Nashville|46.698|-68.496|t|26
+Glenwood|45.810|-68.102|t|4
+Brownville Junction|45.349|-69.056|p|0
+Codyville|45.464|-67.687|t|0
+Drew|45.580|-68.094|t|0
+Dunstan|43.569|-70.386|p|0
+Kezar Falls|43.807|-70.875|p|0
+Magalloway|44.824|-70.979|t|0
+North Anson|44.864|-69.899|p|0
+Northeast Harbor|44.290|-68.291|p|0
+Oak Hill|43.596|-70.341|p|0

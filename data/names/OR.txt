@@ -1,0 +1,462 @@
+Multnomah County|45.548|-122.417|k|795897
+Portland|45.537|-122.650|c|635749
+Washington County|45.554|-123.098|k|611272
+Clackamas County|45.160|-122.195|k|425857
+Lane County|43.928|-122.898|k|382396
+Marion County|44.901|-122.576|k|352867
+Jackson County|42.412|-122.676|k|221331
+Deschutes County|43.915|-121.226|k|211535
+Salem|44.924|-123.023|c|180406
+Eugene|44.055|-123.117|c|178786
+Linn County|44.489|-122.537|k|132474
+Douglas County|43.286|-123.154|k|112255
+Gresham|45.502|-122.442|c|111507
+Yamhill County|45.248|-123.316|k|110886
+Hillsboro|45.527|-122.935|c|110337
+Bend|44.056|-121.309|c|106926
+Benton County|44.494|-123.425|k|98899
+Beaverton|45.478|-122.817|c|98302
+Polk County|44.900|-123.399|k|90549
+Josephine County|42.387|-123.572|k|88276
+Medford|42.337|-122.854|c|86301
+Umatilla County|45.591|-118.734|k|80491
+Klamath County|42.684|-121.646|k|70438
+Coos County|43.186|-124.094|k|64326
+Corvallis|44.570|-123.278|c|61993
+Springfield|44.054|-122.981|c|61182
+Tigard|45.423|-122.784|c|57301
+Albany|44.627|-123.097|c|57156
+Columbia County|45.942|-123.081|k|54063
+Lincoln County|44.641|-123.911|k|51212
+Aloha|45.492|-122.873|p|49425
+Clatsop County|46.025|-123.705|k|41043
+Lake Oswego|45.414|-122.700|c|40029
+Grants Pass|42.432|-123.332|c|39468
+Keizer|45.003|-123.024|c|39152
+Oregon City|45.341|-122.592|c|38327
+Redmond|44.261|-121.182|c|37626
+McMinnville|45.211|-123.192|c|35255
+Malheur County|43.189|-117.603|k|32315
+Woodburn|45.147|-122.860|c|30449
+Happy Valley|45.436|-122.510|c|28969
+Tualatin|45.377|-122.775|c|28036
+Wilsonville|45.311|-122.771|c|27895
+Crook County|44.163|-120.372|k|27336
+Tillamook County|45.456|-123.759|k|27264
+Newberg|45.307|-122.960|c|27136
+Forest Grove|45.524|-123.111|c|27076
+West Linn|45.367|-122.639|c|26597
+Wasco County|45.165|-121.165|k|26507
+Union County|45.304|-117.999|k|26058
+Jefferson County|44.645|-121.179|k|25536
+Roseburg|43.224|-123.352|c|23795
+Hood River County|45.512|-121.656|k|23764
+Curry County|42.466|-124.211|k|22774
+Klamath Falls|42.219|-121.779|c|22174
+Milwaukie|45.444|-122.621|c|21620
+Ashland|42.192|-122.698|c|20935
+Bethany|45.561|-122.837|p|20646
+Sherwood|45.359|-122.843|c|20441
+Lebanon|44.531|-122.908|c|19950
+Hayesville|44.979|-122.974|p|19936
+Hermiston|45.833|-119.285|c|19746
+Altamont|42.198|-121.725|p|19257
+Central Point|42.376|-122.911|c|19128
+Canby|45.265|-122.688|c|18027
+Dallas|44.922|-123.313|c|17911
+Pendleton|45.676|-118.820|c|17026
+Baker County|44.703|-117.692|k|16750
+Oak Grove|45.413|-122.634|p|16629
+Four Corners|44.929|-122.973|p|15947
+The Dalles|45.598|-121.152|c|15884
+Coos Bay|43.381|-124.233|c|15801
+Troutdale|45.539|-122.393|c|15749
+Cornelius|45.519|-123.051|c|15369
+Cedar Mill|45.535|-122.801|p|14546
+St. Helens|45.857|-122.816|c|14460
+Oatfield|45.413|-122.594|p|13415
+La Grande|45.324|-118.087|c|13058
+Sandy|45.400|-122.270|c|12990
+Morrow County|45.425|-119.602|k|12360
+Ontario|44.026|-116.976|c|11957
+Prineville|44.299|-120.861|c|11917
+Gladstone|45.386|-122.593|c|11898
+Monmouth|44.850|-123.228|c|11651
+Oak Hills|45.540|-122.841|p|11333
+Newport|44.621|-124.043|c|10833
+Fairview|45.548|-122.437|c|10796
+Cottage Grove|43.796|-123.057|c|10690
+Damascus|45.426|-122.443|p|10539
+Silverton|45.003|-122.781|c|10391
+Independence|44.858|-123.198|c|10295
+Sweet Home|44.404|-122.701|c|10265
+Baker City|44.775|-117.832|c|10135
+Molalla|45.149|-122.585|c|10134
+North Bend|43.407|-124.234|c|10049
+Lincoln City|44.978|-124.006|c|10034
+Astoria|46.187|-123.815|c|9906
+Eagle Point|42.468|-122.802|c|9811
+Florence|43.992|-124.106|c|9504
+Rockcreek|45.553|-122.876|p|9316
+Bull Mountain|45.413|-122.832|p|9133
+Sutherlin|43.386|-123.323|c|8643
+Stayton|44.806|-122.800|c|8521
+Hood River|45.709|-121.526|c|8350
+Cedar Hills|45.504|-122.807|p|8300
+Scappoose|45.758|-122.873|c|8282
+Lake County|42.788|-120.390|k|8194
+West Haven-Sylvan|45.516|-122.766|p|8001
+White City|42.432|-122.832|p|7975
+Umatilla|45.918|-119.332|c|7899
+Madras|44.664|-121.160|c|7764
+Wallowa County|45.594|-117.186|k|7522
+Green|43.151|-123.387|p|7515
+Harney County|43.064|-118.987|k|7402
+Jennings Lodge|45.394|-122.615|p|7315
+Junction City|44.212|-123.200|c|7256
+Seaside|45.989|-123.921|c|7110
+Grant County|44.496|-119.014|k|7093
+Milton-Freewater|45.934|-118.391|c|7011
+Garden Home-Whitford|45.463|-122.761|p|6674
+West Slope|45.496|-122.773|p|6554
+Brookings|42.072|-124.305|c|6493
+Sheridan|45.096|-123.398|c|6375
+Warrenton|46.170|-123.923|c|6324
+Talent|42.240|-122.781|c|6306
+Roseburg North|43.270|-123.347|p|5912
+Raleigh Hills|45.485|-122.757|p|5896
+Philomath|44.542|-123.360|c|5795
+Winston|43.120|-123.425|c|5691
+Creswell|43.923|-123.014|c|5615
+Estacada|45.298|-122.332|c|5591
+Veneta|44.047|-123.351|c|5194
+Tillamook|45.456|-123.833|c|5157
+Deschutes River Woods|43.987|-121.359|p|5077
+King City|45.401|-122.807|c|5002
+Wood Village|45.536|-122.420|c|4722
+Lafayette|45.246|-123.111|c|4627
+Phoenix|42.275|-122.815|c|4570
+Beavercreek|45.281|-122.508|p|4485
+Boardman|45.837|-119.693|c|4345
+Reedsport|43.699|-124.112|c|4299
+Aumsville|44.846|-122.870|c|4216
+Coquille|43.180|-124.184|c|3972
+Tri-City|42.989|-123.300|p|3931
+Metzger|45.449|-122.762|p|3765
+Harrisburg|44.270|-123.163|c|3717
+Millersburg|44.679|-123.073|c|3541
+Toledo|44.620|-123.934|c|3514
+Myrtle Creek|43.024|-123.278|c|3498
+Mount Angel|45.070|-122.797|c|3436
+North Plains|45.597|-122.995|c|3424
+Hubbard|45.182|-122.807|c|3402
+Bandon|43.115|-124.416|c|3311
+Jefferson|44.717|-123.006|c|3296
+Nyssa|43.878|-116.996|c|3269
+Dundee|45.276|-123.007|c|3200
+Oakridge|43.745|-122.465|c|3158
+Shady Cove|42.605|-122.819|c|3042
+Three Rivers|43.837|-121.465|p|3014
+Sisters|44.292|-121.553|c|2957
+Jacksonville|42.313|-122.969|c|2945
+Warm Springs|44.791|-121.248|p|2945
+Sublimity|44.829|-122.792|c|2879
+Burns|43.588|-119.061|c|2689
+Dayton|45.220|-123.078|c|2663
+Redwood|42.421|-123.393|p|2627
+Gervais|45.108|-122.896|c|2571
+La Pine|43.687|-121.485|c|2566
+Myrtle Point|43.063|-124.133|c|2470
+Vernonia|45.864|-123.184|c|2428
+Lakeview|42.191|-120.353|w|2418
+Turner|44.848|-122.951|c|2414
+Harbor|42.037|-124.252|p|2391
+Rogue River|42.436|-123.168|c|2337
+Willamina|45.079|-123.485|c|2280
+Carlton|45.295|-123.175|c|2273
+Gold Beach|42.413|-124.422|c|2272
+Waldport|44.418|-124.066|c|2262
+Odell|45.635|-121.552|p|2255
+Mill City|44.752|-122.478|c|2128
+Union|45.209|-117.868|c|2123
+Stanfield|45.785|-119.219|c|2118
+Mulino|45.222|-122.557|p|2103
+Cave Junction|42.167|-123.648|c|2092
+Enterprise|45.426|-117.279|c|2083
+Vale|43.984|-117.242|c|2057
+Lincoln Beach|44.873|-124.031|p|2045
+Irrigon|45.895|-119.489|c|2014
+Sherman County|45.399|-120.679|k|2002
+Gilliam County|45.383|-120.276|k|1971
+Columbia City|45.898|-122.812|c|1949
+Rainier|46.071|-122.941|c|1932
+Rose Lodge|45.019|-123.888|p|1894
+Durham|45.394|-122.758|c|1880
+Gearhart|46.032|-123.918|c|1872
+Brownsville|44.392|-122.983|c|1859
+Lakeside|43.584|-124.172|c|1858
+Chenoweth|45.616|-121.234|p|1855
+Barview|43.348|-124.307|p|1844
+Banks|45.615|-123.107|c|1831
+Glide|43.292|-123.074|p|1795
+Warren|45.816|-122.883|p|1787
+Clatskanie|46.105|-123.204|c|1782
+Amity|45.116|-123.200|c|1775
+Eagle Crest|44.261|-121.300|p|1696
+Elgin|45.565|-117.921|c|1694
+Culver|44.523|-121.211|c|1670
+Canyonville|42.927|-123.279|c|1664
+Grand Ronde|45.074|-123.621|p|1661
+John Day|44.418|-118.956|c|1641
+Hines|43.557|-119.082|c|1621
+Merlin|42.520|-123.432|p|1615
+Stafford|45.383|-122.676|p|1577
+Depoe Bay|44.809|-124.060|c|1526
+New Hope|42.369|-123.359|p|1515
+Cannon Beach|45.888|-123.960|c|1500
+Wheeler County|44.736|-120.027|k|1456
+Bunker Hill|43.347|-124.212|p|1444
+Rockaway Beach|45.617|-123.939|c|1441
+Dunes City|43.910|-124.091|c|1414
+Sunriver|43.882|-121.435|p|1393
+Bay City|45.521|-123.886|c|1381
+Cascade Locks|45.676|-121.869|c|1367
+Coburg|44.139|-123.059|c|1348
+Gold Hill|42.436|-123.053|c|1313
+Pilot Rock|45.493|-118.830|c|1313
+Lowell|43.920|-122.782|c|1283
+Terrebonne|44.353|-121.181|p|1257
+Tangent|44.548|-123.111|c|1253
+Lyons|44.779|-122.612|c|1220
+Riddle|42.954|-123.364|c|1220
+Yamhill|45.341|-123.184|c|1215
+Siletz|44.722|-123.919|c|1212
+Drain|43.662|-123.314|c|1198
+Athena|45.813|-118.493|c|1184
+Joseph|45.353|-117.230|c|1175
+Island City|45.336|-118.049|c|1131
+Aurora|45.228|-122.757|c|1122
+Heppner|45.353|-119.561|c|1119
+Port Orford|42.749|-124.498|c|1114
+Williams|42.219|-123.292|p|1072
+Falls City|44.865|-123.438|c|1057
+Mission|45.659|-118.666|p|1037
+Pacific City|45.205|-123.954|p|1035
+Yoncalla|43.600|-123.292|c|1033
+Adair Village|44.671|-123.216|c|1028
+Metolius|44.587|-121.176|c|1028
+Yachats|44.312|-124.101|c|1018
+Donald|45.223|-122.839|c|1013
+South Lebanon|44.506|-122.901|p|1005
+Scio|44.705|-122.851|c|965
+Halsey|44.383|-123.109|c|953
+Oakland|43.423|-123.297|c|948
+Bayside Gardens|45.714|-123.916|p|880
+Merrill|42.026|-121.601|c|868
+Glendale|42.738|-123.429|c|867
+Lookingglass|43.185|-123.500|p|855
+Ruch|42.231|-123.040|p|840
+Garibaldi|45.561|-123.911|c|817
+Prairie City|44.461|-118.709|c|817
+Wallowa|45.570|-117.529|c|815
+Maywood Park|45.553|-122.562|c|810
+Foots Creek|42.388|-123.141|p|799
+Chiloquin|42.576|-121.868|c|769
+Glasgow|43.438|-124.195|p|763
+Netarts|45.436|-123.934|p|748
+Malin|42.013|-121.410|c|740
+Melrose|43.253|-123.457|p|735
+Weston|45.816|-118.426|c|705
+Powers|42.885|-124.076|c|703
+Trail|42.666|-122.813|p|702
+Condon|45.237|-120.186|c|701
+Selma|42.280|-123.615|p|695
+Wimer|42.553|-123.146|p|678
+Monroe|44.317|-123.299|c|677
+Gaston|45.435|-123.145|c|676
+Canyon City|44.393|-118.949|w|643
+Manzanita|45.717|-123.935|c|639
+Dufur|45.453|-121.129|c|637
+Echo|45.743|-119.192|c|627
+Arlington|45.725|-120.189|c|620
+Cove|45.296|-117.810|c|617
+Kerby|42.200|-123.646|p|595
+Johnson City|45.404|-122.578|c|553
+Mount Vernon|44.417|-119.113|c|547
+Lacomb|44.584|-122.742|p|546
+Rivergrove|45.385|-122.734|c|538
+Huntington|44.350|-117.267|c|505
+O'Brien|42.080|-123.705|p|504
+North Powder|45.030|-117.920|c|498
+Pine Hollow|45.235|-121.284|p|494
+Tumalo|44.156|-121.328|p|488
+Gates|44.756|-122.420|c|487
+Tutuilla|45.614|-118.706|p|487
+Dillard|43.108|-123.426|p|478
+Mosier|45.685|-121.398|c|466
+Nesika Beach|42.508|-124.402|p|463
+Prospect|42.755|-122.471|p|455
+Fossil|44.998|-120.215|c|452
+Wasco|45.592|-120.697|c|446
+Butte Falls|42.541|-122.569|w|433
+St. Paul|45.212|-122.977|c|426
+Wheeler|45.687|-123.887|c|424
+Maupin|45.171|-121.088|c|421
+Scotts Mills|45.041|-122.669|c|417
+Bonanza|42.200|-121.407|w|415
+Labish Village|45.019|-122.974|p|412
+Brooks|45.051|-122.957|p|398
+Moro|45.484|-120.733|c|392
+Crabtree|44.638|-122.906|p|391
+Adams|45.766|-118.564|c|389
+Winchester Bay|43.670|-124.187|p|382
+Gopher Flats|45.666|-118.722|p|379
+Holley|44.349|-122.786|p|378
+Takilma|42.041|-123.622|p|378
+Haines|44.912|-117.940|c|375
+Sodaville|44.483|-122.869|c|373
+Black Butte Ranch|44.364|-121.669|p|366
+Oceanside|45.455|-123.961|p|361
+Halfway|44.878|-117.110|c|358
+Idaville|45.510|-123.863|p|337
+Crawfordsville|44.356|-122.865|p|332
+Ione|45.503|-119.822|c|328
+Westport|46.130|-123.371|p|321
+Umapine|45.976|-118.501|p|315
+Marion|44.751|-122.928|p|313
+Parkdale|45.513|-121.592|p|311
+Deer Island|45.933|-122.850|p|294
+Mehama|44.791|-122.628|p|292
+Mount Hood|45.534|-121.566|p|286
+Rufus|45.689|-120.746|c|285
+Fair Oaks|43.411|-123.219|p|278
+Days Creek|42.970|-123.166|p|272
+Nehalem|45.720|-123.894|c|271
+Butteville|45.252|-122.834|p|265
+Westfir|43.758|-122.503|c|255
+Cloverdale|45.201|-123.884|p|250
+Gardiner|43.733|-124.107|p|248
+Paisley|42.693|-120.545|c|247
+Lostine|45.487|-117.429|c|246
+Imbler|45.462|-117.963|c|242
+Annex|44.234|-116.992|p|235
+Camp Sherman|44.449|-121.650|p|233
+Hebo|45.226|-123.859|p|232
+Lexington|45.446|-119.688|w|226
+Waterloo|44.495|-122.824|w|226
+Ukiah|45.134|-118.933|c|223
+Sumpter|44.744|-118.197|c|207
+Tygh Valley|45.242|-121.169|p|206
+Shedd|44.458|-123.112|p|204
+Riverside|45.677|-118.737|p|199
+Government Camp|45.302|-121.753|p|193
+Helix|45.851|-118.659|c|192
+Detroit|44.734|-122.152|c|189
+Elkton|43.637|-123.569|c|187
+Rowena|45.670|-121.275|p|187
+Seventh Mountain|44.004|-121.384|p|187
+Kirkpatrick|45.680|-118.650|p|179
+Langlois|42.926|-124.453|p|177
+Alpine|44.330|-123.363|p|171
+Richland|44.770|-117.169|c|169
+Long Creek|44.714|-119.104|c|168
+Grass Valley|45.359|-120.784|c|166
+Alsea|44.382|-123.596|p|164
+Seneca|44.135|-118.976|c|162
+Adrian|43.741|-117.071|c|160
+Idanha|44.702|-122.083|c|157
+Silver Lake|43.126|-121.049|p|149
+Pine Grove|45.114|-121.355|p|148
+Cascadia|44.393|-122.503|p|147
+Mitchell|44.574|-120.153|c|143
+Barlow|45.252|-122.722|c|141
+Spray|44.833|-119.794|w|141
+Jordan Valley|42.979|-117.057|c|138
+Neskowin|45.121|-123.976|p|134
+Dayville|44.467|-119.532|w|130
+Crane|43.418|-118.587|p|129
+Fort Hill|45.067|-123.561|p|129
+Beaver|45.279|-123.825|p|122
+Summerville|45.490|-118.004|w|121
+New Pine Creek|42.001|-120.304|p|120
+West Scio|44.710|-122.881|p|120
+Monument|44.821|-119.421|c|111
+Harper|43.857|-117.627|p|109
+Cape Meares|45.524|-123.950|p|99
+Peoria|44.451|-123.204|p|94
+Brogan|44.248|-117.519|p|90
+Wamic|45.226|-121.293|p|85
+Pistol River|42.288|-124.399|p|84
+Prescott|46.048|-122.887|c|82
+Summit|44.636|-123.577|p|82
+Rickreall|44.932|-123.234|p|77
+Bellfountain|44.365|-123.356|p|75
+Cayuse|45.676|-118.573|p|68
+Kings Valley|44.699|-123.427|p|65
+Wallowa Lake|45.301|-117.215|p|62
+Blodgett|44.597|-123.521|p|58
+Juntura|43.749|-118.079|p|57
+Plush|42.405|-119.899|p|57
+Eola|44.931|-123.121|p|45
+Tetherow|44.039|-121.367|p|45
+Unity|44.452|-118.186|c|42
+Antelope|44.911|-120.724|c|38
+Pronghorn|44.188|-121.182|p|34
+Shaniko|45.004|-120.752|c|33
+Granite|44.810|-118.419|c|29
+Biggs Junction|45.664|-120.839|p|22
+Lonerock|45.089|-119.884|c|21
+Barnesdale|45.649|-123.854|p|0
+Bayshore|44.441|-124.081|p|0
+Beatty|42.442|-121.272|p|0
+Beaver Marsh|43.136|-121.804|p|0
+Bly|42.392|-121.043|p|0
+Boring|45.431|-122.372|p|0
+Chemult|43.215|-121.785|p|0
+Cherry Grove|45.451|-123.248|p|0
+Cheshire|44.190|-123.283|p|0
+Crescent|43.453|-121.700|p|0
+Crescent Lake|43.510|-121.935|p|0
+Crooked River Ranch|44.424|-121.276|p|0
+Dexter|43.922|-122.828|p|0
+Dilley|45.492|-123.122|p|0
+Dunthorpe|45.441|-122.659|p|0
+Elmira|44.071|-123.357|p|0
+Fairview|45.458|-123.793|p|0
+Falcon Heights|42.131|-121.757|p|0
+Fort Klamath|42.705|-121.994|p|0
+Gilchrist|43.478|-121.694|p|0
+Green Meadows|45.613|-118.800|p|0
+Greenhorn|44.709|-118.497|c|0
+Heceta Beach|44.029|-124.125|p|0
+Jasper|43.987|-122.916|p|0
+Jeffers Gardens|46.152|-123.852|p|0
+Juniper Canyon|44.200|-120.747|p|0
+Keno|42.131|-121.928|p|0
+Knappa|46.171|-123.580|p|0
+Mapleton|44.033|-123.865|p|0
+Marcola|44.175|-122.858|p|0
+Marlene Village|45.517|-122.820|p|0
+McKay|45.492|-118.684|p|0
+Meacham|45.523|-118.440|p|0
+Mount Hood Villages|45.324|-121.990|p|0
+Neahkahnie|45.732|-123.940|p|0
+Neotsu|44.996|-123.978|p|0
+Ochoco West|44.403|-120.921|p|0
+Oregon Shores|42.538|-121.921|p|0
+Orient|45.469|-122.355|p|0
+Pleasant Valley|45.376|-123.795|p|0
+Prineville Lake Acres|44.168|-120.789|p|0
+Rhododendron|45.305|-121.848|p|0
+River Point|46.144|-123.805|p|0
+River Road|44.084|-123.132|p|0
+Rocky Point|42.434|-122.119|p|0
+Running Y Ranch|42.273|-121.875|p|0
+San Marine|44.355|-124.094|p|0
+Santa Clara|44.115|-123.134|p|0
+Saunders Lake|43.520|-124.212|p|0
+Sportsmans Park|45.219|-121.396|p|0
+Sprague River|42.457|-121.502|p|0
+Svensen|46.156|-123.655|p|0
+Trent|43.944|-122.858|p|0
+Wedderburn|42.434|-124.420|p|0

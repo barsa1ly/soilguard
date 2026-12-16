@@ -6,12 +6,12 @@ Input: data/places.txt (tools/build_places.py; U.S. Census Bureau 2020 Gazetteer
 Writes (one name a line, most people first):
   data/names/<ST>.txt   every place and county of the state: "name|lat|lon|kind|people"
   data/names/US.txt     the places of 50,000 people or more in all the states: "name|ST|lat|lon|kind|people",
-                        drawn while the map shows a whole state or more (zoom 6 or less), before a state's own file
-                        is read
+                        read only when more than four states are chosen, and drawn before a state's own file is read
+                        (at zoom 7 or more where the map shows the state); always written from every state
 kind as in data/places.txt: c = city, w = town, v = village, b = borough, p = unincorporated place (CDP),
 k = county, t = New England town.
 
-Run: python -I tools/build_names.py [ST ...]   (no states: every state in data/places.txt)
+Run: python -I tools/build_names.py [ST ...]   (no states: every state in data/places.txt; US.txt always all)
 """
 import sys
 from pathlib import Path
@@ -32,19 +32,18 @@ def main(states):
         if not line.strip():
             continue
         name, st, lat, lon, kind, people = line.split("|")
-        if states and st not in states:
-            continue
         rows.append((name, st, lat, lon, kind, int(people or 0)))
     rows.sort(key=lambda r: (-r[5], r[1], r[0]))
     OUT.mkdir(exist_ok=True)
     by = {}
     for r in rows:
-        by.setdefault(r[1], []).append(r)
+        if not states or r[1] in states:
+            by.setdefault(r[1], []).append(r)
     for st, rs in sorted(by.items()):
         write(OUT / f"{st}.txt", [f"{n}|{lat}|{lon}|{k}|{p}" for n, _, lat, lon, k, p in rs])
     big = [r for r in rows if r[4] != "k" and r[5] >= BIG]
     write(OUT / "US.txt", [f"{n}|{st}|{lat}|{lon}|{k}|{p}" for n, st, lat, lon, k, p in big])
-    print(f"{len(by)} state files, {len(rows)} names; US.txt: {len(big)} places of {BIG:,} people or more")
+    print(f"{len(by)} state files, {sum(map(len, by.values()))} names; US.txt: {len(big)} places of {BIG:,} people or more")
 
 
 if __name__ == "__main__":

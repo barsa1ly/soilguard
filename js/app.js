@@ -266,7 +266,7 @@
         attribution: "USDA-NRCS SSURGO" }), on: false },
   };
 
-  let baseKey = "sat"; // the default map: Satellite, with the place names over it and the data layers on top (defaultMap)
+  let baseKey = "sat"; // the default map: Satellite, the data layers on it and the place names over them (defaultMap)
   let plainByRule = false, basePicked = false, plainSaid = false; // Drought & weather's Plain base on a point or an area (droughtBase)
   bases[baseKey].layer.addTo(map);
   Object.values(refs).forEach(r => r.on && r.layer.addTo(map));
@@ -366,13 +366,13 @@
     holdFill = true; // the statewide pieces: those in or near the view the map ends on
     try {
       Object.entries(themes).forEach(([k, t]) => { t.layer.setStates(recs, k); if (t.extra) t.extra.setStates(recs, k); });
-      refs.labels.layer.setStates(codes.map(c => [c, STATE_OF[c].b])); // the names of the chosen states
       map.setMaxBounds(regionBounds.pad(0.2));
       fitMinZoom();
       // a link's location in a chosen state: the map opens on it, so only the pieces near it load (not the whole US)
       const at = opts.at && recs.some(r => inPolys(r.polys, opts.at[0], opts.at[1])) ? opts.at : null;
       if (at) map.setView(at, 13, { animate: false });
       else if (!opts.keepView) map.fitBounds(regionBounds, { animate: false });
+      refs.labels.layer.setStates(codes.map(c => [c, STATE_OF[c].b])); // the names of the chosen states, for the view the map ends on
     } finally { holdFill = false; }
     fillNear();
     applyOpacity();
@@ -763,7 +763,7 @@
     if (i.dataset.group) setToggle(i.dataset.group, i.dataset.key, i.checked);
   });
   /* The default map (the owner's choice of 2026-12-14): Satellite (Esri World Imagery) with the place and county names
-     over it (DEF_REFS), under the data layer on show; the roads and street names off since v=149 (2026-12-16). Each
+     over it (DEF_REFS), above the data layer on show; the roads and street names off since v=149 (2026-12-16). Each
      theme chosen opens on it, the theme's own overlay alone on top (setTheme), the roads, rivers and county lines off too
      (all); a base or reference layer chosen in Layers stays until then. The reset button and the logo bring it back with
      the roads, rivers and county lines as they were.

@@ -1,0 +1,552 @@
+East Baton Rouge Parish|30.544|-91.093|k|453022
+Jefferson Parish|29.503|-90.036|k|427253
+New Orleans|30.053|-89.935|c|362701
+Orleans Parish|30.053|-89.935|k|362701
+St. Tammany Parish|30.410|-89.952|k|277615
+Lafayette Parish|30.207|-92.064|k|254241
+Caddo Parish|32.580|-93.885|k|224893
+Baton Rouge|30.442|-91.131|c|220907
+Calcasieu Parish|30.230|-93.358|k|206861
+Shreveport|32.467|-93.792|c|176578
+Ouachita Parish|32.481|-92.152|k|157874
+Livingston Parish|30.440|-90.727|k|152886
+Tangipahoa Parish|30.621|-90.406|k|139823
+Metairie|29.998|-90.178|p|138481
+Ascension Parish|30.206|-90.913|k|133534
+Bossier Parish|32.698|-93.627|k|131102
+Rapides Parish|31.193|-92.536|k|125899
+Lafayette|30.206|-92.028|c|122280
+Terrebonne Parish|29.334|-90.844|k|103864
+Lafourche Parish|29.492|-90.395|k|95342
+Lake Charles|30.201|-93.211|c|81157
+St. Landry Parish|30.583|-91.989|k|80869
+Iberia Parish|29.606|-91.843|k|67540
+Kenner|30.010|-90.255|c|64650
+Bossier City|32.524|-93.655|c|63218
+Vermilion Parish|29.790|-92.292|k|57641
+Acadia Parish|30.291|-92.411|k|56604
+St. Martin Parish|30.121|-91.611|k|51218
+St. Charles Parish|29.906|-90.358|k|50400
+Lincoln Parish|32.602|-92.662|k|48243
+St. Mary Parish|29.629|-91.464|k|46799
+Monroe|32.519|-92.077|c|46622
+Vernon Parish|31.103|-93.188|k|45819
+Washington Parish|30.852|-90.046|k|45090
+St. Bernard Parish|29.918|-89.263|k|44783
+Alexandria|31.293|-92.470|c|43133
+St. John the Baptist Parish|30.144|-90.491|k|39694
+Avoyelles Parish|31.089|-91.983|k|38373
+Beauregard Parish|30.645|-93.340|k|36695
+Natchitoches Parish|31.733|-93.083|k|35982
+Webster Parish|32.732|-93.340|k|35184
+Marrero|29.886|-90.113|p|33141
+Evangeline Parish|30.721|-92.404|k|31745
+Houma|29.579|-90.708|c|31671
+Jefferson Davis Parish|30.270|-92.816|k|31436
+Central|30.559|-91.036|c|30161
+Laplace|30.072|-90.477|p|29872
+Iberville Parish|30.271|-91.366|k|29766
+Slidell|30.290|-89.783|c|28440
+West Baton Rouge Parish|30.464|-91.310|k|28425
+De Soto Parish|32.059|-93.741|k|27274
+Prairieville|30.314|-90.958|p|26895
+New Iberia|30.005|-91.820|c|26849
+Morehouse Parish|32.820|-91.800|k|23787
+Hammond|30.506|-90.456|c|23426
+Terrytown|29.902|-90.028|p|23319
+Allen Parish|30.653|-92.820|k|22501
+Ruston|32.533|-92.635|c|22330
+Plaquemines Parish|29.282|-89.576|k|22289
+Grant Parish|31.598|-92.562|k|22109
+Sabine Parish|31.560|-93.560|k|21746
+Union Parish|32.829|-92.376|k|20617
+Sulphur|30.230|-93.356|c|20572
+Zachary|30.661|-91.166|c|20370
+Harvey|29.889|-90.066|p|20348
+Assumption Parish|29.903|-91.065|k|20050
+Pointe Coupee Parish|30.708|-91.605|k|19845
+Richland Parish|32.413|-91.748|k|19643
+Bayou Cane|29.624|-90.751|p|19355
+East Feliciana Parish|30.840|-91.043|k|19112
+St. James Parish|30.025|-90.794|k|19110
+Franklin Parish|32.139|-91.672|k|19107
+Youngsville|30.096|-91.997|c|19038
+Shenandoah|30.403|-91.004|p|18399
+Concordia Parish|31.470|-91.626|k|17797
+Gretna|29.911|-90.052|c|17185
+Natchitoches|31.735|-93.101|c|17165
+Chalmette|29.944|-89.966|p|16751
+Estelle|29.841|-90.094|p|16377
+Thibodaux|29.795|-90.815|c|15569
+Broussard|30.141|-91.956|c|15312
+Opelousas|30.525|-92.082|c|15176
+West Feliciana Parish|30.873|-91.422|k|15155
+Jackson Parish|32.304|-92.562|k|14797
+LaSalle Parish|31.680|-92.162|k|14702
+Pineville|31.343|-92.409|c|13966
+Gonzales|30.213|-90.922|c|13837
+Claiborne Parish|32.827|-92.990|k|13537
+River Ridge|29.959|-90.222|p|13494
+Winn Parish|31.941|-92.641|k|13405
+Mandeville|30.376|-90.089|c|12973
+Carencro|30.313|-92.039|c|12883
+Belle Chasse|29.859|-90.003|p|12679
+West Monroe|32.512|-92.151|c|12476
+Bienville Parish|32.341|-93.041|k|12412
+Bayou Blue|29.632|-90.669|p|12352
+Baker|30.583|-91.158|c|12147
+Luling|29.898|-90.353|p|12119
+Woodmere|29.839|-90.077|p|12080
+Covington|30.480|-90.112|c|11686
+Moss Bluff|30.309|-93.208|p|11557
+Destrehan|29.972|-90.354|p|11535
+Claiborne|32.541|-92.196|p|11507
+Crowley|30.218|-92.375|c|11216
+Minden|32.619|-93.273|c|11195
+Jefferson|29.960|-90.156|p|11193
+Abbeville|29.975|-92.127|c|10902
+St. Helena Parish|30.823|-90.708|k|10857
+Morgan City|29.710|-91.192|c|10813
+Gardere|30.358|-91.135|p|10580
+Bogalusa|30.775|-89.862|c|10367
+Timberlane|29.877|-90.029|p|10243
+Raceland|29.723|-90.630|p|10193
+Waggaman|29.938|-90.231|p|10015
+Merrydale|30.500|-91.108|p|9772
+Reserve|30.073|-90.555|p|9766
+DeRidder|30.845|-93.295|c|9508
+Scott|30.240|-92.095|c|9468
+Caldwell Parish|32.101|-92.114|k|9393
+Denham Springs|30.474|-90.959|c|9321
+Jennings|30.223|-92.658|c|9280
+West Carroll Parish|32.792|-91.452|k|9254
+Madison Parish|32.347|-91.232|k|9093
+Eunice|30.490|-92.419|c|9044
+Fort Polk South|31.054|-93.217|p|9038
+Bastrop|32.775|-91.908|c|8922
+Harahan|29.936|-90.203|c|8819
+Lacombe|30.314|-89.931|p|8679
+Catahoula Parish|31.667|-91.847|k|8280
+Westwego|29.905|-90.144|c|8231
+Oak Hills Place|30.371|-91.088|p|8195
+St. Rose|29.963|-90.308|p|8122
+Prien|30.151|-93.274|p|7810
+Ponchatoula|30.441|-90.443|c|7735
+Bridge City|29.941|-90.157|p|7706
+Galliano|29.446|-90.308|p|7676
+Breaux Bridge|30.283|-91.906|c|7582
+Addis|30.370|-91.264|w|7538
+Larose|29.565|-90.376|p|7400
+Red River Parish|32.101|-93.349|k|7238
+Village St. George|30.360|-91.067|p|7104
+Eden Isle|30.225|-89.809|p|7041
+Rayne|30.241|-92.267|c|6983
+Old Jefferson|30.378|-91.006|p|6980
+Donaldsonville|30.095|-90.993|c|6945
+East Carroll Parish|32.730|-91.234|k|6892
+St. Gabriel|30.255|-91.100|c|6857
+Schriever|29.729|-90.835|p|6853
+Oakdale|30.816|-92.656|c|6490
+Walker|30.486|-90.866|w|6402
+Franklin|29.785|-91.510|c|6284
+Red Chute|32.570|-93.613|p|6261
+Inniswold|30.398|-91.071|p|6180
+Ville Platte|30.690|-92.274|c|6148
+Plaquemine|30.283|-91.244|c|5985
+Cut Off|29.516|-90.330|p|5976
+Meraux|29.927|-89.919|p|5816
+Tallulah|32.407|-91.192|c|5677
+Patterson|29.691|-91.310|c|5614
+Gray|29.678|-90.783|p|5584
+Brownfields|30.543|-91.124|p|5401
+Leesville|31.131|-93.268|c|5339
+Grambling|32.526|-92.708|c|5278
+St. Martinville|30.126|-91.832|c|5229
+Chackbay|29.859|-90.807|p|5177
+Monticello|30.488|-91.045|p|5172
+Port Allen|30.444|-91.207|c|4991
+Violet|29.897|-89.893|p|4973
+Avondale|29.901|-90.197|p|4954
+Marksville|31.125|-92.065|c|4805
+Westlake|30.261|-93.264|c|4735
+Cameron Parish|29.872|-93.165|k|4678
+Carlyss|30.177|-93.370|p|4670
+Bayou Vista|29.691|-91.267|p|4652
+Elmwood|29.954|-90.187|p|4635
+Winnsboro|32.165|-91.721|c|4602
+Haughton|32.528|-93.504|w|4574
+Jeanerette|29.915|-91.676|c|4557
+Mansfield|32.035|-93.700|c|4545
+Swartz|32.581|-91.987|p|4536
+Berwick|29.701|-91.235|w|4495
+Springhill|33.002|-93.462|c|4485
+Brownsville|32.488|-92.162|p|4317
+New Roads|30.696|-91.454|c|4295
+Kaplan|30.006|-92.284|c|4164
+Jena|31.690|-92.129|w|4133
+Eastwood|32.561|-93.562|p|4093
+Amite City|30.732|-90.515|w|4086
+Church Point|30.404|-92.214|w|4032
+Jonesboro|32.234|-92.711|w|4028
+Winnfield|31.924|-92.642|c|3979
+Jackson|30.835|-91.208|w|3932
+Vidalia|31.567|-91.440|w|3888
+Tensas Parish|32.001|-91.343|k|3844
+Richwood|32.449|-92.077|w|3809
+Ball|31.419|-92.408|w|3801
+South Vacherie|29.940|-90.688|p|3642
+Arabi|29.953|-89.996|p|3635
+Franklinton|30.848|-90.146|w|3592
+Bawcomville|32.469|-92.174|p|3588
+Farmerville|32.775|-92.401|w|3375
+Blanchard|32.603|-93.883|w|3371
+Hahnville|29.961|-90.424|p|3344
+Welsh|30.236|-92.812|w|3275
+Lake Providence|32.802|-91.175|w|3231
+Rayville|32.471|-91.757|w|3195
+Bunkie|30.954|-92.188|c|3183
+Pierre Part|29.955|-91.203|p|3169
+Sunset|30.406|-92.062|w|3167
+Iowa|30.239|-93.011|w|3150
+Vinton|30.195|-93.582|w|3108
+Greenwood|32.431|-93.960|w|3091
+Boutte|29.887|-90.389|p|3075
+Norco|29.998|-90.405|p|3074
+Maurice|30.104|-92.121|v|3071
+Milton|30.114|-92.069|p|3030
+Westminster|30.408|-91.091|p|3008
+Ferriday|31.634|-91.556|w|2995
+Natalbany|30.549|-90.488|p|2984
+Vivian|32.871|-93.986|w|2922
+Chauvin|29.445|-90.594|p|2912
+Lutcher|30.063|-90.712|w|2883
+DeQuincy|30.449|-93.446|c|2872
+Fort Polk North|31.100|-93.175|p|2864
+Mamou|30.635|-92.418|w|2817
+Garyville|30.066|-90.635|p|2811
+Abita Springs|30.473|-90.020|w|2752
+Gramercy|30.062|-90.694|w|2719
+Pearl River|30.371|-89.750|w|2647
+Brusly|30.394|-91.252|w|2591
+Arcadia|32.551|-92.921|w|2579
+Bourg|29.564|-90.615|p|2579
+Lake Arthur|30.080|-92.677|w|2564
+Homer|32.794|-93.059|w|2563
+Sterlington|32.689|-92.060|w|2557
+Delhi|32.453|-91.490|w|2534
+Stonewall|32.271|-93.807|w|2525
+Des Allemands|29.815|-90.471|p|2505
+Grand Point|30.047|-90.750|p|2473
+Many|31.566|-93.477|w|2470
+Amelia|29.663|-91.111|p|2459
+Edgard|30.031|-90.544|p|2441
+Lockport|29.644|-90.532|w|2351
+Poydras|29.860|-89.887|p|2351
+North Vacherie|30.007|-90.712|p|2346
+Minorca|31.573|-91.491|p|2317
+Mathews|29.682|-90.556|p|2209
+Kentwood|30.934|-90.515|w|2195
+Erwinville|30.541|-91.388|p|2192
+Ossun|30.283|-92.107|p|2144
+Benton|32.690|-93.740|w|2099
+Kinder|30.483|-92.852|w|2092
+Bayou Gauche|29.807|-90.422|p|2071
+New Llano|31.106|-93.270|w|2064
+Lafourche Crossing|29.767|-90.770|p|2002
+Cecilia|30.336|-91.848|p|1980
+Livingston|30.495|-90.747|w|1980
+Bayou L'Ourse|29.717|-91.061|p|1978
+Erath|29.959|-92.037|w|1956
+Cottonport|30.989|-92.051|w|1951
+Lakeshore|32.535|-92.034|p|1930
+Montz|30.016|-90.466|p|1918
+Haynesville|32.966|-93.138|w|1906
+Charenton|29.867|-91.540|p|1903
+Belle Rose|30.042|-91.050|p|1902
+Labadieville|29.825|-90.953|p|1854
+Jean Lafitte|29.753|-90.102|w|1815
+Presquille|29.559|-90.639|p|1807
+Delcambre|29.951|-91.992|w|1773
+Deville|31.345|-92.142|p|1764
+Port Sulphur|29.505|-89.722|p|1760
+Woodworth|31.174|-92.520|w|1749
+Port Barre|30.556|-91.956|w|1740
+Cade|30.093|-91.900|p|1723
+Baldwin|29.841|-91.555|w|1665
+Independence|30.636|-90.505|w|1653
+Coushatta|32.026|-93.341|w|1640
+Golden Meadow|29.387|-90.275|w|1634
+White Castle|30.162|-91.149|w|1612
+Henderson|30.318|-91.804|w|1605
+Zwolle|31.639|-93.641|w|1598
+Sorrento|30.184|-90.867|w|1589
+Jonesville|31.622|-91.834|w|1562
+Pine Prairie|30.782|-92.422|v|1559
+Montegut|29.441|-90.561|p|1540
+St. Francisville|30.784|-91.376|w|1484
+New Sarpy|29.981|-90.383|p|1464
+Dulac|29.401|-90.693|p|1463
+Rosepine|30.924|-93.288|w|1445
+Simmesport|30.981|-91.814|w|1410
+Bayou Country Club|29.780|-90.789|p|1396
+Colfax|31.520|-92.700|w|1396
+Oak Grove|32.862|-91.391|w|1350
+Duson|30.238|-92.189|w|1341
+Logansport|31.976|-93.993|w|1333
+Ringgold|32.327|-93.284|w|1317
+Ama|29.943|-90.296|p|1316
+Bernice|32.826|-92.657|w|1304
+Paradis|29.866|-90.440|p|1298
+Clinton|30.862|-91.015|w|1297
+Olla|31.898|-92.240|w|1294
+Midway|31.676|-92.147|p|1291
+Oberlin|30.608|-92.775|w|1287
+Lockport Heights|29.659|-90.551|p|1286
+Mansura|31.067|-92.053|w|1270
+Hackberry|29.965|-93.410|p|1261
+Iota|30.326|-92.496|w|1257
+Killian|30.353|-90.581|w|1253
+Vienna Bend|31.740|-93.035|p|1251
+Albany|30.499|-90.584|w|1247
+Lawtell|30.513|-92.183|p|1198
+Banks Springs|32.076|-92.085|p|1192
+Basile|30.486|-92.601|w|1186
+Paulina|30.037|-90.722|p|1178
+Livonia|30.562|-91.550|w|1161
+French Settlement|30.332|-90.814|v|1152
+Urania|31.863|-92.291|w|1127
+Gueydan|30.029|-92.507|w|1124
+Barataria|29.714|-90.121|p|1109
+Catahoula|30.212|-91.720|p|1094
+Sibley|32.542|-93.294|w|1077
+Supreme|29.862|-90.993|p|1052
+Watson|30.575|-90.951|p|1047
+Clarks|32.029|-92.141|v|1034
+Glenmora|30.973|-92.582|w|1034
+Choudrant|32.533|-92.526|v|1028
+Arnaudville|30.402|-91.932|w|999
+Empire|29.445|-89.614|p|993
+Grand Isle|29.213|-90.029|w|991
+Slaughter|30.728|-91.136|w|989
+Elton|30.481|-92.698|w|980
+Lafitte|29.711|-90.097|p|972
+Crescent|30.243|-91.288|p|959
+Lydia|29.926|-91.781|p|952
+Merryville|30.756|-93.526|w|949
+Lakeview|32.524|-93.830|p|948
+Buras|29.354|-89.524|p|945
+Moreauville|31.034|-91.982|v|937
+Kraemer|29.859|-90.626|p|934
+Paincourtville|29.989|-91.055|p|911
+Start|32.492|-91.868|p|905
+Dubach|32.703|-92.662|w|902
+Roseland|30.764|-90.511|w|892
+Union|30.086|-90.889|p|892
+Ventress|30.679|-91.431|p|890
+Leonville|30.462|-91.983|w|880
+Choctaw|29.846|-90.724|p|879
+Plain Dealing|32.907|-93.699|w|876
+Krotz Springs|30.529|-91.755|w|875
+Madisonville|30.398|-90.166|w|875
+Campti|31.898|-93.116|w|873
+Boyce|31.390|-92.670|w|871
+Oil City|32.746|-93.975|w|866
+Fordoche|30.594|-91.618|w|863
+Lemannville|30.101|-90.928|p|860
+Boothville|29.333|-89.406|p|854
+Folsom|30.632|-90.196|v|829
+Newellton|32.073|-91.239|w|828
+St. James|30.019|-90.851|p|828
+Lecompte|31.088|-92.400|w|823
+Maringouin|30.491|-91.519|w|821
+Simsboro|32.532|-92.784|v|807
+Anacoco|31.257|-93.347|v|802
+Fifth Ward|31.121|-92.158|p|800
+Welcome|30.044|-90.884|p|800
+Killona|29.997|-90.484|p|793
+Hayes|30.111|-92.924|p|780
+St. Joseph|31.920|-91.240|w|778
+Sorrel|29.888|-91.627|p|766
+Grand Coteau|30.420|-92.044|w|764
+Hessmer|31.053|-92.121|v|749
+Cotton Valley|32.813|-93.423|w|747
+Gibsland|32.540|-93.055|w|746
+Wisner|31.980|-91.655|w|744
+Melville|30.692|-91.751|w|740
+Reddell|30.669|-92.427|p|733
+Convent|30.015|-90.820|p|711
+Washington|30.616|-92.060|w|711
+Wallace Ridge|31.684|-91.829|p|710
+Mooringsport|32.679|-93.960|w|703
+Port Vincent|30.336|-90.844|v|697
+Tickfaw|30.577|-90.487|v|685
+Cullen|32.968|-93.447|w|680
+Sarepta|32.895|-93.451|w|680
+Calhoun|32.515|-92.354|p|679
+Estherwood|30.182|-92.463|v|679
+Wallace|30.025|-90.659|p|671
+Starks|30.310|-93.667|p|664
+Gillis|30.377|-93.200|p|657
+Doyline|32.521|-93.416|v|649
+Loreauville|30.059|-91.739|v|649
+Rosedale|30.443|-91.460|v|642
+Longville|30.611|-93.225|p|635
+Parks|30.218|-91.828|v|632
+Egan|30.246|-92.512|p|631
+Montgomery|31.667|-92.887|w|626
+Greensburg|30.830|-90.670|w|624
+Forest Hill|31.050|-92.525|v|613
+Bayou Goula|30.217|-91.181|p|612
+Mangham|32.309|-91.779|w|607
+Pleasant Hill|31.815|-93.516|v|607
+Marion|32.898|-92.240|w|601
+Morse|30.122|-92.498|v|598
+Cankton|30.346|-92.113|v|580
+Pitkin|30.936|-92.930|p|576
+Simpson|31.265|-93.016|v|549
+Roanoke|30.236|-92.748|p|546
+Clayton|31.722|-91.535|w|545
+Florien|31.457|-93.459|v|543
+Ridgecrest|31.602|-91.530|w|539
+Grosse Tete|30.415|-91.439|v|538
+Bordelonville|31.101|-91.900|p|525
+Fort Jesup|31.611|-93.406|p|509
+Provencal|31.655|-93.200|v|509
+Waterproof|31.807|-91.386|w|509
+Napoleonville|29.938|-91.026|v|506
+Martin|32.100|-93.219|v|501
+Morganza|30.738|-91.592|v|501
+Hester|30.026|-90.770|p|498
+Mermentau|30.188|-92.584|v|496
+Center Point|31.252|-92.210|p|492
+Natchez|31.674|-93.045|v|483
+Chatham|32.309|-92.451|w|480
+Lacassine|30.233|-92.921|p|480
+Vienna|32.609|-92.648|w|477
+Prospect|31.446|-92.496|p|476
+Richmond|32.388|-91.180|v|476
+Springfield|30.426|-90.544|w|456
+Mer Rouge|32.777|-91.794|v|454
+Tangipahoa|30.876|-90.514|v|450
+Dry Prong|31.581|-92.531|v|444
+Spokane|31.704|-91.461|p|442
+Cheneyville|31.011|-92.290|w|441
+Monterey|31.444|-91.719|p|439
+Gilbert|32.051|-91.658|v|434
+Grayson|32.049|-92.112|v|431
+Siracusaville|29.688|-91.151|p|422
+Oretta|30.529|-93.439|p|418
+Junction City|33.007|-92.722|v|416
+Goldonna|32.011|-92.930|v|413
+Elizabeth|30.866|-92.802|v|409
+Hornbeck|31.326|-93.396|w|409
+Cameron|29.795|-93.292|p|406
+Point Place|31.688|-93.025|p|400
+Sun|30.652|-89.910|v|399
+Turkey Creek|30.873|-92.417|v|398
+Pollock|31.494|-92.441|w|395
+Branch|30.339|-92.286|p|388
+Joyce|31.935|-92.585|p|384
+Converse|31.780|-93.700|v|377
+Hodge|32.270|-92.730|v|371
+Belmont|31.718|-93.508|p|361
+Wilson|30.926|-91.105|v|359
+South Mansfield|32.017|-93.718|v|340
+Epps|32.604|-91.481|v|339
+Sicily Island|31.849|-91.659|v|333
+Kilbourne|32.997|-91.314|v|332
+St. Maurice|31.761|-92.939|p|323
+Varnado|30.895|-89.832|v|318
+Clarence|31.820|-93.029|v|316
+Tullos|31.817|-92.327|w|302
+Dodson|32.081|-92.659|v|293
+North Hodge|32.283|-92.718|v|290
+Singer|30.651|-93.412|p|287
+Forest|32.792|-91.413|v|285
+Creola|31.427|-92.481|v|283
+Dixie Inn|32.597|-93.332|v|278
+Georgetown|31.759|-92.380|v|274
+Rock Hill|31.439|-92.576|p|274
+Norwood|30.973|-91.110|v|269
+Columbia|32.102|-92.076|w|266
+Hall Summit|32.177|-93.305|v|264
+Harrisonburg|31.768|-91.823|v|262
+Chataignier|30.570|-92.317|v|259
+Saline|32.163|-92.977|v|257
+Collinston|32.689|-91.872|v|254
+Angie|30.961|-89.821|v|251
+Pleasure Bend|29.922|-90.641|p|250
+Keachi|32.168|-93.915|w|247
+Lucky|32.244|-93.013|v|242
+Calvin|31.962|-92.776|v|239
+Dubberly|32.548|-93.232|v|238
+Belcher|32.752|-93.837|v|237
+Hosston|32.886|-93.883|v|235
+Athens|32.658|-93.028|v|229
+Castor|32.255|-93.166|v|224
+Reeves|30.522|-93.036|v|221
+Fenton|30.364|-92.917|v|217
+Grand Cane|32.084|-93.809|v|216
+Triumph|29.340|-89.482|p|216
+Delta|32.322|-90.959|v|214
+Plaucheville|30.965|-91.984|v|212
+Glencoe|29.811|-91.670|p|211
+Jordan Hill|31.859|-92.516|p|211
+Ida|33.002|-93.895|v|209
+Baskin|32.259|-91.747|v|208
+Evergreen|30.953|-92.105|w|208
+Heflin|32.459|-93.273|v|205
+Noble|31.690|-93.683|v|203
+Venice|29.288|-89.364|p|202
+East Hodge|32.278|-92.714|v|200
+McNary|30.990|-92.581|v|199
+Montpelier|30.685|-90.657|v|196
+Moonshine|29.965|-90.813|p|194
+Fisher|31.493|-93.460|v|188
+Ashland|32.120|-93.113|v|187
+Edgefield|32.050|-93.336|v|187
+Pointe a la Hache|29.574|-89.781|p|187
+Bienville|32.363|-92.975|v|185
+Rodessa|32.974|-93.997|v|184
+Lisbon|32.789|-92.867|v|164
+Bonita|32.921|-91.675|v|160
+Quitman|32.353|-92.723|v|158
+Atlanta|31.806|-92.738|v|152
+Pioneer|32.738|-91.438|v|152
+Frierson|32.247|-93.687|p|143
+Shongaloo|32.940|-93.293|v|143
+Eros|32.393|-92.424|w|134
+Romeville|30.069|-90.827|p|130
+Stanley|31.957|-93.905|v|130
+Spearsville|32.932|-92.600|v|121
+Longstreet|32.098|-93.950|v|120
+Robeline|31.690|-93.304|v|119
+Gilliam|32.828|-93.842|v|117
+Lillie|32.920|-92.661|v|114
+Downsville|32.626|-92.413|v|113
+Oak Ridge|32.624|-91.773|v|112
+Sikes|32.079|-92.486|v|112
+Powhatan|31.874|-93.203|v|101
+Palmetto|30.718|-91.909|v|96
+Gloster|32.190|-93.805|p|94
+Jamestown|32.342|-93.207|v|91
+Bryceland|32.445|-92.990|v|88
+Mount Lebanon|32.505|-93.050|w|63
+Taft|29.985|-90.452|p|63
+Sugartown|30.842|-93.010|p|54
+Mound|32.332|-91.025|v|11
+Bayou Corne|30.016|-91.153|p|0
+Centerville|29.756|-91.426|p|0
+Darrow|30.121|-90.984|p|0
+Delacroix|29.762|-89.790|p|0
+Dorseyville|30.177|-91.161|p|0
+Echo|31.108|-92.241|p|0
+Good Pine|31.693|-92.163|p|0
+Lewisburg|30.368|-90.102|p|0
+Marthaville|31.738|-93.390|p|0
+Midland|30.180|-92.501|p|0
+Morrow|30.829|-92.082|p|0
+New Orleans Station|29.827|-90.025|p|0
+Perry|29.953|-92.153|p|0
+Rio|30.691|-89.890|p|0
+Trout|31.697|-92.180|p|0

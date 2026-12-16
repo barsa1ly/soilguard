@@ -1,0 +1,553 @@
+Yellowstone County|45.937|-108.277|k|171583
+Gallatin County|45.518|-111.164|k|126984
+Missoula County|47.027|-113.893|k|122546
+Billings|45.790|-108.552|c|121483
+Flathead County|48.295|-114.052|k|114527
+Cascade County|47.317|-111.350|k|84523
+Missoula|46.874|-114.026|c|78204
+Lewis and Clark County|47.132|-112.373|k|75129
+Great Falls|47.503|-111.300|c|60013
+Bozeman|45.683|-111.054|c|57894
+Ravalli County|46.078|-114.106|k|48187
+Silver Bow County|45.896|-112.660|k|36134
+Butte-Silver Bow|45.896|-112.660|c|35480
+Helena|46.595|-112.019|c|34729
+Lake County|47.643|-114.084|k|33403
+Kalispell|48.216|-114.328|c|31296
+Lincoln County|48.552|-115.463|k|22184
+Park County|45.463|-110.535|k|18074
+Hill County|48.632|-110.106|k|16065
+Sanders County|47.756|-115.180|k|13895
+Glacier County|48.706|-112.991|k|13503
+Jefferson County|46.124|-112.059|k|13304
+Big Horn County|45.408|-107.518|k|12796
+Belgrade|45.779|-111.174|c|12741
+Custer County|46.261|-105.550|k|11964
+Fergus County|47.222|-109.233|k|11862
+Carbon County|45.224|-109.029|k|11498
+Richland County|47.786|-104.563|k|11028
+Roosevelt County|48.283|-104.995|k|10197
+Beaverhead County|45.134|-112.893|k|10006
+Anaconda-Deer Lodge County|46.095|-113.142|c|9811
+Deer Lodge County|46.095|-113.142|k|9811
+Madison County|45.325|-111.914|k|9753
+Stillwater County|45.659|-109.382|k|9450
+Whitefish|48.456|-114.369|c|9256
+Havre|48.542|-109.678|c|9204
+Livingston|45.666|-110.556|c|9021
+Dawson County|47.266|-104.898|k|8731
+Miles City|46.406|-105.839|c|8407
+Broadwater County|46.330|-111.498|k|8302
+Helena Valley Southeast|46.623|-111.901|p|8227
+Rosebud County|46.173|-106.667|k|8194
+Helena Valley West Central|46.660|-112.059|p|7883
+Evergreen|48.229|-114.272|p|7616
+Valley County|48.350|-106.670|k|7434
+Laurel|45.673|-108.771|c|7251
+Powell County|46.844|-112.931|k|7120
+Blaine County|48.428|-108.968|k|6903
+Lockwood|45.831|-108.397|p|6797
+Teton County|47.819|-112.282|k|6444
+Lewistown|47.051|-109.452|c|6204
+Pondera County|48.229|-112.221|k|6078
+Sidney|47.715|-104.167|c|6031
+Chouteau County|47.887|-110.436|k|5880
+Columbia Falls|48.371|-114.192|c|5713
+Polson|47.688|-114.141|c|5631
+Musselshell County|46.505|-108.440|k|5452
+Hamilton|46.253|-114.160|c|5383
+Orchard Homes|46.854|-114.077|p|5197
+Mineral County|47.130|-115.085|k|5195
+Toole County|48.645|-111.733|k|5153
+Glendive|47.106|-104.711|c|4760
+Bigfork|48.084|-114.055|p|4270
+Dillon|45.218|-112.635|c|4242
+Phillips County|48.250|-107.929|k|4214
+Lolo|46.772|-114.108|p|3892
+Sweet Grass County|45.811|-109.945|k|3757
+Hardin|45.742|-107.608|c|3719
+Granite County|46.396|-113.427|k|3602
+Helena Valley Northwest|46.729|-112.058|p|3482
+Malmstrom AFB|47.506|-111.183|p|3472
+Sheridan County|48.706|-104.534|k|3448
+Shelby|48.502|-111.862|c|3273
+Libby|48.386|-115.557|c|3235
+Glasgow|48.199|-106.632|c|3169
+Four Corners|45.670|-111.178|p|3146
+Deer Lodge|46.398|-112.733|c|3006
+Helena Valley Northeast|46.707|-111.939|p|2995
+Cut Bank|48.634|-112.330|c|2988
+Fallon County|46.318|-104.406|k|2946
+Montana City|46.524|-111.933|p|2715
+Red Lodge|45.193|-109.250|c|2686
+Lakeside|48.018|-114.232|p|2669
+Wolf Point|48.093|-105.641|c|2522
+North Browning|48.571|-113.031|p|2408
+Conrad|48.174|-111.947|c|2395
+Big Sky|45.256|-111.332|p|2308
+Pablo|47.604|-114.106|p|2254
+East Helena|46.584|-111.921|c|2239
+Stevensville|46.507|-114.089|w|2236
+Townsend|46.319|-111.520|c|2209
+Ronan|47.528|-114.101|c|2182
+East Missoula|46.880|-113.947|p|2157
+Judith Basin County|47.033|-110.305|k|2111
+Manhattan|45.859|-111.330|w|2068
+Meagher County|46.586|-110.922|k|2065
+Colstrip|45.895|-106.628|c|2063
+Wheatland County|46.497|-109.858|k|2058
+Lame Deer|45.618|-106.613|p|2052
+Roundup|46.448|-108.540|c|2017
+Columbus|45.636|-109.249|w|1966
+West Glendive|47.106|-104.753|p|1948
+Three Forks|45.890|-111.553|c|1945
+Liberty County|48.560|-111.037|k|1934
+Malta|48.355|-107.870|c|1853
+Frenchtown|47.028|-114.246|p|1825
+Choteau|47.814|-112.179|c|1804
+South Browning|48.546|-113.012|p|1785
+Baker|46.364|-104.274|c|1767
+Powder River County|45.409|-105.555|k|1734
+McCone County|47.630|-105.757|k|1717
+Big Timber|45.835|-109.949|c|1681
+Bonner-West Riverside|46.877|-113.888|p|1663
+Clancy|46.449|-112.003|p|1661
+Seeley Lake|47.171|-113.459|p|1659
+Forsyth|46.268|-106.673|c|1643
+Helena West Side|46.596|-112.128|p|1637
+Sun Prairie|47.535|-111.488|p|1630
+Plentywood|48.776|-104.557|c|1626
+Daniels County|48.794|-105.542|k|1625
+Crow Agency|45.603|-107.459|p|1616
+Eureka|48.879|-115.049|w|1561
+Thompson Falls|47.599|-115.343|c|1526
+Fort Benton|47.829|-110.656|c|1422
+Carter County|45.517|-104.515|k|1399
+Boulder|46.236|-112.120|c|1305
+Fort Belknap Agency|48.430|-108.680|p|1293
+Plains|47.460|-114.884|w|1244
+West Yellowstone|44.663|-111.106|w|1202
+Garfield County|47.267|-106.996|k|1181
+Chinook|48.590|-109.232|c|1162
+Absarokee|45.528|-109.456|p|1150
+Whitehall|45.871|-112.098|w|1116
+Prairie County|46.812|-105.504|k|1112
+Somers|48.082|-114.232|p|1109
+Ennis|45.346|-111.731|w|1081
+Clinton|46.772|-113.720|p|1052
+Helena Flats|48.279|-114.236|p|1043
+White Sulphur Springs|46.545|-110.904|c|1021
+Browning|48.556|-113.015|w|1016
+Lincoln|46.953|-112.671|p|1013
+Park City|45.631|-108.925|p|983
+Scobey|48.790|-105.421|c|979
+Corvallis|46.314|-114.112|p|976
+Pioneer Junction|48.316|-115.518|p|959
+Harlowton|46.437|-109.835|c|944
+Superior|47.195|-114.901|w|940
+Philipsburg|46.332|-113.296|w|913
+Troy|48.460|-115.891|c|911
+Wibaux County|46.963|-104.275|k|911
+Black Eagle|47.528|-111.260|p|904
+Churchill|45.750|-111.310|p|902
+Rocky Boy West|48.297|-109.992|p|890
+Marion|48.086|-114.680|p|886
+Pinesdale|46.334|-114.223|w|876
+Gardiner|45.053|-110.738|p|875
+Darby|46.025|-114.180|w|873
+Golden Valley County|46.381|-109.175|k|863
+Gallatin Gateway|45.588|-111.195|p|856
+Fairview|47.852|-104.051|w|854
+Hays|48.010|-108.661|p|843
+Chester|48.511|-110.966|w|835
+St. Ignatius|47.318|-114.095|w|830
+Hungry Horse|48.384|-114.065|p|826
+Ashland|45.598|-106.297|p|824
+Fairfield|47.615|-111.981|w|794
+Florence|46.634|-114.081|p|765
+Sheridan|45.459|-112.195|w|765
+Harlem|48.532|-108.785|c|757
+Busby|45.526|-106.978|p|745
+Victor|46.416|-114.149|p|745
+Treasure County|46.229|-107.286|k|739
+King Arthur Park|45.667|-111.128|p|738
+Ulm|47.421|-111.523|p|738
+Poplar|48.110|-105.197|c|722
+Bridger|45.295|-108.917|w|716
+Havre North|48.563|-109.671|p|716
+Culbertson|48.145|-104.518|w|706
+Carlton|46.691|-114.062|p|694
+Pray|45.417|-110.648|p|681
+Woods Bay|48.014|-114.067|p|661
+Vaughn|47.552|-111.561|p|658
+Walkerville|46.037|-112.540|w|654
+Arlee|47.168|-114.084|p|636
+Hot Springs|47.609|-114.670|w|623
+Joliet|45.484|-108.972|w|620
+Pryor|45.411|-108.530|p|618
+Muddy|45.580|-106.775|p|617
+Big Sandy|48.179|-110.113|w|604
+Circle|47.418|-105.587|w|586
+Heart Butte|48.290|-112.834|p|582
+Cascade|47.277|-111.703|w|579
+White Haven|48.348|-115.516|p|577
+Worden|45.962|-108.162|p|577
+Terry|46.792|-105.312|w|574
+Wheatland|45.962|-111.577|p|568
+Alberton|47.004|-114.485|w|545
+Trego|48.653|-114.928|p|541
+Coram|48.431|-114.047|p|539
+Valier|48.306|-112.252|w|538
+Petroleum County|47.142|-108.227|k|525
+South Hills|46.556|-111.998|p|517
+Shepherd|45.947|-108.346|p|516
+Belt|47.387|-110.928|w|515
+Wye|46.952|-114.133|p|511
+The Silos|46.398|-111.587|p|506
+Martin City|48.393|-114.031|p|500
+Emigrant|45.384|-110.757|p|488
+Riverbend|47.145|-114.832|p|484
+Finley Point|47.750|-114.075|p|480
+Jefferson City|46.378|-112.030|p|472
+Broadus|45.443|-105.408|w|466
+Wibaux|46.987|-104.190|w|451
+Huntley|45.900|-108.304|p|446
+Lodge Grass|45.314|-107.368|w|427
+Fromberg|45.394|-108.901|w|423
+Stanford|47.152|-110.219|w|418
+Lewistown Heights|47.078|-109.474|p|407
+Ekalaka|45.889|-104.552|w|405
+Twin Bridges|45.543|-112.334|w|405
+Piltzville|46.855|-113.853|p|395
+Kila|48.122|-114.477|p|392
+Batavia|48.177|-114.407|p|385
+Boneau|48.295|-109.874|p|380
+Charlo|47.443|-114.172|p|379
+West Kootenai|48.963|-115.219|p|365
+East Glacier Park Village|48.446|-113.223|p|363
+Rader Creek|45.846|-112.316|p|363
+Frazer|48.049|-106.049|p|362
+Roberts|45.344|-109.182|p|361
+Jordan|47.321|-106.910|w|357
+Rocky Boy's Agency|48.261|-109.775|p|355
+Spokane Creek|46.534|-111.739|p|355
+Simms|47.493|-111.954|p|354
+Sunburst|48.874|-111.901|w|352
+St. Pierre|48.244|-109.816|p|350
+Clyde Park|45.884|-110.606|w|348
+Condon|47.534|-113.691|p|343
+Parker School|48.247|-109.734|p|340
+Ponderosa Pines|46.032|-111.367|p|336
+Fortine|48.770|-114.886|p|325
+Evaro|47.074|-114.026|p|322
+Ballantine|45.951|-108.143|p|320
+St. Regis|47.305|-115.104|p|319
+West Havre|48.547|-109.731|p|316
+Dutton|47.848|-111.714|w|314
+Augusta|47.489|-112.392|p|309
+Sangrey|48.282|-109.817|p|306
+Turah|46.840|-113.825|p|306
+Drummond|46.667|-113.147|w|294
+Nashua|48.134|-106.357|w|294
+Azure|48.305|-109.807|p|286
+Kicking Horse|47.461|-114.060|p|286
+Lindisfarne|47.804|-114.208|p|284
+Heron|48.064|-115.980|p|282
+Fort Shaw|47.497|-111.819|p|280
+Bear Dance|47.902|-114.027|p|275
+Beaver Creek|48.544|-109.807|p|271
+Hysham|46.291|-107.230|w|266
+Lodge Pole|48.027|-108.552|p|265
+St. Marie|48.405|-106.499|p|264
+Bainville|48.144|-104.221|w|261
+Rudyard|48.560|-110.550|p|258
+Wineglass|45.628|-110.623|p|256
+Brockton|48.156|-104.903|p|255
+Jette|47.717|-114.191|p|253
+Starr School|48.605|-113.142|p|252
+Virginia City|45.296|-111.937|w|252
+Kerr|47.676|-114.183|p|251
+Yaak|48.830|-115.686|p|248
+Trout Creek|47.834|-115.584|p|242
+Medicine Lake|48.502|-104.502|w|240
+Fort Peck|48.007|-106.455|w|234
+Ryegate|46.298|-109.254|w|233
+West Glacier|48.494|-113.992|p|227
+Lima|44.638|-112.592|w|220
+Elliston|46.559|-112.464|p|219
+Belfry|45.137|-108.998|p|218
+Noxon|47.985|-115.771|p|218
+Hinsdale|48.405|-107.087|p|217
+Conner|45.926|-114.133|p|216
+Wyola|45.115|-107.374|p|215
+Basin|46.283|-112.287|p|212
+Denton|47.322|-109.948|w|212
+Sand Coulee|47.402|-111.173|p|212
+Huson|47.033|-114.341|p|210
+Willow Creek|45.810|-111.649|p|210
+Rollins|47.911|-114.195|p|209
+Turtle Lake|47.670|-114.086|p|209
+Forest Hill Village|48.116|-114.263|p|206
+Geraldine|47.602|-110.267|w|206
+Little Browning|48.626|-112.351|p|206
+Dixon|47.318|-114.360|p|203
+Moore|46.975|-109.695|w|201
+Gibson Flats|47.464|-111.240|p|199
+Winnett|47.004|-108.347|w|197
+Little Bitterroot Lake|48.134|-114.726|p|194
+Reed Point|45.707|-109.547|p|193
+Olney|48.547|-114.573|p|191
+Froid|48.338|-104.491|w|185
+Hobson|46.999|-109.873|c|185
+Amsterdam|45.738|-111.339|p|180
+Elmo|47.829|-114.348|p|180
+Gildford|48.574|-110.307|p|179
+Power|47.721|-111.700|p|179
+Wilsall|45.984|-110.660|p|178
+Big Arm|47.794|-114.270|p|177
+Highwood|47.599|-110.770|p|176
+Winifred|47.562|-109.377|w|176
+Babb|48.888|-113.451|p|174
+Camp Three|46.453|-108.574|p|173
+Plevna|46.422|-104.521|w|170
+Stockett|47.354|-111.170|p|169
+Klein|46.398|-108.553|p|168
+Fallon|46.837|-105.127|p|164
+Happys Inn|48.058|-115.127|p|164
+Paradise|47.385|-114.795|p|163
+Kevin|48.746|-111.966|w|162
+Lonepine|47.692|-114.640|p|162
+Westby|48.870|-104.057|w|162
+Fort Smith|45.317|-107.935|p|161
+Richey|47.644|-105.070|w|161
+Saco|48.457|-107.341|w|161
+Custer|46.129|-107.556|p|159
+Belknap|47.647|-115.422|p|158
+Fox Lake|47.686|-104.631|p|158
+Joplin|48.559|-110.773|p|157
+Kings Point|47.766|-114.153|p|151
+Melstone|46.599|-107.868|w|147
+Winston|46.468|-111.665|p|147
+Lavina|46.295|-108.939|w|143
+Brady|48.028|-111.844|p|140
+Birney|45.415|-106.493|p|137
+Broadview|46.099|-108.879|w|137
+Harrison|45.704|-111.784|p|137
+Maxville|46.476|-113.235|p|130
+Springhill|45.884|-111.082|p|130
+Hingham|48.555|-110.421|w|128
+Saddle Butte|48.523|-109.645|p|128
+Dodson|48.395|-108.247|w|126
+Sun River|47.531|-111.724|p|124
+Charlos Heights|46.135|-114.189|p|120
+Pony|45.663|-111.883|p|118
+Herron|48.534|-109.772|p|116
+Grass Range|47.026|-108.803|w|115
+Edgar|45.459|-108.859|p|114
+Santa Rita|48.698|-112.319|p|113
+Swan Lake|47.936|-113.800|p|113
+Greycliff|45.759|-109.780|p|112
+Avon|46.629|-112.576|p|111
+Rosebud|46.270|-106.454|p|111
+Corwin Springs|45.132|-110.799|p|109
+Judith Gap|46.679|-109.753|c|108
+Roy|47.334|-108.960|p|108
+Toston|46.161|-111.448|p|108
+Old Agency|47.325|-114.297|p|107
+Alder|45.322|-112.109|p|103
+Sylvanite|48.706|-115.874|p|103
+Crane|47.579|-104.239|p|102
+Bearcreek|45.161|-109.157|w|101
+Logan|45.883|-111.424|p|99
+Sedan|45.963|-110.879|p|99
+Kremlin|48.571|-110.086|p|98
+Wisdom|45.610|-113.446|p|98
+Rocky Point|47.732|-114.185|p|97
+Garrison|46.540|-112.817|p|96
+Silesia|45.549|-108.838|p|96
+Box Elder|48.323|-110.018|p|87
+Geyser|47.263|-110.493|p|87
+Rexford|48.900|-115.171|w|87
+Dupuyer|48.182|-112.474|p|86
+Loma|47.951|-110.489|p|85
+Dayton|47.865|-114.277|p|84
+St. Xavier|45.457|-107.725|p|83
+Weeksville|47.531|-115.008|p|83
+Ovando|47.023|-113.182|p|81
+Marysville|46.750|-112.303|p|80
+Outlook|48.889|-104.785|w|80
+De Borgia|47.370|-115.321|p|78
+Ravalli|47.281|-114.164|p|76
+Cooke City|45.019|-109.912|p|75
+Opheim|48.857|-106.408|w|73
+Hebgen Lake Estates|44.769|-111.190|p|70
+Gallatin River Ranch|45.902|-111.329|p|69
+Zortman|47.917|-108.509|p|69
+Radersburg|46.196|-111.631|p|66
+Lake Mary Ronan|47.917|-114.379|p|65
+Martinsdale|46.455|-110.312|p|64
+Whitewater|48.763|-107.630|p|64
+Turner|48.847|-108.401|p|61
+Musselshell|46.494|-108.096|p|60
+Flaxville|48.804|-105.174|w|59
+Camas|47.618|-114.656|p|58
+Carter|47.778|-110.933|p|58
+Sweet Grass|48.993|-111.967|p|58
+Jardine|45.056|-110.619|p|57
+Inverness|48.560|-110.710|p|55
+Antelope|48.690|-104.454|p|51
+Cardwell|45.865|-111.964|p|50
+Craig|47.071|-111.968|p|43
+Neihart|46.935|-110.736|w|42
+Shawmut|46.345|-109.512|p|42
+Springdale|45.738|-110.224|p|42
+Biddle|45.105|-105.312|p|41
+Sula|45.846|-113.957|p|37
+Boyd|45.454|-109.070|p|35
+Bynum|47.968|-112.316|p|31
+Indian Springs|48.958|-115.044|p|31
+Bridger|45.804|-110.896|p|30
+Alzada|45.021|-104.413|p|29
+Niarada|47.831|-114.558|p|27
+Stryker|48.673|-114.768|p|26
+Reserve|48.602|-104.468|p|23
+Ismay|46.500|-104.793|w|21
+Silver Gate|45.020|-109.983|p|20
+Roscoe|45.352|-109.493|p|15
+Elkhorn|46.284|-111.949|p|10
+Acton|45.929|-108.679|p|0
+Argenta|45.279|-112.861|p|0
+Ayers Ranch Colony|47.051|-108.945|p|0
+Big Sky Colony|48.839|-112.768|p|0
+Big Stone Colony|47.400|-111.209|p|0
+Birch Creek Colony|48.247|-112.470|p|0
+Blackfoot|48.577|-112.873|p|0
+Bloomfield|47.412|-104.919|p|0
+Brandon|45.466|-112.134|p|0
+Brockway|47.299|-105.764|p|0
+Brooks|47.205|-109.421|p|0
+Bull Lake|48.230|-115.853|p|0
+Camrose Colony|48.312|-111.612|p|0
+Canyon Creek|46.805|-112.254|p|0
+Cascade Colony|47.441|-111.818|p|0
+Centerville|47.385|-111.143|p|0
+Coffee Creek|47.349|-110.083|p|0
+Cyr|47.000|-114.588|p|0
+Danvers|47.228|-109.713|p|0
+Deerfield Colony|47.257|-109.677|p|0
+Dell|44.727|-112.697|p|0
+Dewey|45.775|-112.853|p|0
+Duncan Ranch Colony|46.442|-110.026|p|0
+Eagle Creek Colony|48.702|-111.203|p|0
+East End Colony|48.752|-109.547|p|0
+East Malta Colony|48.351|-107.611|p|0
+Essex|48.285|-113.611|p|0
+Fair Haven Colony|47.404|-111.629|p|0
+Fishtail|45.448|-109.508|p|0
+Flat Willow Colony|46.725|-108.488|p|0
+Floweree|47.725|-111.025|p|0
+Fords Creek Colony|47.131|-108.917|p|0
+Forty Mile Colony|45.283|-107.357|p|0
+Fox|45.288|-109.212|p|0
+Gildford Colony|48.803|-110.284|p|0
+Gilman|47.509|-112.358|p|0
+Glacier Colony|48.830|-112.215|p|0
+Glen|45.479|-112.692|p|0
+Glendale Colony|48.841|-112.544|p|0
+Goldcreek|46.584|-112.928|p|0
+Golden Valley Colony|46.259|-109.273|p|0
+Grant|45.010|-113.067|p|0
+Hall|46.587|-113.197|p|0
+Hardy|47.183|-111.816|p|0
+Hartland Colony|48.952|-109.448|p|0
+Haugan|47.389|-115.408|p|0
+Helmville|46.856|-112.967|p|0
+Hidden Lake Colony|48.599|-112.603|p|0
+Hilger|47.256|-109.357|p|0
+Hilldale Colony|48.804|-109.783|p|0
+Hillside Colony|48.979|-112.070|p|0
+Hogeland|48.855|-108.662|p|0
+Homestead|48.420|-104.537|p|0
+Horizon Colony|48.717|-112.228|p|0
+Jackson|45.368|-113.410|p|0
+Jeffers|45.348|-111.704|p|0
+Kilby Butte Colony|46.476|-108.360|p|0
+King Ranch Colony|47.057|-109.636|p|0
+Kingsbury Colony|48.304|-112.485|p|0
+Lakeview|44.602|-111.812|p|0
+Landusky|47.898|-108.620|p|0
+Laredo|48.430|-109.886|p|0
+Lindsay|47.225|-105.153|p|0
+Loring Colony|48.789|-107.969|p|0
+Luther|45.285|-109.416|p|0
+Mammoth|45.669|-112.018|p|0
+Martinsdale Colony|46.490|-110.261|p|0
+Maverick Mountain|45.418|-113.111|p|0
+McAllister|45.436|-111.725|p|0
+Midway Colony|48.067|-111.994|p|0
+Milford Colony|47.330|-112.212|p|0
+Miller Colony|47.926|-112.292|p|0
+Moccasin|47.053|-109.909|p|0
+Monarch|47.100|-110.845|p|0
+Montaqua|45.507|-108.909|p|0
+Mountain View Colony|46.068|-108.721|p|0
+New Miami Colony|48.191|-112.280|p|0
+New Rockport Colony|47.860|-112.035|p|0
+Nibbe|45.982|-108.027|p|0
+Norris|45.573|-111.691|p|0
+North Harlem Colony|48.584|-108.756|p|0
+Nye|45.434|-109.807|p|0
+Peerless|48.782|-105.830|p|0
+Pendroy|48.073|-112.299|p|0
+Pine Creek|45.508|-110.572|p|0
+Pinnacle|48.358|-113.649|p|0
+Pleasant Valley Colony|47.338|-111.045|p|0
+Polebridge|48.761|-114.282|p|0
+Pompeys Pillar|45.991|-107.950|p|0
+Pondera Colony|48.240|-112.418|p|0
+Potomac|46.881|-113.575|p|0
+Prairie Elk Colony|48.015|-105.798|p|0
+Racetrack|46.277|-112.744|p|0
+Rapelje|45.972|-109.258|p|0
+Raynesford|47.270|-110.732|p|0
+Redstone|48.822|-104.943|p|0
+Rhodes|48.281|-114.471|p|0
+Riceville|47.220|-110.926|p|0
+Rimini|46.492|-112.250|p|0
+Rimrock Colony|48.895|-112.095|p|0
+Riverview Colony|48.183|-111.032|p|0
+Rockport Colony|48.067|-112.476|p|0
+Rockvale|45.519|-108.871|p|0
+Sage Creek Colony|48.929|-110.972|p|0
+Saltese|47.411|-115.512|p|0
+Sapphire Ridge|46.887|-110.252|p|0
+Savage|47.454|-104.341|p|0
+Seville Colony|48.706|-112.593|p|0
+Silver Star|45.687|-112.285|p|0
+Sleeping Buffalo|48.482|-107.535|p|0
+Snowslip|48.265|-113.446|p|0
+South Glastonbury|45.312|-110.808|p|0
+Spring Creek Colony|47.154|-109.621|p|0
+Springdale Colony|46.462|-111.019|p|0
+Springwater Colony|46.457|-109.753|p|0
+Square Butte|47.514|-110.199|p|0
+St. Mary|48.743|-113.427|p|0
+Sunnybrook Colony|48.157|-110.727|p|0
+Surprise Creek Colony|47.171|-110.340|p|0
+Tracy|47.413|-111.151|p|0
+Turner Colony|48.763|-108.430|p|0
+Twin Creeks|46.911|-113.727|p|0
+Twin Hills Colony|48.017|-111.070|p|0
+Twodot|46.422|-110.073|p|0
+Unionville|46.546|-112.085|p|0
+Utica|46.968|-110.093|p|0
+Vida|47.834|-105.493|p|0
+Warm Spring Creek|47.185|-109.283|p|0
+Whitetail|48.897|-105.161|p|0
+Whitlash|48.909|-111.252|p|0
+Windham|47.078|-110.139|p|0
+Wise River|45.794|-112.944|p|0
+Wolf Creek|47.006|-112.070|p|0
+York|46.718|-111.753|p|0
+Zenith Colony|48.869|-112.342|p|0
+Zurich|48.586|-109.030|p|0

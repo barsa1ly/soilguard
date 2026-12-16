@@ -1,0 +1,228 @@
+Laramie County|41.293|-104.660|k|101783
+Natrona County|42.978|-106.768|k|80410
+Cheyenne|41.135|-104.791|c|65704
+Casper|42.842|-106.321|c|58823
+Campbell County|44.192|-105.517|k|47946
+Sweetwater County|41.660|-108.876|k|41273
+Fremont County|43.055|-108.609|k|39721
+Albany County|41.666|-105.722|k|39288
+Gillette|44.273|-105.499|c|33846
+Sheridan County|44.781|-106.881|k|32978
+Laramie|41.306|-105.609|c|32957
+Park County|44.492|-109.594|k|31082
+Teton County|44.049|-110.426|k|23272
+Rock Springs|41.595|-109.221|c|22967
+Lincoln County|42.230|-110.683|k|21000
+Uinta County|41.285|-110.559|k|20621
+Sheridan|44.796|-106.964|c|19813
+Carbon County|41.704|-106.933|k|14250
+Converse County|42.985|-105.525|k|13766
+Goshen County|42.089|-104.354|k|12635
+Big Horn County|44.525|-107.995|k|12084
+Evanston|41.260|-110.964|c|11691
+Green River|41.513|-109.471|c|11474
+Riverton|43.026|-108.381|c|10953
+Jackson|43.472|-110.775|w|10680
+Cody|44.521|-109.055|c|10391
+Sublette County|42.768|-109.916|k|8965
+Johnson County|44.044|-106.589|k|8803
+Platte County|42.132|-104.954|k|8512
+Rawlins|41.785|-107.225|c|7952
+Crook County|44.589|-104.567|k|7775
+Washakie County|43.879|-107.669|k|7662
+Lander|42.831|-108.760|c|7451
+Weston County|43.846|-104.570|k|6866
+Powell|44.762|-108.758|c|6551
+Douglas|42.754|-105.397|c|6442
+Torrington|42.065|-104.174|c|6211
+Ranchettes|41.219|-104.773|p|5798
+Worland|44.020|-107.962|c|4765
+Buffalo|44.339|-106.715|c|4655
+Hot Springs County|43.720|-108.435|k|4625
+Mills|42.848|-106.382|w|4584
+South Greeley|41.093|-104.807|p|4217
+Fox Farm-College|41.111|-104.787|p|3647
+Wheatland|42.052|-104.959|w|3475
+Newcastle|43.850|-104.196|c|3354
+Warren AFB|41.147|-104.862|p|3072
+Bar Nunn|42.922|-106.347|w|3019
+Evansville|42.876|-106.268|w|2837
+Thermopolis|43.648|-108.215|w|2748
+Glenrock|42.856|-105.862|w|2412
+Kemmerer|41.778|-110.553|c|2378
+Lovell|44.836|-108.392|w|2366
+Niobrara County|43.062|-104.468|k|2301
+Afton|42.726|-110.932|w|2280
+North Rock Springs|41.669|-109.288|p|2207
+Lyman|41.327|-110.298|w|2191
+Star Valley Ranch|42.980|-110.964|w|2041
+Pinedale|42.868|-109.871|w|2005
+Moose Wilson Road|43.531|-110.835|p|1821
+Saratoga|41.452|-106.812|w|1760
+Fort Washakie|43.007|-108.920|p|1759
+South Park|43.425|-110.799|p|1731
+Greybull|44.490|-108.065|w|1715
+Wright|43.749|-105.495|w|1660
+Arapahoe|42.993|-108.453|p|1656
+Ethete|43.001|-108.723|p|1553
+Wilson|43.481|-110.921|p|1482
+Lusk|42.761|-104.458|w|1401
+Alpine|43.163|-111.024|w|1360
+Basin|44.381|-108.047|w|1337
+Sleepy Hollow|44.233|-105.431|p|1308
+Mountain View|41.272|-110.334|w|1268
+Hoback|43.308|-110.745|p|1176
+Ranchester|44.908|-107.167|w|1176
+Sundance|44.405|-104.366|w|1123
+Pine Bluffs|41.180|-104.075|w|1111
+Guernsey|42.265|-104.743|w|1094
+Rafter J Ranch|43.431|-110.791|p|1075
+Moorcroft|44.264|-104.948|w|1025
+Dubois|43.546|-109.648|w|989
+Vista West|42.862|-106.436|p|951
+Upton|44.104|-104.636|w|900
+Cowley|44.883|-108.469|w|859
+Marbleton|42.557|-110.100|w|845
+Dayton|44.873|-107.262|w|829
+Story|44.573|-106.914|p|828
+Clearview Acres|41.584|-109.280|p|795
+Reliance|41.668|-109.198|p|714
+Hartrandt|42.884|-106.349|p|693
+Hanna|41.870|-106.560|w|660
+Nordic|43.079|-110.991|p|602
+Byron|44.797|-108.508|w|577
+Pine Haven|44.353|-104.810|w|565
+James Town|41.564|-109.536|p|536
+Lucerne|43.718|-108.185|p|535
+Purple Sage|41.551|-109.320|p|535
+Bear River|41.386|-111.027|w|521
+Diamondville|41.777|-110.535|w|517
+Shoshoni|43.238|-108.107|w|500
+Big Horn|44.679|-106.997|p|490
+Cokeville|42.079|-110.952|w|490
+Red Butte|42.806|-106.435|p|449
+Encampment|41.209|-106.795|w|444
+Hudson|42.903|-108.582|w|436
+Thayne|42.919|-110.997|w|432
+Rolling Hills|42.904|-105.843|w|426
+Boulder Flats|42.916|-108.799|p|408
+Baggs|41.035|-107.657|w|407
+Casper Mountain|42.742|-106.308|p|401
+Lingle|42.139|-104.346|w|398
+Osmond|42.678|-110.941|p|397
+La Barge|42.261|-110.197|w|395
+Alta|43.774|-111.031|p|394
+Big Piney|42.540|-110.119|w|390
+Burlington|44.447|-108.432|w|379
+Burns|41.191|-104.359|w|379
+LaGrange|41.639|-104.163|w|378
+Sinclair|41.776|-107.120|w|361
+Fort Bridger|41.318|-110.389|p|345
+Hulett|44.683|-104.598|w|341
+Teton Village|43.591|-110.842|p|330
+Auburn|42.797|-111.022|p|328
+Meeteetse|44.153|-108.861|w|316
+Farson|42.154|-109.425|p|313
+Midwest|43.411|-106.277|w|291
+Kaycee|43.710|-106.637|w|283
+Eden|42.060|-109.439|p|281
+Ralston|44.707|-108.885|p|280
+Homa Hills|42.990|-106.385|p|278
+Fairview|42.687|-110.987|p|275
+Centennial|41.307|-106.138|p|270
+Mammoth|44.973|-110.693|p|263
+Ten Sleep|44.035|-107.448|w|262
+Urie|41.309|-110.335|p|262
+Alpine Northwest|43.184|-111.036|p|244
+Johnstown|43.114|-108.690|p|242
+Glendo|42.505|-105.025|w|238
+Medicine Bow|41.900|-106.202|w|238
+East Thermopolis|43.644|-108.198|w|232
+Pavillion|43.244|-108.689|w|229
+Rock River|41.732|-105.975|w|224
+Fort Laramie|42.213|-104.517|w|222
+Freedom|42.985|-111.030|p|214
+Osage|43.985|-104.435|p|208
+Bedford|42.895|-110.929|p|201
+Bessemer Bend|42.756|-106.518|p|199
+Meadow Acres|42.859|-106.095|p|198
+Wamsutter|41.668|-107.979|w|197
+Alpine Northeast|43.194|-111.007|p|196
+Smoot|42.618|-110.915|p|195
+Y-O Ranch|42.035|-104.923|p|195
+Turnerville|42.862|-110.901|p|192
+Brookhurst|42.861|-106.229|p|185
+Superior|41.760|-108.964|w|183
+Deaver|44.889|-108.596|w|171
+Boulder|42.746|-109.707|p|170
+Hill View Heights|43.815|-104.151|p|170
+Chugwater|41.756|-104.823|w|169
+Etna|43.033|-111.013|p|164
+Albin|41.417|-104.102|w|162
+Chugcreek|42.053|-104.908|p|156
+Edgerton|43.413|-106.247|w|155
+Parkman|44.957|-107.313|p|151
+Daniel|42.866|-110.076|p|150
+Elk Mountain|41.688|-106.414|w|148
+Grover|42.802|-110.941|p|147
+Frannie|44.971|-108.621|w|146
+Cora|42.958|-109.992|p|142
+Crowheart|43.340|-109.230|p|141
+Kelly|43.622|-110.632|p|138
+Yoder|41.917|-104.295|w|133
+Clearmont|44.640|-106.381|w|124
+Garland|44.778|-108.654|p|115
+Antelope Hills|43.081|-106.313|p|97
+Granger|41.598|-109.965|w|97
+Robertson|41.182|-110.427|p|97
+Woods Landing-Jelm|41.101|-106.029|p|97
+Mountain View|42.869|-106.412|p|96
+Carpenter|41.046|-104.364|p|94
+Bondurant|43.195|-110.403|p|93
+Manville|42.779|-104.617|w|91
+Taylor|42.069|-110.986|p|90
+Manderson|44.270|-107.964|w|89
+Lakeview North|42.097|-104.959|p|84
+Shell|44.535|-107.784|p|83
+Whiting|42.009|-104.971|p|83
+Slater|41.878|-104.789|p|80
+Alcova|42.553|-106.729|p|76
+Hyattville|44.250|-107.615|p|75
+Kirby|43.803|-108.181|w|75
+Dixon|41.035|-107.536|w|74
+Beulah|44.546|-104.083|p|73
+Hartville|42.328|-104.725|w|68
+Little America|41.549|-109.885|p|68
+Bairoil|42.237|-107.561|w|66
+Riverside|41.215|-106.781|w|66
+Opal|41.768|-110.324|w|64
+Arrowhead Springs|41.508|-109.155|p|63
+McKinnon|41.031|-109.938|p|60
+Jeffrey City|42.483|-107.829|p|58
+Albany|41.187|-106.125|p|55
+Esterbrook|42.406|-105.386|p|52
+Westview Circle|42.062|-105.068|p|52
+Washam|41.006|-109.699|p|51
+Lonetree|41.034|-110.144|p|49
+Oakley|41.751|-110.526|p|49
+Hillsdale|41.208|-104.474|p|47
+Orin|42.652|-105.178|p|46
+Hawk Springs|41.785|-104.265|p|45
+Powder River|43.052|-106.991|p|44
+Arvada|44.662|-106.142|p|43
+Lance Creek|43.045|-104.664|p|43
+Ryan Park|41.313|-106.490|p|38
+Atlantic City|42.501|-108.733|p|37
+Huntley|41.932|-104.144|p|30
+Arlington|41.605|-106.200|p|25
+Veteran|41.963|-104.386|p|23
+Van Tassell|42.664|-104.091|w|22
+Fontenelle|42.003|-110.062|p|13
+Carter|41.440|-110.430|p|10
+Owl Creek|43.782|-108.568|p|5
+Lost Springs|42.765|-104.925|w|4
+El Rancho|42.268|-105.048|p|0
+Fox Park|41.080|-106.153|p|0
+Point of Rocks|41.683|-108.775|p|0
+Powder Horn|44.691|-106.973|p|0
+Table Rock|41.622|-108.404|p|0

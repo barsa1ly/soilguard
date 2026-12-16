@@ -1,0 +1,68 @@
+Providence County|41.870|-71.579|k|675912
+Providence|41.823|-71.419|c|194706
+Kent County|41.675|-71.580|k|172450
+Washington County|41.397|-71.620|k|130333
+Cranston|41.770|-71.485|c|84448
+Warwick|41.703|-71.420|c|83554
+Newport County|41.501|-71.283|k|83468
+Pawtucket|41.875|-71.373|c|76996
+Bristol County|41.707|-71.287|k|50145
+East Providence|41.800|-71.359|c|47961
+Woonsocket|42.002|-71.500|c|44508
+Cumberland|41.967|-71.421|t|37509
+Coventry|41.698|-71.663|t|36081
+North Providence|41.862|-71.457|t|34791
+South Kingstown|41.411|-71.547|t|32094
+West Warwick|41.680|-71.521|t|31326
+Johnston|41.827|-71.520|t|30363
+North Kingstown|41.572|-71.450|t|27938
+Newport|41.477|-71.320|c|24482
+Lincoln|41.915|-71.450|t|23507
+Westerly|41.323|-71.802|t|23288
+Central Falls|41.890|-71.393|c|23034
+Smithfield|41.901|-71.529|t|22535
+Bristol|41.676|-71.273|t|22023
+Portsmouth|41.592|-71.284|t|17391
+Barrington|41.733|-71.320|t|17027
+Burrillville|41.970|-71.699|t|16794
+Middletown|41.520|-71.280|t|16610
+Tiverton|41.607|-71.183|t|15938
+East Greenwich|41.637|-71.501|t|14769
+Narragansett|41.398|-71.486|t|14407
+North Smithfield|41.975|-71.544|t|12899
+Newport East|41.516|-71.287|p|11769
+Valley Falls|41.923|-71.390|p|11547
+Warren|41.725|-71.259|t|11095
+Scituate|41.812|-71.633|t|10741
+Glocester|41.894|-71.687|t|10512
+Greenville|41.880|-71.552|p|8658
+Hopkinton|41.479|-71.758|t|8431
+Richmond|41.495|-71.669|t|8142
+Charlestown|41.371|-71.680|t|8052
+Cumberland Hill|41.975|-71.460|p|7934
+Kingston|41.473|-71.524|p|6974
+West Greenwich|41.629|-71.659|t|6720
+Exeter|41.569|-71.628|t|6568
+Jamestown|41.520|-71.371|t|5494
+Foster|41.789|-71.735|t|4608
+Pascoag|41.954|-71.704|p|4577
+Little Compton|41.503|-71.166|t|3553
+Narragansett Pier|41.427|-71.467|p|3409
+Chepachet|41.911|-71.662|p|1675
+Hope Valley|41.514|-71.721|p|1612
+Harrisville|41.967|-71.677|p|1605
+Ashaway|41.428|-71.786|p|1485
+New Shoreham|41.195|-71.572|t|1413
+Bradford|41.389|-71.764|p|1406
+Melville|41.560|-71.302|p|1320
+Harmony|41.899|-71.609|p|985
+Carolina|41.459|-71.654|p|970
+Greene|41.705|-71.728|p|888
+Weekapaug|41.337|-71.762|p|425
+Misquamicut|41.320|-71.827|p|390
+Foster Center|41.790|-71.732|p|355
+Quonochontaug|41.345|-71.705|p|333
+Clayville|41.769|-71.692|p|300
+Wyoming|41.513|-71.689|p|270
+Watch Hill|41.315|-71.847|p|154
+Wakefield-Peace Dale|41.446|-71.500|p|0

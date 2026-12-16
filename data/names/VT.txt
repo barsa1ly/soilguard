@@ -1,0 +1,326 @@
+Chittenden County|44.463|-73.069|k|170851
+Rutland County|43.581|-73.038|k|60198
+Washington County|44.275|-72.609|k|59844
+Windsor County|43.572|-72.599|k|57697
+Franklin County|44.859|-72.909|k|51066
+Windham County|42.995|-72.722|k|45627
+Burlington|44.492|-73.239|c|44432
+Addison County|44.031|-73.142|k|38047
+Bennington County|43.035|-73.111|k|37039
+Caledonia County|44.469|-72.112|k|30535
+Orange County|44.003|-72.369|k|30050
+Orleans County|44.828|-72.252|k|27726
+Lamoille County|44.611|-72.633|k|26248
+South Burlington|44.436|-73.183|c|21713
+Colchester|44.554|-73.225|t|17807
+Rutland|43.610|-72.978|c|15565
+Bennington|42.886|-73.213|t|15121
+Brattleboro|42.860|-72.633|t|11975
+Essex|44.527|-73.070|t|11497
+Milton|44.646|-73.159|t|10802
+Essex Junction|44.490|-73.114|v|10787
+Hartford|43.665|-72.386|t|10657
+Williston|44.429|-73.096|t|10091
+Middlebury|44.002|-73.119|t|9214
+Springfield|43.292|-72.480|t|9028
+Winooski|44.496|-73.185|c|8370
+Barre|44.199|-72.508|c|8304
+Shelburne|44.393|-73.243|t|8126
+Montpelier|44.266|-72.572|c|7915
+Grand Isle County|44.796|-73.295|k|7528
+St. Johnsbury|44.460|-72.005|t|7385
+St. Albans|44.812|-73.084|c|7031
+Morristown|44.547|-72.642|t|6094
+Essex County|44.724|-71.733|k|6037
+Northfield|44.148|-72.691|t|5915
+Lyndon|44.551|-72.013|t|5651
+Waterbury|44.368|-72.753|t|5434
+Fairfax|44.702|-72.998|t|5372
+Stowe|44.492|-72.713|t|5292
+Randolph|43.922|-72.611|t|4917
+Georgia|44.722|-73.128|t|4901
+Rockingham|43.170|-72.507|t|4745
+Hinesburg|44.332|-73.086|t|4742
+Derby|44.952|-72.136|t|4507
+Castleton|43.653|-73.161|t|4455
+Newport|44.937|-72.211|c|4333
+Richmond|44.382|-72.980|t|4157
+Brandon|43.805|-73.075|t|4116
+Charlotte|44.306|-73.236|t|3897
+Bristol|44.098|-73.049|t|3779
+Norwich|43.778|-72.324|t|3627
+Williamstown|44.111|-72.542|t|3604
+Shaftsbury|42.979|-73.213|t|3593
+Highgate|44.963|-73.060|t|3562
+Windsor|43.475|-72.421|t|3522
+Hartland|43.581|-72.439|t|3441
+Pownal|42.789|-73.214|t|3258
+Underhill|44.542|-72.883|t|3123
+Chester|43.285|-72.629|t|2993
+Hardwick|44.519|-72.349|t|2968
+Pittsford|43.710|-73.048|t|2891
+Berlin|44.204|-72.608|t|2876
+Thetford|43.837|-72.249|t|2848
+Bradford|44.012|-72.158|t|2844
+Weathersfield|43.392|-72.477|t|2834
+Enosburgh|44.878|-72.751|t|2794
+Royalton|43.815|-72.553|t|2747
+Bellows Falls|43.134|-72.459|v|2740
+West Brattleboro|42.857|-72.600|p|2740
+Fair Haven|43.621|-73.260|t|2710
+Ferrisburgh|44.203|-73.279|t|2690
+East Montpelier|44.296|-72.507|t|2604
+Putney|42.995|-72.530|t|2597
+Vergennes|44.168|-73.255|c|2582
+Arlington|43.063|-73.222|t|2434
+Clarendon|43.532|-72.989|t|2409
+Morrisville|44.557|-72.590|v|2392
+Swanton|44.925|-73.119|v|2382
+Danville|44.438|-72.125|t|2356
+Richford|44.949|-72.599|t|2318
+Wilmington|42.881|-72.866|t|2292
+White River Junction|43.650|-72.329|p|2286
+West Rutland|43.622|-73.063|t|2232
+Monkton|44.220|-73.125|t|2196
+Sheldon|44.899|-72.921|t|2184
+Vernon|42.764|-72.522|t|2173
+Grand Isle|44.716|-73.300|t|2162
+Dorset|43.284|-73.032|t|2140
+Manchester Center|43.188|-73.035|p|2120
+Westford|44.607|-73.004|t|2109
+Guilford|42.774|-72.619|t|2107
+Wallingford|43.427|-72.950|t|2105
+Fairfield|44.808|-72.928|t|2034
+Warren|44.113|-72.874|t|1974
+Huntington|44.313|-72.952|t|1936
+Londonderry|43.201|-72.799|t|1923
+Bethel|43.861|-72.694|t|1916
+Waitsfield|44.181|-72.797|t|1880
+Dummerston|42.923|-72.599|t|1864
+Dover|42.965|-72.847|t|1835
+Middlesex|44.319|-72.632|t|1814
+Starksboro|44.210|-72.993|t|1812
+Marlboro|42.876|-72.738|t|1772
+Moretown|44.257|-72.711|t|1752
+New Haven|44.105|-73.166|t|1744
+South Hero|44.627|-73.309|t|1727
+Troy|44.932|-72.385|t|1718
+Proctor|43.646|-73.035|t|1712
+North Bennington|42.921|-73.241|v|1701
+Wilder|43.678|-72.320|p|1690
+Calais|44.362|-72.466|t|1668
+Wolcott|44.573|-72.447|t|1668
+Barnet|44.313|-72.067|t|1654
+Burke|44.611|-71.931|t|1643
+Berkshire|44.972|-72.743|t|1598
+Sharon|43.788|-72.435|t|1560
+Corinth|44.043|-72.282|t|1501
+Cabot|44.389|-72.289|t|1468
+Duxbury|44.299|-72.847|t|1444
+Fayston|44.226|-72.892|t|1408
+Franklin|44.977|-72.902|t|1405
+Pawlet|43.361|-73.186|t|1398
+Killington|43.658|-72.784|t|1397
+Cavendish|43.399|-72.600|t|1396
+Mount Holly|43.423|-72.806|t|1389
+Fletcher|44.713|-72.900|t|1387
+Lincoln|44.093|-72.974|t|1379
+Tunbridge|43.901|-72.485|t|1374
+West Windsor|43.471|-72.503|t|1363
+Addison|44.059|-73.332|t|1351
+Whitingham|42.781|-72.869|t|1351
+Enosburg Falls|44.910|-72.802|v|1334
+Jericho|44.503|-72.990|v|1329
+Johnson|44.637|-72.679|v|1321
+Craftsbury|44.648|-72.389|t|1309
+Waterford|44.363|-71.934|t|1305
+Bakersfield|44.790|-72.785|t|1297
+Cornwall|43.963|-73.218|t|1294
+Bolton|44.400|-72.877|t|1292
+Eden|44.714|-72.539|t|1287
+Shoreham|43.899|-73.315|t|1287
+Danby|43.338|-73.097|t|1284
+Townshend|43.069|-72.680|t|1282
+Brookfield|44.024|-72.588|t|1279
+Chelsea|43.991|-72.457|t|1264
+Lunenburg|44.471|-71.706|t|1262
+Brighton|44.797|-71.870|t|1255
+Orwell|43.809|-73.278|t|1255
+Bridport|43.982|-73.332|t|1247
+Salisbury|43.925|-73.112|t|1246
+Plainfield|44.242|-72.408|t|1243
+Chittenden|43.778|-72.897|t|1225
+Topsham|44.156|-72.246|t|1225
+Braintree|43.967|-72.709|t|1223
+Montgomery|44.860|-72.605|t|1220
+South Barre|44.161|-72.502|p|1219
+Irasburg|44.819|-72.283|t|1214
+Wells|43.443|-73.191|t|1208
+Lyndonville|44.535|-72.001|v|1207
+Mendon|43.625|-72.910|t|1178
+Winhall|43.169|-72.973|t|1164
+Concord|44.439|-71.826|t|1149
+Ryegate|44.222|-72.111|t|1149
+Strafford|43.875|-72.365|t|1103
+Shrewsbury|43.523|-72.860|t|1099
+Glover|44.679|-72.233|t|1096
+Poultney|43.518|-73.236|v|1092
+Rochester|43.879|-72.832|t|1087
+Orange|44.167|-72.347|t|1080
+Coventry|44.888|-72.234|t|1074
+Sunderland|43.082|-73.067|t|1060
+Washington|44.076|-72.423|t|1059
+Fairlee|43.918|-72.180|t|1033
+Brownington|44.829|-72.128|t|1026
+Leicester|43.875|-73.100|t|1018
+Barnard|43.727|-72.633|t|997
+Charleston|44.871|-72.025|t|995
+Jamaica|43.103|-72.820|t|989
+Groton|44.232|-72.258|t|986
+North Hero|44.835|-73.226|t|973
+Benson|43.719|-73.305|t|965
+Worcester|44.425|-72.595|t|960
+Walden|44.488|-72.225|t|959
+Pomfret|43.700|-72.512|t|956
+Sutton|44.665|-72.036|t|934
+Woodbury|44.458|-72.379|t|929
+Woodstock|43.623|-72.513|v|927
+Bridgewater|43.640|-72.690|t|902
+Canaan|44.991|-71.598|t|896
+Lowell|44.793|-72.458|t|880
+Elmore|44.488|-72.514|t|876
+Wardsboro|43.019|-72.812|t|861
+Stamford|42.808|-73.076|t|859
+Weybridge|44.040|-73.223|t|837
+St. George|44.376|-73.109|t|832
+East Barre|44.148|-72.449|p|826
+Island Pond|44.814|-71.886|p|821
+Middletown Springs|43.487|-73.125|t|791
+Graniteville|44.146|-72.481|p|784
+Greensboro|44.602|-72.285|t|783
+Ludlow|43.402|-72.699|v|781
+Orleans|44.809|-72.200|v|773
+Manchester|43.160|-73.067|v|767
+Wheelock|44.561|-72.160|t|763
+Halifax|42.784|-72.748|t|760
+Jeffersonville|44.647|-72.826|v|754
+Ripton|43.985|-72.997|t|744
+Hubbardton|43.734|-73.164|t|732
+Stockbridge|43.751|-72.761|t|728
+Barton|44.748|-72.179|v|723
+Peacham|44.329|-72.200|t|716
+Readsboro|42.791|-72.973|t|696
+South Royalton|43.807|-72.512|p|694
+Rupert|43.253|-73.197|t|691
+Vershire|43.957|-72.327|t|689
+Reading|43.496|-72.600|t|684
+Sheffield|44.641|-72.111|t|684
+South Shaftsbury|42.941|-73.195|p|683
+Roxbury|44.065|-72.730|t|674
+Derby Line|44.999|-72.107|v|670
+Waterville|44.738|-72.762|t|667
+Panton|44.130|-73.340|t|666
+Quechee|43.645|-72.419|p|656
+Plymouth|43.509|-72.694|t|650
+Derby Center|44.955|-72.136|v|638
+Grafton|43.182|-72.617|t|638
+West Fairlee|43.924|-72.221|t|628
+Weston|43.321|-72.803|t|628
+Holland|44.972|-71.987|t|627
+Morgan|44.896|-71.941|t|618
+Alburgh|44.977|-73.303|v|611
+North Troy|44.996|-72.404|v|608
+Kirby|44.509|-71.921|t|587
+Newark|44.735|-71.940|t|580
+Andover|43.293|-72.723|t|575
+North Springfield|43.330|-72.534|p|573
+Tinmouth|43.442|-73.067|t|554
+Websterville|44.157|-72.478|p|550
+Sudbury|43.798|-73.174|t|546
+Ascutney|43.408|-72.406|p|540
+Brookline|43.025|-72.611|t|539
+Jay|44.957|-72.507|t|539
+Peru|43.278|-72.934|t|526
+Westfield|44.883|-72.485|t|520
+Pittsfield|43.804|-72.837|t|502
+Isle La Motte|44.871|-73.349|t|498
+Saxtons River|43.139|-72.511|v|467
+Newbury|44.081|-72.058|v|459
+Windham|43.174|-72.701|t|457
+Proctorsville|43.381|-72.642|p|454
+Wells River|44.156|-72.068|v|452
+Waltham|44.124|-73.229|t|451
+Stratton|43.077|-72.919|t|444
+East Middlebury|43.977|-73.100|p|425
+Hyde Park|44.599|-72.608|v|422
+Whiting|43.876|-73.213|t|408
+Athens|43.118|-72.587|t|390
+Sandgate|43.185|-73.180|t|382
+Ira|43.569|-73.097|t|369
+Hancock|43.905|-72.918|t|358
+Woodford|42.908|-73.078|t|349
+Belvidere|44.773|-72.690|t|343
+Westmore|44.766|-71.997|t|342
+Granville|44.005|-72.841|t|304
+North Hartland|43.597|-72.360|p|302
+Westminster|43.079|-72.454|v|285
+West Burke|44.644|-71.979|v|277
+Newport Center|44.952|-72.306|p|274
+East Haven|44.664|-71.805|t|273
+Marshfield|44.353|-72.350|v|269
+Guildhall|44.541|-71.610|t|256
+North Westminster|43.122|-72.456|p|247
+West Haven|43.639|-73.362|t|244
+Baltimore|43.356|-72.559|t|234
+Greensboro Bend|44.561|-72.266|p|232
+Bloomfield|44.818|-71.629|t|220
+Jacksonville|42.794|-72.816|v|218
+Stannard|44.525|-72.181|t|215
+Mount Tabor|43.351|-72.922|t|209
+Maidstone|44.648|-71.632|t|208
+Cambridge|44.637|-72.881|v|194
+Goshen|43.865|-72.990|t|185
+Albany|44.730|-72.382|v|178
+Beecher Falls|45.010|-71.488|p|177
+Landgrove|43.265|-72.851|t|172
+Norton|44.977|-71.804|t|157
+East Burke|44.588|-71.941|p|132
+Old Bennington|42.885|-73.214|v|132
+Perkinsville|43.371|-72.514|v|130
+Searsburg|42.890|-72.963|t|125
+Newfane|42.987|-72.656|v|94
+Lemington|44.882|-71.580|t|87
+Brunswick|44.720|-71.670|t|86
+Granby|44.599|-71.747|t|79
+Victory|44.559|-71.817|t|71
+Algiers|42.820|-72.580|p|0
+Bolton Valley|44.417|-72.857|p|0
+Castleton Four Corners|43.612|-73.211|p|0
+Chimney Hill|42.884|-72.901|p|0
+East Charlotte|44.318|-73.191|p|0
+East Dorset|43.244|-73.008|p|0
+East Poultney|43.526|-73.215|p|0
+Gilman|44.414|-71.712|p|0
+Hanksville|44.253|-72.961|p|0
+Harmonyville|43.039|-72.668|p|0
+Hartford Village|43.667|-72.338|p|0
+Highgate Center|44.935|-73.038|p|0
+Highgate Springs|44.978|-73.106|p|0
+Huntington Center|44.296|-72.965|p|0
+Killington Village|43.651|-72.778|p|0
+Lyndon Center|44.541|-72.016|p|0
+North Clarendon|43.571|-72.968|p|0
+North Hyde Park|44.664|-72.589|p|0
+North Pownal|42.799|-73.257|p|0
+Pownal Center|42.798|-73.222|p|0
+South Lincoln|44.060|-72.975|p|0
+South Londonderry|43.191|-72.808|p|0
+South Woodstock|43.560|-72.527|p|0
+Stratton Mountain|43.116|-72.905|p|0
+Underhill Center|44.508|-72.899|p|0
+Underhill Flats|44.523|-72.946|p|0
+Waterbury Center|44.378|-72.721|p|0
+West Charlotte|44.307|-73.257|p|0
+West Dummerston|42.930|-72.613|p|0
+West Pawlet|43.355|-73.247|p|0
+West Woodstock|43.610|-72.552|p|0

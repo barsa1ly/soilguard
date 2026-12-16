@@ -1,0 +1,482 @@
+Maricopa County|33.345|-112.499|k|4673096
+Phoenix|33.572|-112.090|c|1673164
+Pima County|32.128|-111.784|k|1080149
+Tucson|32.153|-110.871|c|554013
+Mesa|33.401|-111.716|c|517151
+Pinal County|32.919|-111.366|k|513862
+Gilbert|33.310|-111.743|w|288790
+Chandler|33.283|-111.852|c|281231
+Glendale|33.533|-112.190|c|258143
+Yavapai County|34.631|-112.577|k|252013
+Scottsdale|33.684|-111.861|c|246170
+Mohave County|35.718|-113.750|k|226479
+Yuma County|32.774|-113.911|k|220310
+Peoria|33.786|-112.308|c|199924
+Tempe|33.388|-111.932|c|190114
+Surprise|33.671|-112.453|c|167564
+Coconino County|35.830|-111.774|k|145161
+Cochise County|31.840|-109.775|k|125773
+Goodyear|33.254|-112.366|c|118186
+Buckeye|33.432|-112.642|c|114334
+Navajo County|35.391|-110.321|k|109516
+Yuma|32.516|-114.522|c|103559
+Avondale|33.313|-112.329|c|96609
+Queen Creek|33.240|-111.609|w|83781
+San Tan Valley|33.179|-111.563|p|81321
+Flagstaff|35.185|-111.621|c|77539
+Maricopa|33.042|-111.999|c|76654
+Casa Grande|32.907|-111.762|c|68927
+Casas Adobes|32.342|-111.012|p|66795
+Apache County|35.385|-109.490|k|64800
+Marana|32.466|-111.135|w|62380
+Lake Havasu City|34.500|-114.311|c|59037
+Gila County|33.790|-110.812|k|54073
+Prescott Valley|34.598|-112.319|w|51440
+Catalina Foothills|32.302|-110.885|p|50796
+Santa Cruz County|31.526|-110.845|k|50508
+Oro Valley|32.421|-110.977|w|48855
+Prescott|34.586|-112.446|c|48224
+Sierra Vista|31.565|-110.315|c|44710
+Apache Junction|33.398|-111.535|c|44309
+Bullhead City|35.127|-114.556|c|43266
+Graham County|32.932|-109.878|k|40242
+San Luis|32.486|-114.723|c|40064
+Sun City|33.615|-112.283|p|37499
+Sahuarita|31.932|-110.965|w|37448
+El Mirage|33.590|-112.327|c|36468
+Kingman|35.217|-114.011|c|35383
+Drexel Heights|32.145|-111.048|p|27749
+Fortuna Foothills|32.662|-114.397|p|26265
+Florence|33.069|-111.414|w|24891
+Sun City West|33.671|-112.357|p|24535
+Fountain Hills|33.608|-111.738|w|23696
+Anthem|33.847|-112.127|p|21700
+Green Valley|31.841|-111.004|p|21391
+Nogales|31.362|-110.935|c|19965
+Coolidge|32.934|-111.524|c|19674
+Eloy|32.741|-111.594|c|19199
+Rio Rico|31.498|-110.988|p|18962
+La Paz County|33.728|-114.039|k|16992
+Tanque Verde|32.269|-110.744|p|16901
+Payson|34.244|-111.319|w|16762
+Flowing Wells|32.294|-111.011|p|16419
+Douglas|31.399|-109.541|c|15819
+New River|33.883|-112.086|p|14952
+Somerton|32.602|-114.696|c|14902
+Sierra Vista Southeast|31.453|-110.219|p|14797
+Fort Mohave|35.000|-114.575|p|14364
+Sun Lakes|33.215|-111.870|p|13975
+Chino Valley|34.740|-112.406|w|13911
+Cottonwood|34.720|-112.002|c|12939
+Camp Verde|34.569|-111.857|w|12608
+Paradise Valley|33.552|-111.961|w|12523
+Show Low|34.265|-110.038|c|12366
+Tucson Estates|32.179|-111.127|p|12192
+New Kingman-Butler|35.264|-114.009|p|12134
+Verde Village|34.712|-111.994|p|11605
+Arizona City|32.751|-111.671|p|10475
+Safford|32.833|-109.696|c|10257
+Vail|32.022|-110.694|p|10208
+Sedona|34.859|-111.793|c|9778
+Saddlebrooke|32.556|-110.875|p|9614
+Picture Rocks|32.325|-111.260|p|9563
+Greenlee County|33.239|-109.242|k|9410
+Valencia West|32.135|-111.112|p|9355
+Tolleson|33.448|-112.256|c|9353
+Tuba City|36.125|-111.247|p|8611
+Winslow|35.024|-110.709|c|8577
+Golden Valley|35.206|-114.233|p|8370
+Wickenburg|33.995|-112.759|w|8301
+Catalina|32.485|-110.900|p|7569
+Page|36.942|-111.513|c|7230
+Globe|33.394|-110.741|c|7176
+Youngtown|33.585|-112.305|w|7062
+Litchfield Park|33.502|-112.359|c|6863
+Snowflake|34.521|-110.091|w|6736
+Village of Oak Creek (Big Park)|34.781|-111.761|p|6147
+Avra Valley|32.420|-111.339|p|6050
+Corona de Tucson|31.950|-110.784|p|5675
+Thatcher|32.813|-109.767|w|5627
+Three Points|32.060|-111.287|p|5581
+Benson|31.914|-110.329|c|5499
+Williamson|34.708|-112.534|p|5438
+Doney Park|35.266|-111.519|p|5395
+Summit|32.062|-110.949|p|5372
+Paulden|34.890|-112.494|p|5231
+Guadalupe|33.366|-111.963|w|5197
+Kayenta|36.717|-110.260|p|5189
+Cave Creek|33.836|-111.982|w|5177
+Rincon Valley|32.110|-110.689|p|5139
+Bisbee|31.398|-109.932|c|4957
+Clarkdale|34.748|-112.059|w|4951
+Holbrook|34.905|-110.167|c|4837
+Lake Montezuma|34.637|-111.801|p|4706
+Dewey-Humboldt|34.517|-112.250|w|4589
+South Tucson|32.195|-110.969|c|4535
+Chinle|36.151|-109.579|p|4518
+Eagar|34.105|-109.297|w|4438
+Taylor|34.443|-110.099|w|4386
+Avenue B and C|32.719|-114.660|p|4176
+Pinetop-Lakeside|34.148|-109.966|w|4148
+Whiteriver|33.840|-109.961|p|4104
+Lake of the Woods|34.153|-109.994|p|4094
+San Carlos|33.345|-110.478|p|4038
+Citrus Park|33.528|-112.439|p|4028
+Clifton|33.030|-109.284|w|3815
+Oracle|32.609|-110.783|p|3686
+Carefree|33.823|-111.913|w|3657
+Fort Defiance|35.748|-109.068|p|3624
+San Manuel|32.606|-110.647|p|3551
+Williams|35.247|-112.183|c|3482
+Parker|34.034|-114.228|w|3456
+St. Johns|34.500|-109.377|c|3352
+Colorado City|36.970|-112.985|w|3317
+Ajo|32.392|-112.884|p|3304
+Cornville|34.739|-111.909|p|3280
+Willcox|32.252|-109.836|c|3217
+Pima|32.892|-109.844|w|3148
+Swift Trail Junction|32.727|-109.718|p|2935
+Black Canyon City|34.071|-112.122|p|2837
+Heber-Overgaard|34.414|-110.570|p|2822
+Window Rock|35.671|-109.063|p|2712
+Superior|33.285|-111.111|w|2682
+Sacaton|33.079|-111.768|p|2672
+Wellton|32.640|-114.215|w|2648
+Cordes Lakes|34.310|-112.107|p|2633
+Kachina Village|35.092|-111.696|p|2622
+Mohave Valley|34.902|-114.571|p|2616
+Linden|34.270|-110.136|p|2597
+Star Valley|34.255|-111.221|w|2547
+Central Heights-Midland City|33.400|-110.815|p|2534
+Sells|31.921|-111.871|p|2495
+Quartzsite|33.668|-114.217|w|2425
+Desert Hills|34.546|-114.378|p|2245
+White Mountain Lake|34.344|-109.987|p|2205
+Golden Shores|34.782|-114.478|p|2047
+Dolan Springs|35.590|-114.285|p|2033
+Grand Canyon Village|36.059|-112.158|p|2004
+Congress|34.153|-112.866|p|1975
+Pine|34.380|-111.460|p|1963
+Beaver Dam|36.907|-113.936|p|1962
+Bylas|33.128|-110.115|p|1962
+Kearny|33.056|-110.907|w|1898
+Bagdad|34.577|-113.177|p|1876
+Gila Bend|32.966|-112.715|w|1847
+Mescal|31.967|-110.437|p|1812
+Rio Verde|33.727|-111.676|p|1811
+Cienega Springs|34.200|-114.213|p|1798
+Pinetop Country Club|34.116|-109.891|p|1794
+Pirtleville|31.361|-109.566|p|1744
+Springerville|34.172|-109.307|w|1723
+Cibecue|34.030|-110.492|p|1713
+Lukachukai|36.411|-109.226|p|1701
+St. David|31.886|-110.221|p|1699
+Valle Vista|35.411|-113.863|p|1659
+Wagon Wheel|34.198|-110.027|p|1652
+Scenic|36.794|-114.013|p|1643
+Huachuca City|31.631|-110.342|w|1604
+First Mesa|35.832|-110.369|p|1555
+Claypool|33.406|-110.842|p|1538
+Miami|33.395|-110.872|w|1531
+Salome|33.778|-113.606|p|1530
+Kaibito|36.592|-111.107|p|1522
+Cactus Flats|32.761|-109.721|p|1518
+Donovan Estates|32.709|-114.678|p|1508
+Mayer|34.423|-112.241|p|1497
+Morenci|33.058|-109.333|p|1489
+Ehrenberg|33.614|-114.483|p|1470
+LeChee|36.861|-111.424|p|1443
+St. Michaels|35.661|-109.096|p|1443
+Tonto Basin|33.841|-111.301|p|1424
+North Fork|34.011|-109.960|p|1417
+Casa Blanca|33.115|-111.908|p|1388
+Joseph City|34.964|-110.329|p|1386
+Tombstone|31.720|-110.076|c|1382
+Peridot|33.303|-110.459|p|1350
+Many Farms|36.343|-109.638|p|1348
+Fredonia|36.962|-112.516|w|1290
+Centennial Park|36.954|-112.981|p|1264
+Meadview|35.953|-114.079|p|1224
+Ganado|35.692|-109.556|p|1210
+Canyon Day|33.779|-110.038|p|1209
+Tsaile|36.302|-109.219|p|1205
+Tubac|31.611|-111.057|p|1191
+Parks|35.285|-111.967|p|1188
+Dilkon|35.353|-110.307|p|1184
+Mammoth|32.685|-110.729|w|1181
+Spring Valley|34.345|-112.159|p|1148
+Mountainaire|35.094|-111.645|p|1119
+Arivaca Junction|31.739|-111.074|p|1090
+Peach Springs|35.531|-113.432|p|1090
+Blackwater|33.040|-111.580|p|1062
+Willow Valley|34.928|-114.627|p|1062
+Naco|31.346|-109.927|p|1046
+Houck|35.269|-109.223|p|1024
+Six Shooter Canyon|33.367|-110.775|p|1019
+Bouse|33.898|-113.996|p|996
+Rainbow City|33.873|-109.976|p|968
+Moenkopi|36.112|-111.221|p|964
+Second Mesa|35.851|-110.498|p|962
+Strawberry|34.391|-111.503|p|961
+Dudleyville|32.860|-110.716|p|959
+Hotevilla-Bacavi|35.921|-110.641|p|957
+Leupp|35.297|-111.004|p|951
+Arizona Village|34.855|-114.589|p|946
+Pinon|36.099|-110.219|p|904
+Cameron|35.853|-111.429|p|885
+Wilhoit|34.408|-112.616|p|868
+Ak-Chin Village|33.020|-112.081|p|862
+Valle|35.675|-112.153|p|832
+Shongopovi|35.810|-110.533|p|831
+Komatke|33.295|-112.162|p|821
+Sonoita|31.666|-110.639|p|818
+Whitecone|35.605|-110.080|p|817
+Hondah|34.094|-109.934|p|812
+Aguila|33.938|-113.166|p|798
+Martinez Lake|32.975|-114.468|p|798
+Patagonia|31.545|-110.745|w|796
+Round Rock|36.504|-109.463|p|789
+Queen Valley|33.273|-111.318|p|788
+Wheatfields|33.471|-110.816|p|785
+Fort Valley|35.323|-111.740|p|779
+Mesa del Caballo|34.286|-111.295|p|765
+Wittmann|33.775|-112.525|p|763
+Low Mountain|35.948|-110.100|p|757
+Sawmill|35.894|-109.157|p|748
+Dennehotso|36.829|-109.876|p|746
+Kykotsmovi Village|35.810|-110.657|p|746
+Stanfield|32.879|-111.963|p|740
+Teec Nos Pos|36.933|-109.064|p|730
+Wenden|33.832|-113.543|p|728
+Bluewater|34.170|-114.263|p|725
+Maricopa Colony|33.363|-112.227|p|709
+Seven Mile|33.788|-109.959|p|707
+East Fork|33.811|-109.921|p|699
+La Paz Valley|33.558|-114.243|p|699
+Arivaca|31.575|-111.293|p|695
+Gadsden|32.556|-114.781|p|678
+Icehouse Canyon|33.346|-110.801|p|677
+Brenda|33.672|-113.938|p|676
+Duncan|32.750|-109.088|w|671
+Young|34.124|-110.938|p|666
+Parker Strip|34.271|-114.130|p|662
+Stotonic Village|33.153|-111.817|p|659
+Yarnell|34.228|-112.763|p|649
+Central|32.869|-109.791|p|645
+Miracle Valley|31.383|-110.149|p|644
+Rock Point|36.697|-109.619|p|642
+Munds Park|34.938|-111.629|p|631
+Sanders|35.210|-109.322|p|630
+Santa Rosa|32.333|-112.046|p|628
+Rancho Mesa Verde|32.594|-114.655|p|625
+Gila Crossing|33.273|-112.163|p|621
+Elephant Head|31.766|-110.992|p|612
+Tacna|32.700|-113.962|p|602
+Vicksburg|33.727|-113.826|p|597
+Cactus Forest|32.958|-111.317|p|594
+Orange Grove Mobile Manor|32.598|-114.661|p|594
+Shonto|36.587|-110.662|p|591
+Tusayan|35.955|-112.120|w|587
+Gisela|34.102|-111.288|p|570
+Walnut Creek|35.131|-114.127|p|562
+York|32.917|-109.196|p|557
+Tonalea|36.322|-110.967|p|549
+Greasewood|35.529|-109.861|p|547
+Sacaton Flats Village|33.056|-111.659|p|541
+Burnside|35.753|-109.625|p|537
+McNary|34.092|-109.851|p|528
+Hayden|32.995|-110.780|w|513
+Chilchinbito|36.492|-110.049|p|506
+San Jose|32.818|-109.595|p|506
+El Prado Estates|32.706|-114.521|p|504
+Upper Santan Village|33.115|-111.742|p|495
+Nazlini|35.911|-109.475|p|489
+Pinedale|34.321|-110.260|p|487
+Round Valley|34.188|-111.302|p|487
+Red Mesa|36.971|-109.370|p|480
+So-Hi|35.253|-114.141|p|477
+St. Johns|33.308|-112.197|p|476
+Picacho|32.710|-111.494|p|471
+Elfrida|31.679|-109.688|p|459
+Goodyear Village|33.197|-111.872|p|457
+Jerome|34.747|-112.108|w|457
+Bitter Springs|36.612|-111.647|p|452
+Bowie|32.325|-109.484|p|449
+Cane Beds|36.934|-112.912|p|448
+Tees Toh|35.486|-110.406|p|448
+Seligman|35.326|-112.857|p|445
+Pinal|33.380|-110.757|p|439
+Winslow West|34.993|-110.707|p|438
+Lazy Y U|35.137|-113.968|p|428
+Peeples Valley|34.277|-112.765|p|428
+Solomon|32.814|-109.629|p|426
+Dateland|32.821|-113.542|p|416
+Mesquite Creek|34.961|-114.571|p|416
+Wall Lane|32.657|-114.711|p|415
+Rough Rock|36.409|-109.868|p|414
+Clay Springs|34.359|-110.304|p|401
+Ash Fork|35.217|-112.491|p|396
+Tumacacori-Carmen|31.571|-111.048|p|393
+Fort Thomas|33.030|-109.961|p|374
+Lower Santan Village|33.143|-111.785|p|374
+Del Muerto|36.187|-109.435|p|329
+White Hills|35.724|-114.400|p|323
+Pisinemo|32.035|-112.319|p|321
+Cedar Creek|33.891|-110.196|p|318
+Sun Valley|34.983|-110.032|p|316
+Littlefield|36.866|-113.936|p|308
+Keams Canyon|35.821|-110.204|p|304
+Topawa|31.808|-111.830|p|299
+Amado|31.697|-111.061|p|295
+Winkelman|32.982|-110.762|w|295
+Turkey Creek|33.801|-109.946|p|294
+Jeddito|35.768|-110.128|p|293
+Poston|33.992|-114.405|p|285
+Steamboat|35.753|-109.851|p|284
+Sunizona|31.885|-109.633|p|281
+Tolani Lake|35.431|-110.843|p|280
+Crystal Beach|34.571|-114.393|p|279
+Drysdale|32.645|-114.707|p|272
+Chloride|35.410|-114.197|p|271
+Chuichu|32.740|-111.782|p|269
+Nelson|32.430|-111.265|p|259
+Wellton Hills|32.623|-114.145|p|258
+Tonto Village|34.320|-111.139|p|256
+Cornfields|35.651|-109.676|p|255
+Indian Wells|35.409|-110.114|p|255
+Cibola|33.374|-114.676|p|250
+Klagetoh|35.500|-109.530|p|242
+McNeal|31.610|-109.658|p|238
+Dripping Springs|33.105|-110.755|p|235
+Beaver Valley|34.343|-111.300|p|231
+Top-of-the-World|33.348|-111.000|p|231
+Wet Camp Village|33.141|-111.900|p|229
+Cottonwood|36.072|-109.890|p|226
+East Globe|33.351|-110.706|p|226
+Oxbow Estates|34.180|-111.343|p|217
+Deer Creek|34.062|-111.349|p|216
+Palominas|31.388|-110.115|p|212
+Dragoon|32.028|-110.037|p|209
+Supai|36.230|-112.693|p|208
+San Miguel|31.629|-111.780|p|197
+Arlington|33.335|-112.775|p|194
+Woodruff|34.792|-110.026|p|191
+Gu Oidak|31.921|-112.024|p|188
+Pinion Pines|35.147|-113.906|p|186
+Beyerville|31.392|-110.875|p|177
+Wide Ruins|35.417|-109.500|p|176
+Bryce|32.926|-109.823|p|175
+Clacks Canyon|35.220|-114.072|p|173
+Padre Ranchitos|32.650|-114.642|p|171
+East Verde Estates|34.298|-111.365|p|170
+Red Rock|32.561|-111.374|p|169
+Sacate Village|33.142|-111.981|p|169
+San Simon|32.268|-109.230|p|165
+Ali Chuk|31.817|-112.558|p|161
+Elgin|31.667|-110.533|p|161
+Maish Vaya|32.170|-112.134|p|158
+Christopher Creek|34.321|-111.007|p|156
+Oljato-Monument Valley|36.987|-110.210|p|154
+Buckshot|32.740|-114.483|p|153
+Anegam|32.374|-112.035|p|151
+Whispering Pines|34.373|-111.281|p|148
+Alpine|33.846|-109.144|p|145
+Fort Apache|33.790|-109.989|p|143
+Kaka|32.511|-112.317|p|141
+Pine Lake|35.089|-113.874|p|138
+Kino Springs|31.364|-110.810|p|136
+Seba Dalkai|35.479|-110.451|p|136
+Wintersburg|33.419|-112.867|p|136
+Cowlic|31.805|-111.988|p|135
+Oatman|35.027|-114.384|p|135
+Sehili|36.281|-109.186|p|135
+Truxton|35.490|-113.563|p|134
+Wikieup|34.693|-113.600|p|133
+Ali Chukson|31.912|-111.802|p|132
+Vaiva Vo|32.717|-111.927|p|128
+Carrizo|33.979|-110.331|p|127
+Antares|35.423|-113.808|p|126
+Utting|33.854|-113.913|p|126
+Yucca|34.863|-114.146|p|126
+Kaibab|36.880|-112.726|p|124
+Vernon|34.248|-109.690|p|122
+Wahak Hotrontk|32.175|-112.366|p|114
+South Komelik|31.714|-111.774|p|111
+Copper Hill|33.431|-110.746|p|108
+Katherine|35.221|-114.561|p|103
+Rillito|32.416|-111.155|p|97
+Haivana Nakya|32.005|-111.712|p|96
+Hard Rock|36.030|-110.504|p|94
+Franklin|32.677|-109.072|p|92
+Moccasin|36.910|-112.755|p|89
+Freedom Acres|34.320|-111.305|p|84
+Sweet Water Village|33.120|-111.838|p|83
+Chiawuli Tak|31.941|-111.776|p|78
+Rye|34.098|-111.354|p|77
+Jakes Corner|34.008|-111.320|p|76
+Campo Bonito|32.563|-110.698|p|74
+Cutter|33.358|-110.659|p|74
+Ali Molina|31.903|-111.780|p|71
+McConnico|35.164|-114.090|p|70
+Washington Park|34.400|-111.271|p|70
+Hackberry|35.340|-113.726|p|68
+Oak Springs|35.476|-109.132|p|63
+Geronimo Estates|34.369|-111.362|p|60
+Tonopah|33.488|-112.931|p|60
+Charco|32.247|-112.600|p|52
+Mojave Ranch Estates|34.945|-114.591|p|52
+Rock House|33.631|-110.941|p|50
+Ventana|32.468|-112.243|p|49
+Hunter Creek|34.307|-111.017|p|48
+Aztec|32.808|-113.443|p|47
+Kohls Ranch|34.321|-111.084|p|46
+Flowing Springs|34.309|-111.335|p|42
+Greer|34.006|-109.461|p|41
+Summerhaven|32.442|-110.777|p|40
+Concho|34.472|-109.614|p|38
+Mead Ranch|34.346|-111.143|p|38
+Valentine|35.389|-113.659|p|38
+El Capitan|33.238|-110.783|p|37
+Nolic|32.034|-111.955|p|37
+Santa Cruz|33.233|-112.159|p|37
+Ak Chin|32.287|-112.009|p|30
+Roosevelt|33.657|-111.127|p|28
+Kohatk|32.578|-112.003|p|27
+Nutrioso|33.951|-109.206|p|26
+Alamo Lake|34.256|-113.500|p|25
+Lupton|35.355|-109.053|p|25
+Haigler Creek|34.220|-110.971|p|19
+Bear Flat|34.292|-111.067|p|18
+Sunwest|33.651|-113.409|p|15
+Crozier|35.423|-113.649|p|14
+Toyei|35.704|-109.938|p|13
+Tat Momoli|32.601|-111.886|p|10
+Topock|34.720|-114.479|p|10
+Comobabi|32.054|-111.803|p|8
+Grand Canyon West|36.004|-113.804|p|2
+Willow Canyon|32.388|-110.701|p|1
+Bellemont|35.242|-111.814|p|0
+Blue Ridge|34.641|-111.107|p|0
+Circle City|33.815|-112.581|p|0
+Forest Lakes|34.330|-110.811|p|0
+Gold Canyon|33.364|-111.423|p|0
+Greenehaven|36.996|-111.557|p|0
+J-Six Ranchettes|31.967|-110.466|p|0
+Kaibab Estates West|35.275|-112.499|p|0
+Kleindale|32.268|-110.915|p|0
+Ko Vaya|32.082|-111.896|p|0
+Mormon Lake|34.911|-111.455|p|0
+Morristown|33.856|-112.613|p|0
+Mountain View Ranches|35.234|-111.473|p|0
+Oak Creek Canyon|34.949|-111.750|p|0
+Red Lake|35.361|-112.172|p|0
+Red Rock|36.601|-109.065|p|0
+Roosevelt Estates|33.620|-111.000|p|0
+Shumway|34.415|-110.065|p|0
+Sunsites|31.942|-109.841|p|0
+Theba|32.918|-112.890|p|0
+Timberline-Fernwood|35.317|-111.551|p|0
+Tucson Mountains|32.282|-111.077|p|0
+Whetstone|31.719|-110.292|p|0
+Why|32.259|-112.731|p|0
+Yuma Proving Ground|32.865|-114.437|p|0
