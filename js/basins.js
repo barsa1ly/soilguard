@@ -311,8 +311,10 @@ WG.basins = (function () {
     cats.forEach(c => { c.here = c === here; c.up = up.has(c.id); });
     const run = cats.filter(c => c.inHu && ok(c.mm)), sinks = cats.filter(c => c.inHu && c.sink), upc = cats.filter(c => c.up);
     const sum = (a, k) => a.reduce((s, c) => s + (c[k] || 0), 0);
+    /* the upstream catchments, the point's with them, are counted whole: upOut of them have their centre outside the HU12
+       (V2's do not follow its edge, nor an HR neighbour's along it), so their area can pass the HU12's */
     return { v2: !!hr.v2, cats, here, flows: hr.fl, nIn: cats.filter(c => c.inHu).length, nRun: run.length, runKm2: sum(run, "area"), huMm: sum(run, "area") ? (893.6 * sum(run, "q")) / sum(run, "area") : null,
-      sinkKm2: sum(sinks, "area"), nSink: sinks.length, upN: upc.length, upKm2: sum(upc, "area") + (here ? here.area : 0),
+      sinkKm2: sum(sinks, "area"), nSink: sinks.length, upN: upc.length, upKm2: sum(upc, "area") + (here ? here.area : 0), upOut: [here, ...upc].filter(c => c && !c.inHu).length,
       upMm: here && ok(here.mm) ? (893.6 * (sum(upc.filter(c => ok(c.q)), "q") + here.q)) / (sum(upc.filter(c => ok(c.q)), "area") + here.area) : null };
   }
 
@@ -423,11 +425,13 @@ WG.basins = (function () {
   /* R where the point's own catchment has none: a sink's catchment (the playas of the High Plains: NLDI finds no
      flowline there and RF7100 has no value), or NLDI not answering. The V2 catchments around the point from the USGS
      water data server (about 10 km, then 30 km), nearest first: the first with an RF7100 value. R changes slowly over
-     such distances (the isoerodent maps' lines are tens of km apart). */
+     such distances (the isoerodent maps' lines are tens of km apart). Up to 5 pages of 1,000 (a 30 km box can hold
+     more than 1,000 V2 catchments where they are small, and the server's order is not by distance); a page past the
+     first is asked only when the one before is full. */
   async function rNear(st, lat, lon) {
     const kx = Math.cos((lat * Math.PI) / 180), far = rings => Math.min(...rings.flat().map(([x, y]) => Math.hypot((x - lon) * kx, y - lat)));
     for (const d of [0.1, 0.3]) {
-      const cs = await v2Get("catchmentsp", { bbox: [lon - d, lat - d, lon + d, lat + d].map(v => v.toFixed(5)).join(",") }, "featureid", true, 1);
+      const cs = await v2Get("catchmentsp", { bbox: [lon - d, lat - d, lon + d, lat + d].map(v => v.toFixed(5)).join(",") }, "featureid", true, 5);
       const near = cs.map(c => ({ id: Math.round(num((c.properties || {}).featureid)), d: c.geometry ? far(esriRings(c.geometry)) : Infinity })).filter(c => c.id > 0).sort((a, b) => a.d - b.d);
       for (const c of near) { const r = await rAt(st, c.id); if (r) return { ...r, comid: c.id, km: c.d * 111.2 }; }
     }
@@ -569,17 +573,17 @@ WG.basins = (function () {
     if (!x) return;
     const N = M.net, hu = M.hu, h = N && N.here;
     if (M.err.net) { x.innerHTML = `<p class="fine">Could not read the stream network (NHDPlus HR, nor NHDPlus V2 on the USGS water data server): ${esc(M.err.net.message || String(M.err.net))}. <button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button></p>`; return; }
-    if (!N) { x.innerHTML = `<p class="fine">${M.v2try ? "The National Map's NHDPlus HR did not answer: reading NHDPlus V2 (1:100,000) from the USGS water data server (usually a few seconds, at times up to 20)…" : "Reading the NHDPlus HR flowlines and catchments inside the HU12 (about 5 s; if it has not answered in 15 s, NHDPlus V2 is read instead)…"}</p>`; return; }
+    if (!N) { x.innerHTML = `<p class="fine">${M.v2try ? "The National Map's NHDPlus HR did not answer: reading NHDPlus V2 (1:100,000) from the USGS water data server (usually 5 to 15 s, at times 30 or more)…" : "Reading the NHDPlus HR flowlines and catchments inside the HU12 (about 5 s; NHDPlus V2 is read instead if the flowlines have not begun to answer in 15 s, or the catchments, asked next, in 20 s)…"}</p>`; return; }
     const ha = h && h.a, legend = `<div class="bs-leg">${RUN.colors.map((c, i) => `<span><i style="background:${c}"></i>${RUN.labels[i]}</span>`).join("")}<span><i class="sink"></i>drains to a sink</span><span><i class="here"></i>the point's catchment</span><span><i class="up"></i>upstream</span></div>`;
     x.innerHTML = `${kv([
       ["HU12 mean annual runoff", ok(N.huMm) ? `${fmt(N.huMm, 1)}${small("mm/yr")}` : "—", ok(N.huMm) ? `${P_U(N.huMm)}/yr over ${fmt(N.runKm2, 1)} km² that drain to streams` : "no EROM runoff"],
       ["The point's catchment", h ? (h.sink ? "sink" : `${fmt(h.mm, 1)}${small("mm/yr")}`) : "—", h ? `${fmt(h.area, 2)} km²${ha && ha.gnis_name ? ` · ${esc(ha.gnis_name)}` : ""}` : "the point is in no catchment read"],
       ha && ["Mean annual flow here", `${fmt(num(ha.qama), num(ha.qama) < 10 ? 2 : 1)}${small("cfs")}`, `${fmt(num(ha.qama) * 0.0283168, 3)} m³/s · drainage area ${fmt(num(ha.totdasqkm), 1)} km²`],
-      h && ["Upstream in this HU12", `${N.upN + 1}${small(N.upN ? "catchments" : "catchment")}`, `${fmt(N.upKm2, 1)} km²${ok(N.upMm) ? ` · runoff ${fmt(N.upMm, 1)} mm/yr` : ""}`],
+      h && [N.upOut ? "Upstream, whole catchments" : "Upstream in this HU12", `${N.upN + 1}${small(N.upN ? "catchments" : "catchment")}`, `${fmt(N.upKm2, 1)} km²${N.upOut ? ` · ${N.upOut} with ${N.upOut === 1 ? "its" : "their"} centre outside the HU12` : ""}${ok(N.upMm) ? ` · runoff ${fmt(N.upMm, 1)} mm/yr` : ""}`],
     ])}
       ${legend}
       ${N.v2 ? `<p class="fine"><b>Stream network: NHDPlus V2</b> (medium resolution, 1:100,000, from the USGS water data server), as The National Map's NHDPlus HR (1:24,000) did not answer. V2's catchments are larger, so its values differ from HR's; HR is asked first again later.</p>` : ""}
-      <p class="fine">${N.nIn} ${netName(N)} catchment${N.nIn === 1 ? "" : "s"} ${N.v2 ? `${N.nIn === 1 ? "has its" : "have their"} centre in the HU12 (V2's do not follow its edge)` : "in the HU12"}: ${N.nRun} drain${N.nRun === 1 ? "s" : ""} to the stream network (${fmt(N.runKm2, 1)} km²)${N.nSink ? `, ${N.nSink} to sinks such as playas and stock ponds${N.v2 ? " or to no stream mapped in V2" : ""} (${fmt(N.sinkKm2, 1)} km², no runoff in EROM)` : ""}; the HU12 is ${fmt(hu.km2, 1)} km². Upstream catchments are traced through the flowlines' hydrologic sequence (hydroseq) inside this HU12 only${ha && num(ha.totdasqkm) > N.upKm2 * 1.05 ? `; the stream here also gathers water from upstream HU12s (its whole drainage area is ${fmt(num(ha.totdasqkm), 1)} km²)` : ""}.
+      <p class="fine">${N.nIn} ${netName(N)} catchment${N.nIn === 1 ? "" : "s"} ${N.v2 ? `${N.nIn === 1 ? "has its" : "have their"} centre in the HU12 (V2's do not follow its edge)` : "in the HU12"}: ${N.nRun} drain${N.nRun === 1 ? "s" : ""} to the stream network (${fmt(N.runKm2, 1)} km²)${N.nSink ? `, ${N.nSink} to sinks such as playas and stock ponds${N.v2 ? " or to no stream mapped in V2" : ""} (${fmt(N.sinkKm2, 1)} km², no runoff in EROM)` : ""}; the HU12 is ${fmt(hu.km2, 1)} km². Upstream catchments are traced through the flowlines' hydrologic sequence (hydroseq) inside this HU12 only${N.upOut ? ", and counted whole, a catchment that reaches past the HU12's edge with all its area" : ""}${ha && num(ha.totdasqkm) > N.upKm2 * 1.05 ? `; the stream here also gathers water from upstream HU12s (its whole drainage area is ${fmt(num(ha.totdasqkm), 1)} km²)` : ""}.
       <button class="link" data-bs-act="zoom">Zoom to the HU12</button> · <button class="link" data-bs-act="nldi">${M.nldi ? "Upstream basin drawn" : "Draw the whole upstream basin (USGS NLDI)"}</button>${M.nldiNote ? ` · ${M.nldiNote}` : ""} · <button class="link" data-sm-csv="basin_catchments">catchments (CSV)</button> · Maps: ${SM.showBtn("wbd", "watershed boundaries")} · ${SM.showBtn("flow", "streams")}</p>
       <p class="fine"><b>Model values, not measured:</b> mean annual runoff generated in each catchment by ${netName(N)}'s flow estimates (EROM step A: the McCabe-Wolock monthly water-balance model, 1971–2000 climate), 893.6 × ${N.v2 ? "the catchment's own flow (its flowline's QA_MA less the QA_MA of the flowlines that flow into it, cfs)" : "qincrama (cfs)"} ÷ area (km²) = mm/yr; the HU12's is the sum over its stream catchments. Other models can differ by a factor of two here (EPA StreamCat's runoff on the NHDPlus V2 network is one); check against a stream gauge before relying on it. ${N.v2 ? `${V2_CREDIT}; catchments` : `${HR_CREDIT}; catchments read by id,`} coloured on the map.</p>`;
   }
@@ -747,7 +751,8 @@ WG.basins = (function () {
     if (N) rows.push(["Stream network", N.v2 ? "NHDPlus V2 (1:100,000)" : "NHDPlus HR (1:24,000)", "", N.v2 ? "USGS water data server, as NHDPlus HR did not answer" : "The National Map"],
       ["HU12 mean annual runoff", t2(N.huMm), "mm/yr", `${netName(N)} EROM step A (model), stream catchments`], ["Area draining to streams", t2(N.runKm2), "km2", ""], ["Area draining to sinks", t2(N.sinkKm2), "km2", ""],
       [`Point's ${netName(N)} catchment`, N.here ? String(N.here.id) : "", "", ""], ["Point's catchment runoff", N.here ? t2(N.here.mm) : null, "mm/yr", "EROM step A (model)"], ["Point's reach mean annual flow", N.here && N.here.a ? t2(num(N.here.a.qama)) : null, "cfs", "EROM step A (model)"],
-      ["Point's drainage area", N.here && N.here.a ? t2(num(N.here.a.totdasqkm)) : null, "km2", `${netName(N)} VAA`], ["Upstream catchments in the HU12 (with the point's)", N.here ? N.upN + 1 : null, "", "hydroseq"], ["Upstream area in the HU12", N.here ? t2(N.upKm2) : null, "km2", ""]);
+      ["Point's drainage area", N.here && N.here.a ? t2(num(N.here.a.totdasqkm)) : null, "km2", `${netName(N)} VAA`], [`Upstream catchments${N.upOut ? "" : " in the HU12"} (with the point's)`, N.here ? N.upN + 1 : null, "", "hydroseq"],
+      [N.upOut ? "Upstream area, whole catchments" : "Upstream area in the HU12", N.here ? t2(N.upKm2) : null, "km2", N.upOut ? `${N.upOut} of the catchments with the centre outside the HU12` : ""]);
     if (ok(M.P)) rows.push(["Storm depth, 24 h", t2(M.P), "mm", storm() !== "own" ? `NOAA Atlas 14, ${storm()}-yr` : "typed"]);
     if (C && ok(M.P)) rows.push(["Curve number (area-weighted)", t2(C.cn), "", "TR-55, NLCD 2021 x SSURGO groups"], ["Storm runoff Q", t2(C.q), "mm", "per land cover and soil group, averaged"],
       ["Storm runoff volume", t2((C.q / 1000) * C.land * 1e6), "m3", ""], ...HSG.map(g => [`Hydrologic group ${g}`, t2(100 * C.h[g]), "% of area with a group", "SSURGO"]));

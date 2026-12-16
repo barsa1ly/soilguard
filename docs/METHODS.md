@@ -590,7 +590,7 @@ While the theme is on and the point is unchanged, the map also shows:
 - The HU12 is found by a point query on WBD layer 6, its polygon simplified to about 10 m.
 - Inside it, the NHDPlus HR flowlines (layer 3) and sinks (layer 1) are asked by the HU12's polygon. Their catchments are then asked by id from layer 10, 500 ids a POST, in pages of 2,000 and at most 20 pages. No spatial query is ever made on the catchment layer, as it takes 40–100 s or times out.
 - A catchment counts as inside the HU12 when the centroid of its largest ring is.
-- Upstream catchments are traced through the flowlines' `hydroseq`, `dnhydroseq` and `dnminorhyd`, inside this HU12 only. The card says when the stream also gathers water from upstream HU12s (`totdasqkm`).
+- Upstream catchments are traced through the flowlines' `hydroseq`, `dnhydroseq` and `dnminorhyd`, inside this HU12 only. They are counted whole, the point's catchment with them: where one has its centre outside the HU12 (NHDPlus V2's catchments do not follow its edge), the card names the row "Upstream, whole catchments" and says how many, as their area can then be more than the HU12's. The card says when the stream also gathers water from upstream HU12s (`totdasqkm`).
 - On request, USGS NLDI draws the whole upstream basin of the point's NHDPlus V2 catchment (`basin?simplified=true&splitCatchment=false`). It is not split at the point; its area is computed on the Albers plane.
 
 **When The National Map's server does not answer** (`hu12At` and `netIn` in `js/basins.js`; on 16 Nov 2026 WBD gave 502s, and NHDPlus HR at times no answer in 15 s):
