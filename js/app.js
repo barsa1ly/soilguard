@@ -814,8 +814,8 @@
   }
   /* The logo: a soft reset of the view. The reset button's work (wholeView: the point and the area put away, the
      states fitted, the default map), with every data layer off (the theme's own, the erosion overlays, the land cover,
-     the soil map units); the roads, rivers and county lines stay as they were. The theme stays, its layers off until one is
-     chosen in Layers or the theme is chosen again. */
+     the soil map units); the roads, rivers and county lines stay as they were. The theme stays, its layers off until
+     one is chosen in Layers or the theme is chosen again. */
   function softReset() {
     Object.entries(themes).forEach(([k, t]) => { if (t.on) setToggle("themes", k, false); });
     Object.entries(live[state.theme] || {}).forEach(([k, t]) => { if (t.on) setToggle("live", k, false); });
