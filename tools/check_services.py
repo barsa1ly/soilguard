@@ -191,10 +191,6 @@ def checks():
         C("USGS water data server, OGC API (WBD copy)", "the HU12 at a point (WBD of January 2025)", "https://api.water.usgs.gov/fabric/pygeoapi/collections/wbd12_20250107/items?" + urlencode(
             {"f": "json", "bbox": f"{LON - 1e-6:.6f},{LAT - 1e-6:.6f},{LON + 1e-6:.6f},{LAT + 1e-6:.6f}", "properties": "huc12", "skipGeometry": "true"}), has_keys("features"),
           flaky="slow at times (3 to 13 s on 16 Nov 2026)"),
-        C("USGS water data server, GeoServer (NHDPlus V2)", "flowlines in a 2 km box (WFS)", "https://api.water.usgs.gov/geoserver/wmadata/ows?" + urlencode(
-            {"service": "WFS", "version": "1.0.0", "request": "GetFeature", "outputFormat": "application/json", "typeName": "wmadata:nhdflowline_network", "propertyName": "comid,qa_ma",
-             "BBOX": f"{LON - 0.01:.4f},{LAT - 0.01:.4f},{LON + 0.01:.4f},{LAT + 0.01:.4f}", "maxFeatures": 10}), has_keys("features"),
-          flaky="USGS retires this GeoServer on 31 Dec 2026; the app then reads the same tables from its OGC API (next row)"),
         C("USGS water data server, OGC API (NHDPlus V2)", "flowlines in a 2 km box", "https://api.water.usgs.gov/fabric/pygeoapi/collections/nhdflowline_network/items?" + urlencode(
             {"f": "json", "bbox": f"{LON - 0.01:.4f},{LAT - 0.01:.4f},{LON + 0.01:.4f},{LAT + 0.01:.4f}", "properties": "comid,qa_ma", "skipGeometry": "true", "limit": 10}),
           has_keys("features"), flaky="slow at times (3 to 13 s on 16 Nov 2026)"),
@@ -338,8 +334,8 @@ def fail(c, t0, why, notes=()):
 # is a failure. Each group comes with the note a service down in it gets.
 ALTERNATIVES = [(("gridMET THREDDS (OPeNDAP)", "gridMET file server (Univ. of Idaho)"), "the app reads the other gridMET server meanwhile"),
                 (("USGS WBD (hydro.nationalmap.gov)", "Esri Living Atlas (WBD copy)", "USGS water data server, OGC API (WBD copy)"), "the app reads the watershed from another of these meanwhile"),
-                (("USGS NHDPlus HR (hydro.nationalmap.gov)", "USGS water data server, GeoServer (NHDPlus V2)", "USGS water data server, OGC API (NHDPlus V2)"),
-                 "the app reads the stream network from another of these meanwhile")]
+                (("USGS NHDPlus HR (hydro.nationalmap.gov)", "USGS water data server, OGC API (NHDPlus V2)"),
+                 "the app reads the stream network from the other meanwhile")]
 
 
 def cover(res):

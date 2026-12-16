@@ -27,9 +27,9 @@ WG.basins = (function () {
   const HR = "https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer";
   const NLDI = "https://api.water.usgs.gov/nldi/linked-data";
   /* the copies read when The National Map's server does not answer: Esri's Living Atlas copy of WBD's HU12s, and the
-     USGS water data server: its GeoServer (NHDPlus V2, about 0.4 s an answer; USGS retires it on 31 Dec 2026) and its
-     OGC API, the GeoServer's successor (the same NHDPlus V2 tables and WBD as of January 2025, 3 to 13 s an answer) */
-  const GS = "https://api.water.usgs.gov/geoserver/wmadata/ows";
+     USGS water data server's OGC API (the NHDPlus V2 tables and WBD as of January 2025, 3 to 13 s an answer). USGS
+     retired the server's GeoServer (wmadata), read first for NHDPlus V2 until v=147, before its announced end of
+     31 Dec 2026: HTTP 410 Gone, seen 2026-12-15; NHDPlus V2 comes from the OGC API alone since 2026-12-16. */
   const FAB = "https://api.water.usgs.gov/fabric/pygeoapi/collections";
   const WBD_ESRI = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Watershed_Boundary_Dataset_HUC_12s/FeatureServer/0";
   /* EPA EnviroAtlas's soil loss for the HUC12 at the point: the Soil loss card's quick estimate and the Overview's soil
@@ -130,14 +130,13 @@ WG.basins = (function () {
      area tool's water bodies, failed 3 times in a row just before), so it says nothing new; that point alone reads the
      copy. While a copy is read, the server is asked again quietly once a visit, 30 s in (when it was last asked over
      30 minutes ago, or failed in this visit): a part that answers is read first again from the next point on. A part
-     passed over is still asked when its copies fail too (hu12At, netIn). The USGS GeoServer failing is kept too (gs),
-     and it is asked again only after the 3 hours. */
+     passed over is still asked when its copies fail too (hu12At, netIn). */
   const HY_MEM = "fg.hydro", HY_DOWN = 3 * 36e5;
   const hyMem = () => { try { return JSON.parse(localStorage.getItem(HY_MEM)) || {}; } catch (e) { return {}; } };
   const hyKeep = o => { try { localStorage.setItem(HY_MEM, JSON.stringify({ ...hyMem(), ...o })); } catch (e) { /* storage off: this page still remembers */ } };
   const hy = hyMem(), hyOff = k => Date.now() - (hy[k] || 0) < HY_DOWN;
   let hyAt = null, hyRechecked = false, wbdAsked = false;
-  const HY_NAME = { wbd: "The National Map's WBD", hr: "The National Map's NHDPlus HR", gs: "the USGS water data server's GeoServer" };
+  const HY_NAME = { wbd: "The National Map's WBD", hr: "The National Map's NHDPlus HR" };
   // the parts marked down after the error e; false when nothing is kept (js/util.js's "busy")
   function hyDown(keys, e) {
     if (e && e.busy) return false;
@@ -249,19 +248,10 @@ WG.basins = (function () {
     }
     return out;
   }
-  /* an NHDPlus V2 table's features: from the USGS GeoServer (WFS, asked once) while it answers, else from the OGC API.
+  /* an NHDPlus V2 table's features, from the OGC API (USGS retired the GeoServer that was read first until v=147).
      sel: { bbox } or { field, ids } (whole numbers); props: the fields; geom: with the geometry */
   async function v2Get(coll, sel, props, geom = true, pages = 10) {
     const list = sel.ids && `${sel.field} IN (${[...new Set(sel.ids.map(x => Math.round(x)))].join(",")})`;
-    if (!hyOff("gs")) {
-      try {
-        const q = new URLSearchParams({ service: "WFS", version: "1.0.0", request: "GetFeature", outputFormat: "application/json", typeName: `wmadata:${coll}`, maxFeatures: 5000,
-          propertyName: geom ? `${props},the_geom` : props, ...(sel.bbox ? { BBOX: sel.bbox } : { CQL_FILTER: list }) });
-        const j = await fetchJSON(`${GS}?${q}`, { once: true }, 20000);
-        if (!Array.isArray(j.features)) throw new Error("its answer holds no features");
-        return j.features;
-      } catch (e) { hyDown(["gs"], e); }
-    }
     return fabAll(coll, { properties: props, ...(sel.bbox ? { bbox: sel.bbox } : { filter: list, "filter-lang": "cql2-text" }), ...(geom ? {} : { skipGeometry: true }) }, pages);
   }
   const paths = g => (!g ? [] : g.type === "MultiLineString" ? g.coordinates : g.type === "LineString" ? [g.coordinates] : []);
