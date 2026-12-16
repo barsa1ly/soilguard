@@ -172,7 +172,7 @@ WG.fieldplan = (function () {
     // the fertilizer first, as the theme opens on its Fertilizer tab (2026-12-15)
     title: "Field plan: the fertilizer a crop needs, when to plant, the water it needs, the irrigation on top of the rain, and when water matters most",
     hint: "to plan a crop: its fertilizer, when to plant, the water it needs, the irrigation on top of the rain in a typical and a dry year, and when water matters most.",
-    note: "Grid: crops (USDA Cropland Data Layer) 30 m.",
+    note: "Grid: crops (USDA Cropland Data Layer) 10 m.",
     layersNote: "A planning estimate from published methods and 30 years of weather here; your county Extension agent and your groundwater district's rules come first." });
   Wx.layers.fieldplan = [cdl(2025), cdl(2024)];
 
@@ -1685,18 +1685,27 @@ WG.fieldplan = (function () {
        show the plant from, best yields, latest, insurance"): the windows' tiles, the soil temperature to plant, the notes on
        the windows, the revised dates, every window and the insurance tables with their sources, and the card's Revise
        link are the Fertilizer tab's (data-fp-for "fert"); on Irrigation one line points to them there, where there are any */
+    const otherWater = !aMain && here.win && W.agrilife.some(a => !lateOf(a, refs) && fitsWater(a, water) === false); // windows here for the other water only
     const winBits = [dTiles.length ? `<div class="stat-grid fp-dtiles">${dTiles.join("")}</div>` : "",
       aMain && aMain.soilTemp ? `<p class="fine">Soil temperature to plant (the guide's): ${esc(aMain.soilTemp)}${C.cite(aMain.srcSoil || aMain.src)}${other(aMain)}</p>` : "",
-      !aMain && here.win ? (W.agrilife.some(a => !lateOf(a, refs) && fitsWater(a, water) === false)
+      !aMain && here.win ? (otherWater
         ? `<p class="fine">This app's ${esc(c.name.toLowerCase())} windows in this district are for ${water ? "dryland" : "irrigated"} fields only (under “Every window” below); for ${water ? "an irrigated" : "a dryland"} field the crop insurance dates and your county agent can guide the date${S.plant.why === "table" ? ", and the date above is the month of the FAO-56 stage lengths used, a starting point only" : ""}.</p>`
         : `<p class="fine">This app has no planting window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}: the crop insurance dates and your county agent can guide the date. The state's windows in this app come from ${esc(org)}.</p>`) : "",
-      S.plant.why === "table" && !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>` : "",
       revLine(K_DATE, C, inl), C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")].join("");
-    const toFert = dTiles.length || allDates ? `<p class="fine" data-fp-for="water">Planting windows${rmaRows ? " and crop insurance dates" : ""}: <button type="button" class="link" data-goto="fertilizer">on the Fertilizer tab →</button></p>` : "";
+    /* a date from the crop table (FAO-56's stage row) is a starting point only: said on both tabs, as the date is (the water
+       answer is worked out from it); where windows here are for the other water only, the Fertilizer tab says it in that
+       note and Irrigation in a line of its own */
+    const tableNote = S.plant.why !== "table" ? ""
+      : !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>`
+      : otherWater ? `<p class="fine" data-fp-for="water">The date above is the month of the FAO-56 stage lengths used, a starting point only.</p>` : "";
+    /* the line to the Fertilizer tab names what is there: the windows, the insurance dates and the card's revised values
+       (windows, insurance dates, the crop's season), as each is here; its link opens the tab at this card */
+    const fWhat = andList([winRows ? "planting windows" : "", rmaRows ? "crop insurance dates" : "", marksOf(K_DATE).length ? `this card's <span class="fp-rvd">revised</span> values` : ""].filter(Boolean));
+    const toFert = fWhat ? `<p class="fine" data-fp-for="water">${fWhat.charAt(0).toUpperCase() + fWhat.slice(1)}: <button type="button" class="link" data-goto="fertilizer" data-fp-jump="fpDate">on the Fertilizer tab →</button></p>` : "";
     const dateCard = `<div class="card" id="fpDate"><div class="card-h"><h3>3. Target planting date</h3>${rvLink("Planting date").replace(/^<button /, `<button data-fp-for="fert" `)}${dateInfo}</div>
         <div class="fp-row"><div class="fp-field" role="group" aria-label="Target planting date"><span>Target planting date${hay ? " <small>(hay: when growth starts in spring)</small>" : ""}</span>
           <span class="fp-md"><select data-fp="pm" aria-label="Month">${MONTHS.map((t, i) => `<option value="${i}" ${i === S.plant.m ? "selected" : ""}>${t}</option>`).join("")}</select><select data-fp="pd" aria-label="Day">${dayOpts(DIM[S.plant.m], S.plant.d)}</select></span></div></div>
-        ${S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}
+        ${S.plant.why === "none" ? `<p class="fine">No planting window is in this app for this crop here: choose your usual date.</p>` : ""}${tableNote}
         ${winBits.trim() ? `<div data-fp-for="fert">${winBits}</div>` : ""}${toFert}
       </div>`;
     el.innerHTML = cropCard + waterCard + dateCard;
@@ -2981,6 +2990,9 @@ WG.fieldplan = (function () {
       if (f) { f.open = true; OPEN.add("stages"); } else if (!card || stDrawn !== stTok) stJump = true;
     }
     if (t) t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    /* a jump that also changes the tab (data-goto: Irrigation's line to the planting windows on the Fertilizer tab; js/app.js
+       has shown the tab first, at its top, with the focus on its first heading): the focus to the card's heading */
+    if (t && b.dataset.goto) WG.util.focusHead(t);
   });
   // the text size of the tab (kept on this device): its box is scaled, so every card grows alike
   document.addEventListener("click", e => {
@@ -3079,11 +3091,16 @@ WG.fieldplan = (function () {
   function drawRevBar() {
     const v = view, el = v && v.el.querySelector("#fpRevBar");
     if (!el || !v.live()) return;
-    const mine = mineRows(), n = new Set(v.rev.used).size, any = mine.length || (v.base.here.revs || []).length;
+    const mine = mineRows(), used = [...new Set(v.rev.used)], any = mine.length || (v.base.here.revs || []).length;
+    /* the count on each tab is of the values marked on it (data-fp-for): the water values are marked on Irrigation only;
+       the soil test's, the fertilizer's and the products' on Fertilizer only; the planting date's on Fertilizer, and on
+       Irrigation by the date card's line to them; Your field's and the crop's on both */
+    const off = { fert: K_WATER, water: [...K_TEST, ...K_FERT, ...K_BUY] };
+    const count = f => { const n = used.filter(r => !off[f].includes(r.kind)).length; return n ? `<span class="fine" data-fp-for="${f}">${n} revised value${n > 1 ? "s" : ""} used here, each marked “revised”.</span>` : ""; };
     el.innerHTML = `<div class="fp-revbar"><button type="button" class="btn small" data-fp-rv="open">Recommend Revised Values</button>
       ${any ? `<label class="fp-orig"><input type="checkbox" data-fp-orig ${S.orig ? "checked" : ""}> Show original</label>` : ""}
       ${mine.length ? `<button type="button" class="link" data-fp-rv="mine">Your revised values (${mine.length})</button>` : ""}
-      <span class="fine">${S.orig ? "The guide's own values: no revised value is used." : n ? `${n} revised value${n > 1 ? "s" : ""} used here, each marked “revised”.` : ""}</span></div>`;
+      ${S.orig ? `<span class="fine">The guide's own values: no revised value is used.</span>` : count("fert") + count("water")}</div>`;
   }
   const RV_GROUPS = ["Planting date", "Soil", "Water", "Fertilizer", "Yield goal", "Crops grown", "Products"];
   const RV = { view: "form", tok: null, where: "field", name: "", also: false, crop: null, group: "Planting date", sys: null, prod: null, typed: {}, why: "", msg: "", bad: false, defs: [], sug: null, undo: null,

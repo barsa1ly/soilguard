@@ -15,13 +15,13 @@ WG.weather = (function () {
   const THEMES = [
     { key: "erosion", name: "Wind erosion", short: "Erosion", title: "Wind erosion: bare-soil susceptibility, erodibility groups, wind climate and spring wind", icon: ICON.erosion,
       hint: "to see wind-erosion risk, seasonal wind, soil profile and control practices. Shaded colors show statewide bare-soil susceptibility.",
-      note: "Grid: 1 km." },
+      note: "Grids: 1 km images; spring wind 0.5° × 0.625°; climatic factor C by county or survey area." },
     /* Drought and the weather: the Drought Monitor, the drought indices and outlooks, and rain and temperature (radar, rain
        observed and forecast, forecast highs and lows, PRISM on a past date) in one theme. Its layers come in three groups
        (head: the first of each); the Overview's last card opens History, Rain, Temperature and Forecast. */
     { key: "drought", name: "Drought & weather", short: "Drought", title: "Drought and weather: the U.S. Drought Monitor, drought between years, rain, temperature and the forecast", icon: ICON.drought, layersTitle: "Drought, rain and temperature",
       hint: "to see this week's drought, how drought has come and gone between years, rain and temperature against their normals, and the forecast.",
-      note: "Grids: drought indices and PRISM 4 km; rain observed about 4 km; forecast 2.5 km." },
+      note: "Grids: drought indices and PRISM 4 km; radar 1 km; rain observed about 4 km; forecast 2.5 km." },
   ];
   THEMES.forEach(t => { if (!t.layersNote) t.layersNote = ""; });
 
