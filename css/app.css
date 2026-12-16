@@ -1668,7 +1668,9 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 .seg.fp-crops button small { font-weight: 400; opacity: .8; }
 .seg.fp-irr { display: flex; gap: 6px; margin-bottom: 8px; }
 .fp-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
-.fp-row label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+/* align-content: start: side by side, a box with a note under it (Water's share irrigated) is taller and the others stretch to
+   its height; their rows stay at the top, so the boxes line up (the owner, 2026-12-16) */
+.fp-row label { display: grid; align-content: start; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-row select, .fp-row input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--ink); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px; }
 .fp-list { margin: 0 0 6px; padding-left: 18px; font-size: 13px; }
 .fp-list li { margin: 3px 0; }
@@ -1788,7 +1790,7 @@ p.fp-hint { margin: 0 0 8px; }
 #tab-fieldplan[data-fp-view="fert"] [data-fp-for]:not([data-fp-for~="fert"]),
 #tab-fieldplan[data-fp-view="water"] [data-fp-for]:not([data-fp-for~="water"]) { display: none; }
 #fpCrop, #fpDate, #fpTest, #fpFert, #fpOut { scroll-margin-top: 8px; }
-.fp-field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.fp-field { display: grid; align-content: start; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
 .fp-hero.f2 { background: linear-gradient(135deg, #a3505f, #6d2a39); }

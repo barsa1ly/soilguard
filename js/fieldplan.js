@@ -1493,11 +1493,14 @@ WG.fieldplan = (function () {
     return `Revised by ${who}${expert ? ", on expert judgement" : t ? `, citing ${t}` : ""}${d ? `; approved ${d}` : ""}.`;
   }
   // the mark beside a revised value: the word, whose value it is, the guide's value (or "the guide now says Y (was X)"),
-  // and an approved row's credit in the (i) and its number under the card's Sources (C)
+  // and an approved row's credit in the (i) and its number under the card's Sources (C). The reader's own value: "revised:
+  // your value" (", sent for review") alone, the guide's value only on hover (the owner, 2026-12-16: "do not add later
+  // part of text. this will save space and make the leafs symmetrical sized")
   function revTag(m, C) {
     const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), g = guideName(m);
     const g0 = guideOf(m), what = m.kind === "advice" ? "a line added" : m.was !== undefined ? `${g} now says ${valTxt(u, m.original)} (was ${valTxt(u, m.was)})` : g0 === null || g0 === undefined || g0 === "" ? `${g} gives none` : u === "yes/no" ? `${g}: ${valTxt(u, g0)}` : `${g} ${valTxt(u, g0)}`;
-    return `<span class="fp-rvd">revised${m.mine ? `: your value${m.row.status === "sent" ? ", sent for review" : ""}` : ""}; ${esc(what)}</span>${m.mine ? "" : `${C ? C.cite(`rev:${m.row.id}`) : ""}${info(`<p>${esc(creditOf(m.row))}</p>${srcUrl(m.row.source) ? `<p><a href="${esc(srcUrl(m.row.source))}" target="_blank" rel="noopener">The source</a></p>` : ""}`)}`}`;
+    if (m.mine) return `<span class="fp-rvd" title="${esc(what)}">revised: your value${m.row.status === "sent" ? ", sent for review" : ""}</span>`;
+    return `<span class="fp-rvd">revised; ${esc(what)}</span>${m.mine ? "" : `${C ? C.cite(`rev:${m.row.id}`) : ""}${info(`<p>${esc(creditOf(m.row))}</p>${srcUrl(m.row.source) ? `<p><a href="${esc(srcUrl(m.row.source))}" target="_blank" rel="noopener">The source</a></p>` : ""}`)}`}`;
   }
   // a card's references with the approved rows' credits added, for its Sources fold
   function revRefs(kinds, refs) {
