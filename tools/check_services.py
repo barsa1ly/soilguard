@@ -242,8 +242,6 @@ def checks():
         C("Esri World Imagery (base map)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/6/26/14", ctype("image/"), cors=False),
         C("Esri World Transportation (roads)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/6/26/14",
           ctype("image/"), cors=False),
-        C("Esri World Boundaries and Places (names, default map)", "one tile", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/6/26/14",
-          ctype("image/"), cors=False),
         C("USGS National Map (base map)", "one tile", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/26/14", ctype("image/"), cors=False),
     ]
 

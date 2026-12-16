@@ -161,7 +161,7 @@
 
   map.createPane("thematic").style.zIndex = 350;
   map.createPane("refs").style.zIndex = 420;
-  map.createPane("labels").style.zIndex = 450;
+  map.createPane("labels").style.zIndex = 465; // the names (js/maplabels.js): above the cover of the other states (mask, 460), so a name at the edge is not cut
   map.getPane("labels").style.pointerEvents = "none";
   map.getPane("refs").style.pointerEvents = "none";
 
@@ -178,10 +178,12 @@
   });
 
   const refs = {
-    /* the names: Esri's names drawn for imagery (white text with a dark outline), the same for every base. Until v=149 it was
-       World_Reference_Overlay, drawn for light maps, whose dark text was hard to read on Satellite. It has no river names. */
-    labels: { name: "Place and county names", sub: "towns, counties, lakes",
-      layer: L.tileLayer(esri("Reference/World_Boundaries_and_Places"), { pane: "labels", maxZoom: 19, attribution: "Names © Esri, HERE, Garmin, © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, and the GIS user community" }), on: true },
+    /* the names: cities, towns and counties drawn by the app (js/maplabels.js), white with a wide dark edge, so they read
+       on the imagery and on a data layer. Until v=149 Esri's World_Reference_Overlay, drawn for light maps, whose dark
+       text was hard to read on Satellite (Esri's World_Boundaries_and_Places, drawn for imagery, was tried: too small and
+       thin on busy fields). No river names: the rivers layer shows where they run. */
+    labels: { name: "Place and county names", sub: "cities, towns, counties (U.S. Census)",
+      layer: WG.mapNames({ pane: "labels", version: ASSET_V }), on: true },
     roads: { name: "Roads and street names", sub: "highways, county roads, streets",
       layer: L.tileLayer(esri("Reference/World_Transportation"), { pane: "refs", maxZoom: 19, opacity: 0.95, attribution: "Roads © Esri, HERE, Garmin, © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors" }), on: false }, // off at first since v=149 (the owner's choice of 2026-12-16): one tap in Layers brings it
     hydro: { name: "Rivers, streams, lakes", sub: "USGS National Hydrography lines",
@@ -364,6 +366,7 @@
     holdFill = true; // the statewide pieces: those in or near the view the map ends on
     try {
       Object.entries(themes).forEach(([k, t]) => { t.layer.setStates(recs, k); if (t.extra) t.extra.setStates(recs, k); });
+      refs.labels.layer.setStates(codes.map(c => [c, STATE_OF[c].b])); // the names of the chosen states
       map.setMaxBounds(regionBounds.pad(0.2));
       fitMinZoom();
       // a link's location in a chosen state: the map opens on it, so only the pieces near it load (not the whole US)
@@ -717,6 +720,7 @@
        (Topographic) or none (Plain), either can be turned on again in Layers. Satellite always brings the names back,
        and the roads only if a base change took them off (byBase), as they are off at first since v=149; a tick in
        Layers clears byBase (setToggle), so the reader's own choice wins */
+    refs.labels.layer.setLight(k !== "sat"); // dark names with a white edge on a light base, if ticked there
     ["labels", "roads"].forEach(n => {
       const r = refs[n];
       if (!bases[k].labels && r.on) { map.removeLayer(r.layer); r.on = false; r.byBase = true; }

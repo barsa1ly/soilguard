@@ -1,0 +1,2114 @@
+Harris County|29.857|-95.393|k|5009302
+Dallas County|32.767|-96.778|k|2656028
+Houston|29.786|-95.389|c|2390125
+Tarrant County|32.772|-97.291|k|2230708
+Bexar County|29.449|-98.520|k|2127737
+San Antonio|29.463|-98.524|c|1526656
+Travis County|30.240|-97.691|k|1363767
+Dallas|32.793|-96.767|c|1326087
+Collin County|33.194|-96.579|k|1254658
+Denton County|33.205|-97.121|k|1045120
+Fort Worth|32.782|-97.347|c|1008106
+Austin|30.301|-97.753|c|993588
+Fort Bend County|29.527|-95.771|k|958434
+Hidalgo County|26.396|-98.181|k|914820
+El Paso County|31.766|-106.241|k|875784
+Montgomery County|30.299|-95.503|k|749613
+Williamson County|30.649|-97.605|k|727480
+El Paso|31.848|-106.431|c|681723
+Cameron County|26.103|-97.479|k|431874
+Brazoria County|29.168|-95.435|k|413224
+Arlington|32.701|-97.125|c|403672
+Bell County|31.043|-97.481|k|399578
+Galveston County|29.233|-94.888|k|367407
+Nueces County|27.740|-97.516|k|353125
+Lubbock County|33.611|-101.820|k|327394
+Corpus Christi|27.754|-97.173|c|317317
+Plano|33.051|-96.748|c|293286
+Hays County|30.061|-98.029|k|292029
+Webb County|27.761|-99.341|k|272823
+Lubbock|33.567|-101.888|c|272086
+McLennan County|31.550|-97.202|k|270358
+Laredo|27.562|-99.488|c|261260
+Irving|32.858|-96.970|c|258060
+Jefferson County|29.854|-94.149|k|253948
+Garland|32.910|-96.630|c|250431
+Brazos County|30.657|-96.302|k|249624
+Smith County|32.377|-95.270|k|249091
+Frisco|33.155|-96.823|c|235208
+Ellis County|32.347|-96.797|k|232387
+McKinney|33.201|-96.664|c|227526
+Johnson County|32.380|-97.365|k|210547
+Grand Prairie|32.686|-97.021|c|207331
+Amarillo|35.199|-101.832|c|203729
+Comal County|29.812|-98.258|k|201628
+Kaufman County|32.599|-96.288|k|197829
+Guadalupe County|29.583|-97.949|k|195166
+Brownsville|25.996|-97.451|c|191967
+Midland County|31.814|-102.002|k|183587
+Parker County|32.777|-97.806|k|179707
+Ector County|31.865|-102.543|k|170022
+Denton|33.217|-97.141|c|165998
+Killeen|31.075|-97.732|c|160616
+Randall County|34.963|-101.896|k|150547
+Grayson County|33.625|-96.676|k|150532
+Mesquite|32.759|-96.586|c|150140
+Pasadena|29.655|-95.151|c|149617
+Taylor County|32.297|-99.890|k|148813
+McAllen|26.225|-98.246|c|148782
+Waco|31.560|-97.186|c|146608
+Midland|32.025|-102.113|c|143687
+Rockwall County|32.900|-96.412|k|137044
+Lewisville|33.047|-96.982|c|135983
+Carrollton|32.989|-96.900|c|135456
+Round Rock|30.527|-97.660|c|135359
+Abilene|32.455|-99.738|c|130501
+Wichita County|33.988|-98.708|k|129984
+Pearland|29.556|-95.323|c|129620
+College Station|30.585|-96.296|c|128023
+Gregg County|32.486|-94.816|k|126679
+Tom Green County|31.399|-100.464|k|120103
+Odessa|31.880|-102.345|c|119748
+Hunt County|33.123|-96.084|k|118729
+League City|29.490|-95.109|c|118456
+Richardson|32.972|-96.708|c|118221
+New Braunfels|29.699|-98.115|c|116477
+Liberty County|30.159|-94.844|k|115042
+Bastrop County|30.101|-97.311|k|114931
+Potter County|35.399|-101.894|k|114649
+Conroe|30.325|-95.487|c|114581
+Allen|33.110|-96.673|c|113746
+Beaumont|30.085|-94.145|c|112893
+Tyler|32.317|-95.306|c|112219
+Sugar Land|29.593|-95.634|c|109851
+Edinburg|26.321|-98.163|c|108733
+Wichita Falls|33.907|-98.526|c|102372
+Georgetown|30.668|-97.699|c|101344
+San Angelo|31.441|-100.450|c|100159
+Temple|31.106|-97.390|c|96267
+The Woodlands|30.173|-95.510|p|93847
+Bowie County|33.446|-94.422|k|91992
+Victoria County|28.796|-96.971|k|91949
+Bryan|30.666|-96.381|c|91541
+Mission|26.204|-98.325|c|88574
+Angelina County|31.252|-94.611|k|88094
+Leander|30.574|-97.863|c|87511
+Henderson County|32.212|-95.853|k|87467
+Coryell County|31.391|-97.798|k|86370
+Orange County|30.122|-93.894|k|86115
+Baytown|29.760|-94.968|c|86004
+Walker County|30.743|-95.570|k|83722
+Longview|32.519|-94.765|c|83668
+Wise County|33.219|-97.654|k|81275
+Pharr|26.168|-98.190|c|81142
+Mansfield|32.569|-97.121|c|80803
+Flower Mound|33.038|-97.113|w|79990
+Missouri City|29.563|-95.536|c|78582
+Cedar Park|30.510|-97.820|c|78380
+San Marcos|29.873|-97.936|c|74316
+Harlingen|26.191|-97.697|c|72234
+San Patricio County|28.012|-97.517|k|71467
+North Richland Hills|32.861|-97.219|c|71436
+Harrison County|32.548|-94.374|k|71370
+Hood County|32.430|-97.832|k|69126
+Rowlett|32.916|-96.549|c|68123
+Pflugerville|30.448|-97.602|c|66819
+Starr County|26.531|-98.740|k|66587
+Victoria|28.829|-96.986|c|66020
+Atascocita|29.978|-95.195|p|65844
+Kyle|29.992|-97.884|c|65833
+Nacogdoches County|31.621|-94.620|k|65728
+Van Zandt County|32.559|-95.837|k|65304
+Waller County|30.014|-95.982|k|65109
+Wylie|33.036|-96.520|c|62954
+Little Elm|33.192|-96.920|c|61219
+Euless|32.849|-97.079|c|60010
+Anderson County|31.841|-95.662|k|59512
+Maverick County|28.730|-100.317|k|58829
+Hardin County|30.330|-94.393|k|58670
+Texas City|29.434|-94.893|c|57875
+DeSoto|32.599|-96.863|c|56711
+Navarro County|32.048|-96.477|k|56533
+Burleson|32.516|-97.327|c|56253
+Chambers County|29.696|-94.669|k|56179
+Port Arthur|29.833|-93.966|c|55799
+Burnet County|30.790|-98.201|k|55722
+Medina County|29.354|-99.111|k|55619
+Wilson County|29.174|-98.087|k|55415
+Fulshear|29.690|-95.882|c|54629
+Spring|30.062|-95.384|p|54298
+Polk County|30.785|-94.837|k|54258
+Kerr County|30.060|-99.353|k|53900
+Rockwall|32.918|-96.438|c|53547
+Galveston|29.186|-94.966|c|53538
+Rusk County|32.109|-94.756|k|53391
+Cherokee County|31.844|-95.156|k|53223
+Atascosa County|28.891|-98.535|k|52783
+Caldwell County|29.832|-97.628|k|52430
+Kendall County|29.944|-98.709|k|51828
+Celina|33.314|-96.796|c|51661
+Grapevine|32.935|-97.076|c|51320
+Lamar County|33.667|-95.570|k|51249
+Sherman|33.629|-96.627|c|50229
+Cedar Hill|32.584|-96.959|c|49618
+Huntsville|30.701|-95.555|c|49500
+Wood County|32.784|-95.382|k|48742
+Bedford|32.846|-97.135|c|48728
+Waxahachie|32.402|-96.844|c|48617
+Val Verde County|29.875|-101.143|k|47999
+Keller|32.933|-97.225|c|46643
+The Colony|33.090|-96.903|c|45897
+Haltom City|32.818|-97.271|c|45786
+Prosper|33.241|-96.812|w|44503
+Erath County|32.237|-98.221|k|44496
+Schertz|29.563|-98.251|c|44428
+Cooke County|33.639|-97.210|k|44258
+Midlothian|32.469|-96.991|c|44104
+Upshur County|32.735|-94.941|k|44050
+Weslaco|26.161|-97.988|c|43864
+Hutto|30.540|-97.546|c|42661
+Rosenberg|29.550|-95.821|c|42571
+Wharton County|29.278|-96.230|k|42035
+Coppell|32.963|-96.991|c|41785
+Friendswood|29.508|-95.201|c|41291
+Lancaster|32.596|-96.774|c|40780
+Copperas Cove|31.120|-97.914|c|39627
+Hurst|32.837|-97.181|c|39500
+Weatherford|32.753|-97.772|c|39397
+Duncanville|32.646|-96.914|c|39203
+Jim Wells County|27.734|-98.091|k|38886
+Seguin|29.589|-97.969|c|38789
+Hopkins County|33.149|-95.565|k|38784
+Hill County|31.983|-97.131|k|38771
+Fannin County|33.591|-96.105|k|38650
+Socorro|31.638|-106.257|c|38642
+Brown County|31.764|-98.998|k|38631
+Forney|32.743|-96.453|c|38572
+Channelview|29.793|-95.114|p|38289
+Cleburne|32.354|-97.411|c|38131
+La Porte|29.667|-95.049|c|38046
+Cibolo|29.570|-98.218|c|37816
+Washington County|30.215|-96.410|k|37810
+Farmers Branch|32.928|-96.879|c|37341
+San Juan|26.190|-98.152|c|37341
+Princeton|33.202|-96.518|c|37019
+Mission Bend|29.694|-95.666|p|36501
+Matagorda County|28.775|-96.002|k|36391
+Texarkana|33.451|-94.090|c|35971
+Harker Heights|31.057|-97.644|c|35263
+Del Rio|29.373|-100.882|c|34678
+Deer Park|29.687|-95.116|c|34495
+Lufkin|31.323|-94.729|c|34399
+Greenville|33.112|-96.110|c|34355
+Grimes County|30.543|-95.988|k|33448
+Sachse|32.969|-96.580|c|33008
+Jasper County|30.753|-94.022|k|32907
+Austin County|29.892|-96.270|k|32546
+Nacogdoches|31.612|-94.652|c|32381
+Anna|33.347|-96.550|c|31986
+Hale County|34.068|-101.823|k|31953
+Titus County|33.215|-94.967|k|31547
+Southlake|32.954|-97.149|c|31500
+Converse|29.508|-98.308|c|31400
+Bee County|28.416|-97.743|k|31226
+Howard County|32.303|-101.439|k|30833
+Kleberg County|27.439|-97.661|k|30442
+Palo Pinto County|32.752|-98.318|k|30231
+Alvin|29.425|-95.224|c|29869
+Fort Hood|31.137|-97.785|p|29589
+San Jacinto County|30.574|-95.163|k|29326
+Eagle Pass|28.713|-100.485|c|28768
+Cass County|33.084|-94.358|k|28622
+Gillespie County|30.325|-98.942|k|28159
+Lake Jackson|29.051|-95.451|c|28158
+Katy|29.791|-95.841|c|27741
+Fate|32.943|-96.387|c|27467
+Balch Springs|32.714|-96.618|c|27307
+Denison|33.767|-96.581|c|26446
+Royse City|32.980|-96.316|c|26387
+Melissa|33.289|-96.558|c|26194
+Milam County|30.791|-96.984|k|26159
+Saginaw|32.866|-97.365|c|26116
+Colleyville|32.891|-97.150|c|26012
+Belton|31.052|-97.480|c|25635
+Aransas County|28.123|-96.968|k|25595
+Corsicana|32.082|-96.467|c|25591
+Fayette County|29.878|-96.921|k|25488
+University Park|32.849|-96.795|c|25268
+Kerrville|30.040|-99.132|c|25141
+Uvalde County|29.350|-99.768|k|25138
+Paris|33.669|-95.547|c|25037
+Kingsville|27.509|-97.861|c|24884
+Horizon City|31.680|-106.191|c|24802
+Ennis|32.326|-96.635|c|24753
+San Benito|26.129|-97.644|c|24712
+Benbrook|32.678|-97.464|c|24542
+Corinth|33.145|-97.071|c|24450
+Marshall|32.539|-94.353|c|24263
+Shelby County|31.790|-94.143|k|24192
+Lampasas County|31.197|-98.241|k|23539
+Llano County|30.708|-98.685|k|23163
+Watauga|32.872|-97.251|c|23120
+Panola County|32.164|-94.305|k|23022
+Terrell|32.726|-96.298|c|22977
+Cloverleaf|29.789|-95.176|p|22942
+Alton|26.289|-98.311|c|22907
+Gaines County|32.744|-102.632|k|22892
+Bandera County|29.756|-99.248|k|22830
+Boerne|29.785|-98.730|c|22712
+West Odessa|31.838|-102.500|p|22707
+Limestone County|31.548|-96.594|k|22569
+Big Spring|32.238|-101.486|c|22541
+Houston County|31.323|-95.422|k|22197
+Stephenville|32.215|-98.220|c|22147
+Dickinson|29.452|-95.056|c|21941
+Montague County|33.678|-97.725|k|21890
+Moore County|35.836|-101.891|k|21872
+Brushy Creek|30.513|-97.739|p|21764
+Hockley County|33.606|-102.343|k|21505
+Manor|30.354|-97.558|c|21500
+Colorado County|29.596|-96.509|k|21475
+Canyon Lake|29.876|-98.261|p|21262
+Murphy|33.016|-96.608|c|21109
+Angleton|29.172|-95.429|c|20979
+Gray County|35.403|-100.812|k|20888
+Jones County|32.744|-99.874|k|20850
+Portland|27.889|-97.332|c|20725
+Alamo|26.181|-98.118|c|20694
+Freestone County|31.702|-96.145|k|20645
+Lavaca County|29.383|-96.924|k|20605
+Tyler County|30.769|-94.376|k|20560
+Crowley|32.576|-97.359|c|20483
+Universal City|29.552|-98.308|c|20267
+DeWitt County|29.082|-97.362|k|20252
+La Marque|29.370|-94.994|c|20194
+Burleson County|30.493|-96.622|k|20179
+Seagoville|32.653|-96.545|c|20124
+Gonzales County|29.462|-97.492|k|20040
+Willacy County|26.482|-97.595|k|20027
+Calhoun County|28.442|-96.580|k|19942
+Glenn Heights|32.551|-96.854|c|19752
+Brenham|30.158|-96.396|c|19728
+Hutchinson County|35.837|-101.363|k|19721
+Palestine|31.755|-95.647|c|19583
+Frio County|28.869|-99.109|k|19520
+Plainview|34.191|-101.724|c|19429
+Red Oak|32.510|-96.784|c|19365
+Manvel|29.485|-95.362|c|19309
+Orange|30.124|-93.755|c|19275
+Fresno|29.538|-95.469|p|19069
+Lakeway|30.355|-97.986|c|19056
+Bosque County|31.901|-97.638|k|19013
+Andrews County|32.312|-102.640|k|18923
+Brownwood|31.713|-98.977|c|18772
+Deaf Smith County|34.941|-102.608|k|18495
+Lee County|30.321|-96.977|k|18451
+Gainesville|33.639|-97.148|c|18295
+Eastland County|32.325|-98.837|k|18290
+Cinco Ranch|29.740|-95.761|p|18274
+Young County|33.159|-98.678|k|18236
+Nederland|29.970|-94.001|c|18168
+White Settlement|32.755|-97.461|c|18099
+Taylor|30.573|-97.427|c|17872
+Falls County|31.252|-96.934|k|17752
+Robertson County|31.025|-96.515|k|17659
+Alice|27.756|-98.066|c|17595
+Stafford|29.626|-95.566|c|17555
+Mercedes|26.154|-97.913|c|17535
+Bay City|28.984|-95.960|c|17471
+Bellaire|29.704|-95.461|c|17439
+Addison|32.964|-96.834|w|17257
+Iowa Colony|29.443|-95.421|v|17240
+Lockhart|29.879|-97.683|c|17166
+Sulphur Springs|33.143|-95.615|c|16891
+Donna|26.161|-98.039|c|16876
+Groves|29.946|-93.917|c|16866
+Hewitt|31.454|-97.195|c|16749
+Leon County|31.300|-95.996|k|16698
+Humble|29.988|-95.264|c|16561
+Pampa|35.548|-100.965|c|16487
+Canyon|34.990|-101.919|c|16457
+Gatesville|31.439|-97.746|c|16388
+Mount Pleasant|33.158|-94.973|c|16238
+Live Oak|29.555|-98.340|c|16218
+Scurry County|32.744|-100.913|k|16211
+South Houston|29.661|-95.228|c|16146
+Highland Village|33.090|-97.062|c|16137
+Buda|30.068|-97.840|c|16090
+Palmview|26.232|-98.382|c|16030
+Pecan Grove|29.624|-95.732|p|15963
+Aldine|29.913|-95.377|p|15869
+Mineral Wells|32.823|-98.079|c|15688
+Uvalde|29.215|-99.777|c|15589
+Rio Grande City|26.381|-98.821|c|15526
+Jackson County|28.960|-96.589|k|15284
+Hidalgo|26.109|-98.246|c|15164
+Tomball|30.095|-95.620|c|15152
+West University Place|29.715|-95.432|c|15149
+Karnes County|28.909|-97.852|k|15137
+Azle|32.896|-97.539|c|15046
+Hereford|34.823|-102.400|c|14860
+Dumas|35.862|-101.965|c|14834
+Pecos County|30.773|-102.718|k|14712
+Jacksonville|31.965|-95.262|c|14639
+Callahan County|32.293|-99.372|k|14615
+Trinity County|31.097|-95.152|k|14489
+Comanche County|31.952|-98.550|k|14359
+Forest Hill|32.662|-97.266|c|14314
+Lumberton|30.255|-94.208|c|14255
+Nolan County|32.312|-100.418|k|14182
+Seabrook|29.595|-94.988|c|13976
+Madison County|30.967|-95.930|k|13877
+Zapata County|26.997|-99.183|k|13819
+Port Neches|29.961|-93.962|c|13709
+Trophy Club|32.993|-97.173|w|13704
+Andrews|32.321|-102.552|c|13677
+Kilgore|32.397|-94.860|c|13583
+Athens|32.203|-95.831|c|13575
+Henderson|32.157|-94.796|c|13485
+Timberwood Park|29.701|-98.483|p|13447
+Blanco County|30.266|-98.399|k|13358
+Rains County|32.870|-95.796|k|13306
+Richmond|29.583|-95.756|c|13305
+Beeville|28.405|-97.749|c|13176
+Camp County|32.975|-94.979|k|13164
+Santa Fe|29.388|-95.102|c|13131
+Robinson|31.451|-97.123|c|12986
+Granbury|32.433|-97.775|c|12934
+Bastrop|30.111|-97.318|c|12720
+Lamb County|34.069|-102.348|k|12687
+Rendon|32.580|-97.237|p|12552
+Webster|29.532|-95.116|c|12548
+Levelland|33.582|-102.364|c|12494
+Wilbarger County|34.085|-99.242|k|12455
+Elgin|30.353|-97.388|c|12438
+Four Corners|29.670|-95.660|p|12382
+Morris County|33.116|-94.731|k|12184
+El Campo|29.201|-96.272|c|12176
+Wells Branch|30.443|-97.680|p|12120
+La Homa|26.280|-98.357|p|11985
+Liberty Hill|30.663|-97.906|c|11984
+Live Oak County|28.352|-98.127|k|11967
+Reeves County|31.308|-103.713|k|11956
+Newton County|30.787|-93.739|k|11908
+Selma|29.586|-98.315|c|11900
+Borger|35.659|-101.402|c|11892
+Fredericksburg|30.266|-98.876|c|11766
+Dawson County|32.743|-101.949|k|11758
+Fair Oaks Ranch|29.746|-98.638|c|11744
+Red River County|33.620|-95.048|k|11696
+Roma|26.415|-99.004|c|11635
+Terry County|33.171|-102.339|k|11602
+Heath|32.854|-96.464|c|11499
+Leon Valley|29.495|-98.614|c|11424
+Pleasanton|28.964|-98.496|c|11409
+Port Lavaca|28.618|-96.628|c|11299
+Snyder|32.714|-100.912|c|11151
+Bonham|33.588|-96.190|c|11115
+Burkburnett|34.075|-98.567|c|11101
+Rockport|28.048|-97.050|c|11069
+Ward County|31.513|-103.105|k|11038
+Fairview|33.141|-96.613|w|10922
+Franklin County|33.176|-95.219|k|10912
+Roanoke|33.015|-97.229|c|10895
+Clute|29.026|-95.398|c|10893
+Kennedale|32.644|-97.217|c|10771
+Northlake|33.074|-97.256|w|10746
+Clay County|33.786|-98.213|k|10730
+Freeport|28.943|-95.356|c|10635
+Bellmead|31.601|-97.089|c|10607
+Galena Park|29.745|-95.235|c|10438
+Robstown|27.794|-97.669|c|10383
+Providence Village|33.237|-96.959|w|10350
+Mont Belvieu|29.858|-94.874|c|10229
+Helotes|29.578|-98.681|c|10223
+Lago Vista|30.453|-97.991|c|10201
+Sweetwater|32.469|-100.409|c|10196
+Dripping Springs|30.196|-98.094|c|10165
+Ingleside|27.871|-97.208|c|10155
+Sanger|33.382|-97.165|c|10142
+San Elizario|31.578|-106.262|c|10128
+Raymondville|26.476|-97.778|c|10107
+Somervell County|32.218|-97.769|k|10098
+Sabine County|31.343|-93.852|k|10058
+Lackland AFB|29.387|-98.618|p|9918
+Bridge City|30.031|-93.838|c|9806
+Commerce|33.241|-95.899|c|9800
+Kaufman|32.581|-96.320|c|9785
+Whitehouse|32.222|-95.221|c|9781
+Cleveland|30.338|-95.090|c|9757
+Dayton|30.008|-94.943|c|9752
+Runnels County|31.845|-99.983|k|9751
+Vernon|34.148|-99.300|c|9728
+Ochiltree County|36.279|-100.816|k|9717
+Marion County|32.798|-94.357|k|9704
+Vidor|30.128|-93.992|c|9686
+Woodway|31.498|-97.231|c|9686
+Parmer County|34.532|-102.785|k|9669
+Duval County|27.681|-98.497|k|9585
+Pearsall|28.893|-99.097|c|9541
+Brewster County|29.809|-103.252|k|9508
+Stephens County|32.738|-98.839|k|9475
+Navasota|30.387|-96.090|c|9471
+Jacinto City|29.766|-95.241|c|9431
+Marble Falls|30.565|-98.277|c|9413
+Jack County|33.232|-98.171|k|9398
+Zavala County|28.865|-99.760|k|9209
+Archer County|33.616|-98.687|k|9155
+Joshua|32.457|-97.386|c|9146
+Liberty|30.039|-94.789|c|8974
+Hondo|29.354|-99.162|c|8969
+Mitchell County|32.304|-100.924|k|8968
+Eidson Road|28.672|-100.483|p|8960
+Hillsboro|32.009|-97.114|c|8878
+Graham|33.101|-98.578|c|8859
+Aubrey|33.309|-96.979|c|8843
+Lucas|33.101|-96.581|c|8840
+Sunnyvale|32.800|-96.559|w|8839
+Josephine|33.063|-96.317|c|8807
+Pecos|31.397|-103.520|c|8780
+Highland Park|32.831|-96.801|w|8762
+Wharton|29.318|-96.102|c|8755
+Aransas Pass|27.890|-97.118|c|8742
+Floresville|29.147|-98.165|c|8738
+Brownfield|33.176|-102.273|c|8682
+Prairie View|30.083|-95.977|c|8662
+Hamilton County|31.707|-98.112|k|8644
+Bacliff|29.509|-94.989|p|8619
+Fort Bliss|31.840|-106.375|p|8591
+Los Fresnos|26.074|-97.488|c|8563
+Richland Hills|32.810|-97.227|c|8546
+Bee Cave|30.308|-97.963|c|8510
+Lavon|33.025|-96.437|c|8491
+Dalhart|36.057|-102.512|c|8443
+Decatur|33.226|-97.588|c|8266
+Fabens|31.514|-106.145|p|8257
+Perryton|36.393|-100.798|c|8219
+Cuero|29.103|-97.287|c|8215
+Venus|32.432|-97.102|w|8209
+Dimmit County|28.424|-99.766|k|8181
+Fort Stockton|30.893|-102.884|c|8147
+Lamesa|32.733|-101.954|c|8108
+Kirby|29.462|-98.385|c|8104
+West Livingston|30.701|-95.020|p|8071
+Hutchins|32.643|-96.710|c|7996
+Coleman County|31.914|-99.347|k|7990
+Wolfforth|33.517|-102.005|c|7982
+Lampasas|31.064|-98.183|c|7936
+Lake Dallas|33.128|-97.023|c|7915
+Jersey Village|29.892|-95.567|c|7791
+San Augustine County|31.382|-94.163|k|7767
+Hitchcock|29.283|-95.008|c|7752
+Yoakum County|33.162|-102.832|k|7581
+Alamo Heights|29.483|-98.468|c|7557
+Sealy|29.764|-96.162|c|7553
+Dallam County|36.286|-102.594|k|7526
+Highlands|29.813|-95.058|p|7522
+Jasper|30.923|-93.993|c|7505
+River Oaks|32.777|-97.398|c|7505
+McCulloch County|31.205|-99.360|k|7448
+Nolanville|31.073|-97.605|c|7395
+Seminole|32.721|-102.650|c|7386
+Winkler County|31.833|-103.055|k|7381
+Castro County|34.534|-102.259|k|7380
+Murillo|26.264|-98.123|p|7344
+Monahans|31.656|-103.084|c|7334
+Alvarado|32.406|-97.216|c|7312
+Lacy-Lakeview|31.629|-97.105|c|7262
+Homestead Meadows South|31.811|-106.164|p|7247
+Gonzales|29.513|-97.447|c|7238
+Lindale|32.494|-95.407|c|7227
+Willis|30.434|-95.484|c|7222
+Goliad County|28.661|-97.430|k|7221
+Van Alstyne|33.422|-96.584|c|7220
+Bulverde|29.774|-98.435|c|7198
+La Feria|26.154|-97.825|c|7036
+Bailey County|34.068|-102.830|k|7031
+Mabank|32.368|-96.113|w|7021
+Gun Barrel City|32.328|-96.132|c|6999
+Cameron Park|25.971|-97.478|p|6963
+Keene|32.396|-97.321|c|6930
+Mexia|31.681|-96.483|c|6916
+Hickory Creek|33.111|-97.031|w|6901
+Swisher County|34.526|-101.744|k|6877
+Lantana|33.093|-97.119|p|6874
+Burnet|30.751|-98.238|c|6869
+Willow Park|32.754|-97.650|c|6851
+Oak Point|33.170|-96.988|c|6826
+Krum|33.265|-97.225|c|6799
+Hornsby Bend|30.240|-97.590|p|6791
+Wilmer|32.599|-96.682|c|6774
+Pilot Point|33.394|-96.949|c|6771
+Bridgeport|33.210|-97.772|c|6763
+Brooks County|27.035|-98.215|k|6740
+Refugio County|28.322|-97.162|k|6739
+Silsbee|30.345|-94.177|c|6711
+Childress County|34.525|-100.208|k|6679
+La Salle County|28.351|-99.097|k|6679
+Hempstead|30.101|-96.078|c|6658
+Aledo|32.697|-97.607|c|6655
+Carthage|32.152|-94.337|c|6653
+Iowa Park|33.963|-98.683|c|6583
+Penitas|26.258|-98.439|c|6568
+Magnolia|30.213|-95.743|c|6506
+Crockett|31.317|-95.457|c|6387
+Camp Swift|30.188|-97.293|p|6383
+Everman|32.629|-97.284|c|6347
+Parker|33.063|-96.625|c|6332
+Canutillo|31.918|-106.601|p|6321
+Gladewater|32.543|-94.947|c|6307
+Argyle|33.105|-97.178|c|6294
+White Oak|32.530|-94.854|c|6241
+Mila Doce|26.223|-97.960|p|6222
+Justin|33.088|-97.304|c|6197
+McGregor|31.419|-97.428|c|6161
+Bowie|33.557|-97.846|c|6054
+Alpine|30.364|-103.664|c|6039
+Edna|28.975|-96.648|c|6039
+Kingsland|30.666|-98.454|p|6030
+Crystal City|28.691|-99.827|c|6009
+Lynn County|33.178|-101.818|k|5952
+Crandall|32.624|-96.452|c|5950
+Kermit|31.854|-103.092|c|5909
+Yoakum|29.293|-97.147|c|5875
+Carson County|35.405|-101.355|k|5822
+Wake Village|33.424|-94.127|c|5813
+Brookshire|29.782|-95.951|c|5782
+Windcrest|29.515|-98.381|c|5782
+Luling|29.682|-97.647|c|5752
+Elsa|26.298|-97.994|c|5750
+Littlefield|33.919|-102.335|c|5740
+Sandy Oaks|29.182|-98.409|c|5698
+Slaton|33.445|-101.651|c|5698
+Presidio County|30.006|-104.262|k|5686
+Childress|34.435|-100.282|c|5683
+Briar|33.019|-97.575|p|5665
+Sinton|28.039|-97.516|c|5648
+Delta County|33.386|-95.673|k|5647
+Rockdale|30.654|-97.009|c|5637
+Palmview South|26.208|-98.378|p|5575
+Marlin|31.308|-96.893|c|5572
+Livingston|30.710|-94.938|w|5562
+Rusk|31.798|-95.149|c|5553
+Cameron|30.861|-96.976|c|5527
+San Saba County|31.155|-98.819|k|5508
+Primera|26.223|-97.752|w|5449
+Atlanta|33.113|-94.168|c|5448
+Haskell County|33.176|-99.731|k|5435
+Granite Shoals|30.589|-98.367|c|5417
+Sansom Park|32.803|-97.402|c|5402
+Mineola|32.653|-95.480|c|5380
+Perezville|26.246|-98.402|p|5376
+Giddings|30.184|-96.928|c|5324
+Pecan Plantation|32.364|-97.654|p|5294
+McLendon-Chisholm|32.847|-96.391|c|5291
+Hudson|31.319|-94.785|c|5288
+Caddo Mills|33.075|-96.227|c|5257
+Center|31.793|-94.180|c|5231
+Nassau Bay|29.545|-95.087|c|5229
+Horseshoe Bay|30.541|-98.381|c|5218
+Muleshoe|34.229|-102.728|c|5218
+Port Isabel|26.063|-97.247|c|5210
+Gilmer|32.732|-94.946|c|5207
+Breckenridge|32.757|-98.913|c|5190
+Progreso|26.096|-97.957|c|5182
+Martin County|32.310|-101.962|k|5179
+Jarrell|30.810|-97.615|c|5151
+Lakehills|29.627|-98.943|p|5150
+Terrell Hills|29.477|-98.447|c|5142
+La Joya|26.258|-98.476|c|5129
+Homestead Meadows North|31.848|-106.171|p|5124
+Diboll|31.188|-94.783|c|5108
+Doffing|26.279|-98.386|p|5091
+Zapata|26.902|-99.261|p|5089
+Bullard|32.149|-95.322|w|5070
+Floyd County|34.074|-101.303|k|5042
+Crosby County|33.609|-101.299|k|5030
+Hansford County|36.273|-101.357|k|5006
+Shady Hollow|30.165|-97.863|p|5004
+Hartley County|35.840|-102.610|k|4996
+San Leon|29.491|-94.941|p|4970
+Scenic Oaks|29.704|-98.668|p|4957
+Brady|31.115|-99.346|c|4956
+Hallsville|32.499|-94.568|c|4896
+Springtown|32.969|-97.680|c|4843
+Canton|32.554|-95.864|c|4841
+Richwood|29.064|-95.402|c|4835
+Wheeler County|35.393|-100.253|k|4824
+Caldwell|30.531|-96.701|c|4820
+Lake Worth|32.813|-97.431|c|4813
+Morgan's Point Resort|31.155|-97.459|c|4771
+Ovilla|32.541|-96.883|c|4771
+Midway North|26.187|-98.019|p|4752
+Haslet|32.967|-97.338|c|4743
+Jacksboro|33.226|-98.159|c|4656
+Garza County|33.184|-101.301|k|4645
+Madisonville|30.954|-95.909|c|4642
+Hearne|30.877|-96.595|c|4641
+Meadows Place|29.651|-95.587|c|4630
+Pinehurst|30.189|-95.704|p|4624
+Devine|29.146|-98.905|c|4622
+Crane County|31.423|-102.488|k|4594
+Carrizo Springs|28.526|-99.859|c|4586
+Jim Hogg County|27.053|-98.748|k|4583
+Jourdanton|28.914|-98.541|c|4569
+Mills County|31.495|-98.595|k|4563
+Hebbronville|27.325|-98.686|p|4558
+Pittsburg|32.999|-94.967|c|4552
+New Boston|33.461|-94.419|c|4546
+Anthony|31.987|-106.599|w|4542
+Sparks|31.673|-106.240|p|4529
+Weston Lakes|29.657|-95.931|c|4514
+La Grange|29.913|-96.876|c|4504
+Hunters Creek Village|29.773|-95.498|c|4482
+Rio Bravo|27.365|-99.485|c|4436
+Godley|32.455|-97.530|c|4402
+Comanche|31.900|-98.604|c|4401
+Kimble County|30.479|-99.746|k|4401
+Spring Valley Village|29.790|-95.504|c|4394
+Garden Ridge|29.636|-98.292|c|4378
+Palacios|28.713|-96.228|c|4373
+Denver City|32.968|-102.832|w|4366
+Tulia|34.538|-101.774|c|4360
+Farmersville|33.162|-96.361|c|4352
+Falfurrias|27.224|-98.145|c|4351
+Central Gardens|29.988|-94.022|p|4347
+Redwood|29.810|-97.909|p|4338
+Smithville|30.008|-97.152|c|4335
+Lopezville|26.245|-98.154|p|4333
+Mathis|28.091|-97.817|c|4292
+Bellville|29.947|-96.260|c|4291
+Nash|33.447|-94.135|c|4208
+Ferris|32.537|-96.676|c|4200
+Westway|31.960|-106.576|p|4188
+Whitesboro|33.660|-96.904|c|4145
+Waller|30.067|-95.928|c|4138
+Dimmitt|34.548|-102.307|c|4119
+Pecan Acres|32.968|-97.479|p|4099
+Friona|34.639|-102.723|c|4071
+Clyde|32.406|-99.504|c|4051
+Wills Point|32.709|-96.005|c|4050
+Coleman|31.831|-99.422|c|4042
+Cisco|32.385|-98.980|c|4029
+Mason County|30.704|-99.237|k|3987
+Groesbeck|31.526|-96.528|c|3960
+Dilley|28.668|-99.176|c|3953
+Columbus|29.704|-96.559|c|3938
+Medina|26.935|-99.264|p|3935
+Castle Hills|29.525|-98.519|c|3931
+Colorado City|32.399|-100.858|c|3915
+Sullivan City|26.275|-98.564|c|3900
+Bunker Hill Village|29.765|-95.532|c|3889
+Shenandoah|30.184|-95.456|c|3839
+Olivarez|26.229|-97.993|p|3827
+Chula Vista|28.657|-100.425|p|3818
+Chandler|32.307|-95.474|c|3816
+Shavano Park|29.584|-98.556|c|3807
+Taylor Lake Village|29.575|-95.055|c|3792
+Laguna Vista|26.106|-97.296|w|3791
+Edgecliff Village|32.656|-97.341|w|3777
+Eastland|32.402|-98.818|c|3772
+Laureles|26.120|-97.489|p|3692
+Howe|33.507|-96.615|w|3667
+Fisher County|32.740|-100.403|k|3665
+Cockrell Hill|32.738|-96.889|c|3662
+Cotulla|28.436|-99.237|c|3661
+Winnsboro|32.956|-95.290|c|3661
+Reno|32.949|-97.566|c|3650
+West Columbia|29.142|-95.649|c|3649
+Karnes City|28.885|-97.901|c|3620
+San Diego|27.761|-98.239|c|3620
+Port Aransas|27.821|-97.089|c|3616
+Hudspeth County|31.451|-105.378|k|3608
+Llano|30.751|-98.677|c|3602
+Sweeny|29.046|-95.699|c|3602
+Post|33.191|-101.382|c|3594
+Teague|31.629|-96.281|c|3569
+Reno|33.667|-95.480|c|3549
+Eagle Lake|29.587|-96.329|c|3545
+Clifton|31.782|-97.582|c|3535
+Baylor County|33.619|-99.208|k|3533
+Ballinger|31.739|-99.955|c|3530
+Laguna Heights|26.081|-97.259|p|3488
+Annetta|32.701|-97.669|w|3473
+Beach City|29.739|-94.847|c|3456
+Dublin|32.088|-98.339|c|3450
+Troy|31.194|-97.300|c|3427
+Cienegas Terrace|29.369|-100.943|p|3424
+Hardeman County|34.290|-99.746|k|3417
+Hideaway|32.495|-95.457|c|3402
+West Orange|30.079|-93.760|c|3397
+Coke County|31.877|-100.635|k|3396
+Kenedy|28.818|-97.852|c|3378
+Crane|31.392|-102.350|c|3375
+Onalaska|30.824|-95.113|c|3367
+South Alamo|26.152|-98.108|p|3361
+Concho County|31.319|-99.864|k|3326
+Lytle|29.235|-98.794|c|3325
+Savannah|33.226|-96.908|p|3318
+Grand Saline|32.678|-95.712|c|3292
+Las Quintas Fronterizas|28.690|-100.468|p|3290
+Sutton County|30.522|-100.513|k|3269
+Combes|26.234|-97.721|w|3259
+Knox County|33.612|-99.730|k|3255
+Winnie|29.817|-94.381|p|3254
+DeCordova|32.429|-97.693|c|3252
+Mauriceville|30.231|-93.871|p|3252
+Henrietta|33.814|-98.193|c|3237
+Nocona|33.784|-97.730|c|3236
+North Alamo|26.216|-98.126|p|3235
+Ozona|30.707|-101.206|p|3225
+West Lake Hills|30.292|-97.814|c|3208
+Castroville|29.352|-98.871|c|3201
+Barrett|29.865|-95.052|p|3199
+Talty|32.694|-96.401|w|3198
+Donley County|34.955|-100.816|k|3193
+Kinney County|29.347|-100.418|k|3191
+Scissors|26.133|-98.047|p|3186
+La Villa|26.296|-97.927|c|3179
+Early|31.742|-98.937|c|3174
+Shackelford County|32.744|-99.347|k|3169
+Grape Creek|31.582|-100.547|p|3154
+Cactus|36.044|-102.008|c|3149
+Las Lomas|26.364|-98.775|p|3147
+Piney Point Village|29.757|-95.515|c|3143
+Needville|29.395|-95.838|c|3139
+Reagan County|31.375|-101.514|k|3139
+Hemphill County|35.816|-100.279|k|3134
+San Carlos|26.296|-98.063|p|3130
+Hollywood Park|29.599|-98.486|w|3128
+Upton County|31.354|-102.042|k|3128
+Cross Mountain|29.649|-98.666|p|3124
+Barton Creek|30.283|-97.870|p|3077
+Double Oak|33.062|-97.107|w|3073
+Lake Cherokee|32.360|-94.650|p|3071
+Haskell|33.160|-99.732|c|3067
+Bishop|27.585|-97.797|c|3057
+Presidio|29.560|-104.365|c|3047
+Glen Rose|32.247|-97.744|c|3033
+Olney|33.364|-98.758|c|3029
+Agua Dulce|31.655|-106.137|p|3014
+Llano Grande|26.131|-97.969|p|3008
+Fairfield|31.717|-96.170|c|3005
+Hamilton|31.700|-98.120|c|3005
+Poteet|29.037|-98.573|c|3005
+Shady Shores|33.168|-97.044|w|3005
+Oak Ridge North|30.157|-95.442|c|3003
+Spearman|36.198|-101.194|c|2994
+Potosi|32.336|-99.684|p|2991
+El Lago|29.571|-95.045|c|2990
+Hudson Bend|30.415|-97.927|p|2981
+Shallowater|33.690|-101.989|c|2972
+Hackberry|33.150|-96.918|w|2959
+Stamford|33.046|-99.597|c|2952
+Van|32.524|-95.638|c|2944
+Taft|27.980|-97.393|c|2929
+La Paloma|26.052|-97.655|p|2903
+Brazoria|29.045|-95.565|c|2898
+Wimberley|29.985|-98.091|c|2889
+Lipscomb County|36.280|-100.273|k|2880
+Ponder|33.172|-97.296|w|2875
+Clarksville|33.611|-95.056|c|2869
+San Saba|31.197|-98.719|c|2866
+Rancho Viejo|26.036|-97.555|w|2863
+Montgomery|30.393|-95.694|c|2860
+Kemah|29.529|-95.020|c|2853
+Schulenburg|29.682|-96.907|c|2839
+Abernathy|33.835|-101.838|c|2838
+Hall County|34.453|-100.576|k|2828
+Crockett County|30.718|-101.404|k|2799
+Refugio|28.307|-97.275|w|2788
+Pottsboro|33.771|-96.671|w|2780
+Holly Lake Ranch|32.713|-95.199|p|2774
+Real County|29.830|-99.813|k|2772
+Sherman County|36.279|-101.899|k|2771
+Doolittle|26.360|-98.117|p|2769
+Big Lake|31.194|-101.453|c|2762
+Oak Trail Shores|32.490|-97.834|p|2755
+Paloma Creek South|33.210|-96.933|p|2753
+Hallettsville|29.443|-96.944|c|2745
+Hudson Oaks|32.751|-97.700|c|2741
+Combine|32.590|-96.517|c|2717
+Westworth Village|32.762|-97.423|c|2717
+Balcones Heights|29.490|-98.549|c|2707
+Rosita|28.626|-100.428|p|2704
+Edcouch|26.294|-97.963|c|2693
+Elmendorf|29.253|-98.323|c|2683
+Pelican Bay|32.923|-97.519|c|2674
+Stanton|32.132|-101.792|c|2629
+Seymour|33.595|-99.258|c|2622
+Palmer|32.425|-96.667|w|2621
+Jonestown|30.473|-97.924|c|2615
+Collingsworth County|34.963|-100.272|k|2611
+Palmhurst|26.258|-98.295|c|2602
+Mount Vernon|33.177|-95.224|w|2601
+West|31.803|-97.094|c|2597
+Indian Hills|26.212|-97.916|p|2591
+Escobares|26.413|-98.960|c|2589
+Cochran County|33.608|-102.830|k|2583
+Travis Ranch|32.801|-96.478|p|2556
+McQueeney|29.600|-98.048|p|2545
+Anson|32.755|-99.896|c|2544
+Daingerfield|33.030|-94.726|c|2534
+Panorama Village|30.383|-95.493|c|2521
+Tahoka|33.164|-101.795|c|2507
+Wyldwood|30.131|-97.479|p|2505
+Floydada|33.984|-101.337|c|2503
+Paloma Creek|33.225|-96.937|p|2501
+Gunter|33.490|-96.732|c|2498
+Pantego|32.715|-97.154|w|2495
+Merkel|32.470|-100.011|w|2494
+Junction|30.491|-99.773|c|2492
+La Blanca|26.305|-98.029|p|2488
+Fifth Street|29.598|-95.551|p|2486
+Salado|30.948|-97.528|v|2483
+Hooks|33.471|-94.287|c|2474
+Trinity|30.944|-95.374|c|2474
+Elm Creek|28.777|-100.493|p|2469
+Bloomington|28.650|-96.902|p|2459
+Arcola|29.504|-95.470|c|2453
+Wild Peach Village|29.081|-95.637|p|2452
+El Cenizo|27.332|-99.501|c|2433
+Sonora|30.571|-100.642|c|2420
+Bolivar Peninsula|29.490|-94.569|p|2417
+Premont|27.359|-98.124|c|2401
+Circle D-KC Estates|30.160|-97.240|p|2393
+Nixon|29.270|-97.766|c|2389
+Briarcliff|30.409|-98.045|v|2387
+Hedwig Village|29.780|-95.519|c|2386
+Val Verde Park|29.375|-100.831|p|2384
+Tool|32.281|-96.173|c|2380
+De Leon|32.111|-98.535|c|2377
+St. Hedwig|29.420|-98.207|w|2377
+Copper Canyon|33.097|-97.097|w|2369
+Roman Forest|30.182|-95.152|c|2367
+Santa Rosa|26.256|-97.825|w|2366
+Comfort|29.972|-98.905|p|2363
+Freer|27.882|-98.617|c|2352
+Liberty City|32.452|-94.943|p|2351
+Woodville|30.774|-94.422|w|2347
+Ranger|32.469|-98.676|c|2343
+The Hills|30.346|-97.986|v|2342
+Citrus City|26.328|-98.392|p|2321
+Blue Mound|32.854|-97.338|c|2317
+Panhandle|35.346|-101.381|w|2315
+Rio Hondo|26.235|-97.581|c|2311
+West Sharyland|26.272|-98.340|p|2309
+Overton|32.276|-94.973|c|2305
+Schleicher County|30.896|-100.527|k|2302
+Crosby|29.915|-95.058|p|2299
+Dalworthington Gardens|32.686|-97.155|c|2299
+Odem|27.946|-97.588|c|2292
+Winters|31.949|-99.959|c|2281
+East Bernard|29.524|-96.063|c|2264
+Seagraves|32.942|-102.566|c|2260
+Malakoff|32.173|-96.021|c|2257
+Encantada-Ranchito-El Calaboz|26.035|-97.636|p|2255
+Culberson County|31.446|-104.527|k|2254
+Fannett|29.926|-94.243|p|2252
+Electra|34.032|-98.920|c|2249
+Midway South|26.157|-98.021|p|2239
+George West|28.330|-98.118|c|2227
+Pinehurst|30.107|-93.772|c|2226
+Lyford|26.415|-97.789|c|2209
+Leonard|33.383|-96.246|c|2203
+Boyd|33.084|-97.563|w|2202
+Weimar|29.700|-96.777|c|2194
+West Tawakoni|32.900|-96.036|c|2187
+Quanah|34.295|-99.743|c|2181
+Uvalde Estates|29.169|-99.836|p|2171
+Canadian|35.910|-100.384|c|2169
+Shiner|29.434|-97.174|c|2163
+Olmos Park|29.475|-98.487|c|2155
+Mason|30.748|-99.229|c|2152
+Buna|30.443|-93.961|p|2142
+Troup|32.146|-95.123|c|2141
+Italy|32.186|-96.886|w|2130
+Kountze|30.373|-94.316|c|2125
+Whitney|31.952|-97.320|w|2124
+Runaway Bay|33.175|-97.875|c|2123
+Eden|31.216|-99.844|c|2120
+Huntington|31.280|-94.577|c|2117
+Idalou|33.662|-101.684|c|2117
+Inez|28.876|-96.791|p|2098
+Preston|33.866|-96.664|p|2096
+Johnson City|30.272|-98.407|c|2092
+Cooper|33.372|-95.691|c|2082
+Blanco|30.099|-98.417|c|2077
+South Padre Island|26.120|-97.171|w|2076
+Abram|26.212|-98.412|p|2067
+Splendora|30.228|-95.162|c|2063
+Cresson|32.530|-97.615|c|2050
+Collinsville|33.559|-96.907|w|2045
+Quitman|32.794|-95.445|c|2043
+Memphis|34.727|-100.542|c|2041
+Lowry Crossing|33.169|-96.545|c|2028
+Ganado|29.042|-96.511|c|2027
+Little River-Academy|30.979|-97.347|c|2025
+Seth Ward|34.216|-101.695|p|2025
+Anahuac|29.765|-94.679|c|2023
+Kirbyville|30.658|-93.900|c|2021
+Bertram|30.745|-98.066|c|2020
+Westlake|32.985|-97.204|w|2017
+Vinton|31.959|-106.594|v|2013
+Van Horn|31.041|-104.834|w|2011
+Krugerville|33.279|-96.989|c|2001
+Hale Center|34.066|-101.846|c|2000
+Jefferson|32.763|-94.351|c|1996
+Poth|29.072|-98.081|w|1992
+Sheldon|29.860|-95.133|p|1990
+Patton Village|30.196|-95.165|c|1980
+Shepherd|30.486|-95.011|c|1979
+Jones Creek|28.975|-95.469|v|1978
+Cross Roads|33.220|-96.996|w|1977
+Shadybrook|32.117|-95.428|p|1967
+Stratford|36.338|-102.076|c|1964
+Grandview|32.268|-97.178|c|1946
+Waskom|32.477|-94.065|c|1942
+Lake Dunlap|29.665|-98.082|p|1934
+Olton|34.180|-102.137|c|1933
+CÃ©sar ChÃ¡vez|26.312|-98.112|p|1929
+Rhome|33.079|-97.493|c|1926
+Monte Alto|26.374|-97.973|p|1924
+Sebastian|26.345|-97.796|p|1917
+Menard County|30.885|-99.859|k|1911
+Southside Place|29.709|-95.435|c|1908
+Lake Kiowa|33.571|-97.013|p|1906
+Albany|32.727|-99.296|c|1893
+Buffalo|31.459|-96.066|c|1892
+Woodcreek|30.027|-98.112|c|1886
+Itasca|32.159|-97.148|c|1885
+Siesta Acres|28.756|-100.492|p|1885
+Uhland|29.963|-97.795|c|1885
+Bartonville|33.085|-97.149|w|1877
+Hamlin|32.890|-100.132|c|1875
+Wellington|34.854|-100.214|c|1857
+Ingram|30.077|-99.238|c|1849
+San Augustine|31.530|-94.111|c|1848
+Beverly Hills|31.522|-97.156|c|1847
+Sour Lake|30.138|-94.404|c|1845
+Van Vleck|29.028|-95.885|p|1844
+Clarendon|34.937|-100.892|c|1843
+Mart|31.542|-96.829|c|1843
+Meadowlakes|30.564|-98.295|c|1843
+Somerset|29.229|-98.657|c|1843
+Oldham County|35.402|-102.598|k|1823
+Linden|33.011|-94.363|c|1812
+Armstrong County|34.964|-101.357|k|1809
+Three Rivers|28.467|-98.178|c|1803
+Honey Grove|33.588|-95.909|c|1802
+Lorena|31.382|-97.213|c|1794
+Franklin|31.025|-96.487|c|1792
+Yorktown|28.983|-97.505|c|1785
+Jeff Davis County|30.625|-104.192|k|1778
+Goldthwaite|31.451|-98.574|c|1767
+Bayou Vista|29.326|-94.939|c|1763
+Fritch|35.643|-101.596|c|1763
+Whitewright|33.511|-96.395|w|1761
+Stowell|29.780|-94.369|p|1756
+Edgewood|32.691|-95.882|w|1752
+Fort Hancock|31.289|-105.845|p|1750
+Sunray|36.018|-101.825|c|1735
+Lake Bryan|30.714|-96.469|p|1728
+McCamey|31.132|-102.220|c|1728
+Dickens County|33.615|-100.788|k|1725
+Heidelberg|26.183|-97.885|p|1725
+Muenster|33.653|-97.376|c|1725
+Gregory|27.923|-97.291|c|1717
+Shamrock|35.215|-100.246|c|1717
+Goliad|28.671|-97.393|c|1716
+Holliday|33.814|-98.690|c|1712
+Morton|33.725|-102.759|c|1712
+Rancho Alegre|27.739|-98.103|p|1704
+Danbury|29.227|-95.346|c|1699
+Garfield|30.203|-97.561|p|1698
+Oak Leaf|32.522|-96.849|c|1685
+Pinewood Estates|30.170|-94.318|p|1678
+Bartlett|30.795|-97.432|c|1676
+Cottonwood Shores|30.555|-98.328|c|1668
+Bovina|34.516|-102.885|c|1661
+Porter Heights|30.148|-95.324|p|1653
+La Pryor|28.949|-99.848|p|1643
+Archer City|33.594|-98.626|c|1642
+Marfa|30.311|-104.025|c|1641
+Serenada|30.712|-97.694|p|1641
+Plum Grove|30.201|-95.096|c|1639
+New Fairview|33.114|-97.444|c|1631
+Quail Creek|28.777|-97.085|p|1628
+Charlotte|28.859|-98.701|c|1620
+Moody|31.309|-97.360|c|1620
+Aurora|33.056|-97.510|c|1618
+Brookside Village|29.591|-95.318|c|1613
+Ralls|33.679|-101.385|c|1613
+Fulton|28.072|-97.039|w|1612
+Lakeside|32.821|-97.479|w|1612
+Las Palmas II|26.202|-97.738|p|1605
+Stinnett|35.823|-101.444|c|1599
+Alvord|33.357|-97.696|w|1594
+Woodbranch|30.181|-95.184|c|1587
+Gardendale|32.013|-102.360|p|1574
+Newton|30.851|-93.754|c|1571
+Laughlin AFB|29.358|-100.777|p|1569
+Tornillo|31.437|-106.103|p|1568
+Quinlan|32.909|-96.131|c|1561
+Baird|32.396|-99.396|c|1545
+Shoreacres|29.621|-95.019|c|1540
+Bangs|31.716|-99.130|c|1535
+Hughes Springs|32.999|-94.631|c|1533
+Lake Brownwood|31.817|-99.106|p|1532
+Throckmorton County|33.171|-99.206|k|1532
+Irion County|31.303|-100.981|k|1526
+Western Lake|32.621|-97.817|p|1525
+Bells|33.617|-96.413|w|1520
+Buchanan Dam|30.816|-98.453|p|1519
+Seven Points|32.339|-96.234|c|1515
+Nevada|33.035|-96.371|c|1511
+Kerens|32.131|-96.226|c|1508
+Eldorado|30.862|-100.598|c|1495
+Briscoe County|34.525|-101.206|k|1494
+Grapeland|31.494|-95.478|c|1491
+Stockdale|29.236|-97.964|c|1488
+Evadale|30.327|-94.052|p|1483
+La Vernia|29.353|-98.126|c|1483
+Wolfe City|33.369|-96.072|c|1481
+Hubbard|31.847|-96.800|c|1480
+Milam|31.449|-93.786|p|1480
+Blossom|33.663|-95.384|c|1478
+Somerville|30.347|-96.531|c|1478
+Hico|31.985|-98.028|c|1476
+Oak Ridge|32.626|-96.268|w|1475
+Crosbyton|33.641|-101.238|c|1465
+Bruceville-Eddy|31.308|-97.257|c|1460
+Taft Southwest|27.971|-97.405|p|1460
+Wheeler|35.441|-100.275|c|1449
+Rollingwood|30.274|-97.787|c|1438
+De Kalb|33.507|-94.617|c|1426
+Meridian|31.927|-97.649|c|1423
+Kemp|32.442|-96.224|c|1414
+Hawkins|32.591|-95.203|c|1412
+Naples|33.202|-94.679|c|1411
+Lone Star|32.940|-94.709|c|1407
+Corrigan|30.999|-94.827|w|1401
+Tatum|32.316|-94.519|c|1400
+Flatonia|29.690|-97.105|w|1398
+Ivanhoe|30.680|-94.414|c|1392
+Queen City|33.150|-94.153|c|1391
+Emory|32.877|-95.766|c|1390
+Thorndale|30.614|-97.206|c|1388
+Sterling County|31.836|-101.055|k|1387
+Edwards County|29.986|-100.307|k|1383
+Old River-Winfree|29.874|-94.827|c|1383
+Sabinal|29.321|-99.470|c|1383
+Siesta Shores|26.850|-99.256|p|1382
+Lockney|34.123|-101.442|w|1380
+Farwell|34.386|-103.037|c|1379
+South Point|25.870|-97.381|p|1376
+Muniz|26.258|-98.090|p|1370
+Wallis|29.632|-96.064|c|1360
+Plains|33.188|-102.821|w|1358
+Natalia|29.185|-98.852|c|1356
+Palm Valley|26.204|-97.754|c|1353
+Brackettville|29.318|-100.411|c|1351
+Booker|36.456|-100.540|w|1349
+Rosebud|31.076|-96.974|c|1341
+Tolar|32.389|-97.919|c|1339
+Big Sandy|32.586|-95.112|w|1326
+Rotan|32.854|-100.466|c|1324
+Lexington|30.415|-97.009|w|1319
+Brownsboro|32.298|-95.613|c|1309
+Menard|30.918|-99.784|c|1309
+Lakeside City|33.829|-98.540|w|1306
+Sundown|33.458|-102.491|c|1306
+Valley Mills|31.659|-97.472|c|1302
+China|30.041|-94.338|c|1298
+Clear Lake Shores|29.544|-95.033|c|1294
+Woodsboro|28.238|-97.325|w|1291
+Newark|33.014|-97.488|c|1288
+Tioga|33.471|-96.919|w|1288
+Kempner|31.075|-97.973|c|1283
+China Spring|31.649|-97.305|p|1281
+Laguna Park|31.864|-97.383|p|1276
+Green Valley Farms|26.121|-97.565|p|1272
+Elkhart|31.631|-95.580|w|1266
+Martindale|29.845|-97.838|c|1266
+Lindsay|33.642|-97.220|c|1264
+Cottle County|34.092|-100.276|k|1263
+Rice|32.239|-96.497|c|1254
+Port O'Connor|28.446|-96.420|p|1253
+Blue Ridge|33.298|-96.398|c|1248
+Point Venture|30.384|-97.998|v|1243
+Randolph AFB|29.530|-98.279|p|1241
+Tye|32.452|-99.867|c|1241
+La Grulla|26.271|-98.649|c|1237
+Lake Medina Shores|29.638|-98.991|p|1235
+Stonewall County|33.180|-100.254|k|1235
+Wildwood|30.525|-94.449|p|1235
+Oyster Creek|28.998|-95.329|c|1234
+Gholson|31.706|-97.238|c|1231
+Fort Clark Springs|29.294|-100.425|p|1228
+LaCoste|29.310|-98.811|c|1222
+Rio Vista|32.235|-97.375|c|1216
+Von Ormy|29.277|-98.657|c|1215
+Munday|33.447|-99.624|c|1214
+Florence|30.841|-97.792|c|1211
+Ames|30.045|-94.737|c|1210
+Olmito|26.028|-97.540|p|1210
+Granger|30.718|-97.441|c|1209
+Roscoe|32.442|-100.532|c|1209
+Fort Davis|30.579|-103.895|p|1201
+Ore City|32.801|-94.719|c|1199
+Harper|30.266|-99.273|p|1192
+Cut and Shoot|30.335|-95.345|c|1190
+Sherwood Shores|33.848|-96.815|p|1190
+Pine Island|30.054|-96.028|w|1183
+Orange Grove|27.956|-97.939|c|1182
+Pleak|29.474|-95.802|v|1182
+Sam Rayburn|31.077|-94.026|p|1181
+Ransom Canyon|33.530|-101.685|w|1180
+Powderly|33.809|-95.499|p|1178
+Daisetta|30.115|-94.642|c|1177
+Claude|35.107|-101.363|c|1175
+Westwood Shores|30.937|-95.327|p|1162
+Eustace|32.308|-96.014|c|1153
+Glasscock County|31.868|-101.521|k|1153
+Rosharon|29.350|-95.453|p|1152
+China Grove|29.393|-98.346|w|1138
+Benavides|27.597|-98.414|c|1137
+Frankston|32.057|-95.505|w|1136
+Manchaca|30.135|-97.836|p|1133
+Holland|30.888|-97.401|w|1129
+Sterling City|31.839|-100.986|c|1127
+Boling|29.253|-95.945|p|1122
+Tiki Island|29.297|-94.915|v|1120
+Bogata|33.470|-95.214|c|1109
+Chico|33.296|-97.799|c|1103
+Hilltop Lakes|31.064|-96.190|p|1101
+Rogers|30.929|-97.230|w|1099
+Marion|29.573|-98.143|c|1098
+Southmayd|33.623|-96.708|c|1093
+Markham|28.963|-96.064|p|1082
+Jamaica Beach|29.190|-94.979|c|1077
+Clint|31.590|-106.229|w|1069
+Batesville|28.952|-99.629|p|1068
+Gruver|36.260|-101.407|c|1068
+Holiday Lakes|29.207|-95.515|w|1065
+Alto|31.651|-95.071|w|1064
+Riesel|31.476|-96.942|c|1063
+Robert Lee|31.896|-100.485|c|1063
+Seadrift|28.413|-96.717|c|1056
+Foard County|33.963|-99.817|k|1053
+Santa Anna|31.737|-99.325|w|1052
+Ricardo|27.419|-97.848|p|1048
+Emerald Bay|32.161|-95.439|p|1047
+Redland|31.406|-94.716|p|1047
+Bevil Oaks|30.151|-94.271|c|1046
+Los Indios|26.050|-97.735|w|1042
+Callender Lake|32.363|-95.699|p|1039
+Fairchilds|29.437|-95.777|v|1039
+Hemphill|31.343|-93.852|c|1039
+Lasara|26.464|-97.909|p|1039
+White Deer|35.433|-101.176|w|1037
+Falcon Lake Estates|26.872|-99.257|p|1036
+Wortham|31.790|-96.462|w|1034
+Geronimo|29.673|-97.969|p|1032
+Knox City|33.418|-99.816|w|1032
+Deweyville|30.300|-93.773|p|1023
+Juarez|26.201|-97.730|p|1017
+Motley County|34.058|-100.793|k|1015
+Iraan|30.913|-101.900|c|1014
+New Waverly|30.540|-95.482|c|1014
+Gorman|32.214|-98.672|c|1004
+Mustang Ridge|30.051|-97.702|c|1002
+St. Paul|33.047|-96.553|w|1002
+Tenaha|31.944|-94.246|w|1002
+Timpson|31.907|-94.397|c|1002
+Centerville|31.258|-95.979|c|1001
+Arroyo Colorado Estates|26.186|-97.612|p|997
+Louise|29.113|-96.412|p|995
+Lakeport|32.405|-94.710|c|992
+Calvert|30.979|-96.672|c|991
+New London|32.269|-94.930|c|988
+Arp|32.226|-95.053|c|987
+Maud|33.330|-94.346|c|985
+Cumings|29.585|-95.795|p|981
+Maypearl|32.311|-97.007|c|971
+Petersburg|33.871|-101.597|c|971
+Bronte|31.886|-100.295|w|968
+Paducah|34.014|-100.304|w|967
+East Mountain|32.586|-94.858|c|964
+Runge|28.886|-97.713|w|960
+Waelder|29.694|-97.298|c|955
+St. Jo|33.695|-97.523|c|950
+Tom Bean|33.520|-96.484|c|950
+Cross Plains|32.127|-99.166|w|949
+Hill Country Village|29.582|-98.486|c|949
+Leming|29.068|-98.472|p|946
+Lorenzo|33.670|-101.536|c|946
+East Tawakoni|32.908|-95.933|c|944
+Groveton|31.057|-95.126|c|942
+Omaha|33.183|-94.739|c|939
+Sudan|34.066|-102.524|c|937
+Miles|31.601|-100.185|c|934
+Red Lick|33.485|-94.161|c|930
+Weston|33.330|-96.666|c|930
+Blessing|28.875|-96.217|p|927
+Crawford|31.538|-97.446|w|927
+Anton|33.811|-102.162|c|926
+Berryville|32.089|-95.470|w|925
+Skidmore|28.268|-97.685|p|925
+Fabrica|28.742|-100.493|p|923
+Coahoma|32.296|-101.309|w|919
+Canyon Creek|32.391|-97.739|p|916
+Chilton|31.286|-97.060|p|911
+Vega|35.245|-102.429|c|911
+Mikes|26.315|-98.634|p|910
+Celeste|33.290|-96.194|c|909
+New Summerfield|31.981|-95.115|c|906
+Wells|31.492|-94.947|w|903
+Earth|34.234|-102.409|c|899
+Walnut Springs|32.057|-97.751|c|898
+Pineland|31.247|-93.974|c|896
+North San Pedro|27.803|-97.682|p|895
+Bandera|29.725|-99.074|c|891
+Valley View|33.477|-97.157|c|891
+Blooming Grove|32.092|-96.717|w|890
+Indian Lake|26.088|-97.503|w|888
+Bremond|31.166|-96.676|c|883
+Coldspring|30.589|-95.131|c|882
+Hart|34.386|-102.115|c|881
+Garrett|32.374|-96.653|w|878
+Wink|31.754|-103.154|c|878
+Hargill|26.442|-98.015|p|877
+Villa Verde|26.130|-97.996|p|874
+Thrall|30.588|-97.298|c|873
+Scurry|32.512|-96.385|w|871
+Blue Berry Hill|28.386|-97.792|p|866
+Oak Grove|32.533|-96.319|w|866
+Hardin|30.149|-94.738|c|865
+Redwater|33.358|-94.256|c|861
+Westminster|33.365|-96.459|p|861
+Moulton|29.572|-97.147|w|858
+Road Runner|33.484|-97.085|w|856
+Log Cabin|32.223|-96.022|c|855
+Trinidad|32.160|-96.110|c|853
+Trenton|33.426|-96.345|c|852
+Savoy|33.600|-96.366|c|849
+D'Hanis|29.329|-99.269|p|847
+Rocksprings|30.017|-100.213|w|847
+Tuscola|32.212|-99.798|c|847
+Dennis|32.608|-97.933|p|843
+Spur|33.477|-100.850|c|843
+Hilshire Village|29.791|-95.489|c|837
+Roberts County|35.839|-100.837|k|837
+Sanderson|30.151|-102.408|p|837
+Sand Springs|32.280|-101.347|p|835
+Myrtle Springs|32.624|-95.936|p|828
+Garrison|31.826|-94.494|c|827
+East Alto Bonito|26.302|-98.636|p|824
+Jewett|31.363|-96.146|c|822
+Dawson|31.895|-96.715|w|819
+Point|32.937|-95.863|c|817
+McKinney Acres|32.296|-102.530|p|815
+Pine Harbor|32.768|-94.500|p|810
+Kenefick|30.103|-94.842|w|807
+Knollwood|33.689|-96.618|c|807
+Beasley|29.495|-95.915|c|805
+Lone Oak|32.996|-95.941|c|804
+Sunrise Beach Village|30.586|-98.419|c|803
+Linn|26.563|-98.129|p|801
+Lometa|31.217|-98.392|c|801
+Milford|32.122|-96.950|w|801
+Coolidge|31.751|-96.652|w|800
+Bailey's Prairie|29.148|-95.500|v|799
+Ector|33.579|-96.273|c|790
+Horseshoe Bend|32.579|-97.885|p|789
+Villa Pancho|25.884|-97.416|p|788
+Clarksville City|32.535|-94.894|c|787
+Reid Hope King|25.921|-97.415|p|786
+Indian Springs|30.688|-94.746|p|785
+Aspermont|33.141|-100.225|w|784
+Lakewood Village|33.136|-96.977|c|781
+Rising Star|32.098|-98.967|w|778
+Noonday|32.242|-95.396|c|777
+Payne Springs|32.280|-96.074|w|772
+Weir|30.678|-97.590|c|770
+Elmo|32.740|-96.153|p|768
+Paradise|33.150|-97.689|c|765
+Throckmorton|33.182|-99.180|w|765
+Mertzon|31.262|-100.821|c|762
+Radar Base|28.856|-100.536|p|762
+Warren|30.613|-94.423|p|757
+Beckville|32.244|-94.456|c|754
+Santa Clara|29.574|-98.171|c|753
+Como|33.060|-95.475|w|750
+New Deal|33.732|-101.844|w|748
+Pecan Hill|32.491|-96.781|c|748
+Big Thicket Lake Estates|30.488|-94.768|p|742
+O'Donnell|32.965|-101.831|c|740
+Rankin|31.225|-101.939|c|736
+Lake Tanglewood|35.056|-101.782|v|735
+Crowell|33.984|-99.724|c|733
+Santa Maria|26.077|-97.847|p|733
+Hillcrest|29.392|-95.223|v|730
+Graford|32.937|-98.248|c|729
+Joaquin|31.966|-94.048|c|729
+Banquete|27.800|-97.796|p|726
+Niederwald|29.994|-97.776|c|720
+Carlsbad|31.611|-100.641|p|719
+Garza-Salinas II|26.352|-98.760|p|719
+Terrell County|30.232|-102.073|k|718
+San Felipe|29.795|-96.106|w|717
+Cumby|33.135|-95.839|c|715
+New Berlin|29.489|-98.109|c|711
+Detroit|33.660|-95.266|w|706
+Burke|31.236|-94.765|c|704
+Surfside Beach|28.953|-95.284|c|704
+Annetta South|32.673|-97.617|w|703
+Kent County|33.185|-100.770|k|703
+West Alto Bonito|26.314|-98.663|p|696
+Golinda|31.368|-97.071|c|694
+Buchanan Lake Village|30.860|-98.434|p|692
+Placedo|28.692|-96.826|p|692
+Point Blank|30.748|-95.214|c|691
+Knippa|29.304|-99.631|p|689
+Riviera|27.300|-97.798|p|689
+Winona|32.493|-95.177|w|686
+McDade|30.279|-97.252|p|685
+New Hope|33.212|-96.559|w|684
+Cove|29.814|-94.812|c|682
+Asherton|28.446|-99.760|c|678
+Lott|31.206|-97.034|c|678
+Mountain City|30.039|-97.892|c|676
+Nocona Hills|33.849|-97.635|p|675
+Bardwell|32.267|-96.696|c|670
+Cape Royale|30.653|-95.131|p|670
+Hull|30.147|-94.643|p|669
+Bristol|32.445|-96.568|p|668
+San Ygnacio|27.053|-99.424|p|667
+Agua Dulce|27.783|-97.910|c|666
+Driscoll|27.673|-97.751|c|665
+Thunderbird Bay|31.910|-99.021|p|663
+Simonton|29.677|-95.973|c|662
+Glidden|29.697|-96.587|p|661
+Silverton|34.471|-101.304|c|653
+Morning Glory|31.565|-106.209|p|651
+New Chapel Hill|32.299|-95.169|c|649
+McLean|35.232|-100.600|w|648
+Amherst|34.012|-102.415|c|641
+Westover Hills|32.744|-97.412|w|639
+Lamar|28.140|-96.988|p|636
+Buffalo Gap|32.283|-99.834|w|633
+La Puerta|26.347|-98.751|p|632
+Cedar Point|30.801|-95.079|p|630
+Ladonia|33.428|-95.948|w|629
+Frost|32.079|-96.809|c|628
+Pattison|29.818|-95.976|c|628
+Annetta North|32.713|-97.642|w|627
+Zavalla|31.158|-94.419|c|619
+La Tina Ranch|26.201|-97.481|p|618
+Sunset Valley|30.226|-97.816|c|617
+North Pearsall|28.922|-99.095|p|614
+Campbell|33.148|-95.955|c|612
+Meadow|33.338|-102.206|w|612
+Riverside|30.848|-95.399|c|612
+Stagecoach|30.142|-95.700|w|603
+Ingleside on the Bay|27.830|-97.221|c|602
+Post Oak Bend City|32.631|-96.320|w|595
+Happy|34.742|-101.857|w|593
+Kress|34.366|-101.748|c|592
+Lovelady|31.128|-95.446|c|590
+Lake Colorado City|32.346|-100.938|p|588
+Roby|32.746|-100.379|c|588
+St. Paul|28.091|-97.563|p|584
+Carrizo Hill|28.505|-99.831|p|582
+Hawley|32.607|-99.810|c|581
+Cushing|31.812|-94.842|c|578
+Ranchos Penitas West|27.674|-99.604|p|573
+Strawn|32.551|-98.498|c|571
+McMullen County|28.385|-98.579|k|565
+Spring Gardens|27.762|-97.742|p|563
+Point Comfort|28.668|-96.557|c|562
+Rule|33.182|-99.893|w|561
+Seco Mines|28.750|-100.502|p|560
+Macdona|29.321|-98.700|p|559
+Pettus|28.616|-97.812|p|558
+Borden County|32.739|-101.439|k|557
+Bayview|26.133|-97.398|w|555
+Lolita|28.832|-96.539|p|555
+Roxton|33.546|-95.725|c|555
+Appleby|31.717|-94.608|c|554
+Colmesneil|30.910|-94.422|c|553
+Sierra Blanca|31.184|-105.340|p|553
+Damon|29.283|-95.741|p|552
+Liverpool|29.302|-95.275|c|551
+Snook|30.491|-96.472|c|551
+Deport|33.529|-95.317|c|550
+Normangee|31.030|-96.116|w|547
+Lipan|32.519|-98.047|c|546
+San Perlita|26.501|-97.640|c|543
+Miami|35.692|-100.642|c|542
+Hartley|35.898|-102.397|p|540
+Matador|34.015|-100.821|w|540
+Thorntonville|31.579|-102.922|w|540
+Encinal|28.040|-99.354|c|539
+Newcastle|33.196|-98.744|c|539
+Groom|35.208|-101.106|w|537
+Petrolia|34.013|-98.232|c|537
+Chillicothe|34.256|-99.514|c|532
+San Pedro|25.981|-97.588|p|530
+Brazos Country|29.753|-96.038|c|526
+Star Harbor|32.192|-96.055|c|525
+South Toledo Bend|31.164|-93.602|p|524
+Pleasant Hill|31.002|-94.792|p|522
+Volente|30.445|-97.908|v|522
+Dean|33.916|-98.401|c|521
+Fruitvale|32.684|-95.804|c|521
+Pueblo Nuevo|27.494|-99.310|p|521
+Camp Wood|29.669|-100.011|c|520
+Plantersville|30.334|-95.864|c|519
+B and E|26.357|-98.754|p|518
+Grey Forest|29.616|-98.683|c|517
+San Leanna|30.144|-97.819|v|517
+Briaroaks|32.496|-97.303|c|516
+Murchison|32.275|-95.756|c|516
+Holiday Beach|28.167|-97.008|p|514
+Easton|32.382|-94.591|c|513
+Falls City|28.982|-98.022|c|513
+Mount Enterprise|31.912|-94.683|c|512
+Solis|26.179|-97.849|p|512
+Hawk Cove|32.884|-96.083|c|511
+Union Valley|32.929|-96.249|c|511
+Alba|32.787|-95.632|w|508
+Coyote Acres|27.713|-98.135|p|508
+Mesquite|26.402|-98.981|p|505
+Pine Forest|30.175|-94.035|c|505
+Stonewall|30.254|-98.661|p|505
+Bixby|26.144|-97.854|p|504
+Christoval|31.198|-100.493|p|504
+Lakeshore Gardens-Hidden Acres|28.127|-97.870|p|504
+Matagorda|28.696|-95.967|p|503
+Loraine|32.409|-100.713|w|497
+Sunset|33.447|-97.767|p|497
+Gordon|32.546|-98.367|c|495
+Texline|36.376|-103.019|w|492
+Alice Acres|27.712|-98.108|p|490
+Smiley|29.271|-97.638|c|490
+Lake City|28.083|-97.883|w|489
+Talco|33.363|-95.102|c|487
+Tivoli|28.461|-96.891|p|479
+Cross Timber|32.483|-97.326|w|477
+DISH|33.129|-97.308|w|476
+Timbercreek Canyon|35.053|-101.818|v|476
+Union Grove|32.575|-94.915|c|476
+Byers|34.069|-98.191|c|475
+Moore|29.058|-99.006|p|475
+Jayton|33.250|-100.575|c|473
+Webberville|30.226|-97.500|v|472
+Morgan|32.016|-97.606|c|470
+Nome|30.038|-94.405|c|470
+Bryson|33.166|-98.389|c|469
+Valle Vista|26.316|-98.655|p|469
+Evant|31.476|-98.150|w|467
+El Chaparral|26.349|-98.767|p|464
+Kosse|31.307|-96.629|w|463
+Morgan Farm|28.005|-97.553|p|463
+Bear Creek|30.182|-97.940|v|461
+Devers|30.029|-94.586|c|459
+Mildred|32.046|-96.325|w|458
+Wilson|33.319|-101.727|c|457
+Arroyo Gardens|26.201|-97.500|p|456
+Leary|33.467|-94.211|c|456
+Big Wells|28.570|-99.570|c|455
+Angus|31.999|-96.428|c|454
+Ropesville|33.413|-102.155|c|453
+Hallsburg|31.585|-96.918|c|452
+Bigfoot|29.062|-98.853|p|450
+Chula Vista|28.660|-99.804|p|450
+San Patricio|27.984|-97.770|c|450
+Buffalo Springs|33.534|-101.698|v|449
+Avery|33.551|-94.780|w|447
+Oglesby|31.419|-97.511|c|445
+Smyer|33.587|-102.164|w|444
+Redfield|31.679|-94.663|p|441
+Yantis|32.929|-95.577|w|440
+Scotland|33.647|-98.469|c|438
+Lake Meredith Estates|35.664|-101.603|p|437
+Retreat|32.048|-96.477|w|436
+Milano|30.705|-96.853|c|432
+Marathon|30.221|-103.237|p|430
+Thornton|31.410|-96.574|w|427
+Wickett|31.567|-103.006|w|427
+Rancho Banquete|27.809|-97.845|p|424
+Creedmoor|30.074|-97.737|c|423
+Millsap|32.750|-98.011|w|422
+Winfield|33.165|-95.111|c|422
+Alma|32.276|-96.543|w|421
+Garceno|26.412|-98.941|p|420
+Gustine|31.846|-98.403|w|420
+Lefors|35.440|-100.804|w|417
+Oak Valley|32.029|-96.517|w|415
+Iglesia Antigua|26.085|-97.832|p|413
+Stockton Bend|32.479|-97.764|c|413
+Highland Haven|30.607|-98.395|c|410
+South Mountain|31.440|-97.679|w|410
+Grays Prairie|32.473|-96.350|v|409
+Blum|32.142|-97.397|w|408
+La Paloma-Lost Creek|27.720|-97.739|p|408
+Havana|26.252|-98.511|p|407
+Kendleton|29.444|-96.007|c|407
+Kurten|30.790|-96.276|w|406
+Falcon Mesa|26.871|-99.292|p|405
+Oakwood|31.585|-95.850|w|405
+Lozano|26.190|-97.544|p|404
+Tierra Grande|27.704|-97.572|p|403
+Bedias|30.782|-95.945|c|402
+Dodd City|33.576|-96.076|w|402
+Perrin|33.035|-98.069|p|398
+Rancho Chico|28.024|-97.497|p|396
+Vanderbilt|28.821|-96.610|p|395
+Balmorhea|30.984|-103.744|c|391
+Buckholts|30.874|-97.129|w|391
+Rosser|32.458|-96.452|v|390
+Skellytown|35.571|-101.173|w|389
+Camargito|26.345|-98.739|p|388
+Lake Bridgeport|33.207|-97.831|c|387
+Sanctuary|32.913|-97.588|w|383
+Bruni|27.428|-98.832|p|379
+Sandia|28.021|-97.868|p|379
+Whiteface|33.600|-102.613|w|378
+Avinger|32.897|-94.553|w|376
+Chireno|31.499|-94.346|c|376
+Zuehl|29.505|-98.152|p|376
+Mirando City|27.440|-99.001|p|375
+Westdale|27.966|-97.994|p|372
+Abbott|31.885|-97.074|c|370
+Edom|32.374|-95.609|c|367
+Howardwick|35.035|-100.908|c|367
+Sadler|33.682|-96.849|c|366
+Christine|28.786|-98.498|w|365
+Oak Island|29.663|-94.688|p|363
+Enchanted Oaks|32.267|-96.109|w|362
+Lakeside|28.103|-97.861|w|361
+Blanket|31.824|-98.790|w|360
+Eureka|32.007|-96.271|c|360
+Pleasant Valley|33.937|-98.598|w|359
+K-Bar Ranch|27.993|-97.927|p|358
+Leroy|31.733|-97.022|c|358
+Quitaque|34.367|-101.056|c|358
+Bluetown|26.070|-97.818|p|356
+Callisburg|33.699|-97.016|c|356
+New Home|33.327|-101.912|c|355
+Oilton|27.469|-98.967|p|353
+Windthorst|33.577|-98.435|w|353
+Follett|36.434|-100.141|c|350
+Hungerford|29.407|-96.091|p|347
+Iola|30.773|-96.078|c|347
+Hermleigh|32.641|-100.750|p|345
+Nordheim|28.924|-97.614|c|345
+Reklaw|31.867|-94.982|c|345
+South La Paloma|27.895|-97.969|p|345
+Gary City|32.028|-94.368|w|343
+Orchard|29.603|-95.969|c|343
+Alto Bonito Heights|26.316|-98.641|p|342
+Gallatin|31.897|-95.152|c|342
+Higgins|36.121|-100.027|c|341
+Rose City|30.106|-94.050|c|341
+Tira|33.329|-95.536|w|341
+Scottsville|32.540|-94.239|c|339
+Huxley|31.731|-93.873|c|338
+Los Ebanos|26.239|-98.552|p|335
+Garden City|31.873|-101.488|p|334
+Palo Pinto|32.774|-98.302|p|333
+Rose Hill Acres|30.192|-94.192|c|332
+Bloomburg|33.138|-94.059|w|331
+Edroy|27.961|-97.675|p|331
+El Refugio|26.341|-98.759|p|331
+Kenedy County|26.890|-97.591|k|330
+La Paloma Addition|28.017|-97.501|p|330
+Grandfalls|31.340|-102.854|w|328
+Turkey|34.394|-100.895|c|326
+Leakey|29.725|-99.763|c|323
+Warren City|32.551|-94.905|c|323
+Iredell|31.986|-97.872|c|319
+La Presa|27.400|-99.432|p|319
+Mount Calm|31.756|-96.882|c|319
+San Carlos I|27.490|-99.373|p|316
+Lawn|32.137|-99.750|w|315
+Nazareth|34.542|-102.102|c|310
+Montague|33.665|-97.721|p|304
+Los Alvarez|26.386|-98.899|p|303
+Coupland|30.457|-97.392|c|302
+Covington|32.179|-97.261|c|299
+Bellevue|33.634|-98.016|c|298
+Carbon|32.268|-98.827|w|296
+Colorado Acres|27.645|-99.214|p|296
+Oak Ridge|33.648|-97.039|w|296
+Sandy Hollow-Escondidas|27.928|-97.802|p|296
+Cashion Community|34.036|-98.508|c|295
+Coyote Flats|32.356|-97.292|c|295
+Darrouzett|36.445|-100.326|w|295
+Trent|32.488|-100.123|w|295
+Palisades|35.059|-101.800|v|292
+Amargosa|27.892|-98.109|p|291
+Industry|29.967|-96.497|c|290
+Poynor|32.079|-95.592|w|290
+Granjeno|26.137|-98.303|c|289
+Rangerville|26.107|-97.737|v|289
+Chula Vista|26.074|-97.440|p|288
+Los Barreras|26.391|-98.918|p|288
+North Cleveland|30.362|-95.101|c|288
+Tuleta|28.577|-97.798|p|288
+Hilltop|28.694|-99.176|p|287
+Burton|30.186|-96.603|c|286
+Cranfills Gap|31.775|-97.833|c|286
+Dell City|31.935|-105.200|c|286
+Taylor Landing|29.866|-94.129|c|286
+Kennard|31.358|-95.185|c|285
+Boys Ranch|35.535|-102.253|p|282
+Mi Ranchito Estate|26.388|-98.873|p|281
+Nesbitt|32.589|-94.447|w|281
+Bayside|28.096|-97.211|w|280
+Los Ebanos|26.411|-98.919|p|280
+Imperial|31.267|-102.695|p|278
+Tynan|28.171|-97.749|p|278
+Goodrich|30.609|-94.947|c|277
+Tierra Verde|27.762|-97.717|p|277
+Progreso Lakes|26.069|-97.961|c|275
+El Rancho Vela|26.404|-98.769|p|274
+Chester|30.921|-94.600|w|273
+Morgan's Point|29.674|-95.000|c|273
+Richland|31.932|-96.428|w|273
+Lindsay|31.369|-103.538|p|271
+Olmito and Olmito|26.340|-98.642|p|271
+Streetman|31.882|-96.333|w|271
+Laguna Seca|26.279|-97.926|p|266
+Ranchitos Las Lomas|27.635|-99.236|p|266
+Hays|30.122|-97.872|c|264
+Hedley|34.867|-100.659|c|263
+Ackerly|32.525|-101.716|c|261
+Lueders|32.800|-99.623|c|261
+San Carlos II|27.490|-99.369|p|261
+Tilden|28.460|-98.549|p|261
+Channing|35.682|-102.332|c|259
+Barstow|31.462|-103.396|c|256
+Loma Linda East|27.766|-98.194|p|254
+Ratamosa|26.199|-97.845|p|254
+Spring Branch|29.876|-98.409|c|254
+El Camino Angosto|26.112|-97.644|p|253
+Carmine|30.149|-96.691|c|252
+Cottonwood|32.451|-96.402|c|252
+Fayetteville|29.906|-96.676|c|252
+Texhoma|36.494|-101.794|c|252
+Rochester|33.314|-99.857|w|251
+Blackwell|32.085|-100.319|c|250
+Malone|31.917|-96.895|w|250
+El Cenizo|26.411|-98.916|p|249
+Barry|32.100|-96.641|c|246
+Prado Verde|31.890|-106.614|p|246
+Richland Springs|31.272|-98.949|w|246
+Coffee City|32.128|-95.472|w|244
+Las Lomitas|27.338|-98.663|p|244
+Navarro|32.001|-96.383|w|244
+Latexo|31.391|-95.475|c|243
+Mingus|32.536|-98.425|c|242
+Paint Rock|31.510|-99.925|w|242
+Bailey|33.434|-96.165|c|241
+Santa Rosa|26.349|-98.770|p|241
+San Isidro|26.714|-98.448|p|240
+Sandy Point|29.401|-95.482|c|240
+Del Sol|28.013|-97.520|p|239
+La Paloma Ranchettes|26.315|-98.623|p|239
+Sarita|27.223|-97.796|p|238
+Woodson|33.015|-99.053|w|236
+Moran|32.547|-99.166|c|234
+Opdyke West|33.593|-102.301|w|234
+Cool|32.798|-98.012|c|233
+Oakhurst|30.740|-95.311|p|233
+Study Butte|29.336|-103.543|p|233
+Tanquecitos South Acres|27.490|-99.380|p|233
+Wixon Valley|30.764|-96.319|c|233
+Gail|32.767|-101.456|p|231
+Quemado|28.947|-100.624|p|230
+Tehuacana|31.743|-96.540|w|230
+Goldsmith|31.983|-102.616|c|229
+La Esperanza|26.431|-98.892|p|229
+Rancho Viejo|26.414|-98.916|p|228
+Wellman|33.047|-102.427|c|228
+Carl's Corner|32.084|-97.053|w|227
+Utopia|29.624|-99.513|p|227
+Port Mansfield|26.569|-97.442|p|226
+Loop|32.914|-102.415|p|225
+Owl Ranch|27.893|-98.093|p|225
+South Frydek|29.735|-96.077|c|223
+Welch|32.934|-102.123|p|222
+Hebron|33.046|-96.887|w|219
+Delmita|26.685|-98.423|p|216
+Forsan|32.110|-101.367|c|216
+King County|33.614|-100.245|k|215
+Emhouse|32.161|-96.577|w|213
+Anderson|30.487|-95.990|c|212
+La Feria North|26.179|-97.822|p|212
+Moraida|26.415|-98.977|p|212
+Ranchitos East|27.491|-99.367|p|212
+Douglassville|33.192|-94.352|w|211
+Dickens|33.621|-100.837|c|209
+El Quiote|26.384|-98.908|p|208
+Caney City|32.210|-96.038|w|205
+Lago|26.088|-97.613|p|204
+Palo Blanco|26.388|-98.902|p|204
+Roaring Springs|33.899|-100.856|w|204
+Westbrook|32.357|-101.013|c|204
+Manuel Garcia|26.334|-98.702|p|203
+Bonney|29.301|-95.451|v|202
+SalineÃ±o|26.518|-99.112|p|201
+Windom|33.565|-95.999|w|201
+Lake View|29.459|-100.953|p|199
+Ross|31.728|-97.112|c|199
+Bishop Hills|35.261|-101.952|w|198
+La Ward|28.846|-96.465|c|196
+Benjamin|33.584|-99.793|c|194
+Ravenna|33.670|-96.241|c|192
+New Falcon|26.638|-99.095|p|191
+El Indio|28.509|-100.307|p|190
+Marquez|31.236|-96.257|c|190
+Staples|29.762|-97.825|c|190
+Penelope|31.855|-96.928|w|189
+Cantu Addition|27.202|-98.156|p|188
+El Castillo|26.335|-98.639|p|188
+Midway|31.025|-95.757|c|186
+Pecan Gap|33.439|-95.853|c|186
+Annona|33.582|-94.913|w|185
+Country Acres|27.925|-97.166|p|185
+Realitos|27.445|-98.530|p|184
+Thompsons|29.482|-95.637|w|184
+Broaddus|31.305|-94.270|w|183
+Fronton|26.426|-99.076|p|180
+Jolly|33.875|-98.349|c|180
+Tradewinds|27.995|-97.260|p|180
+Bynum|31.969|-97.003|w|179
+Woodloch|30.217|-95.413|w|179
+Megargel|33.453|-98.929|w|178
+Goodlow|32.108|-96.216|c|175
+Villa del Sol|26.192|-97.582|p|175
+LopeÃ±o|26.712|-99.101|p|174
+Weinert|33.323|-99.674|c|173
+La Minita|26.502|-99.074|p|171
+La Victoria|26.348|-98.629|p|171
+Moore Station|32.191|-95.570|c|170
+Mobile City|32.923|-96.411|c|169
+Pawnee|28.648|-98.008|p|166
+Leona|31.154|-95.976|c|164
+Coyanosa|31.241|-103.065|p|163
+Airport Heights|26.409|-98.837|p|161
+Iago|29.271|-95.962|p|161
+Guthrie|33.623|-100.328|p|160
+Loma Vista|26.417|-98.981|p|160
+Eugenio Saenz|26.358|-98.633|p|159
+Browndell|31.125|-93.980|c|156
+Goree|33.468|-99.524|c|156
+Mertens|32.059|-96.894|w|156
+La Escondida|26.381|-98.874|p|153
+Ranchette Estates|26.484|-97.822|p|152
+Morse|36.066|-101.477|p|147
+Driftwood|30.133|-98.037|p|144
+Encino|26.936|-98.115|p|143
+Kingsbury|29.650|-97.819|c|143
+Nina|26.281|-98.581|p|141
+Springlake|34.232|-102.306|w|141
+Tierra Bonita|26.273|-97.828|p|141
+Los Altos|27.490|-99.386|p|140
+Adrian|35.274|-102.667|c|135
+Campo Verde|26.392|-98.914|p|132
+Falconaire|26.551|-99.117|p|132
+Relampago|26.085|-97.906|p|132
+Todd Mission|30.261|-95.830|c|131
+Villarreal|26.307|-98.644|p|131
+El Socio|26.340|-98.637|p|130
+Paisano Park|28.095|-97.859|p|130
+Sanford|35.703|-101.532|w|130
+Orason|26.074|-97.446|p|129
+San Juan|26.415|-98.944|p|129
+La Casita|26.337|-98.734|p|128
+Miguel Barrera|26.412|-98.922|p|128
+Mullin|31.555|-98.666|w|128
+Los Arcos|27.614|-99.210|p|127
+Novice|31.987|-99.625|c|124
+Estelline|34.547|-100.440|w|123
+Flor del Rio|26.401|-98.901|p|122
+Loma Linda|28.007|-97.499|p|122
+Los Angeles|26.495|-97.786|p|121
+Melvin|31.199|-99.581|w|121
+Catarina|28.350|-99.615|p|118
+Flowella|27.220|-98.065|p|118
+North Escobares|26.432|-98.972|p|118
+Pena|26.416|-98.970|p|118
+Round Mountain|30.394|-98.361|w|118
+Botines|27.772|-99.457|p|117
+Cuney|32.037|-95.415|w|117
+Ramos|26.428|-99.027|p|116
+Marietta|33.174|-94.543|w|115
+SalineÃ±o North|26.527|-99.095|p|115
+Austwell|28.391|-96.844|c|114
+Butterfield|31.843|-106.082|p|114
+Chaparrito|26.341|-98.735|p|114
+Loma Linda West|26.420|-98.930|p|114
+Del Mar Heights|26.057|-97.424|p|113
+Fronton Ranchettes|26.425|-99.027|p|113
+Normanna|28.528|-97.783|p|113
+Aquilla|31.854|-97.220|c|112
+Ranchitos del Norte|26.400|-98.871|p|112
+Powell|32.110|-96.322|w|111
+Sammy Martinez|26.433|-98.751|p|110
+Victoria Vera|26.318|-98.693|p|110
+Barrera|26.393|-98.899|p|108
+Zapata Ranch|26.359|-97.823|p|108
+Kirvin|31.767|-96.330|w|107
+Loma Grande|28.722|-99.833|p|107
+J.F. Villareal|26.420|-98.979|p|104
+Buena Vista|26.294|-98.611|p|102
+Dorchester|33.531|-96.689|c|102
+La Loma de Falcon|26.537|-99.096|p|95
+Round Top|30.064|-96.696|w|95
+Airport Road Addition|27.219|-98.098|p|93
+Amaya|28.714|-99.836|p|93
+Dodson|34.765|-100.020|w|93
+Olivia Lopez de Gutierrez|26.328|-98.717|p|93
+Toco|33.654|-95.649|c|93
+Amada Acres|26.343|-98.739|p|92
+Longoria|26.302|-98.642|p|92
+Alfred|27.874|-97.980|p|91
+Los Arrieros|26.516|-99.085|p|91
+O'Brien|33.380|-99.844|c|91
+Yznaga|26.329|-97.815|p|91
+Redford|29.434|-104.178|p|90
+Edmonson|34.279|-101.897|w|87
+La Rosita|26.402|-98.932|p|85
+Petronila|27.671|-97.632|c|85
+Regino Ramirez|26.488|-98.934|p|85
+Uncertain|32.701|-94.133|c|85
+Lasana|26.260|-97.693|p|84
+Mobeetie|35.534|-100.441|c|84
+Morales-Sanchez|26.788|-99.115|p|84
+Santa Monica|26.369|-97.589|p|83
+Domino|33.264|-94.111|w|79
+Gutierrez|26.341|-98.633|p|79
+Ramirez-Perez|26.317|-98.693|p|78
+Hilltop|26.404|-98.921|p|77
+Manuel Garcia II|26.313|-98.691|p|77
+Putnam|32.370|-99.195|w|77
+Falman|27.928|-97.171|p|76
+Seven Oaks|30.852|-94.858|c|75
+Neylandville|33.195|-96.016|w|74
+Sun Valley|33.671|-95.429|c|74
+Evergreen|26.425|-99.024|p|73
+Miller's Cove|33.155|-95.115|w|73
+Spade|33.926|-102.154|p|73
+Edgewater Estates|28.097|-97.865|p|72
+La Carla|26.435|-98.741|p|70
+South Fork Estates|27.270|-98.724|p|70
+Martinez|26.422|-98.753|p|69
+Pyote|31.538|-103.122|w|69
+San Fernando|26.403|-98.835|p|68
+Las Palmas|26.952|-99.276|p|67
+Los Fresnos|27.617|-99.208|p|67
+Pablo Pena|26.304|-98.641|p|63
+Valentine|30.589|-104.495|w|63
+Concepcion|27.395|-98.356|p|62
+Los Nopalitos|27.620|-99.206|p|62
+Rivereno|26.305|-98.640|p|61
+Rocky Mound|33.021|-95.017|w|61
+Lakeview|34.673|-100.697|w|60
+Toyah|31.312|-103.795|w|59
+Zarate|26.320|-98.637|p|59
+Terlingua|29.287|-103.583|p|58
+Dayton Lakes|30.144|-94.816|c|57
+Fowlerton|28.453|-98.810|p|55
+Casa Blanca|26.298|-98.610|p|54
+Santa Cruz|26.354|-98.768|p|54
+Amistad|29.524|-101.153|p|53
+Falcon Heights|26.560|-99.122|p|53
+Samnorwood|35.050|-100.281|p|51
+Girard|33.364|-100.660|p|50
+Indio|26.549|-99.096|p|50
+Tanquecitos South Acres II|27.487|-99.388|p|50
+La Chuparosa|26.404|-98.927|p|49
+La Coma|27.499|-99.304|p|48
+Loving County|31.845|-103.561|k|48
+Chapeno|26.551|-99.134|p|47
+El Brazil|26.469|-98.727|p|47
+Falcon Village|26.565|-99.134|p|47
+Sunset|26.425|-99.062|p|47
+Garciasville|26.320|-98.700|p|46
+Thompsonville|27.260|-98.785|p|46
+Loma Linda East|26.328|-98.689|p|44
+Santel|26.376|-98.883|p|44
+Spofford|29.173|-100.411|c|44
+Cuevitas|26.257|-98.578|p|40
+Casas|26.475|-98.933|p|39
+El Mesquite|26.385|-98.772|p|38
+Bonanza Hills|27.795|-99.470|p|37
+Guadalupe Guerra|26.411|-99.082|p|37
+Lipscomb|36.221|-100.262|p|37
+Los Corralitos|27.641|-99.557|p|35
+Ramireno|27.013|-99.378|p|35
+Benjamin Perez|26.406|-98.900|p|34
+Box Canyon|29.534|-101.159|p|34
+Sandoval|26.418|-99.079|p|32
+Netos|26.411|-98.759|p|31
+Elbert|33.275|-99.002|p|30
+Elias-Fela Solis|26.385|-98.622|p|30
+Hillside Acres|27.676|-99.178|p|30
+Narciso Pena|26.302|-98.641|p|30
+Las Pilas|27.681|-99.183|p|28
+Tierra Dorada|26.401|-98.921|p|28
+Brundage|28.574|-99.670|p|27
+Quesada|26.281|-98.582|p|25
+Quintana|28.915|-95.332|w|25
+Los Veteranos I|27.633|-99.219|p|24
+Los Veteranos II|27.771|-99.443|p|24
+Sunset Acres|27.794|-99.457|p|23
+Jardin de San Julian|26.525|-99.100|p|22
+Laredo Ranchettes|27.491|-99.360|p|22
+Aguilares|27.452|-99.093|p|21
+Impact|32.500|-99.747|w|21
+Mustang|32.012|-96.432|w|21
+H. Cuellar Estates|26.561|-99.126|p|20
+Los Minerales|27.655|-99.618|p|20
+Los Ybanez|32.719|-101.918|c|20
+Mentone|31.707|-103.599|p|19
+Quail|34.914|-100.381|p|19
+Four Points|27.796|-99.455|p|18
+Los Huisaches|27.907|-99.476|p|17
+Rafael Pena|26.301|-98.641|p|17
+Fernando Salinas|26.398|-98.831|p|15
+Tulsita|28.642|-97.818|p|14
+Santa Anna|26.669|-98.558|p|13
+Anacua|26.386|-98.919|p|12
+Los Lobos|26.607|-99.161|p|9
+Las Haciendas|27.631|-99.199|p|7
+Guerra|26.883|-98.895|p|6
+Acala|31.334|-105.903|p|0
+Alamo Beach|28.572|-96.564|p|0
+Alanreed|35.212|-100.733|p|0
+Allison|35.612|-100.112|p|0
+Barksdale|29.733|-100.033|p|0
+Bear Creek Ranch|32.559|-96.764|p|0
+Beauxart Gardens|29.959|-94.036|p|0
+Beaver Creek|30.452|-96.560|p|0
+Belterra|30.189|-97.985|p|0
+Ben Arnold|30.951|-96.964|p|0
+Ben Bolt|27.666|-98.097|p|0
+Ben Wheeler|32.447|-95.702|p|0
+Bivins|33.019|-94.192|p|0
+Bledsoe|33.618|-103.018|p|0
+Bluff Dale|32.350|-98.025|p|0
+Brazos|32.662|-98.124|p|0
+Briggs|30.889|-97.922|p|0
+Brookston|33.623|-95.700|p|0
+Burlington|31.005|-96.991|p|0
+Bushland|35.203|-102.059|p|0
+Cade Lakes|30.515|-96.773|p|0
+Carlton|31.920|-98.171|p|0
+Carter|32.918|-97.740|p|0
+Cedar Creek|30.082|-97.511|p|0
+Center Point|29.935|-99.048|p|0
+Clay|30.389|-96.345|p|0
+Deanville|30.428|-96.758|p|0
+Deerwood|30.315|-95.301|p|0
+Dime Box|30.355|-96.823|p|0
+Draper|33.099|-97.230|w|0
+E. Lopez|26.309|-98.638|p|0
+East Columbia|29.141|-95.605|p|0
+Farnsworth|36.311|-100.968|p|0
+Flat|31.309|-97.624|p|0
+Fluvanna|32.883|-101.141|p|0
+Forest Heights|30.235|-93.761|p|0
+Garner|32.827|-97.985|p|0
+Garwood|29.441|-96.413|p|0
+Gause|30.787|-96.722|p|0
+Glazier|36.014|-100.270|p|0
+Grangerland|30.254|-95.330|p|0
+Hamshire|29.855|-94.321|p|0
+Harding Gill Tract|26.428|-98.015|p|0
+Harrold|34.068|-99.033|p|0
+Harwood|29.667|-97.501|w|0
+Heartland|32.672|-96.456|p|0
+Huckabay|32.349|-98.292|p|0
+Kopperl|32.070|-97.499|p|0
+La Coma Heights|26.439|-98.075|p|0
+La Moca Ranch|27.903|-99.510|p|0
+Lago Vista|26.564|-99.108|p|0
+Lamkin|31.824|-98.262|p|0
+Laredo Ranchettes West|27.490|-99.370|p|0
+Lelia Lake|34.902|-100.766|p|0
+Lingleville|32.243|-98.377|p|0
+Little Cypress|30.178|-93.755|p|0
+Lockett|34.083|-99.374|p|0
+Los Centenarios|27.612|-99.213|p|0
+Lost Creek|30.302|-97.850|p|0
+Loving|33.258|-98.522|p|0
+Lyons|30.409|-96.539|p|0
+Magnolia Beach|28.560|-96.550|p|0
+May|31.980|-98.925|p|0
+McCaulley|32.779|-100.207|p|0
+McLeod|32.946|-94.078|p|0
+Midfield|28.940|-96.213|p|0
+Mosheim|31.633|-97.600|p|0
+Mound|31.350|-97.643|p|0
+Myra|33.624|-97.315|p|0
+Nada|29.416|-96.379|p|0
+Neches|31.869|-95.485|p|0
+New Ulm|29.883|-96.496|p|0
+Normandy|28.910|-100.598|p|0
+Oklaunion|34.129|-99.144|p|0
+Paige|30.213|-97.126|p|0
+Palmer|26.067|-97.635|p|0
+Pendleton|31.196|-97.324|p|0
+Petty|33.605|-95.803|p|0
+Pinebrook|30.313|-95.877|p|0
+Plum|29.932|-96.981|p|0
+Praesel|30.631|-97.028|p|0
+Priddy|31.676|-98.511|p|0
+Proctor|31.987|-98.430|p|0
+Pueblo East|27.675|-99.190|p|0
+Red Rock|29.960|-97.443|p|0
+Rice Tracts|26.057|-97.628|p|0
+Richards|30.534|-95.850|p|0
+Ringgold|33.814|-97.942|p|0
+Rochelle|31.223|-99.207|p|0
+Rock Island|29.514|-96.567|p|0
+Rockwell Place|35.037|-101.906|p|0
+Rosanky|29.953|-97.312|p|0
+Rowena|31.644|-100.048|p|0
+Salida del Sol Estates|26.326|-98.447|p|0
+Santa Rita Ranch|30.664|-97.831|p|0
+Santo|32.606|-98.214|p|0
+Sargent|28.798|-95.642|p|0
+Seis Lagos|33.071|-96.567|p|0
+Sheffield|30.686|-101.822|p|0
+Shelbyville|31.759|-94.077|p|0
+Sheridan|29.511|-96.673|p|0
+Shiro|30.604|-95.888|p|0
+Sienna|29.485|-95.506|p|0
+Sonterra|30.807|-97.597|p|0
+Southwest Sandhill|31.557|-102.907|p|0
+Steiner Ranch|30.365|-97.896|p|0
+Summerfield|34.740|-102.509|p|0
+Sunrise Shores|32.179|-95.508|p|0
+Sylvester|32.723|-100.250|p|0
+The Homesteads|32.475|-97.166|p|0
+Tow|30.888|-98.464|p|0
+Tunis|30.542|-96.527|p|0
+Umbarger|34.956|-102.109|p|0
+Valera|31.754|-99.549|p|0
+Valle Hermoso|26.382|-98.787|p|0
+Valle Verde|27.680|-99.201|p|0
+Wadsworth|28.830|-95.915|p|0
+Waka|36.282|-101.044|p|0
+Washburn|35.169|-101.570|p|0
+Whitharral|33.739|-102.328|p|0
+Wildorado|35.209|-102.210|p|0
+Willow Grove|31.559|-97.296|p|0
+Wingate|32.046|-100.104|p|0
+Yancey|29.147|-99.143|p|0
+Zephyr|31.679|-98.791|p|0
