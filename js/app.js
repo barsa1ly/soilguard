@@ -123,7 +123,7 @@
      control, as Leaflet stacks later bottom controls above earlier ones. */
   const ResetView = L.Control.extend({ options: { position: "bottomright" }, onAdd() {
     const b = L.DomUtil.create("button", "map-reset");
-    b.type = "button"; b.title = "Reset view: the chosen states on Satellite with roads and names, the point and area cleared"; b.setAttribute("aria-label", "Reset view: show the chosen states on Satellite with roads and names, and clear the point or area");
+    b.type = "button"; b.title = "Reset view: the chosen states on Satellite with place names, the point and area cleared"; b.setAttribute("aria-label", "Reset view: show the chosen states on Satellite with place names, and clear the point or area");
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
     L.DomEvent.disableClickPropagation(b);
     L.DomEvent.on(b, "click", e => { L.DomEvent.preventDefault(e); wholeView(); });
@@ -146,9 +146,9 @@
   // its picker thumb: an outline on the blank background (single quotes outside, %22 inside: it goes into a style="…")
   const PLAIN_THUMB = "#fcfbf8 url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 40%22%3E%3Cpath d=%22M9 9h21l3 5h11l7 9-5 9H31l-5-5H14l-5-8z%22 fill=%22none%22 stroke=%22%2333403a%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E') center / auto 82% no-repeat";
 
-  /* labels: the names and the roads overlays come on with the base (Satellite) and go off with a base that has its own
-     (Topographic) or none (Plain); setBase. USGS imagery + topo was taken out on 2026-12-14: its tile service
-     (USGSImageryTopo) answers HTTP 404. */
+  /* labels: the place names come on with the base (Satellite), the roads only if a base change took them off; both go
+     off with a base that has its own (Topographic) or none (Plain); setBase. USGS imagery + topo was taken out on
+     2026-12-14: its tile service (USGSImageryTopo) answers HTTP 404. */
   const bases = {
     sat: { name: "Satellite", thumb: "#3d4a3a",
       layer: L.tileLayer(esri("World_Imagery"), { maxZoom: 19, maxNativeZoom: 19, attribution: "Imagery © Esri, Maxar, USDA FSA, USGS" }),
@@ -178,17 +178,19 @@
   });
 
   const refs = {
-    labels: { name: "Place, river and county names", sub: "towns, rivers, lakes, landmarks",
-      layer: L.tileLayer(esri("Reference/World_Reference_Overlay"), { pane: "labels", maxZoom: 19, attribution: "Labels © Esri" }), on: true },
+    /* the names: Esri's names drawn for imagery (white text with a dark outline), the same for every base. Until v=149 it was
+       World_Reference_Overlay, drawn for light maps, whose dark text was hard to read on Satellite. It has no river names. */
+    labels: { name: "Place and county names", sub: "towns, counties, lakes",
+      layer: L.tileLayer(esri("Reference/World_Boundaries_and_Places"), { pane: "labels", maxZoom: 19, attribution: "Names © Esri, HERE, Garmin, © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, and the GIS user community" }), on: true },
     roads: { name: "Roads and street names", sub: "highways, county roads, streets",
-      layer: L.tileLayer(esri("Reference/World_Transportation"), { pane: "refs", maxZoom: 19, opacity: 0.95, attribution: "Roads © Esri" }), on: true }, // on with Satellite: the default map (defaultMap)
+      layer: L.tileLayer(esri("Reference/World_Transportation"), { pane: "refs", maxZoom: 19, opacity: 0.95, attribution: "Roads © Esri, HERE, Garmin, © <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors" }), on: false }, // off at first since v=149 (the owner's choice of 2026-12-16): one tap in Layers brings it
     hydro: { name: "Rivers, streams, lakes", sub: "USGS National Hydrography lines",
       layer: L.tileLayer(usgs("USGSHydroCached"), { pane: "refs", maxZoom: 19, maxNativeZoom: 16, opacity: 0.9, attribution: "USGS National Hydrography" }), on: false }, // off at first: one tap in Layers brings it
     counties: { name: "County lines", sub: "U.S. Census TIGER, exact at every zoom",
       layer: new CensusCounties(TIGER_COUNTIES, { pane: "refs", maxZoom: 19, opacity: 0.85, className: "county-lines", attribution: "Counties: U.S. Census TIGER" }),
       on: false }, // off at first, as the rivers
   };
-  // the reference layers of the default map (defaultMap): the names and the roads on, the rivers and county lines off
+  // the reference layers of the default map (defaultMap): the names on, the roads, rivers and county lines off
   const DEF_REFS = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.on]));
 
   const imgOpts = { pane: "thematic", opacity: 0.75, className: "thematic-img", interactive: false }; // at the slider's default (applyOpacity)
@@ -262,7 +264,7 @@
         attribution: "USDA-NRCS SSURGO" }), on: false },
   };
 
-  let baseKey = "sat"; // the default map: Satellite, with the roads and the names over it and the data layers on top (defaultMap)
+  let baseKey = "sat"; // the default map: Satellite, with the place names over it and the data layers on top (defaultMap)
   let plainByRule = false, basePicked = false, plainSaid = false; // Drought & weather's Plain base on a point or an area (droughtBase)
   bases[baseKey].layer.addTo(map);
   Object.values(refs).forEach(r => r.on && r.layer.addTo(map));
@@ -711,12 +713,15 @@
     baseKey = k;
     bases[k].layer.addTo(map);
     bases[k].layer.bringToBack();
-    /* the names and the roads overlays are drawn for imagery: on with Satellite, off with a base that has its own names
-       and roads (Topographic) or none (Plain); either can be turned on again in Layers */
+    /* the names and the roads overlays are drawn for imagery: off with a base that has its own names and roads
+       (Topographic) or none (Plain), either can be turned on again in Layers. Satellite always brings the names back,
+       and the roads only if a base change took them off (byBase), as they are off at first since v=149; a tick in
+       Layers clears byBase (setToggle), so the reader's own choice wins */
     ["labels", "roads"].forEach(n => {
       const r = refs[n];
-      if (!bases[k].labels && r.on) { map.removeLayer(r.layer); r.on = false; }
-      if (bases[k].labels && !r.on) { r.layer.addTo(map); r.on = true; }
+      if (!bases[k].labels && r.on) { map.removeLayer(r.layer); r.on = false; r.byBase = true; }
+      if (bases[k].labels && !r.on && (n === "labels" || r.byBase)) { r.layer.addTo(map); r.on = true; }
+      if (bases[k].labels) r.byBase = false;
     });
     buildLayerSheet();
   }
@@ -724,6 +729,7 @@
   function setToggle(group, key, on) {
     const item = groups[group][key], show = showItem;
     item.on = on;
+    if (group === "refs") item.byBase = false; // a reference layer set here stays as set when Satellite comes back (setBase)
     show(item, on);
     // a switch from elsewhere (the Soil tab's tile, the Basin tab, the legend's link) ticks or unticks the sheet's box too, so the next tap there does the opposite
     const cb = $(`#layerSheet input[data-group="${group}"][data-key="${key}"]`);
@@ -752,15 +758,15 @@
     const i = e.target;
     if (i.dataset.group) setToggle(i.dataset.group, i.dataset.key, i.checked);
   });
-  /* The default map (the owner's choice of 2026-12-14): Satellite (Esri World Imagery) with the roads and street names
-     and the place, river and county names over it (DEF_REFS), under the data layer on show. Each theme chosen opens on
-     it, the theme's own overlay alone on top (setTheme), the rivers and county lines off too (all); a base or reference
-     layer chosen in Layers stays until then. The reset button and the logo bring it back with the rivers and county lines
-     as they were.
+  /* The default map (the owner's choice of 2026-12-14): Satellite (Esri World Imagery) with the place and county names
+     over it (DEF_REFS), under the data layer on show; the roads and street names off since v=149 (2026-12-16). Each
+     theme chosen opens on it, the theme's own overlay alone on top (setTheme), the roads, rivers and county lines off too
+     (all); a base or reference layer chosen in Layers stays until then. The reset button and the logo bring it back with
+     the roads, rivers and county lines as they were.
      Until 2026-12-14 the blank Plain base was the default under a data layer, with Satellite only while none was on. */
   function defaultMap(all) {
     plainByRule = false; basePicked = false; // Drought & weather's Plain on a point (droughtBase) starts again from here
-    if (baseKey !== "sat") setBase("sat"); // the names and the roads come on with it
+    if (baseKey !== "sat") setBase("sat"); // the names come on with it, and the roads if the base change took them off
     Object.entries(DEF_REFS).forEach(([k, on]) => { if ((all || on) && refs[k].on !== on) setToggle("refs", k, on); });
     closeLabel();
   }
@@ -808,14 +814,14 @@
   }
   /* The logo: a soft reset of the view. The reset button's work (wholeView: the point and the area put away, the
      states fitted, the default map), with every data layer off (the theme's own, the erosion overlays, the land cover,
-     the soil map units); the rivers and county lines stay as they were. The theme stays, its layers off until one is
+     the soil map units); the roads, rivers and county lines stay as they were. The theme stays, its layers off until one is
      chosen in Layers or the theme is chosen again. */
   function softReset() {
     Object.entries(themes).forEach(([k, t]) => { if (t.on) setToggle("themes", k, false); });
     Object.entries(live[state.theme] || {}).forEach(([k, t]) => { if (t.on) setToggle("live", k, false); });
     Object.entries(soilLayers).forEach(([k, t]) => { if (t.on) setToggle("soilLayers", k, false); });
     wholeView();
-    U.toast("Start view: Satellite with roads and names, no data layers. Choose layers in Layers.", 3500);
+    U.toast("Start view: Satellite with place names, no data layers. Choose layers in Layers.", 3500);
   }
   $("#brandBtn").addEventListener("click", softReset);
   /* Statewide overlays are 1 km grids: fade them as you zoom in so imagery, roads and soil lines read through. The
