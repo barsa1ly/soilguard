@@ -1692,11 +1692,12 @@ WG.fieldplan = (function () {
         ? `<p class="fine">This app's ${esc(c.name.toLowerCase())} windows in this district are for ${water ? "dryland" : "irrigated"} fields only (under “Every window” below); for ${water ? "an irrigated" : "a dryland"} field the crop insurance dates and your county agent can guide the date${S.plant.why === "table" ? ", and the date above is the month of the FAO-56 stage lengths used, a starting point only" : ""}.</p>`
         : `<p class="fine">This app has no planting window for ${esc(c.name.toLowerCase())} in this ${((here.win.windows || {})[S.crop] || []).length ? "district" : "state"}: the crop insurance dates and your county agent can guide the date. The state's windows in this app come from ${esc(org)}.</p>`) : "",
       revLine(K_DATE, C, inl), C.list(allDates, allDates ? "Every window, insurance dates and sources" : "Sources")].join("");
-    /* a date from the crop table (FAO-56's stage row) is a starting point only: said on both tabs, as the date is (the water
-       answer is worked out from it); where windows here are for the other water only, the Fertilizer tab says it in that
+    /* a date from the crop table (FAO-56's stage row): where this app has no window here, one short line on both tabs (the
+       owner, 2026-12-16: "No regular planting window is in this app for here yet", the stage row and the starting-point
+       words cut); where windows here are for the other water only, the Fertilizer tab says it is a starting point in that
        note and Irrigation in a line of its own */
     const tableNote = S.plant.why !== "table" ? ""
-      : !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet: the date is the month of the FAO-56 stage lengths used (${esc(c.stageRow || "")}), a starting point only.</p>`
+      : !hay && !c.season && !W.agrilife.some(a => !lateOf(a, refs)) ? `<p class="fine">No regular planting window is in this app for here yet.</p>`
       : otherWater ? `<p class="fine" data-fp-for="water">The date above is the month of the FAO-56 stage lengths used, a starting point only.</p>` : "";
     /* the line to the Fertilizer tab names what is there: the windows, the insurance dates and the card's revised values
        (windows, insurance dates, the crop's season), as each is here; its link opens the tab at this card */
