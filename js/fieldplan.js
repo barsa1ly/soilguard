@@ -76,19 +76,26 @@ WG.fieldplan = (function () {
   /* the decisions saved on the Reviewer page in this browser (fg.fieldplan.decisions: { decided, approved }): shown here at
      once, until the owner publishes them (the published ones win); accepted values as approved rows, with their credit */
   const LOCAL_DEC = "fg.fieldplan.decisions";
-  const localDec = () => { try { const j = JSON.parse(localStorage.getItem(LOCAL_DEC)); return j && Array.isArray(j.decided) && Array.isArray(j.approved) ? j : { decided: [], approved: [] }; } catch (e) { return { decided: [], approved: [] }; } };
+  const localDec = () => { try { const j = JSON.parse(localStorage.getItem(LOCAL_DEC)); return j && Array.isArray(j.decided) && Array.isArray(j.approved) ? { ...j, rejected: Array.isArray(j.rejected) ? j.rejected : [] } : { decided: [], approved: [], rejected: [] }; } catch (e) { return { decided: [], approved: [], rejected: [] }; } };
   let natDecided = [];
-  const setDecided = nat => { natDecided = (nat && Array.isArray(nat.decided)) ? nat.decided : []; DECIDED.clear(); [...localDec().decided, ...natDecided].forEach(d => { if (d && typeof d.suggestion === "string" && ["approved", "rejected", "changes", "retired"].includes(d.outcome)) DECIDED.set(d.suggestion, d); }); return nat; };
+  const setDecided = nat => { natDecided = (nat && Array.isArray(nat.decided)) ? nat.decided : []; DECIDED.clear();
+    // a suggestion decided value by value in both: the published decisions win for their values, this browser's fill the others
+    const loc = new Map(localDec().decided.filter(d => d && typeof d.suggestion === "string").map(d => [d.suggestion, d]));
+    [...localDec().decided.filter(d => d && !natDecided.some(n => n && n.suggestion === d.suggestion)), ...natDecided.map(d => (d && d.rows && loc.has(d.suggestion) && loc.get(d.suggestion).rows ? { ...d, rows: { ...loc.get(d.suggestion).rows, ...d.rows } } : d))].forEach(d => { if (d && typeof d.suggestion === "string" && ["approved", "rejected", "changes", "retired"].includes(d.outcome)) DECIDED.set(d.suggestion, d); }); return nat; };
   const decidedOf = r => (r && r.status === "sent" && typeof r.suggestion === "string" && DECIDED.get(r.suggestion)) || null;
   // the suggestions whose approved rows are among this place's rows (a suggestion approved for another place, or retired, is not)
   // the published decisions win: a value decided there (approved, rejected or retired rows, or the suggestion in the national
   // "decided"), so a local acceptance is used only until the owner publishes a decision on it
   const withLocal = revs => { const pub = new Set((revs || []).filter(r => r && typeof r.suggestion === "string" && ["approved", "rejected", "retired"].includes(r.status)).map(r => `${r.suggestion}|${rowKey(r)}`)), natIds = new Set(natDecided.map(d => d && d.suggestion));
-    return [...(revs || []), ...localDec().approved.filter(r => r && !natIds.has(r.suggestion) && !pub.has(`${r.suggestion}|${rowKey(r)}`))]; };
+    const natRow = r => { const d = natDecided.find(x => x && x.suggestion === r.suggestion); return d ? (d.rows ? d.rows[rowKey(r)] || null : d.outcome) : null; };
+    return [...(revs || []), ...localDec().approved.filter(r => r && !natRow(r) && !pub.has(`${r.suggestion}|${rowKey(r)}`))]; };
   const liveSug = () => new Set(withLocal(((view && view.base && view.base.here) || {}).revs).filter(r => r && r.status === "approved" && typeof r.suggestion === "string").map(r => r.suggestion));
-  // a value declined in a suggestion approved otherwise ("declined": the keys of those values)
-  const declinedOf = r => { const d = decidedOf(r); return !!d && d.outcome === "approved" && Array.isArray(d.declined) && d.declined.includes(rowKey(r)); };
-  const approvedNow = (r, live) => { const d = decidedOf(r); return !!d && d.outcome === "approved" && !declinedOf(r) && (live || liveSug()).has(r.suggestion); };
+  // a value's own decision: the entry's "rows" ({ rowKey: "approved" | "rejected" }, since v=156: each value decided on its own,
+  // the others still waiting), else the suggestion's outcome ("declined": values declined in a suggestion approved otherwise)
+  const rowDec = r => { const d = decidedOf(r); if (!d) return null; if (d.rows && typeof d.rows === "object") return d.rows[rowKey(r)] || null;
+    return d.outcome === "approved" && Array.isArray(d.declined) && d.declined.includes(rowKey(r)) ? "rejected" : d.outcome; };
+  const declinedOf = r => rowDec(r) === "rejected";
+  const approvedNow = (r, live) => rowDec(r) === "approved" && (live || liveSug()).has(r.suggestion);
 
   /* The values below come from data/fieldplan/params.json (useParams, after any revision is applied): irrigation
      systems (planning application efficiency, its range across sources, and the sources: Texas A&M AgriLife B-6113,
@@ -1521,13 +1528,14 @@ WG.fieldplan = (function () {
   function revTag(m, C) {
     const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), g = guideName(m);
     const g0 = guideOf(m), what = m.kind === "advice" ? "a line added" : m.was !== undefined ? `${g} now says ${valTxt(u, m.original)} (was ${valTxt(u, m.was)})` : g0 === null || g0 === undefined || g0 === "" ? `${g} gives none` : u === "yes/no" ? `${g}: ${valTxt(u, g0)}` : `${g} ${valTxt(u, g0)}`;
-    if (m.mine) return `<span class="fp-rvd" title="${esc(what)}">revised: your value${m.row.status === "sent" && !decidedOf(m.row) ? ", sent for review" : ""}</span>`;
+    if (m.mine) return `<span class="fp-rvd" title="${esc(what)}">revised: your value${m.row.status === "sent" && !rowDec(m.row) ? ", sent for review" : ""}</span>`;
+    if (m.row.status === "approved") return ""; // an approved value: no mark beside it; who revised it is in the (i) beside its card's Revise (the owner, 2026-12-17)
     return `<span class="fp-rvd">revised; ${esc(what)}</span>${m.mine ? "" : `${C ? C.cite(`rev:${m.row.id}`) : ""}${info(`<p>${esc(creditOf(m.row))}</p>${srcUrl(m.row.source) ? `<p><a href="${esc(srcUrl(m.row.source))}" target="_blank" rel="noopener">The source</a></p>` : ""}`)}`}`;
   }
   // a card's references with the approved rows' credits added, for its Sources fold
   function revRefs(kinds, refs) {
     const out = { ...(refs || {}) };
-    marksOf(kinds, "*").filter(m => !m.mine).forEach(m => { out[`rev:${m.row.id}`] = [creditOf(m.row), srcUrl(m.row.source)]; });
+    // approved values' credits are in the (i) beside the card's Revise (revInfo), not numbered under Sources
     return out;
   }
   // a card's box of revised values (skip: the marks it shows in place; note(m): words after a mark, such as "not used here")
@@ -1535,6 +1543,7 @@ WG.fieldplan = (function () {
     const seen = new Set(), out = [];
     marksOf(kinds, crop).forEach(m => {
       if (skip && skip.has(m)) return;
+      if (!m.mine) return; // approved values: in the (i) beside the card's Revise
       const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), t = `${markName(m)}|${valTxt(u, m.value)}|${m.row.id}`;
       if (seen.has(t)) return;
       seen.add(t);
@@ -1546,7 +1555,16 @@ WG.fieldplan = (function () {
   // the box, and a Sources fold for the credits, in a card without sources of its own
   const revCard = (kinds, crop) => { const C = citer(revRefs(kinds)); return revLine(kinds, C, null, crop) + C.list(); };
   // a card's Revise link: the form opens at its group
-  const rvLink = g => `<button type="button" class="fp-revise fp-revui" data-fp-rv="${g}" aria-label="Revise values: ${g}">Revise</button>`;
+  const rvLink = g => `<button type="button" class="fp-revise fp-revui" data-fp-rv="${g}" aria-label="Revise values: ${g}">Revise</button>${revInfo(g)}`;
+  // the approved values used in a card (its group's kinds) and who revised them, in an (i) beside its Revise
+  function revInfo(g) {
+    if (!view || !view.rev) return "";
+    const kinds = KINDS.filter(k => k.group === g).map(k => k.kind), seen = new Set();
+    const ap = marksOf(kinds, "*").filter(m => !m.mine && m.row.status === "approved" && !seen.has(m.row.id) && seen.add(m.row.id));
+    if (!ap.length) return "";
+    return `<details class="fp-i fp-rev-i"><summary title="Revised values here, and who revised them" aria-label="Revised values here, and who revised them">i</summary><div class="fp-i-box"><p><b>Revised values used here</b></p><ul class="fp-list">${ap.map(m => { const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), url = srcUrl(m.row.source);
+      return `<li>${esc(markName(m))}${m.row.crop && m.row.kind !== "crops-grown" ? ` (${esc(cropShort(m.row.crop).toLowerCase())})` : ""}: <b>${esc(valTxt(u, m.value))}</b>. ${esc(creditOf(m.row))}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">The source</a>` : ""}</li>`; }).join("")}</ul></div></details>`;
+  }
   // this place's typical last spring and first fall freeze as MM-DD (the Your field card's typical year); null before the weather
   function typicalFreeze() {
     const w = view && view.w, F = w ? freezes(w) : [];
@@ -3790,7 +3808,7 @@ WG.fieldplan = (function () {
       const g = here && KIND[r.kind] ? guideOf(m) : r.original; // a live value (this field's soil, freezes) read here
       const dd = decidedOf(r), inUse = approvedNow(r), pubHere = new Set(((((view && view.base && view.base.here) || {}).revs) || []).filter(x => x && x.status === "approved").map(x => x.suggestion));
       const st = inUse ? (pubHere.has(r.suggestion) ? `approved for everyone (${dd.date}): the app uses the approved value here, so this copy is not needed` : `accepted on this browser's Reviewer page (${dd.date}): used here with its credit; everyone sees it once the app's owner publishes it`) : r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
-      const tag = r.status !== "sent" ? "your value" : !dd ? "sent for review" : declinedOf(r) ? `your value; not approved for everyone (${dd.date})${dd.note ? `: ${dd.note}` : ""}` : dd.outcome === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[dd.outcome] || dd.outcome} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
+      const rd = rowDec(r), tag = r.status !== "sent" ? "your value" : !rd ? "sent for review" : rd === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[rd] || rd} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
       return `<tr><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
           <small class="fp-rv-tag">${esc(tag)} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
         <td>${esc(placeTxt(r))}</td>
@@ -3849,7 +3867,7 @@ WG.fieldplan = (function () {
      by the owner's checker), those sent from this browser (kept whole since v=154), and older ones sent from here (their
      values only: who sent them and the source stayed in the file saved then, so they can be declined, not approved).
      Each value is approved or declined; one note a suggestion (needed when a value is declined); then Save the decisions. */
-  const RW = { list: [], name: "", busy: false, hidden: 0, err: "" }; // list: [{ s (the suggestion), from: "data" | "browser" | "old", dec: { [rowKey]: "approve" | "decline" }, note, ownerOk }]
+  const RW = { list: [], name: "", busy: false, hidden: 0, err: "", tab: "todo", done: { accepted: [], rejected: [] } }; // list: [{ s (the suggestion), from: "data" | "browser" | "old", dec: { [rowKey]: "approve" | "decline" }, note, ownerOk }]
   const FERT_KINDS = new Set(["fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"]);
   const SENT = "fg.fieldplan.sent"; // the suggestions sent from this browser, whole (as their saved files), for the Reviewer page
   const sentList = () => { try { const j = JSON.parse(localStorage.getItem(SENT)); return Array.isArray(j) ? j.filter(x => !rwBad(x)) : []; } catch (e) { return []; } };
@@ -3903,8 +3921,19 @@ WG.fieldplan = (function () {
     group(mineRows(), r => r.status === "sent" && !r.suggestion.startsWith("try-")).forEach((rows, id) => { const by = rows[0].by && typeof rows[0].by === "object" ? rows[0].by : null;
       add({ format: 1, type: "fieldplan-suggestion", id, made: rows[0].made, by, credit: by ? creditOf({ by, source: rows[0].source }) : "",
         rows: rows.map(({ id: _i, status: _s, off: _o, at: _a, name: _n, suggestion: _g, by: _b, ...q }) => q) }, by ? "browser" : "old"); });
-    const open = out.filter(x => !DECIDED.has(x.s.id));
-    RW.hidden = out.length - open.length;
+    // each value on its own: a suggestion waits while any of its values is undecided; the decided ones go to Reviewed
+    const dec = (x, r) => rowDec({ ...r, status: "sent", suggestion: x.s.id });
+    out.forEach(x => { x.todo = x.s.rows.map((r, i) => (dec(x, r) ? -1 : i)).filter(i => i >= 0); });
+    const open = out.filter(x => x.todo.length);
+    RW.hidden = 0;
+    // Reviewed: the values decided, accepted or rejected, published (in the data) or saved in this browser only
+    const seenR = new Set(), done = { accepted: [], rejected: [] }, natHas = id => natDecided.some(d => d && d.suggestion === id);
+    const put = (r, by, sid, how, d, pubd) => { const k = `${sid}|${rowKey(r)}`; if (seenR.has(k)) return; seenR.add(k); done[how === "approved" ? "accepted" : "rejected"].push({ r, by, sid, d, pubd }); };
+    files.flatMap(f => f.rows || []).forEach(r => { if (r && typeof r.suggestion === "string" && (r.status === "approved" || r.status === "rejected")) put(r, r.by, r.suggestion, r.status, r.reviewed || {}, true); });
+    localDec().approved.forEach(r => put(r, r.by, r.suggestion, "approved", r.reviewed || {}, false));
+    localDec().rejected.forEach(r => put(r, r.by, r.suggestion, "rejected", r.reviewed || {}, false));
+    out.forEach(x => x.s.rows.forEach(r => { const how = dec(x, r); if (how === "approved" || how === "rejected") put(r, x.s.by, x.s.id, how, DECIDED.get(x.s.id) || {}, natHas(x.s.id)); }));
+    RW.done = done;
     RW.list = open.sort((x, y) => String(y.s.made || "").localeCompare(String(x.s.made || ""))).map(x => {
       const was = RW.list.find(y => y.s.id === x.s.id); // what was decided on this page already stays
       const it = { ...x, dec: was ? was.dec : {}, note: was ? was.note : "", ownerOk: was ? was.ownerOk : false, fill: was ? was.fill : undefined };
@@ -3937,55 +3966,67 @@ WG.fieldplan = (function () {
       return `<div class="fp-row fp-rv-form">${inp("name", "Recommended by: name")}<label>Role<select data-fp-rw-fill="${n}:role">${ROLES.map(([k, t]) => `<option value="${k}" ${(f.role || "extension") === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>${inp("inst", "Institution")}</div>
         <div class="fp-row fp-rv-form">${inp("title", "Source: title")}${inp("url", "Its link", "https://…")}${inp("where", "Page or table")}</div>
         <label class="toggle"><input type="checkbox" data-fp-rw-fill="${n}:consent" ${f.consent ? "checked" : ""}><span>They agreed that their name, role and institution are shown with the value</span></label>`; };
+    const tabs = `<div class="seg fp-rv-seg" role="tablist" aria-label="Reviewer">${[["todo", `To be reviewed (${RW.list.reduce((t, x) => t + x.todo.length, 0)})`], ["done", `Reviewed (${RW.done.accepted.length + RW.done.rejected.length})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${RW.tab === k}" class="${RW.tab === k ? "on" : ""}" data-fp-rw-tab="${k}">${t}</button>`).join("")}</div>`;
+    if (RW.tab === "done") return tabs + rwDone();
     const cards = RW.list.map((x, n) => {
       const s = x.s, by = s.by && typeof s.by === "object" ? s.by : {}, fert = s.rows.some(r => FERT_KINDS.has(r.kind) && x.dec[rowKey(r)] === "approve");
-      const nd = s.rows.filter(r => x.dec[rowKey(r)]).length, anyNo = s.rows.some(r => x.dec[rowKey(r)] === "decline");
+      const todo = x.todo.map(i => s.rows[i]), nd = todo.filter(r => x.dec[rowKey(r)]).length, anyNo = todo.some(r => x.dec[rowKey(r)] === "decline");
       const eff = Array.isArray(s.effect) && s.effect.length ? `<p class="fine"><b>At the contributor's own field:</b> ${s.effect.filter(e => e && typeof e === "object").map(e => `${esc(String(e.what || ""))}: ${esc(String(e.before ?? ""))} → ${esc(String(e.after ?? ""))}`).join("; ")}</p>` : "";
       return `<div class="fp-rw" data-fp-rw="${n}"><h4>${n + 1}. ${by.name ? esc(by.name) : "Who sent it is not known here"}${by.role ? ` · ${esc(roleTxt(by.role))}` : ""}${by.institution ? ` · ${esc(by.institution)}` : ""}</h4>
         <p class="fine">${esc(FROM[x.from])} · ${esc(String(s.made || ""))} · ${esc(s.id)}${by.orcid ? ` · ORCID <a href="https://orcid.org/${esc(by.orcid)}" target="_blank" rel="noopener">${esc(by.orcid)}</a>` : ""}${by.name && !by.consent ? " · <b>no consent to show the name</b>" : ""}</p>
         ${s.credit ? `<p class="fine">${esc(String(s.credit))}</p>` : ""}
         ${x.from === "old" ? fillForm(x, n) : ""}
-        <div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>The guide (when sent)</th><th>Suggested</th><th>Why</th><th>Recommended by</th><th>Source</th><th>Accept or reject</th></tr></thead><tbody>${s.rows.map((_, i) => rwRow(x, n, i)).join("")}</tbody></table></div>
+        <div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>The guide (when sent)</th><th>Suggested</th><th>Why</th><th>Recommended by</th><th>Source</th><th>Accept or reject</th></tr></thead><tbody>${x.todo.map(i => rwRow(x, n, i)).join("")}</tbody></table></div>
         ${eff}
-        <p class="fine">${nd} of ${s.rows.length} value${s.rows.length > 1 ? "s" : ""} decided · <button type="button" class="link" data-fp-rw-all="${n}:approve" ${x.from === "old" && !fillOk(x) ? "disabled" : ""}>Accept all</button> · <button type="button" class="link" data-fp-rw-all="${n}:decline">Reject all</button></p>
+        <p class="fine">${nd} of ${todo.length} value${todo.length > 1 ? "s" : ""} to review decided${todo.length < s.rows.length ? ` (${s.rows.length - todo.length} decided before: under Reviewed)` : ""} · <button type="button" class="link" data-fp-rw-all="${n}:approve" ${x.from === "old" && !fillOk(x) ? "disabled" : ""}>Accept all</button> · <button type="button" class="link" data-fp-rw-all="${n}:decline">Reject all</button></p>
         <div class="fp-row fp-rv-form"><label>Note for the contributor${anyNo ? " (needed: why a value is declined)" : " (optional)"}<textarea rows="2" maxlength="${TEXT_MAX}" data-fp-rw-note="${n}">${esc(x.note)}</textarea></label></div>
         ${fert ? `<label class="toggle"><input type="checkbox" data-fp-rw-ok="${n}" ${x.ownerOk ? "checked" : ""}><span>Release a large effect<small>A state guide's change that moves a result by more than 30% and by more than 10% of its cap is held unless this is ticked; the owner's checker releases it only when the owner agrees.</small></span></label>` : ""}</div>`;
     }).join("");
-    const done = RW.list.filter(x => x.s.rows.every(r => x.dec[rowKey(r)])).length;
-    return `<p class="fine">The suggestions waiting for a decision: those added to the app's data, and those sent from this browser. For each value: <b>Accept</b> or <b>Reject</b>, with a note where a value is rejected; then <b>Save the decisions</b> below. In this browser the decisions show at once (an accepted value is used with its recommender's credit, no longer “sent for review”); for everyone once the app's owner publishes the saved file (the owner's checker checks every value again). Nothing is sent from this page.</p>
+    const done = RW.list.filter(x => x.todo.every(i => x.dec[rowKey(x.s.rows[i])])).length;
+    return `${tabs}<p class="fine">The suggestions waiting for a decision: those added to the app's data, and those sent from this browser. For each value: <b>Accept</b> or <b>Reject</b>, with a note where a value is rejected; then <b>Save the decisions</b> below: as many or as few as you like (the others stay here, for later or for another reviewer). In this browser the decisions show at once (an accepted value is used with its recommender's credit, no longer “sent for review”); for everyone once the app's owner publishes the saved file (the owner's checker checks every value again). Nothing is sent from this page.</p>
       <div class="fp-row fp-rv-form"><label>Reviewer (the name written as who reviewed)<input type="text" maxlength="60" data-fp-rw-name value="${esc(RW.name)}" placeholder="e.g. owner"></label></div>
       ${RW.list.length ? cards : `<p class="fine"><b>No suggestion is waiting for a decision.</b> A suggestion made on another computer shows here once the app's owner adds it to the app's data.</p>`}
       ${RW.list.length ? `<p class="fine">${done} of ${RW.list.length} suggestion${RW.list.length > 1 ? "s" : ""} fully decided.</p>` : ""}${RW.hidden ? `<p class="fine">${RW.hidden} decided already, not listed.</p>` : ""}
       ${(() => { try { const z = JSON.parse(localStorage.getItem("fg.fieldplan.lastreview")); return z && z.name ? `<p class="fine">Last decisions saved: ${esc(z.name)} · <button type="button" class="link" data-fp-rw-last="again">Download it again</button> · <button type="button" class="link" data-fp-rw-last="undo">Undo it in this browser</button> (its suggestions come back to the list)</p>` : ""; } catch (e) { return ""; } })()}
       <p class="fp-rv-msg${RV.bad ? " bad" : ""}" role="status">${RV.msg}</p>`;
   }
+  // Reviewed: the values accepted and those rejected, each with who recommended it, its source, and when and by whom it was decided
+  function rwDone() {
+    const tbl = (L, title) => `<h4>${title} (${L.length})</h4>${L.length ? `<div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>Value given</th><th>Recommended by</th><th>Source</th><th>Decided</th></tr></thead><tbody>${L.map(({ r, by, d, pubd }) => {
+      const k = KIND[r.kind], it = k ? itemOf(k, r) : null, u = it ? rowUnit(r, it) : r.unit || "", b = by && typeof by === "object" ? by : {}, link = srcUrl(r.source), st = srcTxt(r.source);
+      return `<tr><td><b>${esc(k ? markName({ kind: r.kind, row: r }) : String(r.kind))}</b>${r.crop && r.kind !== "crops-grown" ? ` (${esc(cropShort(r.crop).toLowerCase())})` : ""}</td><td>${esc(placeTxt(r))}</td><td><b>${esc(valTxt(u, r.value))}</b></td>
+        <td>${esc([b.name, roleOf(b.role), b.institution].filter(Boolean).join(", ") || "not known")}</td><td>${st ? (link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(st)}</a>` : esc(st)) : "none given"}</td>
+        <td>${esc([d.date, d.by ? `by ${d.by}` : "", d.note || ""].filter(Boolean).join(", "))}<br><small>${pubd ? "published" : "saved in this browser, not yet published"}</small></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="fine">None yet.</p>`}`;
+    return `<p class="fine">The values decided so far: published ones are in the app for everyone; those saved in this browser only show here until the app's owner publishes the decisions file.</p>${tbl(RW.done.accepted, "Accepted revisions")}${tbl(RW.done.rejected, "Rejected revisions")}<p class="fp-rv-msg${RV.bad ? " bad" : ""}" role="status">${RV.msg}</p>`;
+  }
   function rwSave() {
     const name = RW.name.trim(), out = [], part = [];
-    RW.list.forEach((x, n) => {
-      const k = x.s.rows.filter(r => x.dec[rowKey(r)]).length;
-      if (!k) return;
-      if (k < x.s.rows.length) { part.push(n + 1); return; }
-      out.push({ x, n, no: x.s.rows.map((r, i) => (x.dec[rowKey(r)] === "decline" ? i : -1)).filter(i => i >= 0) });
+    RW.list.forEach((x, n) => { // some values of a suggestion may be decided now, the others later (or by another reviewer)
+      const yes = x.todo.filter(i => x.dec[rowKey(x.s.rows[i])] === "approve"), no = x.todo.filter(i => x.dec[rowKey(x.s.rows[i])] === "decline");
+      if (yes.length || no.length) out.push({ x, n, yes, no });
     });
-    if (part.length) return say(`Decide every value of suggestion ${part.join(", ")} (or leave all of its values undecided) first.`, true);
+    void part;
     if (!out.length) return say("Approve or decline the values of at least one suggestion first.", true);
     const texts = [["the reviewer's name", name], ...out.map(o => [`the note on suggestion ${o.n + 1}`, o.x.note])];
     const mail = texts.find(([, t]) => EMAIL.test(t || "")), spot = texts.find(([, t]) => spotTxt(t));
     if (mail) return say(`No email address, please (in ${esc(mail[0])}): the app never keeps one.`, true);
     if (spot) return say(`In ${esc(spot[0])}, “${esc(spotTxt(spot[1]))}” looks like a place: change it.`, true);
-    const unfilled = out.find(o => o.x.from === "old" && o.no.length < o.x.s.rows.length && !fillOk(o.x));
+    const unfilled = out.find(o => o.x.from === "old" && o.yes.length && !fillOk(o.x));
     if (unfilled) return say(`Type who recommended suggestion ${unfilled.n + 1}, the source and their consent, or reject all of its values.`, true);
     const noNote = out.find(o => o.no.length && !o.x.note.trim());
     if (noNote) return say(`Add a note to suggestion ${noNote.n + 1}: it tells the contributor why a value is declined.`, true);
     const made = today(), fname = `fieldplan-review-${made}-${rid(4)}.json`;
     const file = { format: 1, type: "fieldplan-review", made, reviewer: name || "owner",
-      decisions: out.map(({ x, no }) => (no.length === x.s.rows.length ? { decision: "reject", note: x.note.trim(), suggestion: x.s }
-        : { decision: "approve", note: x.note.trim(), ...(no.length ? { decline: no } : {}), ...(x.ownerOk && x.s.rows.some(r => FERT_KINDS.has(r.kind) && x.dec[rowKey(r)] === "approve") ? { ownerOk: true } : {}), suggestion: x.s })) };
+      decisions: out.map(({ x, yes, no }) => ({ decision: "decide", accept: yes, reject: no, note: x.note.trim(), ...(x.ownerOk && yes.some(i => FERT_KINDS.has(x.s.rows[i].kind)) ? { ownerOk: true } : {}), suggestion: x.s })) };
     WG.util.download(fname, JSON.stringify(file, null, 2), "application/json");
     // the decisions shown in this browser at once: the accepted values as approved rows with their credit
     const L = localDec(), ids = new Set(out.map(o => o.x.s.id)), rv = { by: name || "owner", date: made };
-    L.decided = [...L.decided.filter(d => !ids.has(d.suggestion)), ...out.map(({ x, no }) => ({ suggestion: x.s.id, outcome: no.length === x.s.rows.length ? "rejected" : "approved", date: made, ...(x.note.trim() ? { note: x.note.trim() } : {}), ...(no.length && no.length < x.s.rows.length ? { declined: no.map(i => rowKey(x.s.rows[i])) } : {}) }))];
-    L.approved = [...L.approved.filter(r => !ids.has(r.suggestion)), ...out.flatMap(({ x, no }) => x.s.rows.map((r, i) => (no.includes(i) ? null : { ...r, id: `lc-${x.s.id}-${i}`, status: "approved", by: x.s.by, suggestion: x.s.id, reviewed: { ...rv, note: x.note.trim() } })).filter(Boolean))];
+    const was = id => L.decided.find(d => d.suggestion === id), keyed = (x, L2, how) => Object.fromEntries(L2.map(i => [rowKey(x.s.rows[i]), how]));
+    L.decided = [...L.decided.filter(d => !ids.has(d.suggestion)), ...out.map(({ x, yes, no }) => { const rows = { ...((was(x.s.id) || {}).rows || {}), ...keyed(x, yes, "approved"), ...keyed(x, no, "rejected") };
+      return { suggestion: x.s.id, outcome: Object.values(rows).includes("approved") ? "approved" : "rejected", date: made, ...(x.note.trim() ? { note: x.note.trim() } : {}), rows }; })];
+    const mk = (x, i, status) => ({ ...x.s.rows[i], id: `lc-${x.s.id}-${i}`, status, by: x.s.by, suggestion: x.s.id, reviewed: { ...rv, note: x.note.trim() } }), dup = (r, L2) => !L2.some(o => o.x.s.id === r.suggestion && [...o.yes, ...o.no].some(i => rowKey(o.x.s.rows[i]) === rowKey(r)));
+    L.approved = [...L.approved.filter(r => dup(r, out)), ...out.flatMap(({ x, yes }) => yes.map(i => mk(x, i, "approved")))];
+    L.rejected = [...L.rejected.filter(r => dup(r, out)), ...out.flatMap(({ x, no }) => no.map(i => mk(x, i, "rejected")))];
     try { localStorage.setItem(LOCAL_DEC, JSON.stringify(L)); localStorage.setItem("fg.fieldplan.lastreview", JSON.stringify({ name: fname, text: JSON.stringify(file, null, 2), ids: [...ids] })); } catch (e) { /* storage full or off: the file still holds them */ }
     setDecided({ decided: natDecided });
     if (view && view.live()) refresh();
@@ -4079,13 +4120,14 @@ WG.fieldplan = (function () {
       else if (ds.fpRvAct === "export") WG.util.download(`fieldplan-my-values-${today()}.json`, JSON.stringify({ format: 1, rows: mineRows() }, null, 2), "application/json");
       else if (ds.fpRvAct === "import") s.querySelector("[data-fp-rv-file]").click();
       else if (ds.fpRvAct === "rw-save") rwSave();
+      else if (ds.fpRwTab) { RW.tab = ds.fpRwTab === "done" ? "done" : "todo"; RV.msg = ""; drawRev(); }
       else if (ds.fpRwLast) { let z = null; try { z = JSON.parse(localStorage.getItem("fg.fieldplan.lastreview")); } catch (e) { /* none */ }
         if (z && ds.fpRwLast === "again") WG.util.download(z.name, z.text, "application/json");
         else if (z) { const ids = new Set(z.ids || []), L = localDec(); L.decided = L.decided.filter(d => !ids.has(d.suggestion)); L.approved = L.approved.filter(r => !ids.has(r.suggestion));
           try { localStorage.setItem(LOCAL_DEC, JSON.stringify(L)); localStorage.removeItem("fg.fieldplan.lastreview"); } catch (e) { /* storage off */ }
           setDecided({ decided: natDecided }); if (view && view.live()) refresh(); say("The last decisions are undone in this browser: their suggestions are on the list again."); rwLoad(); } }
       else if (ds.fpRwDec) { const [n, i, k] = ds.fpRwDec.split(":"), x = RW.list[+n], r = x && x.s.rows[+i]; if (r) { const key = rowKey(r); if (x.dec[key] === k) delete x.dec[key]; else x.dec[key] = k; RV.msg = ""; drawRev(); } }
-      else if (ds.fpRwAll) { const [n, k] = ds.fpRwAll.split(":"), x = RW.list[+n]; if (x) { x.s.rows.forEach(r => { if (k === "decline" || !(checkRow({ ...r, id: "review", status: "approved" }, false) || (x.from === "old" && !fillOk(x)))) x.dec[rowKey(r)] = k; }); RV.msg = ""; drawRev(); } }
+      else if (ds.fpRwAll) { const [n, k] = ds.fpRwAll.split(":"), x = RW.list[+n]; if (x) { x.todo.map(j => x.s.rows[j]).forEach(r => { if (k === "decline" || !(checkRow({ ...r, id: "review", status: "approved" }, false) || (x.from === "old" && !fillOk(x)))) x.dec[rowKey(r)] = k; }); RV.msg = ""; drawRev(); } }
     });
     s.addEventListener("change", e => {
       const t = e.target, ds = t.dataset;
