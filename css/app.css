@@ -1864,6 +1864,11 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-rv-chk.bad, .fp-rv-msg.bad { color: #b3261e; font-weight: 600; }
 .fp-rv-msg { font-size: 13px; margin: 8px 0 0; }
 .fp-rv-msg:empty { display: none; }
+/* the Reviewer page (js/fieldplan.js rvReview): a box a suggestion, its rows, a value that fails the app's check */
+.fp-rw { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.fp-rw h4 { margin: 0 0 4px; font-size: 14px; text-transform: none; letter-spacing: normal; color: var(--ink); }
+.fp-rw-rows td, .fp-rw-rows th { vertical-align: top; }
+.fp-rw-bad { color: #b3261e; font-weight: 600; }
 .fp-rv-credit { margin: 4px 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface-2); font-size: 13px; }
 .fp-rv-list td:last-child { white-space: nowrap; }
 .fp-rv-list .fp-orig { margin-right: 8px; }
