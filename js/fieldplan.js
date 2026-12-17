@@ -77,7 +77,9 @@ WG.fieldplan = (function () {
   const decidedOf = r => (r && r.status === "sent" && typeof r.suggestion === "string" && DECIDED.get(r.suggestion)) || null;
   // the suggestions whose approved rows are among this place's rows (a suggestion approved for another place, or retired, is not)
   const liveSug = () => new Set((((view && view.base && view.base.here) || {}).revs || []).filter(r => r && r.status === "approved" && typeof r.suggestion === "string").map(r => r.suggestion));
-  const approvedNow = (r, live) => { const d = decidedOf(r); return !!d && d.outcome === "approved" && (live || liveSug()).has(r.suggestion); };
+  // a value declined in a suggestion approved otherwise ("declined": the keys of those values)
+  const declinedOf = r => { const d = decidedOf(r); return !!d && d.outcome === "approved" && Array.isArray(d.declined) && d.declined.includes(rowKey(r)); };
+  const approvedNow = (r, live) => { const d = decidedOf(r); return !!d && d.outcome === "approved" && !declinedOf(r) && (live || liveSug()).has(r.suggestion); };
 
   /* The values below come from data/fieldplan/params.json (useParams, after any revision is applied): irrigation
      systems (planning application efficiency, its range across sources, and the sources: Texas A&M AgriLife B-6113,
@@ -3752,6 +3754,7 @@ WG.fieldplan = (function () {
       rows: s.items.map(({ r }) => { const { id: _i, at: _a, name: _n, off: _o, ...q } = r; return { ...q, source: src, status: "pending", made }; }),
       effect: [...before.map(([w, b], j) => ({ what: w, before: b, after: after[j][1] })).filter(x => x.before !== x.after), ...fx] };
     WG.util.download(name, JSON.stringify(file, null, 2), "application/json");
+    keepSent(file); // for the Reviewer page in this browser
     s.file = name; RV.typed = {}; RV.why = "";
     drawRev();
     say(res.saved ? "" : "The file is saved, but your own values could not be kept on this device (its storage is full or switched off).", !res.saved);
@@ -3777,7 +3780,7 @@ WG.fieldplan = (function () {
       const g = here && KIND[r.kind] ? guideOf(m) : r.original; // a live value (this field's soil, freezes) read here
       const dd = decidedOf(r), inUse = approvedNow(r);
       const st = inUse ? `approved for everyone (${dd.date}): the app uses the approved value here, so this copy is not needed` : r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
-      const tag = r.status !== "sent" ? "your value" : !dd ? "sent for review" : dd.outcome === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[dd.outcome] || dd.outcome} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
+      const tag = r.status !== "sent" ? "your value" : !dd ? "sent for review" : declinedOf(r) ? `your value; not approved for everyone (${dd.date})${dd.note ? `: ${dd.note}` : ""}` : dd.outcome === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[dd.outcome] || dd.outcome} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
       return `<tr><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
           <small class="fp-rv-tag">${esc(tag)} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
         <td>${esc(placeTxt(r))}</td>
@@ -3830,10 +3833,19 @@ WG.fieldplan = (function () {
     return on;
   })();
   let reviewOn = REVIEWER; // the Reviewer tab: by the settings or the link, or once opened from the Methods window (openReviewer)
-  const RW = { list: [], name: "" }; // list: [{ file, s (the suggestion), decision: "" | "approve" | "reject" | "changes", note, ownerOk }]
+  /* The page lists the suggestions waiting for a decision by itself, no file to open (the owner, 2026-12-17: "the open
+     suggestion files (should show the tables of revison recoomendations, link of where the reference came from, who
+     recommended ... dont make the reviewer to open any doc, file, folder"): those added to the app's data (pending rows,
+     by the owner's checker), those sent from this browser (kept whole since v=154), and older ones sent from here (their
+     values only: who sent them and the source stayed in the file saved then, so they can be declined, not approved).
+     Each value is approved or declined; one note a suggestion (needed when a value is declined); then Save the decisions. */
+  const RW = { list: [], name: "", busy: false, hidden: 0, err: "" }; // list: [{ s (the suggestion), from: "data" | "browser" | "old", dec: { [rowKey]: "approve" | "decline" }, note, ownerOk }]
   const FERT_KINDS = new Set(["fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"]);
-  const DECIDE = [["approve", "Approve"], ["reject", "Reject"], ["changes", "Ask for changes"]];
-  // a saved suggestion's file, read: null, or why it cannot be reviewed
+  const SENT = "fg.fieldplan.sent"; // the suggestions sent from this browser, whole (as their saved files), for the Reviewer page
+  const sentList = () => { try { const j = JSON.parse(localStorage.getItem(SENT)); return Array.isArray(j) ? j.filter(x => !rwBad(x)) : []; } catch (e) { return []; } };
+  const keepSent = f => { try { localStorage.setItem(SENT, JSON.stringify([...sentList().filter(x => x.id !== f.id), f].slice(-50))); } catch (e) { /* storage full or off */ } };
+  // a value's place and item, as the owner's checker writes it in "decided"'s "declined"
+  const rowKey = r => [r.kind, r.crop || "", r.sub || "", r.item, r.scope === "field" ? "county" : r.scope, (Array.isArray(r.where) ? r.where : []).map(String).sort().join(",")].join("|"); // a field's own row is suggested as its county's
   const plainTxt = v => v === undefined || v === null || ["string", "number", "boolean"].includes(typeof v); // a value shown as text
   function rwBad(j) {
     if (!j || typeof j !== "object" || j.type !== "fieldplan-suggestion" || j.format !== 1) return "not a saved suggestion (fieldplan-suggestion-….json)";
@@ -3848,74 +3860,97 @@ WG.fieldplan = (function () {
     if (EMAIL.test(JSON.stringify(j))) return "it holds an email address";
     return null;
   }
-  function rwRead(files) {
-    const got = [], bad = [];
-    return Promise.all([...files].map(f => (f.size > 1e6 ? Promise.resolve(bad.push(`${f.name}: too large`))
-      : f.text().then(t => { let j = null; try { j = JSON.parse(t); } catch (e) { /* below */ } const why = rwBad(j); if (why) bad.push(`${f.name}: ${why}`); else got.push({ file: f.name, s: j }); }, () => bad.push(`${f.name}: could not be read`)))))
-      .then(() => {
-        got.forEach(x => { const i = RW.list.findIndex(y => y.s.id === x.s.id); const it = { decision: "", note: "", ownerOk: false, ...(i >= 0 ? RW.list[i] : {}), file: x.file, s: x.s }; if (i >= 0) RW.list[i] = it; else RW.list.push(it); });
-        drawRev();
-        say(`${got.length ? `Opened ${got.length} suggestion${got.length > 1 ? "s" : ""}.` : ""}${bad.length ? ` Not opened: ${esc(bad.slice(0, 4).join("; "))}${bad.length > 4 ? "; …" : ""}.` : ""}`.trim(), !got.length);
-      });
+  async function rwQueue() {
+    const nat = await REVS().catch(() => null);
+    const sts = ((nat && nat.states) || []).filter(st => /^[A-Z]{2}$/.test(st));
+    const sf = await Promise.all(sts.map(st => data(`${st}/revisions.json`).catch(() => null)));
+    // the app's data must be read whole: else a suggestion could show part of its values, or one decided already as waiting
+    if (!nat || sf.some(f => !f)) { RW.err = "The app's data could not be read just now, so the suggestions cannot be listed. Close this page and open it again in a moment."; RW.list = []; RW.hidden = 0; return; }
+    RW.err = "";
+    setDecided(nat);
+    const files = [nat, ...sf];
+    const out = [], seen = new Set(), add = (sg, from) => { if (!sg || seen.has(sg.id) || rwBad(sg)) return; seen.add(sg.id); out.push({ s: sg, from }); };
+    const group = (rows, keyOk) => { const g = new Map(); rows.forEach(r => { if (r && typeof r.suggestion === "string" && keyOk(r)) { if (!g.has(r.suggestion)) g.set(r.suggestion, []); g.get(r.suggestion).push(r); } }); return g; };
+    // added to the app's data, waiting (pending rows of one suggestion)
+    group(files.flatMap(f => f.rows || []), r => r.status === "pending").forEach((rows, id) => {
+      const by = rows[0].by && typeof rows[0].by === "object" ? rows[0].by : null;
+      add({ format: 1, type: "fieldplan-suggestion", id, made: rows[0].made, by, credit: creditOf({ by: by || {}, source: rows[0].source }),
+        rows: rows.map(({ id: _i, status: _s, by: _b, reviewed: _r, suggestion: _g, ...q }) => q) }, "data");
+    });
+    const mineSent = new Set(mineRows().filter(r => r.status === "sent" && typeof r.suggestion === "string").map(r => r.suggestion));
+    sentList().filter(f => mineSent.has(f.id)).forEach(f => add(f, "browser")); // one whose values were deleted here is withdrawn
+    group(mineRows(), r => r.status === "sent" && !r.suggestion.startsWith("try-")).forEach((rows, id) => add({ format: 1, type: "fieldplan-suggestion", id, made: rows[0].made, by: null, credit: "",
+      rows: rows.map(({ id: _i, status: _s, off: _o, at: _a, name: _n, suggestion: _g, ...q }) => q) }, "old"));
+    const open = out.filter(x => !DECIDED.has(x.s.id));
+    RW.hidden = out.length - open.length;
+    RW.list = open.sort((x, y) => String(y.s.made || "").localeCompare(String(x.s.made || ""))).map(x => {
+      const was = RW.list.find(y => y.s.id === x.s.id); // what was decided on this page already stays
+      return { ...x, dec: was ? was.dec : {}, note: was ? was.note : "", ownerOk: was ? was.ownerOk : false }; // dec: by each value's rowKey
+    });
   }
-  // a suggestion's row, as the reviewer reads it; its check is this app's own (the owner's checker checks ranges, places and the guide's own rules)
-  function rwRow(r) {
-    const k = KIND[r.kind], i = k ? itemOf(k, r) : null, u = i ? rowUnit(r, i) : r.unit || "", m = { kind: r.kind, row: r, original: r.original };
-    const why = checkRow({ ...r, id: "review", status: "approved" }, false);
+  function rwLoad() {
+    RW.busy = true; drawRev();
+    rwQueue().catch(() => {}).then(() => { RW.busy = false; if (rvSheet && !rvSheet.hidden && RV.view === "review") drawRev(); });
+  }
+  // one value of a suggestion: what, where, the guide's value when it was made, the value suggested, why, the source (its link), and the decision
+  function rwRow(x, n, i) {
+    const r = x.s.rows[i], k = KIND[r.kind], it = k ? itemOf(k, r) : null, u = it ? rowUnit(r, it) : r.unit || "", m = { kind: r.kind, row: r, original: r.original };
+    const why = checkRow({ ...r, id: "review", status: "approved" }, false), d = x.dec[rowKey(r)] || "", noOk = !!why || x.from === "old";
     const src = r.source, link = srcUrl(src), st = srcTxt(src) || (src && typeof src === "object" && /^expert judgement$/i.test(src.title || "") ? "expert judgement" : "");
+    const btn = (key, t) => `<button type="button" role="radio" aria-checked="${d === key}" class="${d === key ? "on" : ""}" data-fp-rw-dec="${n}:${i}:${key}" ${key === "approve" && noOk ? "disabled" : ""}>${t}</button>`;
     return `<tr><td><b>${esc(k ? markName(m) : String(r.kind))}</b>${r.crop && r.kind !== "crops-grown" ? ` (${esc(cropShort(r.crop).toLowerCase())})` : ""}${k ? ` <small>${esc(k.group || "")}</small>` : ""}</td>
       <td>${esc(placeTxt(r))}</td><td>${r.original === null || r.original === undefined ? "none" : esc(valTxt(u, r.original))}</td><td><b>${esc(valTxt(u, r.value))}</b></td>
-      <td>${esc(r.reason || "")}</td><td>${st ? (link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(st)}</a>` : esc(st)) : link ? `<a href="${esc(link)}" target="_blank" rel="noopener">link</a>` : "none"}</td>
-      <td>${why ? `<span class="fp-rw-bad">${esc(why)}</span>` : "passes"}</td></tr>`;
+      <td>${esc(r.reason || "")}</td><td>${st ? (link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(st)}</a>` : esc(st)) : link ? `<a href="${esc(link)}" target="_blank" rel="noopener">the source</a>` : "none given"}</td>
+      <td><div class="seg fp-rv-seg fp-rw-dec" role="radiogroup" aria-label="Value ${i + 1} of suggestion ${n + 1}">${btn("approve", "Approve")}${btn("decline", "Decline")}</div>${why ? `<small class="fp-rw-bad">${esc(why)}</small>` : ""}</td></tr>`;
   }
   function rvReview() {
+    if (RW.busy) return `<p class="fine">Reading the suggestions waiting for a decision…</p>`;
+    if (RW.err) return `<p class="fp-rv-msg bad" role="status">${esc(RW.err)}</p>`;
     const roleTxt = r => (ROLES.find(x => x[0] === r) || [0, r || ""])[1];
+    const FROM = { data: "In the app's data, waiting for a decision", browser: "Sent from this browser", old: "Sent from this browser before v=154: who sent it and its source are only in the file saved then, so it can be declined, not approved (or sent again)" };
     const cards = RW.list.map((x, n) => {
-      const s = x.s, by = s.by && typeof s.by === "object" ? s.by : {}, fert = s.rows.some(r => FERT_KINDS.has(r.kind)), bad = s.rows.some(r => checkRow({ ...r, id: "review", status: "approved" }, false));
+      const s = x.s, by = s.by && typeof s.by === "object" ? s.by : {}, fert = s.rows.some(r => FERT_KINDS.has(r.kind) && x.dec[rowKey(r)] === "approve");
+      const nd = s.rows.filter(r => x.dec[rowKey(r)]).length, anyNo = s.rows.some(r => x.dec[rowKey(r)] === "decline");
       const eff = Array.isArray(s.effect) && s.effect.length ? `<p class="fine"><b>At the contributor's own field:</b> ${s.effect.filter(e => e && typeof e === "object").map(e => `${esc(String(e.what || ""))}: ${esc(String(e.before ?? ""))} → ${esc(String(e.after ?? ""))}`).join("; ")}</p>` : "";
-      return `<div class="fp-rw" data-fp-rw="${n}"><h4>${n + 1}. ${esc(by.name || "No name")}${by.role ? ` · ${esc(roleTxt(by.role))}` : ""}${by.institution ? ` · ${esc(by.institution)}` : ""}</h4>
-        <p class="fine">Saved ${esc(String(s.made || "?"))} · ${esc(s.id)} · ${esc(x.file)}${by.orcid ? ` · ORCID <a href="https://orcid.org/${esc(by.orcid)}" target="_blank" rel="noopener">${esc(by.orcid)}</a>` : ""}${by.consent ? "" : " · <b>no consent to show the name</b>"}</p>
-        ${DECIDED.get(s.id) ? `<p class="fine"><b>Already decided:</b> ${esc({ approved: "approved", rejected: "rejected", changes: "sent back for changes", retired: "approved, then retired" }[DECIDED.get(s.id).outcome])} on ${esc(DECIDED.get(s.id).date)}${DECIDED.get(s.id).note ? `: ${esc(DECIDED.get(s.id).note)}` : ""}</p>` : ""}
+      return `<div class="fp-rw" data-fp-rw="${n}"><h4>${n + 1}. ${by.name ? esc(by.name) : "Who sent it is not known here"}${by.role ? ` · ${esc(roleTxt(by.role))}` : ""}${by.institution ? ` · ${esc(by.institution)}` : ""}</h4>
+        <p class="fine">${esc(FROM[x.from])} · ${esc(String(s.made || ""))} · ${esc(s.id)}${by.orcid ? ` · ORCID <a href="https://orcid.org/${esc(by.orcid)}" target="_blank" rel="noopener">${esc(by.orcid)}</a>` : ""}${by.name && !by.consent ? " · <b>no consent to show the name</b>" : ""}</p>
         ${s.credit ? `<p class="fine">${esc(String(s.credit))}</p>` : ""}
-        <div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>The guide (when made)</th><th>Suggested</th><th>Why</th><th>Source</th><th>Check</th></tr></thead><tbody>${s.rows.map(rwRow).join("")}</tbody></table></div>
+        <div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>The guide (when sent)</th><th>Suggested</th><th>Why</th><th>Source</th><th>Decision</th></tr></thead><tbody>${s.rows.map((_, i) => rwRow(x, n, i)).join("")}</tbody></table></div>
         ${eff}
-        <div class="seg fp-rv-seg" role="radiogroup" aria-label="Decision on suggestion ${n + 1}">${DECIDE.map(([k, t]) => `<button type="button" role="radio" aria-checked="${x.decision === k}" class="${x.decision === k ? "on" : ""}" data-fp-rw-dec="${n}:${k}" ${k === "approve" && bad ? "disabled" : ""}>${t}</button>`).join("")}</div>
-        ${bad ? `<p class="fine">A value does not pass this app's check, so it cannot be approved as it is: ask for changes or reject it.</p>` : ""}
-        <div class="fp-row fp-rv-form"><label>Note${x.decision === "reject" || x.decision === "changes" ? " (for the contributor: why, or what to change)" : " (optional)"}<textarea rows="2" maxlength="${TEXT_MAX}" data-fp-rw-note="${n}">${esc(x.note)}</textarea></label></div>
-        ${fert && x.decision === "approve" ? `<label class="toggle"><input type="checkbox" data-fp-rw-ok="${n}" ${x.ownerOk ? "checked" : ""}><span>Release a large effect<small>A state guide's change that moves a result by more than 30% and by more than 10% of its cap is held unless this is ticked; the owner's checker releases it only when the owner agrees.</small></span></label>` : ""}
-        <p class="fine"><button type="button" class="link" data-fp-rw-try="${n}">Try it in my own plan</button> · <button type="button" class="link" data-fp-rw-drop="${n}">Take off this list</button></p></div>`;
+        <p class="fine">${nd} of ${s.rows.length} value${s.rows.length > 1 ? "s" : ""} decided · <button type="button" class="link" data-fp-rw-all="${n}:approve" ${x.from === "old" ? "disabled" : ""}>Approve all</button> · <button type="button" class="link" data-fp-rw-all="${n}:decline">Decline all</button></p>
+        <div class="fp-row fp-rv-form"><label>Note for the contributor${anyNo ? " (needed: why a value is declined)" : " (optional)"}<textarea rows="2" maxlength="${TEXT_MAX}" data-fp-rw-note="${n}">${esc(x.note)}</textarea></label></div>
+        ${fert ? `<label class="toggle"><input type="checkbox" data-fp-rw-ok="${n}" ${x.ownerOk ? "checked" : ""}><span>Release a large effect<small>A state guide's change that moves a result by more than 30% and by more than 10% of its cap is held unless this is ticked; the owner's checker releases it only when the owner agrees.</small></span></label>` : ""}</div>`;
     }).join("");
-    const nd = RW.list.filter(x => x.decision).length;
-    return `<p class="fine">Open the suggestions people saved with “Suggest for everyone…” (files named fieldplan-suggestion-….json). For each, approve it, reject it or ask for changes, then <b>Save the decisions</b>: one file, which the app's owner applies with the owner's checker (it checks every value again) before the data are published. Nothing is sent from this page, and the app's data do not change; “Try it in my own plan” adds the values to your own revised values (never over one you have), to switch off or delete there.</p>
+    const done = RW.list.filter(x => x.s.rows.every(r => x.dec[rowKey(r)])).length;
+    return `<p class="fine">The suggestions waiting for a decision: those added to the app's data, and those sent from this browser. For each value: <b>Approve</b> or <b>Decline</b>, with a note where a value is declined; then <b>Save the decisions</b> below, for the app's owner to apply (the owner's checker checks every value again) before the data are published. Nothing is sent from this page, and the app's data do not change here.</p>
       <div class="fp-row fp-rv-form"><label>Reviewer (the name written as who reviewed)<input type="text" maxlength="60" data-fp-rw-name value="${esc(RW.name)}" placeholder="e.g. owner"></label></div>
-      ${RW.list.length ? cards : `<p class="fine"><b>No suggestions open.</b> Use “Open suggestion files”.</p>`}
-      ${RW.list.length ? `<p class="fine">${nd} of ${RW.list.length} decided.</p>` : ""}
+      ${RW.list.length ? cards : `<p class="fine"><b>No suggestion is waiting for a decision.</b> A suggestion made on another computer shows here once the app's owner adds it to the app's data.</p>`}
+      ${RW.list.length ? `<p class="fine">${done} of ${RW.list.length} suggestion${RW.list.length > 1 ? "s" : ""} fully decided.</p>` : ""}${RW.hidden ? `<p class="fine">${RW.hidden} decided already, not listed.</p>` : ""}
       <p class="fp-rv-msg${RV.bad ? " bad" : ""}" role="status">${RV.msg}</p>`;
   }
-  // a suggestion tried in the reviewer's own plan: its values become the reviewer's own (personal, one group by the
-  // suggestion's id), never over a value of theirs for the same place and item
-  function rwTry(x) {
-    if (!x) return;
-    if (!view || !view.live()) return say("Open the Field plan at a field first (tap the map), then “Try it in my own plan” shows the values in your plan.", true);
-    const mine = mineRows(), rows = x.s.rows.map(r => { const { id: _i, status: _s, by: _b, ...q } = r; return { ...q, status: "personal", suggestion: `try-${x.s.id}` }; });
-    const clash = rows.find(r => mine.some(m => m.suggestion !== r.suggestion && sameSlot(m, r)));
-    if (clash) return say(`You have your own value for ${esc(KIND[clash.kind] ? markName({ kind: clash.kind, row: clash }) : String(clash.kind))} at ${esc(placeTxt(clash))}: switch it off or delete it under “Your revised values” first.`, true);
-    importRows(JSON.stringify({ format: 1, rows }));
-  }
   function rwSave() {
-    const dec = RW.list.filter(x => x.decision), name = RW.name.trim();
-    if (!dec.length) return say("Choose Approve, Reject or Ask for changes for at least one suggestion first.", true);
-    const texts = [["the reviewer's name", name], ...dec.map(x => [`the note on suggestion ${RW.list.indexOf(x) + 1}`, x.note])];
+    const name = RW.name.trim(), out = [], part = [];
+    RW.list.forEach((x, n) => {
+      const k = x.s.rows.filter(r => x.dec[rowKey(r)]).length;
+      if (!k) return;
+      if (k < x.s.rows.length) { part.push(n + 1); return; }
+      out.push({ x, n, no: x.s.rows.map((r, i) => (x.dec[rowKey(r)] === "decline" ? i : -1)).filter(i => i >= 0) });
+    });
+    if (part.length) return say(`Decide every value of suggestion ${part.join(", ")} (or leave all of its values undecided) first.`, true);
+    if (!out.length) return say("Approve or decline the values of at least one suggestion first.", true);
+    const texts = [["the reviewer's name", name], ...out.map(o => [`the note on suggestion ${o.n + 1}`, o.x.note])];
     const mail = texts.find(([, t]) => EMAIL.test(t || "")), spot = texts.find(([, t]) => spotTxt(t));
     if (mail) return say(`No email address, please (in ${esc(mail[0])}): the app never keeps one.`, true);
     if (spot) return say(`In ${esc(spot[0])}, “${esc(spotTxt(spot[1]))}” looks like a place: change it.`, true);
-    if (dec.some(x => x.decision !== "approve" && !x.note.trim())) return say("Add a note to each suggestion rejected or sent back for changes: it tells the contributor why.", true);
+    const noNote = out.find(o => o.no.length && !o.x.note.trim());
+    if (noNote) return say(`Add a note to suggestion ${noNote.n + 1}: it tells the contributor why a value is declined.`, true);
     const made = today(), fname = `fieldplan-review-${made}-${rid(4)}.json`;
     const file = { format: 1, type: "fieldplan-review", made, reviewer: name || "owner",
-      decisions: dec.map(x => ({ decision: x.decision, note: x.note.trim(), ...(x.decision === "approve" && x.ownerOk ? { ownerOk: true } : {}), suggestion: x.s })) };
+      decisions: out.map(({ x, no }) => (no.length === x.s.rows.length ? { decision: "reject", note: x.note.trim(), suggestion: x.s }
+        : { decision: "approve", note: x.note.trim(), ...(no.length ? { decline: no } : {}), ...(x.ownerOk && x.s.rows.some(r => FERT_KINDS.has(r.kind) && x.dec[rowKey(r)] === "approve") ? { ownerOk: true } : {}), suggestion: x.s })) };
     WG.util.download(fname, JSON.stringify(file, null, 2), "application/json");
-    const c = k => dec.filter(x => x.decision === k).length;
-    say(`Saved ${esc(fname)}: ${c("approve")} approved, ${c("reject")} rejected, ${c("changes")} sent back for changes. Give it to the app's owner to apply with the checker and push.`);
+    const nv = k => out.reduce((t, o) => t + o.x.s.rows.filter(r => o.x.dec[rowKey(r)] === k).length, 0);
+    say(`Saved ${esc(fname)}: ${out.length} suggestion${out.length > 1 ? "s" : ""}, ${nv("approve")} value${nv("approve") === 1 ? "" : "s"} approved and ${nv("decline")} declined. Give it to the app's owner to apply and publish.`);
   }
 
   /* ---------- the sheet ---------- */
@@ -3928,7 +3963,7 @@ WG.fieldplan = (function () {
     s.querySelector("#fpRvTitle").textContent = RV.view === "suggest" ? "Suggest for everyone" : RV.view === "mine" ? "Your revised values" : RV.view === "review" ? "Review suggestions" : "Recommend revised values";
     s.querySelector("#fpRvBody").innerHTML = RV.view === "mine" ? rvMine() : RV.view === "suggest" ? rvSuggest() : RV.view === "review" ? rvReview() : rvForm();
     s.querySelector("#fpRvFoot").innerHTML = RV.view === "mine" ? `<button type="button" class="btn" data-fp-rv-act="import">Import a file</button><button type="button" class="btn" data-fp-rv-act="export" ${n ? "" : "disabled"}>Export to a file</button>`
-      : RV.view === "review" ? `<button type="button" class="btn" data-fp-rv-act="rw-open">Open suggestion files</button><button type="button" class="btn primary" data-fp-rv-act="rw-save" ${RW.list.some(x => x.decision) ? "" : "disabled"}>Save the decisions</button>`
+      : RV.view === "review" ? `<button type="button" class="btn primary" data-fp-rv-act="rw-save" ${RW.list.some(x => Object.keys(x.dec).length) ? "" : "disabled"}>Save the decisions</button>`
       : RV.view === "suggest" ? `<button type="button" class="btn" data-fp-rv-act="back">Back</button>${RV.sug && RV.sug.file ? `<button type="button" class="btn primary" data-fp-rv-close>Done</button>` : `<button type="button" class="btn primary" data-fp-rv-act="save">Save the suggestion</button>`}`
       : `<button type="button" class="btn" data-fp-rv-act="suggest">Suggest for everyone…</button><button type="button" class="btn primary" data-fp-rv-act="use">Use for my plan</button>`;
     if (RV.view === "form") RV.defs.forEach((d, j) => showChk(j));
@@ -3939,7 +3974,7 @@ WG.fieldplan = (function () {
     const s = sheetEl();
     if (RV.tok !== view.tok) Object.assign(RV, { tok: view.tok, where: "field", typed: {}, why: "", sug: null, also: false, name: (fieldHere().find(r => r.name) || {}).name || "" });
     RV.crop = S.crop; RV.msg = ""; RV.bad = false;
-    if (what === "mine") RV.view = "mine"; else if (what === "review" && reviewOn) RV.view = "review"; else { RV.view = "form"; if (RV_GROUPS.includes(what)) RV.group = what; }
+    if (what === "mine") RV.view = "mine"; else if (what === "review" && reviewOn) { RV.view = "review"; rwLoad(); } else { RV.view = "form"; if (RV_GROUPS.includes(what)) RV.group = what; }
     drawRev();
     if (s.hidden) { rvFrom = document.activeElement; s.hidden = false; $("#sheetBackdrop").hidden = false; }
     s.querySelector("#fpRvBody").scrollTop = 0;
@@ -3949,8 +3984,7 @@ WG.fieldplan = (function () {
   function openReviewer(back) {
     const s = sheetEl();
     reviewOn = true; RV.view = "review"; RV.msg = ""; RV.bad = false;
-    drawRev();
-    REVS().then(setDecided).then(() => { if (!s.hidden && RV.view === "review") drawRev(); }, () => {}); // which suggestions are decided already
+    rwLoad(); // the suggestions waiting, read again each time the page opens
     if (s.hidden) { rvFrom = back || document.activeElement; s.hidden = false; $("#sheetBackdrop").hidden = false; }
     s.querySelector("#fpRvBody").scrollTop = 0;
     s.querySelector("#fpRvTitle").focus({ preventScroll: true });
@@ -3972,8 +4006,7 @@ WG.fieldplan = (function () {
     s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-labelledby", "fpRvTitle");
     s.innerHTML = `<div class="sheet-h"><h3 id="fpRvTitle" tabindex="-1">Recommend revised values</h3><button type="button" class="icon-btn" data-fp-rv-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <nav class="seg-nav" aria-label="Revised values"></nav><div class="sheet-body" id="fpRvBody"></div><div class="sv-foot" id="fpRvFoot"></div>
-      <input type="file" accept=".json,application/json" data-fp-rv-file hidden aria-label="A file of revised values to import">
-      <input type="file" accept=".json,application/json" multiple data-fp-rw-file hidden aria-label="Suggestion files to review">`;
+      <input type="file" accept=".json,application/json" data-fp-rv-file hidden aria-label="A file of revised values to import">`;
     ($("#methodsSheet") || document.body.lastElementChild).after(s);
     const dateOf = j => { const box = s.querySelector(`[data-fp-rv-m="${j}"]`).closest(".fp-md"), mS = box.querySelector("[data-fp-rv-m]"), dS = box.querySelector("[data-fp-rv-d]");
       if (mS.value === "") return "";
@@ -3986,7 +4019,7 @@ WG.fieldplan = (function () {
       if (!b || b.disabled) return;
       const ds = b.dataset;
       if ("fpRvClose" in ds) closeRev();
-      else if (ds.fpRvView) { if (ds.fpRvView === "review") { RV.view = "review"; RV.msg = ""; RV.bad = false; drawRev(); } else openRev(ds.fpRvView === "mine" ? "mine" : RV.group); } // Revise and Your values through openRev: a live place, its own state
+      else if (ds.fpRvView) { if (ds.fpRvView === "review") { RV.view = "review"; RV.msg = ""; RV.bad = false; rwLoad(); } else openRev(ds.fpRvView === "mine" ? "mine" : RV.group); } // Revise and Your values through openRev: a live place, its own state
       else if (ds.fpRvWhere) { RV.where = ds.fpRvWhere; RV.msg = ""; drawRev(); }
       else if (ds.fpRvGroup) { RV.group = ds.fpRvGroup; RV.msg = ""; drawRev(); }
       else if (ds.fpSgSrc) { RV.sg.src = ds.fpSgSrc; drawRev(); }
@@ -4004,11 +4037,9 @@ WG.fieldplan = (function () {
       else if (ds.fpRvAct === "save") saveSuggestion();
       else if (ds.fpRvAct === "export") WG.util.download(`fieldplan-my-values-${today()}.json`, JSON.stringify({ format: 1, rows: mineRows() }, null, 2), "application/json");
       else if (ds.fpRvAct === "import") s.querySelector("[data-fp-rv-file]").click();
-      else if (ds.fpRvAct === "rw-open") s.querySelector("[data-fp-rw-file]").click();
       else if (ds.fpRvAct === "rw-save") rwSave();
-      else if (ds.fpRwDec) { const [n, k] = ds.fpRwDec.split(":"), x = RW.list[+n]; if (x) { x.decision = x.decision === k ? "" : k; RV.msg = ""; drawRev(); } }
-      else if (ds.fpRwTry) rwTry(RW.list[+ds.fpRwTry]);
-      else if (ds.fpRwDrop) { RW.list.splice(+ds.fpRwDrop, 1); RV.msg = ""; drawRev(); }
+      else if (ds.fpRwDec) { const [n, i, k] = ds.fpRwDec.split(":"), x = RW.list[+n], r = x && x.s.rows[+i]; if (r) { const key = rowKey(r); if (x.dec[key] === k) delete x.dec[key]; else x.dec[key] = k; RV.msg = ""; drawRev(); } }
+      else if (ds.fpRwAll) { const [n, k] = ds.fpRwAll.split(":"), x = RW.list[+n]; if (x) { x.s.rows.forEach(r => { if (k === "decline" || !(checkRow({ ...r, id: "review", status: "approved" }, false) || x.from === "old")) x.dec[rowKey(r)] = k; }); RV.msg = ""; drawRev(); } }
     });
     s.addEventListener("change", e => {
       const t = e.target, ds = t.dataset;
@@ -4021,7 +4052,6 @@ WG.fieldplan = (function () {
       else if (ds.fpRvM !== undefined || ds.fpRvD !== undefined) { const j = +(ds.fpRvM ?? ds.fpRvD); RV.typed[rvKey(RV.defs[j])] = dateOf(j); showChks(j); }
       else if (t.matches("select[data-fp-rv-in]")) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChks(j); }
       else if (t.matches("select[data-fp-sg], input[type=checkbox][data-fp-sg]")) { RV.sg[ds.fpSg] = t.type === "checkbox" ? t.checked : t.value; showCredit(); }
-      else if ("fpRwFile" in ds && t.files && t.files.length) { const fs = [...t.files]; t.value = ""; rwRead(fs); }
       else if (ds.fpRwOk) { const x = RW.list[+ds.fpRwOk]; if (x) x.ownerOk = t.checked; }
       else if ("fpRvFile" in ds && t.files && t.files[0]) { const f = t.files[0]; t.value = ""; if (f.size > 1e6) { say("This file is too large for a file of revised values.", true); return; } f.text().then(importRows, () => say("Could not read the file.", true)); }
     });
