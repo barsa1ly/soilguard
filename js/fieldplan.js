@@ -68,6 +68,16 @@ WG.fieldplan = (function () {
   // the values that were in this code, as tables with their sources (all states), and the approved revisions' national file
   const PARAMS = () => data("params.json");
   const REVS = () => data("revisions.json");
+  /* the reviewers' decisions on saved suggestions (the national file's "decided", written by the owner's checker): a
+     contributor's own values of a decided suggestion are no longer "sent for review"; an approved one gives way to the
+     approved rows (the owner, 2026-12-17: "once the moderator reviews (approves/ declines), then there don't need to be
+     revised: your value, sent for review text shown") */
+  const DECIDED = new Map();
+  const setDecided = nat => { DECIDED.clear(); ((nat && Array.isArray(nat.decided)) ? nat.decided : []).forEach(d => { if (d && typeof d.suggestion === "string" && ["approved", "rejected", "changes", "retired"].includes(d.outcome)) DECIDED.set(d.suggestion, d); }); return nat; };
+  const decidedOf = r => (r && r.status === "sent" && typeof r.suggestion === "string" && DECIDED.get(r.suggestion)) || null;
+  // the suggestions whose approved rows are among this place's rows (a suggestion approved for another place, or retired, is not)
+  const liveSug = () => new Set((((view && view.base && view.base.here) || {}).revs || []).filter(r => r && r.status === "approved" && typeof r.suggestion === "string").map(r => r.suggestion));
+  const approvedNow = (r, live) => { const d = decidedOf(r); return !!d && d.outcome === "approved" && (live || liveSug()).has(r.suggestion); };
 
   /* The values below come from data/fieldplan/params.json (useParams, after any revision is applied): irrigation
      systems (planning application efficiency, its range across sources, and the sources: Texas A&M AgriLife B-6113,
@@ -192,7 +202,7 @@ WG.fieldplan = (function () {
     return Wx.once("fp:place", async () => {
       const rec = WG.app && WG.app.stateAt ? WG.app.stateAt(lat, lon) : null, st = rec ? rec.code : null;
       const [county, sf, nat] = await Promise.all([countyAt(lat, lon), st ? stateFiles(st) : Promise.resolve([null, null, null, null, null, null, null]),
-        REVS().catch(e => { console.warn("field plan: revisions", e); return null; })]);
+        REVS().then(setDecided).catch(e => { console.warn("field plan: revisions", e); return null; })]);
       // approved revisions: the national file's rows, and the state's own file only where the national file lists it
       const revSt = st && nat && (nat.states || []).includes(st) ? await data(`${st}/revisions.json`).catch(e => { console.warn("field plan: revisions", st, e); return null; }) : null;
       const revs = [...((nat && nat.rows) || []), ...((revSt && revSt.rows) || [])];
@@ -1122,7 +1132,7 @@ WG.fieldplan = (function () {
       return r.scope === "nation" ? true : r.scope === "state" ? r.state === here.st : r.scope === "district" ? r.state === here.st && !!asd && w.includes(asd)
         : r.scope === "county" ? !!fips && w.includes(fips) : r.scope === "field" ? nearField(r, opts.at, fips) : false;
     };
-    const rows = [...(approved || []).map((r, i) => ({ r, i, mine: false })), ...(personal || []).map((r, i) => ({ r, i, mine: true }))];
+    const rows = [...(approved || []).map((r, i) => ({ r, i, mine: false })), ...(personal || []).map((r, i) => ({ r, i, mine: true })).filter(x => !(opts.skipMine && opts.skipMine(x.r)))]; // opts.skipMine: your own rows of a suggestion now approved (approvedNow)
     const use = [];
     rows.forEach(x => {
       // a row whose place cannot be read is listed wherever the plan is drawn, so it can be seen and deleted
@@ -1156,7 +1166,7 @@ WG.fieldplan = (function () {
   // tables from params.json; Show original (S.orig) uses none
   function useRev() {
     const v = view, b = v.base, { lat, lon } = WG.state.site;
-    const rev = applyRevisions(b.P, b.here, b.here.revs, mineRows(), { params: b.prm, at: { lat, lon }, originals: S.orig });
+    const rev = applyRevisions(b.P, b.here, b.here.revs, mineRows(), { params: b.prm, at: { lat, lon }, originals: S.orig, skipMine: (L => r => approvedNow(r, L))(new Set((b.here.revs || []).filter(r => r && r.status === "approved" && typeof r.suggestion === "string").map(r => r.suggestion))) });
     if (rev.skipped.length) console.info("field plan: revised values not used here", rev.skipped);
     v.P = rev.P; v.here = rev.here; v.rev = rev; useParams(rev.params); // SYSTEMS, SYS and the rest from the (revised) tables
   }
@@ -1499,7 +1509,7 @@ WG.fieldplan = (function () {
   function revTag(m, C) {
     const u = rowUnit(m.row, itemOf(KIND[m.kind], m.row)), g = guideName(m);
     const g0 = guideOf(m), what = m.kind === "advice" ? "a line added" : m.was !== undefined ? `${g} now says ${valTxt(u, m.original)} (was ${valTxt(u, m.was)})` : g0 === null || g0 === undefined || g0 === "" ? `${g} gives none` : u === "yes/no" ? `${g}: ${valTxt(u, g0)}` : `${g} ${valTxt(u, g0)}`;
-    if (m.mine) return `<span class="fp-rvd" title="${esc(what)}">revised: your value${m.row.status === "sent" ? ", sent for review" : ""}</span>`;
+    if (m.mine) return `<span class="fp-rvd" title="${esc(what)}">revised: your value${m.row.status === "sent" && !decidedOf(m.row) ? ", sent for review" : ""}</span>`;
     return `<span class="fp-rvd">revised; ${esc(what)}</span>${m.mine ? "" : `${C ? C.cite(`rev:${m.row.id}`) : ""}${info(`<p>${esc(creditOf(m.row))}</p>${srcUrl(m.row.source) ? `<p><a href="${esc(srcUrl(m.row.source))}" target="_blank" rel="noopener">The source</a></p>` : ""}`)}`}`;
   }
   // a card's references with the approved rows' credits added, for its Sources fold
@@ -2780,7 +2790,7 @@ WG.fieldplan = (function () {
      own), its price per lb, kg, ton, tonne or 50-lb bag, and the field's size; all kept on this device. */
   // PRODUCTS: [id, name, grade, group, % by weight of each nutrient (P as P2O5, K as K2O; lime: the guide's own basis)], params.json products
   const GROUPS = [["N", "Nitrogen"], ["P", "Phosphate"], ["K", "Potash"], ["x", "Other, for this crop and soil"]];
-  const NUTS = { N: "N", P: "P₂O₅", K: "K₂O", S: "S", Zn: "Zn", Mn: "Mn", B: "B", Ca: "Ca", Cl: "Cl", lime: "Lime" };
+  const NUTS = { N: "N", P: "P₂O₅", K: "K₂O", S: "S", Zn: "Zn", Mn: "Mn", B: "B", Ca: "Ca", Mg: "Mg", Fe: "Fe", Cu: "Cu", Cl: "Cl", lime: "Lime" };
   const KG = 0.45359237, HA = 2.4710538, PER = { lb: 1, kg: 1 / KG, ton: 2000, tonne: 1000 / KG, bag50: 50 };
   const PER_NAME = { lb: "lb", kg: "kg", ton: "ton", tonne: "tonne", bag50: "50 lb bag" }; // a ton is 2,000 lb, a tonne 1,000 kg
   let buyNeed = null;
@@ -2788,11 +2798,74 @@ WG.fieldplan = (function () {
   const money = x => `$${fmt(x, x < 100 ? 2 : 0)}`;
   const perArea = x => (metric() ? `${money(x * HA)}/ha` : `${money(x)}/ac`); // x: $ an acre
   const mass = lb => UN.as("massArea", lb, "lb/ac", 0);
-  const pname = q => q[1].replace(/ \(.*$/, "");
+  const pname = q => (q[5] ? String(q[1]) : q[1].replace(/ \(.*$/, "")); // your own product by its whole name
+  /* ---------- your own products (2026-12-17; the owner: "also allow to add the fertilizer manually: like N=x %, or ppm,
+     P, K, Zn, Fe, sulphur ... or may be chicken manure (x) if % availabe, or only amount and cost avilable ... user self
+     field calulations do not need to be saved for all. they should be able to download the calulations in table/or pdf")
+     A farmer adds a product of their own: a fertilizer by its analysis, a manure or compost by its test (with the share of
+     its N available this season), or only an amount and a cost. The analysis is typed as % by weight, ppm (mg/kg), lb per
+     ton or kg per tonne, on the label's basis (P as P₂O₅, K as K₂O). A rate typed with it is applied as it is and its
+     nutrients count first; without one, the product shares its main nutrient with the others ticked for it. Kept on this
+     device only (mem.own), never sent. The card's table downloads as a CSV file or prints (or saves as a PDF). */
+  const OWN_NUTS = [["N", "N"], ["P", "P₂O₅"], ["K", "K₂O"], ["S", "S"], ["Ca", "Ca"], ["Mg", "Mg"], ["Zn", "Zn"], ["Fe", "Fe"], ["Mn", "Mn"], ["Cu", "Cu"], ["B", "B"]];
+  const OWN_BASIS = [["pct", "% by weight", 1], ["ppm", "ppm (mg/kg)", 1e-4], ["lbton", "lb per ton", 0.05], ["kgt", "kg per tonne", 0.1]]; // the factor to % by weight
+  const OWN_RATE = [["lb", "lb/ac", 1], ["ton", "ton/ac", 2000], ["kg", "kg/ha", 1 / (KG * HA)], ["t", "t/ha", 1000 / (KG * HA)]]; // the factor to lb an acre
+  const OWN_KIND = [["fert", "A fertilizer with an analysis"], ["manure", "A manure or compost, with its test"], ["cost", "Only an amount and a cost"]];
+  let ownEdit = null; // the product being added or changed: a draft of mem.own's row
+  const ownList = () => (Array.isArray(mem.own) ? mem.own.filter(o => o && typeof o === "object" && /^own-[a-z0-9]{1,12}$/.test(o.id || "") && typeof o.name === "string" && (!o.a || typeof o.a === "object")) : []);
+  // a product of your own as the card's other products are: [id, name, grade, group, % by weight (N as available this season), the row, its rate in lb an acre]
+  function ownProduct(o) {
+    const f = (OWN_BASIS.find(b => b[0] === o.basis) || OWN_BASIS[0])[2], pct = {}, av = o.kind === "manure" && ok(num(o.availN)) ? Math.min(100, Math.max(0, num(o.availN))) / 100 : 1;
+    if (o.kind !== "cost") OWN_NUTS.forEach(([k]) => { const x = num((o.a || {})[k]); if (ok(x) && x > 0) pct[k] = x * f * (k === "N" ? av : 1); });
+    const main = ["N", "P", "K"].filter(k => pct[k] > 0).sort((a, b) => pct[b] - pct[a])[0] || ["S", "Zn", "Mn", "B", "Ca"].filter(k => pct[k] > 0).sort((a, b) => pct[b] - pct[a])[0] || "own";
+    const r = num(o.rate), lbac = ok(r) && r > 0 ? r * (OWN_RATE.find(u => u[0] === o.rateU) || OWN_RATE[0])[2] : null;
+    return [o.id, o.name || "Your product", ownGrade(o), main, pct, o, lbac];
+  }
+  // its analysis as typed ("3-3-2, S 1 (% by weight), N 50% available"), or "amount and cost only"
+  function ownGrade(o) {
+    if (o.kind === "cost") return "amount and cost only";
+    const a = o.a || {}, v = k => { const x = num(a[k]); return ok(x) && x > 0 ? numTxt(x) : ""; }, b = (OWN_BASIS.find(x => x[0] === o.basis) || OWN_BASIS[0])[1];
+    const npk = ["N", "P", "K"].map(k => v(k) || "0").join("-"), rest = OWN_NUTS.slice(3).filter(([k]) => v(k)).map(([k, l]) => `${l} ${v(k)}`);
+    const av = o.kind === "manure" && ok(num(o.availN)) ? `, N ${numTxt(num(o.availN))}% available` : "";
+    return `${npk}${rest.length ? `, ${rest.join(", ")}` : ""} (${b})${av}`;
+  }
+  function ownForm() {
+    const d = ownEdit, sel = (key, list, on) => `<select data-fp-own="${key}">${list.map(x => `<option value="${x[0]}" ${x[0] === on ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select>`;
+    const numIn = (attr, val, lab, ph) => `<label>${lab}<input type="number" inputmode="decimal" min="0" step="any" ${attr} value="${esc(ok(num(val)) ? String(val) : "")}"${ph ? ` placeholder="${ph}"` : ""}></label>`;
+    const units = metric() ? [...OWN_RATE.slice(2), ...OWN_RATE.slice(0, 2)] : OWN_RATE; // all four, this system's first: a rate saved in the other stays in its own unit
+    return `<div class="fp-own-form" role="group" aria-label="Your own product">
+      <div class="fp-row"><label>Name<input type="text" maxlength="40" data-fp-own="name" value="${esc(d.name || "")}" placeholder="e.g. Chicken litter"></label><label>What it is${sel("kind", OWN_KIND, d.kind)}</label></div>
+      ${d.kind === "cost" ? "" : `<div class="fp-row"><label>The analysis is in${sel("basis", OWN_BASIS, d.basis)}</label>${d.kind === "manure" ? numIn('data-fp-own="availN"', d.availN, "N available this season, %", "100") : ""}</div>
+      <div class="fp-row fp-own-nuts">${OWN_NUTS.map(([k, l]) => numIn(`data-fp-own-a="${k}"`, (d.a || {})[k], l, "0")).join("")}</div>`}
+      <div class="fp-row">${numIn('data-fp-own="rate"', d.rate, d.kind === "cost" ? "Your rate (needed)" : "Your rate (optional)", "")}<label>per${sel("rateU", units, units.some(u => u[0] === d.rateU) ? d.rateU : units[0][0])}</label></div>
+      <p class="fine">${d.kind === "cost" ? "No nutrients are counted: its rate goes to the cost calculator below, where you type its price." : `P as P₂O₅ and K as K₂O, as labels give them. ${d.kind === "manure" ? "A manure test as received (wet), as it is spread; the share of its N available this season comes from your lab or county agent (empty: all of it). " : ""}With a rate, the product is applied at that rate and its nutrients count first; without one, it shares its main nutrient with the other products ticked for it (one with only Mg, Fe or Cu needs a rate).`} Kept on this device only, never sent.</p>
+      <p class="fp-own-msg" role="status"></p>
+      <p class="fp-own-act"><button type="button" class="btn small primary" data-fp-own-act="save">Save the product</button><button type="button" class="btn small" data-fp-own-act="cancel">Cancel</button>${ownList().some(o => o.id === d.id) ? `<button type="button" class="btn small" data-fp-own-act="del">Delete it</button>` : ""}</p></div>`;
+  }
+  function ownSave(el) {
+    const d = ownEdit, say = t => { const x = el.querySelector(".fp-own-msg"); if (x) x.textContent = t; }, f = (OWN_BASIS.find(b => b[0] === d.basis) || OWN_BASIS[0])[2];
+    d.name = String(d.name || "").trim().slice(0, 40);
+    if (!d.name) return say("Give it a name.");
+    const a = {}; let sum = 0;
+    if (d.kind !== "cost") OWN_NUTS.forEach(([k]) => { const x = num((d.a || {})[k]); if (ok(x) && x > 0) { a[k] = x; sum += x * f; } });
+    if (d.kind !== "cost" && !Object.keys(a).length) return say("Type at least one nutrient of its analysis, or choose “Only an amount and a cost”.");
+    if (sum > 100.5) return say(`Its nutrients add up to ${numTxt(+sum.toFixed(1))}% of its weight: check the numbers and what they are in.`);
+    const r = num(d.rate), shares = ["N", "P", "K", "S", "Zn", "Mn", "B", "Ca"].some(k => a[k] > 0);
+    if (d.kind === "cost" && !(ok(r) && r > 0)) return say("Type the rate you apply: its cost needs it.");
+    if (d.kind !== "cost" && !shares && !(ok(r) && r > 0)) return say("Type the rate you apply: a product with only Mg, Fe or Cu is not matched to a need, so it goes on at your rate.");
+    const av = num(d.availN);
+    if (d.kind === "manure" && ok(av) && (av < 0 || av > 100)) return say("The share of N available is 0 to 100%.");
+    const row = { id: d.id, name: d.name, kind: d.kind, basis: d.basis, a, availN: d.kind === "manure" && ok(av) ? av : null, rate: ok(r) && r > 0 ? r : null, rateU: d.rateU };
+    const list = ownList(), i = list.findIndex(o => o.id === d.id);
+    if (i >= 0) list[i] = row; else list.push(row);
+    mem.own = list; if (i < 0) mem.sel = [...new Set([...(mem.sel || []), d.id])]; keepMem(); // a new product is ticked; a changed one stays as it was
+    ownEdit = null; drawBuy(buyNeed, true);
+    const c = view && view.el.querySelector(`#fpBuy [data-fp-own-edit="${row.id}"]`); if (c) c.focus();
+  }
   // a product's grade as shown; one a row revised: its N-P-K from the revised shares, marked
-  const grade = q => (marksOf(K_BUY).some(m => m.row.sub === q[0]) ? `${["N", "P", "K"].map(k => numTxt(q[4][k] || 0)).join("-")}, revised` : q[2]);
+  const grade = q => (q[5] ? q[2] : marksOf(K_BUY).some(m => m.row.sub === q[0]) ? `${["N", "P", "K"].map(k => numTxt(q[4][k] || 0)).join("-")}, revised` : q[2]);
   // the products offered: N, P and K always; the others where this field's answer asks for them
-  const offered = need => PRODUCTS.filter(q => ["N", "P", "K"].includes(q[3]) || ({
+  const offered = need => [...PRODUCTS, ...ownList().map(ownProduct)].filter(q => q[5] || ["N", "P", "K"].includes(q[3]) || ({
     Zn: need.Zn > 0 || need.znLow, Mn: need.Mn > 0, B: need.B > 0, S: need.S > 0,
     Ca: need.Ca > 0 || need.S > 0 || need.peanut || need.phHigh, lime: need.lime > 0 || need.phLow })[q[3]]);
   const chosen = need => { const on = new Set(mem.sel || []); return offered(need).filter(q => on.has(q[0])); };
@@ -2800,16 +2873,20 @@ WG.fieldplan = (function () {
      phosphate and potash first (their N, S and Cl counted), then the N still needed, the micronutrients, calcium,
      lime, and the S still needed (elemental sulfur, else gypsum when no calcium need set its amount) */
   function allocate(need, sel) {
-    const amt = new Map(sel.map(q => [q[0], 0])), sup = {};
+    const amt = new Map(sel.map(q => [q[0], 0])), sup = {}, fx = {};
     const bring = (q, lb) => Object.entries(q[4]).forEach(([k, pc]) => { sup[k] = (sup[k] || 0) + (lb * pc) / 100; });
-    const share = (g, key, total) => { const L = sel.filter(q => q[3] === g); if (!(total > 0) || !L.length) return; L.forEach(q => { const lb = total / L.length / (q[4][key] / 100); amt.set(q[0], amt.get(q[0]) + lb); bring(q, lb); }); };
-    share("P", "P", need.P); share("K", "K", need.K);
+    // your own products with a rate: applied as typed, their nutrients first (fx: what they bring)
+    const fixed = q => q[5] && q[6] > 0;
+    sel.filter(fixed).forEach(q => { amt.set(q[0], q[6]); bring(q, q[6]); Object.entries(q[4]).forEach(([k, pc]) => { fx[k] = (fx[k] || 0) + (q[6] * pc) / 100; }); });
+    const left = (k, x) => Math.max(0, (x || 0) - (fx[k] || 0));
+    const share = (g, key, total) => { const L = sel.filter(q => q[3] === g && !fixed(q) && q[4][key] > 0); if (!(total > 0) || !L.length) return; L.forEach(q => { const lb = total / L.length / (q[4][key] / 100); amt.set(q[0], amt.get(q[0]) + lb); bring(q, lb); }); };
+    share("P", "P", left("P", need.P)); share("K", "K", left("K", need.K));
     share("N", "N", Math.max(0, (need.N || 0) - (sup.N || 0)));
-    share("Zn", "Zn", need.Zn); share("Mn", "Mn", need.Mn); share("B", "B", need.B); share("Ca", "Ca", need.Ca); share("lime", "lime", need.lime);
+    share("Zn", "Zn", left("Zn", need.Zn)); share("Mn", "Mn", left("Mn", need.Mn)); share("B", "B", left("B", need.B)); share("Ca", "Ca", left("Ca", need.Ca)); share("lime", "lime", need.lime);
     const sLeft = Math.max(0, (need.S || 0) - (sup.S || 0));
-    if (sLeft > 0) { if (sel.some(q => q[3] === "S")) share("S", "S", sLeft); else if (!(need.Ca > 0)) share("Ca", "S", sLeft); }
+    if (sLeft > 0) { if (sel.some(q => q[3] === "S" && !fixed(q) && q[4].S > 0)) share("S", "S", sLeft); else if (!(need.Ca > 0)) share("Ca", "S", sLeft); }
     const got = {};
-    sel.forEach(q => { const r = q[3] === "lime" ? 100 : 5, lb = Math.round(amt.get(q[0]) / r) * r; amt.set(q[0], lb); Object.entries(q[4]).forEach(([k, pc]) => { got[k] = (got[k] || 0) + (lb * pc) / 100; }); });
+    sel.forEach(q => { const r = q[3] === "lime" ? 100 : 5, lb = fixed(q) ? q[6] : Math.round(amt.get(q[0]) / r) * r; amt.set(q[0], lb); Object.entries(q[4]).forEach(([k, pc]) => { got[k] = (got[k] || 0) + (lb * pc) / 100; }); });
     return { amt, got };
   }
   // the farmer's price of a product ($ per its unit) and rate (lb an acre), kept on this device; an old price per lb carries over
@@ -2825,8 +2902,11 @@ WG.fieldplan = (function () {
     // a field of the card has the focus (typing a price): its numbers only, with the amounts on show
     if (!force && el.contains(document.activeElement) && document.activeElement.matches("input, select")) { if (prev && prev._amt && !buyNeed._amt) buyNeed._amt = prev._amt; buyNumbers(); return; }
     const off = offered(buyNeed), sel = chosen(buyNeed), on = new Set(sel.map(q => q[0]));
-    const box = GROUPS.map(([g, title]) => { const L = off.filter(q => (g === "x" ? !["N", "P", "K"].includes(q[3]) : q[3] === g)); return L.length ? `<p class="fp-gl">${title}</p>${L.map(q => `<label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[3] === "lime" ? (buyNeed.limeBasis || "the soil lab's rate") : grade(q))}</small></label>`).join("")}` : ""; }).join("");
-    const pick = `<details class="fp-msel" ${keep("buySel")}><summary>Fertilizers you use <small>${sel.length ? `(${sel.length} chosen)` : "(choose)"}</small></summary><div class="fp-msel-box">${box}</div></details>`;
+    const box = GROUPS.map(([g, title]) => { const L = off.filter(q => !q[5] && (g === "x" ? !["N", "P", "K"].includes(q[3]) : q[3] === g)); return L.length ? `<p class="fp-gl">${title}</p>${L.map(q => `<label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[3] === "lime" ? (buyNeed.limeBasis || "the soil lab's rate") : grade(q))}</small></label>`).join("")}` : ""; }).join("");
+    const mine = off.filter(q => q[5]);
+    const ownBox = `<p class="fp-gl">Your own products</p>${mine.map(q => `<div class="fp-own-pick"><label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[2])}${q[6] > 0 ? `; ${esc(mass(q[6]))}` : ""}</small></label> <button type="button" class="link" data-fp-own-edit="${esc(q[0])}">Change</button></div>`).join("")}
+      ${ownEdit ? ownForm() : `<button type="button" class="link" data-fp-own-add>+ Add your own product (a fertilizer, a manure or compost, or an amount and a cost)</button>`}`;
+    const pick = `<details class="fp-msel" ${keep("buySel")}><summary>Fertilizers you use <small>${sel.length ? `(${sel.length} chosen)` : "(choose)"}</small></summary><div class="fp-msel-box">${box}${ownBox}</div></details>`;
     let body = `<p class="fine">Tick the fertilizers you use: the amounts to apply then show here.</p>`;
     if (sel.length) {
       const { amt, got } = allocate(buyNeed, sel);
@@ -2834,14 +2914,16 @@ WG.fieldplan = (function () {
       const ru = metric() ? "kg/ha" : "lb/ac", cell = (k, x) => (x > 0 ? fmt(metric() ? x * KG * HA : x, x < 10 && !metric() ? 1 : 0) : "—"); // numbers in the table's unit
       const rows = sel.map(q => { const lb = amt.get(q[0]);
         const noRate = !(lb > 0) && ((q[3] === "lime" && buyNeed.phLow) || (q[3] === "Ca" && !(buyNeed.Ca > 0) && !(buyNeed.S > 0)) || (q[3] === "Zn" && !(buyNeed.Zn > 0)));
-        return `<tr><td>${esc(pname(q))} <small>${esc(q[3] === "lime" ? "" : grade(q))}</small></td><td><b>${lb > 0 ? cell("x", lb) : noRate ? "your lab's rate" : "not needed"}</b></td>${cols.map(k => `<td>${cell(k, (lb * (q[4][k] || 0)) / 100)}</td>`).join("")}</tr>`; }).join("");
+        return `<tr><td>${esc(pname(q))} <small>${esc(q[3] === "lime" ? "" : grade(q))}</small></td><td><b>${lb > 0 ? cell("x", lb) : noRate ? "your lab's rate" : q[5] && q[3] === "own" ? "type a rate" : "not needed"}</b>${q[5] && q[6] > 0 ? " <small>your rate</small>" : ""}</td>${cols.map(k => `<td>${cell(k, (lb * (q[4][k] || 0)) / 100)}</td>`).join("")}</tr>`; }).join("");
       const up = buyNeed.upP || buyNeed.upK;
       const left = ["N", "P", "K"].filter(k => buyNeed[k] > 0 && (got[k] || 0) < buyNeed[k] * 0.9).map(k => `${{ N: "nitrogen", P: "phosphate", K: "potash" }[k]} (${mass(buyNeed[k] - (got[k] || 0))} more)`);
-      const notes = [sel.some(q => sel.filter(r => r[3] === q[3]).length > 1) ? "Two products ticked for one nutrient share it evenly." : "",
-        sel.some(q => q[4].N && q[3] !== "N") && sel.some(q => q[3] === "N") ? "The phosphate product's nitrogen is counted first." : "",
+      const shr = q => !(q[5] && q[6] > 0) && q[3] !== "own"; // a product that shares its nutrient (not one of your own at your rate)
+      const notes = [sel.some(q => shr(q) && sel.filter(r => shr(r) && r[3] === q[3]).length > 1) ? "Two products ticked for one nutrient share it evenly." : "",
+        sel.some(q => !q[5] && q[4].N && q[3] !== "N") && sel.some(q => q[3] === "N") ? "The phosphate product's nitrogen is counted first." : "", // your own products have their own note
         up ? "With no soil test the phosphate and potash are the most the crop could need." : "",
         sel.some(q => q[3] === "lime") ? `Lime: ${esc(buyNeed.limeBasis || "rate as the guide gives it")}; divide by your limestone's neutralizing value (as a fraction) for its own rate.` : "",
         sel.some(q => q[3] === "Ca") && buyNeed.phHigh && !buyNeed.peanut ? "Gypsum adds calcium and sulfur; it does not lower the pH (it helps soils high in sodium)." : "",
+        sel.some(q => q[5]) ? `Your own products are as you typed them${sel.some(q => q[5] && q[6] > 0) ? "; one with your rate is applied at it and its nutrients count first" : ""}${sel.some(q => q[5] && q[5].kind === "manure" && ok(num(q[5].availN))) ? "; a manure's N counts at the share available this season" : ""}.` : "",
         left.length ? `Not yet covered: ${left.join(", ")}: tick a product for it.` : ""].filter(Boolean);
       body = `<div class="fp-scroll"><table class="fp-y fp-rec"><thead><tr><th>Recommended, ${ru}</th><th>Apply</th>${cols.map(k => `<th>${NUTS[k]}</th>`).join("")}</tr></thead><tbody>${rows}
         <tr class="fp-tot"><td>Nutrients supplied</td><td></td>${cols.map(k => `<td>${cell(k, got[k] || 0)}</td>`).join("")}</tr>
@@ -2857,10 +2939,11 @@ WG.fieldplan = (function () {
             <td><select data-fp-per="${q[0]}" aria-label="Price per">${Object.keys(PER).map(u => `<option value="${u}" ${c.u === u ? "selected" : ""}>${PER_NAME[u]}</option>`).join("")}</select></td><td data-buy-cost="${q[0]}">—</td></tr>`; }).join("")}
           <tr class="fp-tot"><td colspan="4">Total</td><td data-buy-cost="all">—</td></tr></tbody></table></div>
         <div class="fp-row"><label>Field size (${metric() ? "hectares" : "acres"}, optional)<input type="number" inputmode="decimal" min="0" step="any" data-fp-acres value="${esc(mem.acres ?? "")}"></label></div>
-        <p class="fp-say" data-nofold id="fpBuyCost"></p></details>`;
+        <p class="fp-say" data-nofold id="fpBuyCost"></p></details>
+        <p class="fine fp-buy-dl"><button type="button" class="link" data-fp-buy-dl="csv">Download this table (CSV)</button> · <button type="button" class="link" data-fp-buy-dl="print">Print it or save it as a PDF</button></p>`;
       buyNeed._amt = amt;
     }
-    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${rvLink("Products")}${info(`<p class="fine">Common products by their grade (% by weight: N, P₂O₅ and K₂O; zinc, manganese, boron, calcium and sulfur as named). The list offers zinc, manganese, boron, sulfur, gypsum or lime only where this field's answer asks for them or its pH is out of range. Amounts are an acre, rounded to 5 lb (lime to 100 lb). The cost calculator takes your own rate (empty: the amount shown), price and its unit (a ton is 2,000 lb, a tonne 1,000 kg), and the field's size; they stay on this device. Spreading and application costs are not included.</p>`)}</div>
+    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${rvLink("Products")}${info(`<p class="fine">Common products by their grade (% by weight: N, P₂O₅ and K₂O; zinc, manganese, boron, calcium and sulfur as named). The list offers zinc, manganese, boron, sulfur, gypsum or lime only where this field's answer asks for them or its pH is out of range. Amounts are an acre, rounded to 5 lb (lime to 100 lb). The cost calculator takes your own rate (empty: the amount shown), price and its unit (a ton is 2,000 lb, a tonne 1,000 kg), and the field's size; they stay on this device. Spreading and application costs are not included. “Add your own product” takes a fertilizer by its analysis (% by weight, ppm, lb per ton or kg per tonne), a manure or compost by its test (with the share of its N available this season), or only an amount and a cost: for your own plan, kept on this device only. The table downloads as a CSV file, or prints or saves as a PDF.</p>`)}</div>
       ${pick}${body}${revCard(K_BUY)}</div>`;
     buyNumbers();
   }
@@ -2885,6 +2968,85 @@ WG.fieldplan = (function () {
     put("#fpBuyCost", !buy.length ? "" : !field ? `Type the field's size to see what to buy for it.`
       : `For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([q, lb]) => `<b>${tons(lb * field)}</b> of ${esc(pname(q).toLowerCase())}`).join(", ")}${priced ? `: <b>${money(total * field)}</b> in all` : "; type the prices to see the cost"}.`);
   }
+
+  // the card's table as a report: the place, the crop, each product's amount, nutrients, your rate, price and cost, the totals
+  function buyReport() {
+    if (!buyNeed) return null;
+    const sel = chosen(buyNeed);
+    if (!sel.length) return null;
+    const { amt, got } = allocate(buyNeed, sel), m = metric(), ru = m ? "kg/ha" : "lb/ac", conv = x => (m ? x * KG * HA : x);
+    const r1 = x => (x > 0 ? String(+conv(x).toFixed(conv(x) < 10 ? 1 : 0)) : "");
+    const cols = Object.keys(NUTS).filter(k => buyNeed[k] > 0 || (got[k] > 0 && k !== "Cl") || (k === "Cl" && buyNeed.Cl > 0));
+    const ac = num(mem.acres), fieldN = ok(ac) && ac > 0 ? ac : null, field = fieldN && (m ? fieldN * HA : fieldN);
+    let total = 0, priced = true;
+    const rows = sel.map(q => {
+      const rec = amt.get(q[0]), lb = rateOf(q[0], rec), pr = priceLb(q[0]), c = costOf(q[0]), cost = lb > 0 && pr !== null ? lb * pr : null;
+      if (lb > 0) { if (cost === null) priced = false; else total += cost; }
+      return [pname(q), (q[3] === "lime" ? buyNeed.limeBasis || "" : grade(q)) + (q[5] && q[6] > 0 ? "; your rate" : ""), r1(rec), ...cols.map(k => r1((rec * (q[4][k] || 0)) / 100)), r1(lb),
+        ok(num(c.p)) ? String(c.p) : "", ok(num(c.p)) ? PER_NAME[c.u] || c.u : "", cost === null ? "" : (m ? cost * HA : cost).toFixed(2),
+        field && lb > 0 ? String(+(m ? (lb * field * KG) / 1000 : lb * field).toFixed(m ? 2 : 0)) : ""];
+    });
+    const h = (view && view.here) || {}, place = [h.county && h.county.name, h.stName].filter(Boolean).join(", ");
+    const head = ["Product", "Analysis", `Recommended, ${ru}`, ...cols.map(k => `${NUTS[k]}, ${ru}`), `Your rate, ${ru}`, "Price, $", "per", `Cost, $/${m ? "ha" : "ac"}`, `For the field, ${m ? "t" : "lb"}`];
+    const tot = [["Nutrients supplied", "", "", ...cols.map(k => r1(got[k] || 0)), "", "", "", "", ""], [`The guide's rate${buyNeed.upP || buyNeed.upK ? " (up to)" : ""}`, "", "", ...cols.map(k => (buyNeed[k] > 0 ? r1(buyNeed[k]) : "")), "", "", "", "", ""],
+      ["Total", "", "", ...cols.map(() => ""), "", "", "", priced && rows.length ? (m ? total * HA : total).toFixed(2) : "", ""],
+      ...(field && priced && rows.length ? [[`Total for the field (${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${m ? "ha" : "acres"}), $`, "", "", ...cols.map(() => ""), "", "", "", (total * field).toFixed(2), ""]] : [])];
+    const up = buyNeed.upP || buyNeed.upK, gap = ["N", "P", "K"].filter(k => buyNeed[k] > 0 && (got[k] || 0) < buyNeed[k] * 0.9).map(k => `${{ N: "nitrogen", P: "phosphate", K: "potash" }[k]} (${r1(buyNeed[k] - (got[k] || 0))} ${ru} more)`);
+    return { title: `${WG.config.name}: fertilizer to buy`, meta: [["Place", place], ["Crop", cropShort(S.crop)], ["Water", S.irr ? "irrigated" : "dryland"], ["Made", today()], ...(fieldN ? [["Field size", `${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${m ? "ha" : "acres"}`]] : [])],
+      head, rows, tot, note: ["A planning estimate from the Field plan at this place; your own products and prices as you typed them. The guide's rate is the recommendation for this field's numbers; your county agent or crop adviser can check it.",
+        up ? "With no soil test the phosphate and potash are the most the crop could need." : "", gap.length ? `Not yet covered: ${gap.join(", ")}.` : ""].filter(Boolean).join(" ") };
+  }
+  function buyDownload(how) {
+    const R = buyReport();
+    if (!R) return;
+    if (how === "csv") {
+      // a cell as CSV writes it; a text that starts like a formula (=, +, -, @) gets a ' so a spreadsheet shows it as text
+      const q = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) || (/^\d+([-\/.]\d+)+$/.test(t) && !/^\d+\.\d+$/.test(t))) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+      const lines = [[R.title], ...R.meta, [], R.head, ...R.rows, ...R.tot, [], [R.note]].map(r => r.map(q).join(","));
+      WG.util.download(`fertilizer-to-buy-${today()}.csv`, "\ufeff" + lines.join("\r\n"), "text/csv");
+      return;
+    }
+    const td = r => r.map(x => `<td>${esc(x)}</td>`).join("");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(R.title)}</title><style>body{font:13px/1.4 Arial,Helvetica,sans-serif;margin:24px;color:#1c2420}h1{font-size:18px;margin:0 0 8px}table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #bbb;padding:4px 6px;text-align:right}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}th{background:#f0eee6}tr.tot td{font-weight:bold;background:#faf9f5}.meta td{border:none;text-align:left;padding:1px 10px 1px 0}p{font-size:11px;color:#555}</style></head><body>
+      <h1>${esc(R.title)}</h1><table class="meta">${R.meta.map(r => `<tr>${td(r)}</tr>`).join("")}</table>
+      <table><thead><tr>${R.head.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${R.rows.map(r => `<tr>${td(r)}</tr>`).join("")}${R.tot.map(r => `<tr class="tot">${td(r)}</tr>`).join("")}</tbody></table><p>${esc(R.note)}</p></body></html>`;
+    const w = window.open("", "_blank");
+    if (!w) { WG.util.download(`fertilizer-to-buy-${today()}.html`, html, "text/html"); return; } // pop-ups blocked: the page as a file, to open and print
+    w.document.open(); w.document.write(html); w.document.close(); w.focus();
+    setTimeout(() => { try { w.print(); } catch (e) { /* the reader prints from the page */ } }, 300);
+  }
+  // your own products: add, change, save, cancel, delete; the download
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-fp-own-add], [data-fp-own-edit], [data-fp-own-act], [data-fp-buy-dl]");
+    if (!b || !view || !view.el.contains(b)) return;
+    const el = view.el.querySelector("#fpBuy"), ds = b.dataset;
+    if (ds.fpBuyDl) return buyDownload(ds.fpBuyDl);
+    if ("fpOwnAdd" in ds) ownEdit = { id: `own-${rid(6)}`, name: "", kind: "fert", basis: "pct", a: {}, availN: null, rate: null, rateU: metric() ? "kg" : "lb" };
+    else if (ds.fpOwnEdit) { const o = ownList().find(x => x.id === ds.fpOwnEdit); if (!o) return; ownEdit = JSON.parse(JSON.stringify(o)); }
+    else if (ds.fpOwnAct === "save") return ownSave(el);
+    else if (ds.fpOwnAct === "cancel") ownEdit = null;
+    else if (ds.fpOwnAct === "del") {
+      const id = ownEdit && ownEdit.id;
+      mem.own = ownList().filter(o => o.id !== id); mem.sel = (mem.sel || []).filter(x => x !== id);
+      ["cost", "rate"].forEach(k => { if (mem[k]) delete mem[k][id]; });
+      keepMem(); ownEdit = null;
+    }
+    OPEN.add("buySel");
+    drawBuy(buyNeed, true);
+    const f = el && el.querySelector('.fp-own-form [data-fp-own="name"]'), add = el && el.querySelector("[data-fp-own-add]");
+    if (f && ("fpOwnAdd" in ds || ds.fpOwnEdit)) f.focus(); else if (add) add.focus();
+  });
+  document.addEventListener("input", e => {
+    const t = e.target.closest && e.target.closest("[data-fp-own], [data-fp-own-a]");
+    if (!t || !ownEdit || !view || !view.el.contains(t)) return;
+    if (t.dataset.fpOwnA) { ownEdit.a = ownEdit.a || {}; ownEdit.a[t.dataset.fpOwnA] = t.value; } else ownEdit[t.dataset.fpOwn] = t.value;
+  });
+  document.addEventListener("change", e => {
+    const t = e.target.closest && e.target.closest("select[data-fp-own]");
+    if (!t || !ownEdit || !view || !view.el.contains(t)) return;
+    ownEdit[t.dataset.fpOwn] = t.value;
+    if (t.dataset.fpOwn === "kind") { drawBuy(buyNeed, true); const k = view.el.querySelector('#fpBuy [data-fp-own="kind"]'); if (k) k.focus(); } // the form's boxes follow what it is
+  });
 
   /* the fertilizer answer card (#fpFert), drawn again with every change of the soil test or the crop */
   function drawFert() {
@@ -3104,7 +3266,7 @@ WG.fieldplan = (function () {
     el.innerHTML = `<div class="fp-revbar"><button type="button" class="btn small" data-fp-rv="open">Recommend Revised Values</button>
       ${any ? `<label class="fp-orig"><input type="checkbox" data-fp-orig ${S.orig ? "checked" : ""}> Show original</label>` : ""}
       ${mine.length ? `<button type="button" class="link" data-fp-rv="mine">Your revised values (${mine.length})</button>` : ""}
-      ${REVIEWER ? `<button type="button" class="btn small" data-fp-rv="review">Reviewer</button>` : ""}
+      ${reviewOn ? `<button type="button" class="btn small" data-fp-rv="review">Reviewer</button>` : ""}
       ${S.orig ? `<span class="fine">The guide's own values: no revised value is used.</span>` : count("fert") + count("water")}</div>`;
   }
   const RV_GROUPS = ["Planting date", "Soil", "Water", "Fertilizer", "Yield goal", "Crops grown", "Products"];
@@ -3613,9 +3775,11 @@ WG.fieldplan = (function () {
     const tr = rows.map(r => {
       const i = itemOf(KIND[r.kind] || {}, r), u = rowUnit(r, i), m = { kind: r.kind, row: r, original: r.original }, here = rev.used.some(x => x.id === r.id);
       const g = here && KIND[r.kind] ? guideOf(m) : r.original; // a live value (this field's soil, freezes) read here
-      const st = r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
+      const dd = decidedOf(r), inUse = approvedNow(r);
+      const st = inUse ? `approved for everyone (${dd.date}): the app uses the approved value here, so this copy is not needed` : r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
+      const tag = r.status !== "sent" ? "your value" : !dd ? "sent for review" : dd.outcome === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[dd.outcome] || dd.outcome} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
       return `<tr><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
-          <small class="fp-rv-tag">${r.status === "sent" ? "sent for review" : "your value"} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
+          <small class="fp-rv-tag">${esc(tag)} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
         <td>${esc(placeTxt(r))}</td>
         <td>${grp(r)[0] === r ? `<label class="fp-orig"><input type="checkbox" data-fp-rv-on="${esc(r.id)}" ${r.off ? "" : "checked"}> On</label> <button type="button" class="link" data-fp-rv-del="${esc(r.id)}">Delete</button>${grp(r).length > 1 ? `<small class="fp-rv-tag">one suggestion of ${grp(r).length} values: switched and deleted together</small>` : ""}` : `<small class="fp-rv-tag">with the suggestion above</small>`}</td></tr>`;
     }).join("");
@@ -3665,6 +3829,7 @@ WG.fieldplan = (function () {
     } catch (e) { /* storage off: the settings alone */ }
     return on;
   })();
+  let reviewOn = REVIEWER; // the Reviewer tab: by the settings or the link, or once opened from the Methods window (openReviewer)
   const RW = { list: [], name: "" }; // list: [{ file, s (the suggestion), decision: "" | "approve" | "reject" | "changes", note, ownerOk }]
   const FERT_KINDS = new Set(["fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"]);
   const DECIDE = [["approve", "Approve"], ["reject", "Reject"], ["changes", "Ask for changes"]];
@@ -3710,6 +3875,7 @@ WG.fieldplan = (function () {
       const eff = Array.isArray(s.effect) && s.effect.length ? `<p class="fine"><b>At the contributor's own field:</b> ${s.effect.filter(e => e && typeof e === "object").map(e => `${esc(String(e.what || ""))}: ${esc(String(e.before ?? ""))} → ${esc(String(e.after ?? ""))}`).join("; ")}</p>` : "";
       return `<div class="fp-rw" data-fp-rw="${n}"><h4>${n + 1}. ${esc(by.name || "No name")}${by.role ? ` · ${esc(roleTxt(by.role))}` : ""}${by.institution ? ` · ${esc(by.institution)}` : ""}</h4>
         <p class="fine">Saved ${esc(String(s.made || "?"))} · ${esc(s.id)} · ${esc(x.file)}${by.orcid ? ` · ORCID <a href="https://orcid.org/${esc(by.orcid)}" target="_blank" rel="noopener">${esc(by.orcid)}</a>` : ""}${by.consent ? "" : " · <b>no consent to show the name</b>"}</p>
+        ${DECIDED.get(s.id) ? `<p class="fine"><b>Already decided:</b> ${esc({ approved: "approved", rejected: "rejected", changes: "sent back for changes", retired: "approved, then retired" }[DECIDED.get(s.id).outcome])} on ${esc(DECIDED.get(s.id).date)}${DECIDED.get(s.id).note ? `: ${esc(DECIDED.get(s.id).note)}` : ""}</p>` : ""}
         ${s.credit ? `<p class="fine">${esc(String(s.credit))}</p>` : ""}
         <div class="fp-scroll"><table class="fp-y fp-rw-rows"><thead><tr><th>Value</th><th>Where</th><th>The guide (when made)</th><th>Suggested</th><th>Why</th><th>Source</th><th>Check</th></tr></thead><tbody>${s.rows.map(rwRow).join("")}</tbody></table></div>
         ${eff}
@@ -3730,6 +3896,7 @@ WG.fieldplan = (function () {
   // suggestion's id), never over a value of theirs for the same place and item
   function rwTry(x) {
     if (!x) return;
+    if (!view || !view.live()) return say("Open the Field plan at a field first (tap the map), then “Try it in my own plan” shows the values in your plan.", true);
     const mine = mineRows(), rows = x.s.rows.map(r => { const { id: _i, status: _s, by: _b, ...q } = r; return { ...q, status: "personal", suggestion: `try-${x.s.id}` }; });
     const clash = rows.find(r => mine.some(m => m.suggestion !== r.suggestion && sameSlot(m, r)));
     if (clash) return say(`You have your own value for ${esc(KIND[clash.kind] ? markName({ kind: clash.kind, row: clash }) : String(clash.kind))} at ${esc(placeTxt(clash))}: switch it off or delete it under “Your revised values” first.`, true);
@@ -3755,9 +3922,9 @@ WG.fieldplan = (function () {
   let rvSheet = null, rvFrom = null;
   function drawRev() {
     const s = rvSheet;
-    if (!s || !view) return;
+    if (!s || ((!view || !view.live()) && RV.view !== "review")) return; // the Reviewer page works with no field open (from the Methods window)
     const n = mineRows().length;
-    s.querySelector(".seg-nav").innerHTML = [["form", "Revise"], ["mine", `Your revised values (${n})`], ...(REVIEWER ? [["review", `Reviewer (${RW.list.length})`]] : [])].map(([k, t]) => `<button type="button" data-fp-rv-view="${k}" class="${RV.view === k || (k === "form" && RV.view === "suggest") ? "on" : ""}">${t}</button>`).join("");
+    s.querySelector(".seg-nav").innerHTML = [...(view && view.live() ? [["form", "Revise"], ["mine", `Your revised values (${n})`]] : []), ...(reviewOn ? [["review", `Reviewer (${RW.list.length})`]] : [])].map(([k, t]) => `<button type="button" data-fp-rv-view="${k}" class="${RV.view === k || (k === "form" && RV.view === "suggest") ? "on" : ""}">${t}</button>`).join("");
     s.querySelector("#fpRvTitle").textContent = RV.view === "suggest" ? "Suggest for everyone" : RV.view === "mine" ? "Your revised values" : RV.view === "review" ? "Review suggestions" : "Recommend revised values";
     s.querySelector("#fpRvBody").innerHTML = RV.view === "mine" ? rvMine() : RV.view === "suggest" ? rvSuggest() : RV.view === "review" ? rvReview() : rvForm();
     s.querySelector("#fpRvFoot").innerHTML = RV.view === "mine" ? `<button type="button" class="btn" data-fp-rv-act="import">Import a file</button><button type="button" class="btn" data-fp-rv-act="export" ${n ? "" : "disabled"}>Export to a file</button>`
@@ -3772,11 +3939,24 @@ WG.fieldplan = (function () {
     const s = sheetEl();
     if (RV.tok !== view.tok) Object.assign(RV, { tok: view.tok, where: "field", typed: {}, why: "", sug: null, also: false, name: (fieldHere().find(r => r.name) || {}).name || "" });
     RV.crop = S.crop; RV.msg = ""; RV.bad = false;
-    if (what === "mine") RV.view = "mine"; else if (what === "review" && REVIEWER) RV.view = "review"; else { RV.view = "form"; if (RV_GROUPS.includes(what)) RV.group = what; }
+    if (what === "mine") RV.view = "mine"; else if (what === "review" && reviewOn) RV.view = "review"; else { RV.view = "form"; if (RV_GROUPS.includes(what)) RV.group = what; }
     drawRev();
     if (s.hidden) { rvFrom = document.activeElement; s.hidden = false; $("#sheetBackdrop").hidden = false; }
     s.querySelector("#fpRvBody").scrollTop = 0;
     s.querySelector("#fpRvTitle").focus({ preventScroll: true });
+  }
+  // the Reviewer page from the Methods window (both apps, for everyone): no field needs to be open
+  function openReviewer(back) {
+    const s = sheetEl();
+    reviewOn = true; RV.view = "review"; RV.msg = ""; RV.bad = false;
+    drawRev();
+    REVS().then(setDecided).then(() => { if (!s.hidden && RV.view === "review") drawRev(); }, () => {}); // which suggestions are decided already
+    if (s.hidden) { rvFrom = back || document.activeElement; s.hidden = false; $("#sheetBackdrop").hidden = false; }
+    s.querySelector("#fpRvBody").scrollTop = 0;
+    s.querySelector("#fpRvTitle").focus({ preventScroll: true });
+    if (view && view.live()) drawRevBar();
+    // with no field drawn yet, the systems and products (their names in the rows) from params.json
+    if (!SYSTEMS.length) PARAMS().then(p => { if (p && !SYSTEMS.length) useParams(p); if (!s.hidden && RV.view === "review") drawRev(); }, () => {});
   }
   function closeRev() {
     if (!rvSheet || rvSheet.hidden) return;
@@ -3806,7 +3986,7 @@ WG.fieldplan = (function () {
       if (!b || b.disabled) return;
       const ds = b.dataset;
       if ("fpRvClose" in ds) closeRev();
-      else if (ds.fpRvView) { RV.view = ds.fpRvView; RV.msg = ""; RV.bad = false; drawRev(); }
+      else if (ds.fpRvView) { if (ds.fpRvView === "review") { RV.view = "review"; RV.msg = ""; RV.bad = false; drawRev(); } else openRev(ds.fpRvView === "mine" ? "mine" : RV.group); } // Revise and Your values through openRev: a live place, its own state
       else if (ds.fpRvWhere) { RV.where = ds.fpRvWhere; RV.msg = ""; drawRev(); }
       else if (ds.fpRvGroup) { RV.group = ds.fpRvGroup; RV.msg = ""; drawRev(); }
       else if (ds.fpSgSrc) { RV.sg.src = ds.fpSgSrc; drawRev(); }
@@ -3893,5 +4073,5 @@ WG.fieldplan = (function () {
     return { st, stName: rec ? rec.name : null, nation: N.length, state: T.length, list: st ? [...N.filter(r => r.scope === "nation" || r.state === st), ...T].map(desc) : [] };
   }
 
-  return { get SYSTEMS() { return SYSTEMS; }, runSeason, seasons, soilModel, freezes, quant, fertilize, checkRecipe, KINDS, applyRevisions, checkRow, fieldPoint, approved, openRev };
+  return { get SYSTEMS() { return SYSTEMS; }, runSeason, seasons, soilModel, freezes, quant, fertilize, checkRecipe, KINDS, applyRevisions, checkRow, fieldPoint, approved, openRev, openReviewer };
 })();
