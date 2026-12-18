@@ -1090,7 +1090,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .time-bar:not([hidden]) ~ .hint { display: none; } /* the bar takes the hint's place; its note says to tap the map */
 }
 /* the public visitor-statistics link, first in the map's bottom bar (js/stats.js) */
-.leaflet-control-attribution a.stats-link { font-weight: 600; }
+.leaflet-control-attribution .stats-link { font-weight: 600; }
 
 /* the Practices tab outside Texas: only the note pointing to national and state sources (js/app.js renderPractices) */
 .tab.elsewhere > :not(#practicesElsewhere) { display: none !important; }
