@@ -1880,6 +1880,9 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-rv-credit { margin: 4px 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface-2); font-size: 13px; }
 .fp-rv-list td:last-child { white-space: nowrap; }
 .fp-rv-list .fp-orig { margin-right: 8px; }
+.fp-rv-list .fp-rv-sel { width: 32px; text-align: center; vertical-align: top; }
+.fp-rv-list .fp-rv-sel input { width: 20px; height: 20px; margin: 2px 0 0; }
+.fp-rv-selbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0; }
 .fp-rv .toggle { align-items: flex-start; }
 @media (max-width: 767px) {
   .fp-revise, .fp-revbar .btn, .fp-revbar .link, .fp-orig, .fp-rv .seg button, .fp-rv .btn, .fp-rv-list .link { min-height: 44px; }

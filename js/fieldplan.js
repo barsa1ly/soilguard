@@ -3853,21 +3853,30 @@ WG.fieldplan = (function () {
     const grp = r => (r.suggestion ? all.filter(x => x.suggestion === r.suggestion) : [r]), rows = [];
     all.forEach(r => { if (!rows.includes(r)) rows.push(...grp(r)); });
     const crop = k => (k ? ` (${esc(cropShort(k).toLowerCase())})` : "");
+    RV.sel = new Set([...(RV.sel || [])].filter(id => all.some(r => r.id === id))); RV.notNeeded = []; // the ticked values (the owner, 2026-12-18: "tick (select) option for individual /all and click on delete button")
     const tr = rows.map(r => {
       const i = itemOf(KIND[r.kind] || {}, r), u = rowUnit(r, i), m = { kind: r.kind, row: r, original: r.original }, here = rev.used.some(x => x.id === r.id);
       const g = here && KIND[r.kind] ? guideOf(m) : r.original; // a live value (this field's soil, freezes) read here
       const dd = decidedOf(r), inUse = approvedNow(r), pubHere = new Set(withLocal((((view && view.base && view.base.here) || {}).revs) || []).filter(x => x && x.status === "approved" && (API || !String(x.id || "").startsWith("lc-"))).map(x => `${x.suggestion}|${rowKey(x)}`));
-      const st = inUse ? (pubHere.has(`${r.suggestion}|${rowKey(r)}`) ? `approved for everyone (${dd.date}): the app uses the approved value here, so this copy is not needed` : `accepted on this browser's Reviewer page (${dd.date}): used here with its credit; everyone sees it once the app's owner publishes it`) : r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
-      const rd = rowDec(r), tag = r.status !== "sent" ? "your value" : !rd ? "sent for review" : rd === "approved" ? `approved (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[rd] || rd} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
-      return `<tr><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
-          <small class="fp-rv-tag">${esc(tag)} · ${esc(st)}${r.made ? ` · ${esc(r.made)}` : ""}</small></td>
+      if (inUse && pubHere.has(`${r.suggestion}|${rowKey(r)}`)) RV.notNeeded.push(r.id);
+      const st = inUse ? (pubHere.has(`${r.suggestion}|${rowKey(r)}`) ? "in everyone's plan: this copy is not needed" : `accepted on this browser's Reviewer page (${dd.date}): used here with its credit; everyone sees it once the app's owner publishes it`) : r.off ? "switched off" : S.orig ? "not used: Show original is on" : here ? "used here" : sk.has(r.id) ? `not used here: ${sk.get(r.id)}` : "for another place";
+      const rd = rowDec(r), tag = r.status !== "sent" ? "your value" : !rd ? "sent for review" : rd === "approved" ? `approved for everyone (${dd.date})` : `your value; ${{ rejected: "not approved for everyone", changes: "sent back for changes", retired: "approved, then retired" }[rd] || rd} (${dd.date})${dd.note ? `: ${dd.note}` : ""}`;
+      return `<tr><td class="fp-rv-sel"><input type="checkbox" data-fp-rv-sel="${esc(r.id)}" ${RV.sel.has(r.id) ? "checked" : ""} aria-label="Select ${esc(KIND[r.kind] ? markName(m) : r.kind)}${r.kind === "crops-grown" ? "" : esc(r.crop ? ` (${cropShort(r.crop).toLowerCase()})` : "")}"></td><td><b>${esc(KIND[r.kind] ? markName(m) : r.kind)}</b>${r.kind === "crops-grown" ? "" : crop(r.crop)}: <b>${esc(valTxt(u, r.value))}</b> <small>(the guide: ${g === null || g === undefined ? (here || !["soil", "soil-yield", "freeze-dates"].includes(r.kind) ? "none" : "read at that field") : esc(valTxt(u, g))})</small>
+          <small class="fp-rv-tag">${esc(tag)} · ${esc(st)}${r.made ? ` · made ${esc(r.made)}` : ""}</small></td>
         <td>${esc(placeTxt(r))}</td>
-        <td>${grp(r)[0] === r ? `<label class="fp-orig"><input type="checkbox" data-fp-rv-on="${esc(r.id)}" ${r.off ? "" : "checked"}> On</label> <button type="button" class="link" data-fp-rv-del="${esc(r.id)}">Delete</button>${grp(r).length > 1 ? `<small class="fp-rv-tag">one suggestion of ${grp(r).length} values: switched and deleted together</small>` : ""}` : `<small class="fp-rv-tag">with the suggestion above</small>`}</td></tr>`;
+        <td>${grp(r)[0] === r ? `<label class="fp-orig"><input type="checkbox" data-fp-rv-on="${esc(r.id)}" ${r.off ? "" : "checked"}> On</label>${grp(r).length > 1 ? `<small class="fp-rv-tag">one suggestion of ${grp(r).length} values: switched on and off together</small>` : ""}` : `<small class="fp-rv-tag">switched with the suggestion above</small>`}</td></tr>`;
     }).join("");
     return `<p class="fine">Your own values stay on this phone or computer: not in a shared link, not on another device. Clearing the browser's data or a private window loses them, and Safari may clear them after days without a visit: Export keeps a copy in a file, and Import reads it here or on another device.</p>
       ${rows.length ? `<label class="fp-orig"><input type="checkbox" data-fp-orig ${S.orig ? "checked" : ""}> Show original: no revised value used</label>
-      <div class="fp-scroll"><table class="fp-y fp-rv-list"><thead><tr><th>Value</th><th>Where</th><th>Use</th></tr></thead><tbody>${tr}</tbody></table></div>` : `<p class="fine"><b>No revised values of your own yet.</b> Use “Revise” to make one.</p>`}
+      <p class="fp-rv-selbar"><button type="button" class="btn small" data-fp-rv-act="del-sel" disabled>Delete selected</button>${RV.notNeeded.length ? ` <button type="button" class="link" data-fp-rv-act="sel-copies">Select the copies not needed (${RV.notNeeded.length})</button>` : ""}</p>
+      <div class="fp-scroll"><table class="fp-y fp-rv-list"><thead><tr><th class="fp-rv-sel"><input type="checkbox" data-fp-rv-selall aria-label="Select all"></th><th>Value</th><th>Where</th><th>Use</th></tr></thead><tbody>${tr}</tbody></table></div>` : `<p class="fine"><b>No revised values of your own yet.</b> Use “Revise” to make one.</p>`}
       <p class="fp-rv-msg${RV.bad ? " bad" : ""}" role="status">${RV.msg}</p>`;
+  }
+  function selShow() {
+    const s = rvSheet; if (!s) return;
+    const ids = [...s.querySelectorAll("[data-fp-rv-sel]")].map(x => x.dataset.fpRvSel), n = ids.filter(id => RV.sel && RV.sel.has(id)).length;
+    const b = s.querySelector('[data-fp-rv-act="del-sel"]'); if (b) { b.disabled = !n; b.textContent = `Delete selected${n ? ` (${n})` : ""}`; }
+    const a = s.querySelector("[data-fp-rv-selall]"); if (a) { a.checked = !!n && n === ids.length; a.indeterminate = !!n && n < ids.length; }
   }
   function importRows(text) {
     let j;
@@ -4196,6 +4205,7 @@ WG.fieldplan = (function () {
       : `<button type="button" class="btn" data-fp-rv-act="suggest">Suggest for everyone…</button><button type="button" class="btn primary" data-fp-rv-act="use">Use for my plan</button>`;
     if (RV.view === "form") RV.defs.forEach((d, j) => showChk(j));
     if (RV.view === "suggest") showCredit();
+    if (RV.view === "mine") selShow();
   }
   function openRev(what) {
     if (!view || !view.live()) return;
@@ -4251,6 +4261,13 @@ WG.fieldplan = (function () {
       else if (ds.fpRvWhere) { RV.where = ds.fpRvWhere; RV.msg = ""; drawRev(); }
       else if (ds.fpRvGroup) { RV.group = ds.fpRvGroup; RV.msg = ""; drawRev(); }
       else if (ds.fpSgSrc) { RV.sg.src = ds.fpSgSrc; drawRev(); }
+      else if (ds.fpRvAct === "sel-copies") { RV.sel = new Set(RV.notNeeded || []); drawRev(); }
+      else if (ds.fpRvAct === "del-sel") { // the ticked values, one or more (a suggestion's values one by one too)
+        const rows = mineRows(), gone = rows.map((r, i) => [r, i]).filter(([r]) => RV.sel && RV.sel.has(r.id));
+        if (!gone.length) return;
+        RV.undo = gone; RV.sel = new Set(); keepMine(rows.filter(r => !gone.some(g => g[0] === r))); refresh(); drawRev();
+        say(`Deleted ${gone.length} value${gone.length > 1 ? "s" : ""}. <button type="button" class="link" data-fp-rv-undo>Undo</button>`);
+      }
       else if (ds.fpRvDel) { // a row, or every row of its suggestion
         const rows = mineRows(), r0 = rows.find(r => r.id === ds.fpRvDel);
         if (!r0) return;
@@ -4288,6 +4305,8 @@ WG.fieldplan = (function () {
       else if ("fpRvProd" in ds) { RV.prod = t.value; drawRev(); }
       else if ("fpRvAlso" in ds) RV.also = t.checked;
       else if ("fpOrig" in ds) { S.orig = t.checked; refresh(); drawRev(); }
+      else if (ds.fpRvSel !== undefined) { RV.sel = RV.sel || new Set(); if (t.checked) RV.sel.add(ds.fpRvSel); else RV.sel.delete(ds.fpRvSel); selShow(); }
+      else if ("fpRvSelall" in ds) { RV.sel = new Set(t.checked ? [...rvSheet.querySelectorAll("[data-fp-rv-sel]")].map(x => x.dataset.fpRvSel) : []); rvSheet.querySelectorAll("[data-fp-rv-sel]").forEach(x => { x.checked = t.checked; }); selShow(); }
       else if (ds.fpRvOn) { const rows = mineRows(), r0 = rows.find(x => x.id === ds.fpRvOn); if (!r0) return; rows.filter(r => r === r0 || (r0.suggestion && r.suggestion === r0.suggestion)).forEach(r => { if (t.checked) delete r.off; else r.off = true; }); keepMine(rows); refresh(); drawRev(); }
       else if (ds.fpRvM !== undefined || ds.fpRvD !== undefined) { const j = +(ds.fpRvM ?? ds.fpRvD); RV.typed[rvKey(RV.defs[j])] = dateOf(j); showChks(j); }
       else if (t.matches("select[data-fp-rv-in]")) { const j = +ds.fpRvIn; RV.typed[rvKey(RV.defs[j])] = t.value; showChks(j); }
