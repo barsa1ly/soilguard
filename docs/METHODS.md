@@ -493,11 +493,11 @@ The sources, layer by layer:
 
 ## 9. Visitor statistics
 
-On since 12 November 2026. `js/stats.js` uses Umami Cloud's free Hobby plan (umami.is: up to 100,000 events a month, one website, 6 months of data, no cookies) with the website ID `c1caa131-e0b8-40f4-be99-1961dee3cd05`. Umami's metric definitions: country (ISO 3166), region (ISO 3166-2 subdivision: the US state or a province) and city, “approximate and come from IP geolocation”; the visitor's IP is not stored as a field.
+**Cloudflare Web Analytics** since v=158 (the owner's choice of 18 December 2026, in place of Umami Cloud): free, in the owner's Cloudflare account; page views and visits by country, page, referrer and device. `js/stats.js` loads Cloudflare's beacon (`https://static.cloudflareinsights.com/beacon.min.js`, `data-cf-beacon` with the site's token and `"spa": false`) on the published site only (`barsa1ly.github.io`), never on a local test or a copy elsewhere. The token only names the site to count and is meant to be in the page. Cloudflare does "not log query strings to avoid collecting potentially sensitive data" (its Web Analytics FAQ, read 18 December 2026), so the location's coordinates in the address are not kept; "spa": false counts real page loads only, not each change of the address as the map and the panel move. The statistics are in the owner's dashboard (Web Analytics, barsa1ly.github.io); a public total of views is planned through the app's own Worker.
 
-The script is loaded from `https://cloud.umami.is/script.js` with `data-website-id`, `data-exclude-search="true"` (the query string, which holds the chosen location's coordinates, is not collected) and `data-domains` set to the published host, and only on that host, so local tests are not counted. A Share URL made in Umami (read-only; anyone with the link opens it without signing in) goes in `UMAMI_SHARE_URL`; the app then links it as **Visitor statistics** at the start of the map's bottom bar. Only an https address on umami.is is linked.
+Until 18 December 2026 Umami Cloud's free Hobby plan counted the visits (from November 2026); its counts stay in that account.
 
-Other services checked on 9 November 2026: GoatCounter (free, no fixed retention, a documented public visitor counter, but no city), Cloudflare Web Analytics (countries only), Google Analytics (needs a cookie banner), Statcounter (14 days on its free plan). Umami's API with an account key is never used from the page: the key is not documented as read-only and is shared by all callers.
+
 
 ## 10. States on the map
 
