@@ -2,7 +2,8 @@
    - hourly 10 m wind: NASA MERRA-2 directly from NASA POWER; ECMWF IFS 9 km (2017 on) / ERA5 0.25° (before) through
      Open-Meteo when NASA fails or is chosen (ECMWF and the Copernicus CDS need an account key and queued jobs);
    - daily precipitation, grass reference ET and temperature: gridMET 4 km from the University of Idaho THREDDS server
-     (or, when it does not answer, gridMET's yearly files on the University's file server, read in place by byte ranges),
+     (or, when it does not answer, gridMET's yearly files on the University's file server, read in place by byte ranges,
+     when a page can read them: not since mid-November 2026, as it sends no CORS header),
      then NASA POWER daily (Penman–Monteith ET0 computed here), then Open-Meteo;
    - airport observations: NOAA NCEI GHCNh (official archive), else the Iowa Environmental Mesonet ASOS archive;
    - West Texas Mesonet 10 m towers (off unless switched on): NWS SHEF reports in the Iowa Environmental Mesonet DCP archive.
@@ -165,69 +166,116 @@ WG.wind = (function () {
      sends a cell's days as a few kilobytes of text where the file server sends megabytes of chunks, so it is read while
      it answers. From 11 Nov 2026 its connections have timed out for days on end, and waiting 8 s for it on every visit
      was most of the Drought tab's time. So the outcome is kept in this browser (fg.gmsrc): THREDDS failed less than 6
-     hours ago, the file server at once; it answered less than a day ago, THREDDS at once; else a check of at most 2.5 s
-     (rain's .dds, a few hundred bytes, which also gives gridMET's last day). A read that fails on one server goes to the
-     other at once. Only THREDDS itself not answering is kept as down (its check, no connection, a time limit, a 5xx or
-     429): an answer that one read could not use (a 4xx, text that does not parse) sends that read alone to the file
-     server. While the file server is read, THREDDS is checked again quietly once a visit, 30 s in: at most every 30
-     minutes while it is remembered down, always after it failed in this visit (one slow start must not cost 6 hours of
-     megabytes). That answer is kept, and a THREDDS that answers again is read for the rest of the visit too.
-     The file server failing is kept too (fdown, 15 Nov 2026: its files came as 404s without a CORS header, and each
-     yearly file was asked 3 times by each read): for 6 hours a visit then starts with THREDDS's check, not the files,
-     and the file server's own failures stop at util.js's pause for a failing server. */
-  const GM_MEM = "fg.gmsrc", GM_DOWN = 6 * 36e5, GM_UP = 864e5, GM_PROBE = 2500, GM_DDS = `${GRIDMET}pr_1979_CurrentYear_CONUS.nc.dds`;
+     hours ago, no wait for it: the file server when this page can read it (below), else neither ("none": a read with
+     no other server asks THREDDS's check itself, gmRead, and the field plan takes NASA POWER at once); it answered
+     less than a day ago, THREDDS at once; else a check (rain's .dds, a few hundred bytes, which also gives gridMET's
+     last day): its answer within 2.5 s sends the reads to THREDDS, and after 2.5 s they go to the file server when
+     this page can read it, else they wait for the check, which has 15 s to start answering (THREDDS took 0.3 to over
+     20 s to start on 21 Dec 2026, and was then the only gridMET server a page could read). A read that fails on one
+     server goes to the other at once. Only THREDDS itself not answering is kept as down (its check, no connection, a
+     time limit, a 5xx or 429): an answer that one read could not use (a 4xx, text that does not parse) sends that read
+     alone to the file server. While THREDDS is down, it is checked again quietly once a visit, 30 s after it failed or
+     30 s into a visit that starts with it remembered down: at most every 30 minutes while it is remembered down,
+     always after it failed in this visit (one slow start must not cost 6 hours of megabytes). That answer is kept, and
+     a THREDDS that answers again is read for the rest of the visit too. After 3 failed tries in a row (no connection,
+     a 5xx or 429; not a time limit) util.js leaves THREDDS alone for 2 minutes: a check then sends nothing and counts
+     as a failure. */
+  const GM_MEM = "fg.gmsrc", GM_DOWN = 6 * 36e5, GM_UP = 864e5, GM_FDOWN = 864e5, GM_PROBE = 2500, GM_WAIT = 15000, GM_DDS = `${GRIDMET}pr_1979_CurrentYear_CONUS.nc.dds`;
   const gmMem = () => { try { return JSON.parse(localStorage.getItem(GM_MEM)) || {}; } catch (e) { return {}; } };
   const gmKeep = o => { try { localStorage.setItem(GM_MEM, JSON.stringify({ ...gmMem(), ...o })); } catch (e) { /* storage off: checked again next visit */ } };
-  let gmDown = false, gmSure = false, gmPick = null, gmDds = null, gmRechecked = false, gmFdown = gmMem().fdown || 0;
-  const gmFailed = e => { if (!gmDown) console.warn(`gridMET: THREDDS did not answer (${(e && e.message) || e || "no answer"}); reading its files on the file server instead`); gmDown = true; gmPick = Promise.resolve(false); gmKeep({ down: Date.now() }); gmRecheck(true); };
+  // t, a time kept in fg.gmsrc, less than ms ago (a time ahead of the clock, as after a clock put right, counts as long ago)
+  const gmFresh = (t, ms) => { const a = Date.now() - (t || 0); return !!t && a >= 0 && a < ms; };
+  // gmUp: THREDDS answered (or answered less than a day ago); gmDown: it failed (or failed less than 6 hours ago);
+  // gmLate: its check took over 2.5 s and the file server is read meanwhile; gmFok: the file server's check passed this visit
+  let gmUp = false, gmDown = false, gmLate = false, gmPick = null, gmDds = null, gmRechecked = false, gmFcheck = null, gmFok = false, gmDdsFail = 0, gmFdown = gmMem().fdown || 0;
+  const gmFailed = e => {
+    if (!gmDown) console.warn(`gridMET: THREDDS did not answer (${(e && e.message) || e || "no answer"}); ${gmFilesDown() ? "its file server cannot be read from this page either" : "its files on the file server are read instead, if this page can read them"}`);
+    gmDown = true; gmUp = false; gmPick = Promise.resolve(false); gmKeep({ down: Date.now() }); gmRecheck(true);
+  };
   // THREDDS itself not answering (fetch's TypeError, fetchText's time limit, a 5xx or 429, util.js's pause, its check), not one answer gone wrong
   const gmGone = e => !!e && (e instanceof TypeError || e.name === "AbortError" || !!e.busy || /^(5\d\d|429)\b|did not answer/.test(e.message || ""));
-  // the file server failed less than 6 hours ago (any failure but a stop of the caller's or a file rewritten while read)
-  const gmFilesDown = () => Date.now() - gmFdown < GM_DOWN;
-  const gmFiles = (f, ...a) => f(...a).then(v => { if (gmFdown) { gmFdown = 0; gmKeep({ fdown: 0 }); } return v; }, e => {
-    if (e && e.name !== "AbortError" && !e.stale) { if (!gmFilesDown()) console.warn(`gridMET: its file server did not answer (${e.message || e})`); gmFdown = Date.now(); gmKeep({ fdown: gmFdown }); }
-    throw e;
-  });
-  // rain's .dds on THREDDS, asked once a visit (and again by gmRecheck): its text, or "" when THREDDS did not start answering within ms
-  const gmProbe = ms => (gmDds = gmDds || fetchText(GM_DDS, 15000, ms).then(t => {
+  /* The file server, as this page can read it. Since mid-November 2026 it sends its files without a CORS header (the
+     daily service check from 16 Nov, after 404s from 13 Nov; on 21 Dec 2026 none on any file of any year, for any
+     Origin, nor on its 404s or OPTIONS), so a browser cannot read them. So before its first read in a visit it is
+     checked with one request (8 bytes of last year's rain file, sent once, without util.js's retries): anything but its
+     8 bytes (HTTP 206) from that check, or a read that gets no answer this page can use (no connection, an answer
+     without a CORS header, a time limit, a 5xx or 429; for a read a 404 is an answer), is kept for a day (fdown): until
+     then nothing is asked of it, and gridMET is read from THREDDS alone. */
+  const gmFilesDown = () => gmFresh(gmFdown, GM_FDOWN);
+  const gmFileGone = e => !!e && (e instanceof TypeError || !!e.busy || / did not answer|: (5\d\d|429)\b|^(5\d\d|429)\b/.test(e.message || ""));
+  const gmFileFail = e => { if (!gmFilesDown()) console.warn(`gridMET: its file server cannot be read from this page now (${(e && e.message) || e}); not asked again for a day`); gmFok = false; gmFdown = Date.now(); gmKeep({ fdown: gmFdown }); };
+  const gmNoFiles = () => Object.assign(new Error("its THREDDS server did not answer, and its file server cannot be read from a web page"), { nofiles: true });
+  function gmFilesOk() {
+    if (gmFilesDown()) return Promise.resolve(false);
+    return gmFcheck || (gmFcheck = WG.util.fetchQ(`${MDATA}pr_${yearOf(today()) - 1}.nc`, { headers: { Range: "bytes=0-7" }, once: true }, 15000, 10000).then(r => {
+      if (r.body) r.body.cancel().catch(() => {}); // 8 bytes asked; a server that sent the whole file is stopped at once
+      if (r.status !== 206) throw new Error(`${r.status} ${r.statusText}`.trim());
+      gmFok = true;
+      return true;
+    }).catch(e => { gmFileFail(e); return false; }));
+  }
+  // f(...a) on the file server, when this page can read it (gmNoFiles at once, with no request, when it cannot)
+  const gmFiles = async (f, ...a) => {
+    if (!(await gmFilesOk())) throw gmNoFiles();
+    return f(...a).then(v => { if (gmFdown) { gmFdown = 0; gmKeep({ fdown: 0 }); } return v; }, e => {
+      if (e && e.name !== "AbortError" && !e.stale && gmFileGone(e)) gmFileFail(e);
+      throw e;
+    });
+  };
+  // rain's .dds on THREDDS, asked once a visit (and again by gmRecheck): its text, or "" when THREDDS did not start answering within 15 s
+  const gmProbe = () => (gmDds = gmDds || fetchText(GM_DDS, GM_WAIT + 5000, GM_WAIT).then(t => {
     if (!/day = \d+\]/.test(t)) throw new Error("no day axis in its answer");
     gmKeep({ up: Date.now(), down: 0 });
-    gmDown = false; gmPick = Promise.resolve(true); // also when it was asked because the file server failed, or again later
+    gmUp = true; gmDown = gmLate = false; gmPick = Promise.resolve(true); // also when it was asked because the file server failed, or again later
     return t;
-  }).catch(e => { gmFailed(e); return ""; }));
-  // THREDDS (true) or the file server (false), decided once a visit as above
+  }).catch(e => { gmDdsFail = Date.now(); gmFailed(e); return ""; }));
+  /* the check once more for a read that has no other server (a card's reload, a tab opened later): when its last answer
+     was a failure over 30 s ago, so a page asks THREDDS's .dds at most every 30 s, and all the reads of a moment share it */
+  const gmProbeAgain = () => { if (gmDdsFail && Date.now() - gmDdsFail > 30000) { gmDds = null; gmDdsFail = 0; } return gmProbe(); };
+  /* THREDDS (true) or not (false: the file server, if this page can read it), decided once a visit as above. THREDDS
+     remembered down is not waited for: gmDown is set before any wait, so gmServer() says "none" at once when the file
+     server is remembered down too (else after its 8-byte check) */
   function gmThredds() {
-    return gmPick || (gmPick = (() => {
-      const m = gmMem(), now = Date.now();
-      if (m.down && now - m.down < GM_DOWN && !gmFilesDown()) { gmDown = gmSure = true; gmRecheck(false); return Promise.resolve(false); }
-      if (m.up && now - m.up < GM_UP) { gmSure = true; return Promise.resolve(true); } // the reads go at once; gmRead's check runs beside them
-      return gmProbe(GM_PROBE).then(t => { gmSure = true; return !!t; });
+    return gmPick || (gmPick = (async () => {
+      const m = gmMem();
+      if (gmFresh(m.down, GM_DOWN)) { gmDown = true; gmRecheck(false); await gmFilesOk(); return false; }
+      if (gmFresh(m.up, GM_UP)) { gmUp = true; return true; } // the reads go at once; gmRead's check runs beside them
+      const p = gmProbe(), quick = await Promise.race([p, new Promise(r => setTimeout(() => r(null), GM_PROBE))]);
+      if (quick !== null) return !!quick;
+      if ((await gmFilesOk()) && !gmUp) { gmLate = true; return false; }
+      return !!(await p); // it answered during the file server's check, or it is the only server this page can read: its check's own 15 s
     })());
   }
-  // the server this visit reads, once decided: "thredds" or "files" (null while THREDDS is being checked)
-  const gmServer = () => (gmThredds(), gmDown ? "files" : gmSure ? "thredds" : null);
+  /* the server this visit reads, once decided: "thredds", "files" (once its check has passed), or "none" when this page
+     can read neither; null while undecided (THREDDS or the file server being checked) */
+  const gmServer = () => (gmThredds(), gmUp ? "thredds" : !(gmDown || gmLate) ? null : gmFok ? "files" : gmFilesDown() ? "none" : null);
   // now: THREDDS failed in this visit, so it is checked again whenever it was last asked
   function gmRecheck(now) {
     const m = gmMem();
-    if (gmRechecked || (!now && Date.now() - Math.max(m.probe || 0, m.down || 0) < 30 * 60e3)) return;
+    if (gmRechecked || (!now && (gmFresh(m.probe, 30 * 60e3) || gmFresh(m.down, 30 * 60e3)))) return;
     gmRechecked = true;
-    setTimeout(() => { gmKeep({ probe: Date.now() }); gmDds = null; gmProbe(3000); }, 30000);
+    setTimeout(() => { gmKeep({ probe: Date.now() }); gmDds = null; gmProbe(); }, 30000);
   }
   /* f(true) reads THREDDS, f(false) the file server: the server chosen first, the other at once when it fails (THREDDS
-     after its check, which a visit makes once). On THREDDS the check goes first in its line, and when it fails no read
-     waits for its own requests' limits (the Drought tab sends 8 at once: 6 s in line behind each other). */
+     after its check, which a visit makes once; the file server only when this page can read it). On THREDDS the check
+     goes first in its line, and when it fails no read waits for its own requests' limits (the Drought tab sends 8 at
+     once: 6 s in line behind each other). */
   async function gmRead(f) {
     const t = await gmThredds();
     try {
       if (!t) return await gmFiles(f, false);
-      const down = gmProbe(GM_PROBE).then(x => (x ? new Promise(() => {}) : Promise.reject(new Error("THREDDS did not answer its check"))));
+      const down = gmProbe().then(x => (x ? new Promise(() => {}) : Promise.reject(new Error("THREDDS did not answer its check"))));
       return await Promise.race([f(true), down]);
     } catch (e) {
       if (t) {
-        if (gmGone(e)) gmFailed(e); else console.warn(`gridMET: an answer from THREDDS could not be used (${e.message || e}); this read from the file server`);
+        const gone = gmGone(e);
+        if (gone) gmFailed(e);
+        const files = await gmFilesOk();
+        if (!gone) console.warn(`gridMET: an answer from THREDDS could not be used (${e.message || e})${files ? "; this read from the file server" : ""}`);
+        if (!files) throw e; // nothing is asked of a file server this page cannot read
         return gmFiles(f, false);
       }
-      if (!(await gmProbe(GM_PROBE))) throw e;
+      if (!(await gmProbeAgain())) throw e;
       return f(true);
     }
   }
@@ -249,11 +297,12 @@ WG.wind = (function () {
       }
     }, { keep: true }));
   }
-  // the last day in the current year's file (the year before's while the new year's file is not there yet)
+  // the last day in the current year's file (the year before's while the new year's file is not there yet); nothing is
+  // asked when this page cannot read the file server
   async function gmFileLast() {
     for (const y of [yearOf(today()), yearOf(today()) - 1]) {
       try { return await gmFiles(() => WG.h5range.withFile(`${MDATA}pr_${y}.nc`, async F => epochDay(y, 0, 1) + (await F.dataset("day")).shape[0] - 1, { keep: true })); }
-      catch (e) { if (e && e.busy) break; } // else the year before (a new year's file comes some days late)
+      catch (e) { if (e && (e.busy || e.nofiles || gmFilesDown())) break; } // else the year before (a new year's file comes some days late)
     }
     throw new Error("gridMET's file server did not answer");
   }
@@ -267,14 +316,16 @@ WG.wind = (function () {
   const prismLast = () => today() - 3;
 
   /* gridMET's last day, read once from the length of its day axis (it is about two days behind): THREDDS's .dds of rain,
-     the check above (2.5 s for its first answer), else the current year's file on the file server */
+     the check above, else the current year's file on the file server (when this page can read it), else 4 days ago
+     (not kept: a later call asks again, so a THREDDS that answers later in the visit gives its own) */
   let gmLast = null;
   function gridmetLast() {
     return gmLast || (gmLast = (async () => {
-      const fromDds = async () => { const n = +(((await gmProbe(GM_PROBE)).match(/day = (\d+)\]/) || [])[1]); return n > 0 ? GM_DAY0 + n - 1 : null; };
-      if (await gmThredds()) { const d = await fromDds(); if (d) return d; return gmFileLast().catch(() => today() - 4); }
+      const fromDds = async () => { const n = +(((await gmProbe()).match(/day = (\d+)\]/) || [])[1]); return n > 0 ? GM_DAY0 + n - 1 : null; };
+      const guess = () => { gmLast = null; return today() - 4; };
+      if (await gmThredds()) { const d = await fromDds(); if (d) return d; return gmFileLast().catch(guess); }
       // the file server first; when it fails, THREDDS's check (its answer also sends the reads to THREDDS)
-      return gmFileLast().catch(async () => (await fromDds()) || today() - 4);
+      return gmFileLast().catch(async () => (await fromDds()) || guess());
     })());
   }
 
@@ -341,7 +392,7 @@ WG.wind = (function () {
     const vars = ["pr", "tmmx", "tmmn", "srad", "rmax", "rmin", "vs", "sph", "pet"], jobs = vars.flatMap(v => reqs.map(r => [v, ...r]));
     const box = { a, b, vals: {} }, bad = new Set();
     let done = 0;
-    if (!(await gmThredds()) && !gmFilesDown()) {
+    if (!(await gmThredds()) && (await gmFilesOk())) {
       // the yearly files: a box (or each row's span) a variable, every year's file in turn; the chunks are what it costs
       const fjobs = vars.flatMap(v => boxes.map(x => [v, ...x]));
       await pool(fjobs, 2, async ([v, ja, jb, ia, ib]) => {
@@ -355,6 +406,9 @@ WG.wind = (function () {
       gmBox = box;
       return fjobs.length;
     }
+    // THREDDS is the only server left: unless it is up (it answered in this visit, or less than a day ago), its check
+    // first (shared, asked at most every 30 s); no answer leaves the cells to their own reads, which then end at once (gmRead)
+    if (!gmUp && !(await gmProbeAgain())) return 0;
     await pool(jobs, 6, async ([v, ja, jb, ia, ib, s, e]) => {
       if (bad.has(v)) { if (tick) tick(++done, jobs.length); return; }
       const url = `${GRIDMET}${v}_1979_CurrentYear_CONUS.nc.ascii?${GM[v]}[${s - GM_DAY0}:1:${e - GM_DAY0}][${ja}:1:${jb}][${ia}:1:${ib}]`;
@@ -1138,6 +1192,6 @@ WG.wind = (function () {
 
   return { fetchWind, analyze, yearsFor, findStation, fetchModelAt, calibrate, stationRaw, compare, nearestStations, towerFirst, exposure, trainSpan,
     wtmOn: WTM_ON, wtmEnabled: ENABLE_WTM, wtmTrial: WTM_TRIAL, TOWER_YEARS, EXPOSURE_MIN,
-    resolvePeriod, limits, isoDay, parseDay, dayLabel, today, span, setZone, zoneHours, zoneLabel, gridmetLast, gridmetBox, gridmetFromFiles: () => gmServer() === "files", gridmetServer: gmServer, gridmetRead: gmRead, gridmetFilesDown: gmFilesDown, GM_DAY0, PRISM_DAY0, prismLast, prismCredit, prismNote, epochDay, dailyWeather, fao56 };
+    resolvePeriod, limits, isoDay, parseDay, dayLabel, today, span, setZone, zoneHours, zoneLabel, gridmetLast, gridmetBox, gridmetFromFiles: () => gmServer() === "files", gridmetServer: gmServer, gridmetPick: () => gmThredds().then(() => gmServer()), gridmetRead: gmRead, gridmetFilesDown: gmFilesDown, gridmetFilesUp: () => gmFok, GM_DAY0, PRISM_DAY0, prismLast, prismCredit, prismNote, epochDay, dailyWeather, fao56 };
 })();
 

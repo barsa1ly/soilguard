@@ -690,7 +690,8 @@ WG.weather = (function () {
      Between years: gridMET Drought (University of Idaho) at the 4 km cell, every 5 days since 1980, read over OPeNDAP as
      the app reads gridMET's weather: SPI and SPEI over several windows, and the Palmer Drought Severity Index. When its
      THREDDS server does not answer (js/wind.js keeps which server answered), the same NetCDF-4 files are read on the
-     University's file server by byte ranges (js/h5range.js), only the chunks that hold the cell. The tab says which in a
+     University's file server by byte ranges (js/h5range.js), only the chunks that hold the cell, when a page can read
+     them (since mid-November 2026 the file server sends no CORS header: THREDDS alone then). The tab says which in a
      few words; docs/METHODS.md §8 has the rest. SPI and SPEI take the U.S. Drought Monitor's classes for them
      (droughtmonitor.unl.edu, Drought Classification); PDSI has none there, so it takes Palmer's own classes (PCLASS). */
   const MET = "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_", MDATA = "https://www.northwestknowledge.net/metdata/data/", DAY1900 = Date.UTC(1900, 0, 1) / 864e5;
@@ -709,9 +710,10 @@ WG.weather = (function () {
     [0.99, "incipient moist spell"], [1.99, "slightly moist"], [2.99, "moderately moist"], [3.99, "very moist"], [Infinity, "extremely moist"]];
   const pclass = v => (ok(v) ? PCLASS.find(c => v <= c[0] + 1e-9)[1] : "");
   /* THREDDS: the cell's values and dates in one OPeNDAP request after the variable's .dds and .das (head, kept an hour
-     for each index), which get 3 s to start answering before the file server is read instead. latest: only the last 73
-     steps (a year), for This week. */
-  const metHead = ds => fresh(`head:${ds}`, 60, () => { const url = `${MET}${ds}_1979_CurrentYear_CONUS.nc`; return Promise.all([WG.util.fetchText(`${url}.dds`, 20000, 3000), WG.util.fetchText(`${url}.das`, 20000, 3000)]); });
+     for each index), which get 3 s to start answering when the file server has passed its check in this visit (it is
+     read instead), else 15 s (js/wind.js: THREDDS took up to 20 s and more to start on 21 Dec 2026). latest: only the
+     last 73 steps (a year), for This week. */
+  const metHead = ds => fresh(`head:${ds}`, 60, () => { const url = `${MET}${ds}_1979_CurrentYear_CONUS.nc`, ms = Wd.gridmetFilesUp() ? 3000 : 15000; return Promise.all([WG.util.fetchText(`${url}.dds`, 20000, ms), WG.util.fetchText(`${url}.das`, 20000, ms)]); });
   const metThredds = async (ds, v, j, i, latest) => {
     const url = `${MET}${ds}_1979_CurrentYear_CONUS.nc`, [dds, das] = await metHead(ds);
     const N = +((dds.match(/day = (\d+)\]/) || [])[1]);
@@ -742,8 +744,8 @@ WG.weather = (function () {
     }
   }, { pri: latest ? 3 : 2, keep: true, signal });
   /* THREDDS or the file server, as gridMET's weather is read (js/wind.js: the server that answered last is kept in this
-     browser, THREDDS is checked in 2.5 s at most, and a read that fails goes to the other at once). While THREDDS is
-     being checked the file server is read already: taken if it is in first, stopped if THREDDS answers first.
+     browser, THREDDS's check gets 2.5 s before the file server is read instead, a read that fails goes to the other at
+     once, and the file server only when this page can read it: since mid-November 2026 it sends no CORS header).
      A cell's answer is kept in this browser for 6 hours (util.js stash): gridMET Drought adds a step every 5 days, so a
      visit within hours of another at the same cell asks no server at all for it. */
   const CELL_MS = 6 * 36e5;
@@ -753,17 +755,11 @@ WG.weather = (function () {
     if (j < 0 || j > 584 || i < 0 || i > 1385) throw new Error("this point is outside gridMET (contiguous US only)");
     const ck = `${MDATA}${ds}.nc?fg-cell=${j},${i}${latest ? ",latest" : ""}`, kept = await WG.util.stashGet(ck, CELL_MS);
     if (kept && Array.isArray(kept.days) && kept.days.length && Array.isArray(kept.vals) && kept.vals.length === kept.days.length) return kept;
-    let early = null, took = false;
-    if (Wd.gridmetServer() === null && !Wd.gridmetFilesDown()) { const stop = new AbortController(); early = { stop, p: metFiles(ds, fv, j, i, latest, stop.signal) }; early.p.catch(() => {}); }
-    const read = Wd.gridmetRead(thredds => {
-      if (thredds) { if (took) return null; if (early) { early.stop.abort(); early = null; } return metThredds(ds, v, j, i, latest); }
+    const r = await Wd.gridmetRead(thredds => {
+      if (thredds) return metThredds(ds, v, j, i, latest);
       if (onFiles) onFiles();
-      const p = early ? early.p : metFiles(ds, fv, j, i, latest);
-      early = null;
-      return p;
+      return metFiles(ds, fv, j, i, latest);
     });
-    // a file read done before THREDDS's check has answered is taken at once: THREDDS cannot be the faster then
-    const r = await (early ? Promise.race([read, early.p.then(x => { took = true; return x; }, () => new Promise(() => {}))]) : read);
     WG.util.stashPut(ck, r);
     return r;
   };
@@ -828,8 +824,8 @@ WG.weather = (function () {
      by the Monitor's SPI ranges (DCLASS; gridMET turns EDDI's sign so that below 0 is dry, as its own categories say),
      PDSI by gridMET's own PDSI categories (-1 to -5, which it aligns with the Monitor's). Its dates: days 5, 10 ... 365
      of each year (73 a year) from 5 January 1980, the latest from the index's OPeNDAP header. When THREDDS does not
-     answer the map stays empty and its legend says so (the panel's charts then read the file server, which draws no
-     maps). The time slider (js/timeslider.js) steps it through WG.tsAdapters; the legend's % column measures each date. */
+     answer the map stays empty and its legend says so (the panel's charts then read the file server when the page can
+     read it; it draws no maps). The time slider (js/timeslider.js) steps it through WG.tsAdapters; the legend's % column measures each date. */
   const GM_WMS = "https://thredds.northwestknowledge.net/thredds/wms/agg_met_", GM_DAY0 = Wd.epochDay(1980, 0, 5);
   const GMI = [["spei30d", "SPEI, 30 days"], ["spei90d", "SPEI, 90 days"], ["spei180d", "SPEI, 180 days"], ["spei1y", "SPEI, 1 year"], ["spei2y", "SPEI, 2 years"], ["spei5y", "SPEI, 5 years"],
     ["spi30d", "SPI, 30 days"], ["spi90d", "SPI, 90 days"], ["spi180d", "SPI, 180 days"], ["spi1y", "SPI, 1 year"], ["spi2y", "SPI, 2 years"],

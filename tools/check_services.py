@@ -215,7 +215,7 @@ def checks():
             {"station": "ACT", "data": "sknt", "sts": f"{d1}T00:00Z", "ets": f"{d1}T23:59Z", "tz": "Etc/UTC", "format": "onlycomma", "latlon": "no", "missing": "null",
              "trace": "null", "direct": "no", "report_type": 3}), has_text("station,valid"), flaky="known flaky: IEM throttles (HTTP 429) at times"),
         C("gridMET THREDDS (OPeNDAP)", "the .dds of the rain dataset", "https://thredds.northwestknowledge.net/thredds/dodsC/agg_met_pr_1979_CurrentYear_CONUS.nc.dds",
-          has_text("Dataset"), flaky="known flaky: down for days at times (out 11 to 13 Nov 2026); the app then reads the Idaho file server"),
+          has_text("Dataset"), flaky="known flaky: down for days at times (out 11 to 13 Nov 2026), 10 to 30 s to start at times (21 Dec 2026); the app then reads the Idaho file server, when a page can read it"),
         C("gridMET file server (Univ. of Idaho)", "8 bytes of a NetCDF file (Range)", f"https://www.northwestknowledge.net/metdata/data/pr_{DAY(40):%Y}.nc",
           starts(b"\x89HDF"), headers={"Range": "bytes=0-7"}, ok=(206,)),
         C("NWS API (api.weather.gov)", "the forecast office at a point", f"https://api.weather.gov/points/{LAT},{LON}", has_keys("properties"),

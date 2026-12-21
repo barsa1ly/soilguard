@@ -285,15 +285,19 @@ WG.fieldplan = (function () {
   const SEASONS = 30;
   function weather(lat, lon) {
     return Wx.once("fp:wx", async () => {
-      const last = await Wd.gridmetLast(), y = new Date(last * 864e5).getUTCFullYear();
+      // gridMET from THREDDS only, once js/wind.js has chosen its server: at once while THREDDS is remembered down, so the
+      // plan then asks NASA POWER with no wait for THREDDS's check (up to 15 s) nor for gridMET's last day
+      const thredds = (await Wd.gridmetPick()) === "thredds";
+      const last = thredds ? await Wd.gridmetLast() : Wd.today() - 4, y = new Date(last * 864e5).getUTCFullYear();
       const d0 = Wd.epochDay(y - SEASONS - 2, 0, 1);
-      if (Wd.gridmetServer() !== "files") {
+      if (thredds && Wd.gridmetServer() === "thredds") {
         try {
           const w = await Wd.dailyWeather(lat, lon, d0, last, "gridmet", null, ["pr", "pet", "tmmn", "rmin", "vs"]);
           return { ...w, d0, last, src: "gridmet" };
         } catch (e) { console.warn("field plan: gridMET", e); }
       }
-      // gridMET's THREDDS server is down (its files would be megabytes a year a variable): NASA POWER, one request
+      // gridMET's THREDDS server did not answer (its file server, when a page can read it, would be megabytes a year a
+      // variable; since mid-November 2026 it cannot): NASA POWER, one request
       const a = Math.max(d0, Wd.epochDay(1981, 0, 1)), b = Wd.today() - 8;
       const w = await Wd.dailyWeather(lat, lon, a, b, "power");
       return { ...w, d0: a, last: b, src: "power" };
