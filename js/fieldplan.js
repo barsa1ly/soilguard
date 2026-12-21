@@ -2354,7 +2354,8 @@ WG.fieldplan = (function () {
       if (x && x.after) { const r = R.rows.find(q => q.id === x.after); if (r && r.date !== null && x.days) { a = r.date + x.days[0]; b = r.date + x.days[x.days.length - 1]; } }
       else { const r = R.rows.find(q => q.id === w.stage); if (r && r.date !== null) a = b = r.date; }
       if (a === null) return null;
-      return w.days ? [a + w.days, b + w.days] : [a, b];
+      const dd = Array.isArray(w.days) ? w.days : ok(w.days) ? [w.days, w.days] : null; // so many days after it, or a range of days
+      return dd ? [a + dd[0], b + dd[dd.length - 1]] : [a, b];
     };
     const why = () => (o.gErr ? "not dated just now (the crop stage table could not be read)" : o.nErr ? "not dated just now (the normals could not be read)" : !useD ? "not dated: no heat-unit stages for this crop here" : "not within a year");
     const day = w => { const d = daysOf(w); return !d ? null : d[0] === d[1] ? `${dl(d[0])}` : `${dl(d[0])} – ${dl(d[1])}`; };
@@ -2420,7 +2421,7 @@ WG.fieldplan = (function () {
         const d = daysOf(s.when), e = daysOf({ stage: P.last.stage });
         if (d && e && d[0] > e[1] && !late(d[0])) h.push(`At this field this date falls after ${esc(lc(sgName(P.last.stage)))} as dated here (${day({ stage: P.last.stage })}): go by the crop's stage`);
       }
-      if (s.fig && !figSaid) { figSaid = true; h.push(`the days after emergence (here and below) are read off the guide's figure (worked out here)${ct(s.src)}; emergence is dated by the crop stage table`); }
+      if (s.fig && !figSaid) { figSaid = true; h.push(`the days after emergence (here and below) are read off the guide's figure by the app's owner (2026-12-21)${ct(s.src)}; emergence is dated by the crop stage table`); }
       return h.map(t => `<small class="fp-hint${/^At this (N|field)/.test(t) ? " fp-gfz" : ""}">${t}</small>`).join("");
     };
     const rows = [`<tr><td>${esc(pp.name || "Before or at planting")}${ct(pp.src)}<small class="fp-hint">not through the water</small></td><td>${o.p0 !== null && o.p0 !== undefined ? `planting, ${dl(o.p0)}` : "planting"}</td><td>${nCell(ppR, pp, ppLb)}</td><td>—</td><td>—</td></tr>`]

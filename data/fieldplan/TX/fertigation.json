@@ -447,7 +447,7 @@
      },
      "steps": [
       {
-       "name": "About 35 days after emergence (soon after squaring in the figure)",
+       "name": "About 35 days after emergence (soon after squaring, about 31-32 days, in the figure)",
        "via": "water",
        "when": {
         "stage": "VE",
@@ -462,11 +462,11 @@
        "fig": true
       },
       {
-       "name": "About 48 days after emergence",
+       "name": "About 50 days after emergence",
        "via": "water",
        "when": {
         "stage": "VE",
-        "days": 48
+        "days": 50
        },
        "amount": {
         "share": 0.25
@@ -477,11 +477,11 @@
        "fig": true
       },
       {
-       "name": "About 60 days after emergence (soon after first white bloom in the figure)",
+       "name": "About 61 days after emergence (soon after first white bloom, about 55-57 days, in the figure)",
        "via": "water",
        "when": {
         "stage": "VE",
-        "days": 60
+        "days": 61
        },
        "amount": {
         "share": 0.15
@@ -492,11 +492,11 @@
        "fig": true
       },
       {
-       "name": "About 70 days after emergence (before peak bloom in the figure)",
+       "name": "About 73 days after emergence (before peak bloom, about 75 days, in the figure)",
        "via": "water",
        "when": {
         "stage": "VE",
-        "days": 70
+        "days": 73
        },
        "amount": {
         "share": 0.15
@@ -509,7 +509,7 @@
      ],
      "last": {
       "stage": "PB",
-      "name": "peak bloom (in the guide's figure about 75 days after emergence, read off its axis)",
+      "name": "peak bloom (in the guide's figure about 75 days after emergence, as the app's owner read its axis)",
       "src": [
        "s16_05",
        "msP3951"
@@ -517,7 +517,7 @@
      },
      "notes": [
       {
-       "text": "The days after emergence are the Lamesa figure's. Where this field's heat units bring first flower sooner, the later injections can fall after the peak bloom date shown: go by the crop's stage (first square to peak bloom).",
+       "text": "The days after emergence are the Lamesa figure's, read off its axis (days after emergence) by the app's owner on 2026-12-21: the injections at about 34-35, 50, 60-62 and 72-73 days, each dated here at the middle of that reading, rounded (35, 50, 61, 73); squaring about 31-32, first white bloom about 55-57 and peak bloom about 75. Where this field's heat units bring first flower sooner, the later injections can fall after the peak bloom date shown: go by the crop's stage (first square to peak bloom).",
        "src": [
         "s16_05"
        ]
