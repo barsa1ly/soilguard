@@ -138,9 +138,9 @@ WG.fieldplan = (function () {
   /* The values below come from data/fieldplan/params.json (useParams, after any revision is applied): irrigation
      systems (planning application efficiency, its range across sources, and the sources: Texas A&M AgriLife B-6113,
      NRCS NEH 652 and 623, TWDB, TexasET), soil water at planting, TR-55 curve numbers, a loam's available water, the
-     freeze threshold, the water answer's statistics, bushel weights and yield goal units, fertilizer products and the
-     Texas N credits. Nothing reads them before the Field plan is drawn. */
-  let SYSTEMS = [], SYS = {}, START = [], CN_ROW = {}, CN_HAY = {}, FALLBACK_AWC = null, PV = {}, BU_LB = {}, GOAL_UNIT = {}, CUTS0 = null, PRODUCTS = [], TXN = {};
+     freeze threshold, the water answer's statistics, bushel weights and yield goal units, fertilizer products (a liquid's
+     weight a gallon with them) and the Texas N credits. Nothing reads them before the Field plan is drawn. */
+  let SYSTEMS = [], SYS = {}, START = [], CN_ROW = {}, CN_HAY = {}, FALLBACK_AWC = null, PV = {}, BU_LB = {}, GOAL_UNIT = {}, CUTS0 = null, PRODUCTS = [], TXN = {}, GAL = {}, LIQ = new Set();
   function useParams(p) {
     const rows = t => (p[t] && p[t].rows) || [], by = (t, k) => Object.fromEntries(rows(t).map(r => [r[k], r]));
     SYSTEMS = rows("systems").map(r => [r.key, r.name, r.ea, [r.lo, r.hi], r.src]);
@@ -154,6 +154,9 @@ WG.fieldplan = (function () {
     GOAL_UNIT = Object.fromEntries(rows("cropUnits").filter(r => r.goalUnit).map(r => [r.crop, r.goalUnit]));
     CUTS0 = (by("cropUnits", "crop").bermuda || {}).cuttings;
     PRODUCTS = rows("products").map(r => [r.id, r.name, r.grade, r.group, r.pct]);
+    // the liquids (form "liquid") and the weight a gallon of each, cited in the table (lb): the card's gallons beside the pounds
+    LIQ = new Set(rows("products").filter(r => r.form === "liquid").map(r => r.id));
+    GAL = Object.fromEntries(rows("products").filter(r => r.form === "liquid" && ok(r.lbPerGal) && r.lbPerGal > 0).map(r => [r.id, r.lbPerGal]));
     TXN = Object.fromEntries(rows("txNCredits").map(r => [r.key, r.value]));
   }
   const nTxt = x => String(+(+x).toFixed(4)); // a table's number as written there (0.23, 50)
@@ -3114,76 +3117,145 @@ WG.fieldplan = (function () {
      for them, zinc, manganese, boron, sulfur, gypsum or lime. The card then gives each one's amount an acre and the
      nutrients it brings. The phosphate products' N and the sulfate products' S count first; two products ticked for one
      nutrient share it evenly. The cost calculator (folded) takes each product's rate (the amount shown, or the farmer's
-     own), its price per lb, kg, ton, tonne or 50-lb bag, and the field's size; all kept on this device. */
+     own), its price per lb, kg, ton, tonne or 50-lb bag (a liquid's also per gallon or litre), and the field's size; all
+     kept on this device. */
   // PRODUCTS: [id, name, grade, group, % by weight of each nutrient (P as P2O5, K as K2O; lime: the guide's own basis)], params.json products
   const GROUPS = [["N", "Nitrogen"], ["P", "Phosphate"], ["K", "Potash"], ["x", "Other, for this crop and soil"]];
   const NUTS = { N: "N", P: "P₂O₅", K: "K₂O", S: "S", Zn: "Zn", Mn: "Mn", B: "B", Ca: "Ca", Mg: "Mg", Fe: "Fe", Cu: "Cu", Cl: "Cl", lime: "Lime" };
   const KG = 0.45359237, HA = 2.4710538, PER = { lb: 1, kg: 1 / KG, ton: 2000, tonne: 1000 / KG, bag50: 50 };
-  const PER_NAME = { lb: "lb", kg: "kg", ton: "ton", tonne: "tonne", bag50: "50 lb bag" }; // a ton is 2,000 lb, a tonne 1,000 kg
+  const GAL_L = 3.785411784, LHA = GAL_L * HA, KGL = GAL_L / KG; // litres in a U.S. gallon; 1 gal/ac = 9.354 L/ha; 1 kg/L = 8.345 lb a gallon
+  const PER_NAME = { lb: "lb", kg: "kg", ton: "ton", tonne: "tonne", bag50: "50 lb bag", gal: "gallon", L: "litre" }; // a ton is 2,000 lb, a tonne 1,000 kg
   let buyNeed = null;
   const metric = () => !isIn();
   const money = x => `$${fmt(x, x < 100 ? 2 : 0)}`;
   const perArea = x => (metric() ? `${money(x * HA)}/ha` : `${money(x)}/ac`); // x: $ an acre
   const mass = lb => UN.as("massArea", lb, "lb/ac", 0);
   const pname = q => (q[5] ? String(q[1]) : q[1].replace(/ \(.*$/, "")); // your own product by its whole name
+  /* ---------- liquids and small amounts (2026-12-21; the owner: "since we have now fertigation tab too: in fetilizer we
+     may need to give the untis to oz, liter, gallon too.. we only had the solid forms of fertilziers to buy right?")
+     A liquid's amount shows in gallons an acre beside its pounds (L/ha in metric), from its weight a gallon: params.json's
+     for UAN 32, UAN 28 and 10-34-0 (cited there), none for a grade revised (that weight is the standard grade's); your own
+     liquid's as you typed it. One of your own liquids with no weight typed (its analysis by the gallon) is counted in
+     gallons only (byGal: its amounts, rate and price are by the gallon, its % "by weight" lb in 100 gallons). Small
+     amounts: oz/ac (g/ha) under 1 lb/ac (1 kg/ha), fl oz/ac (mL/ha) under 1 gal/ac (1 L/ha). */
+  const isLiq = q => (q[5] ? q[5].form === "liquid" : LIQ.has(q[0]));
+  const byGal = q => !!(q[5] && q[5].form === "liquid" && !(q[7] > 0));
+  const lbGal = q => (q[5] ? (q[7] > 0 ? q[7] : null) : GAL[q[0]] && !marksOf(K_BUY).some(m => m.row.sub === q[0]) ? GAL[q[0]] : null);
+  const volOK = q => byGal(q) || !!lbGal(q); // its gallons are known
+  // a product's amount (in its unit an acre: lb, or gallons for byGal) as gallons an acre and as pounds an acre (null: not known)
+  const galOf = (q, x) => (byGal(q) ? x : lbGal(q) ? x / lbGal(q) : null);
+  const lbOf = (q, x) => (byGal(q) ? null : x);
+  const nice = x => (x >= 100 ? fmt(x, 0) : String(+x.toPrecision(x >= 1 ? 3 : 2))); // 42.4, 4.29, 0.13
+  const volTxt = g => { if (metric()) { const l = g * LHA; return l >= 1 ? `${nice(l)} L/ha` : `${nice(l * 1000)} mL/ha`; } return g >= 1 ? `${nice(g)} gal/ac` : `${nice(g * 128)} fl oz/ac`; };
+  const smallTxt = lb => { if (!(lb > 0)) return ""; if (metric()) { const kg = lb * KG * HA; return kg < 1 ? `${nice(kg * 1000)} g/ha` : ""; } return lb < 1 ? `${nice(lb * 16)} oz/ac` : ""; };
+  // an amount an acre as short text: a liquid's volume, a small weight in oz (g), else the weight
+  const amtTxt = (q, x) => (volOK(q) ? volTxt(galOf(q, x)) : smallTxt(x) || mass(x));
   /* ---------- your own products (2026-12-17; the owner: "also allow to add the fertilizer manually: like N=x %, or ppm,
      P, K, Zn, Fe, sulphur ... or may be chicken manure (x) if % availabe, or only amount and cost avilable ... user self
      field calulations do not need to be saved for all. they should be able to download the calulations in table/or pdf")
      A farmer adds a product of their own: a fertilizer by its analysis, a manure or compost by its test (with the share of
-     its N available this season), or only an amount and a cost. The analysis is typed as % by weight, ppm (mg/kg), lb per
-     ton or kg per tonne, on the label's basis (P as P₂O₅, K as K₂O). A rate typed with it is applied as it is and its
-     nutrients count first; without one, the product shares its main nutrient with the others ticked for it. Kept on this
-     device only (mem.own), never sent. The card's table downloads as a CSV file or prints (or saves as a PDF). */
+     its N available this season), or only an amount and a cost; dry or (since 2026-12-21) liquid. The analysis is typed
+     as % by weight, ppm (mg/kg), lb per ton or kg per tonne, on the label's basis (P as P₂O₅, K as K₂O); a liquid's as
+     % by weight, ppm, lb per gallon, lb per 1,000 gallons or g per litre, with its weight a gallon (lb/gal) or density
+     (kg/L), needed for an analysis by weight. A rate typed with it (a dry one's in lb/ac, oz/ac, ton/ac, kg/ha, g/ha or t/ha; a
+     liquid's in gal/ac, fl oz/ac, L/ha or mL/ha) is applied as it is and its nutrients count first; without one, the
+     product shares its main nutrient with the others ticked for it. Kept on this device only (mem.own), never sent. The
+     card's table downloads as a CSV file or prints (or saves as a PDF). */
   const OWN_NUTS = [["N", "N"], ["P", "P₂O₅"], ["K", "K₂O"], ["S", "S"], ["Ca", "Ca"], ["Mg", "Mg"], ["Zn", "Zn"], ["Fe", "Fe"], ["Mn", "Mn"], ["Cu", "Cu"], ["B", "B"]];
   const OWN_BASIS = [["pct", "% by weight", 1], ["ppm", "ppm (mg/kg)", 1e-4], ["lbton", "lb per ton", 0.05], ["kgt", "kg per tonne", 0.1]]; // the factor to % by weight
-  const OWN_RATE = [["lb", "lb/ac", 1], ["ton", "ton/ac", 2000], ["kg", "kg/ha", 1 / (KG * HA)], ["t", "t/ha", 1000 / (KG * HA)]]; // the factor to lb an acre
+  const OWN_VBASIS = [["lbgal", "lb per gallon", 1], ["lbkgal", "lb per 1,000 gallons", 0.001], ["gl", "g per litre", KGL / 1000]]; // a liquid's, by volume: the factor to lb a gallon
+  const OWN_RATE = [["lb", "lb/ac", 1, "us"], ["oz", "oz/ac", 1 / 16, "us"], ["ton", "ton/ac", 2000, "us"], ["kg", "kg/ha", 1 / (KG * HA), "si"], ["g", "g/ha", 1 / (1000 * KG * HA), "si"], ["t", "t/ha", 1000 / (KG * HA), "si"]]; // the factor to lb an acre
+  const OWN_VRATE = [["gal", "gal/ac", 1, "us"], ["floz", "fl oz/ac", 1 / 128, "us"], ["L", "L/ha", 1 / LHA, "si"], ["mL", "mL/ha", 1 / (1000 * LHA), "si"]]; // a liquid's: the factor to gallons an acre
+  const OWN_DENS = [["lbgal", "lb/gal", 1], ["kgl", "kg/L", KGL]]; // a liquid's weight: the factor to lb a gallon
   const OWN_KIND = [["fert", "A fertilizer with an analysis"], ["manure", "A manure or compost, with its test"], ["cost", "Only an amount and a cost"]];
+  const OWN_FORM = [["dry", "Dry (solid)"], ["liquid", "Liquid"]];
+  const W_LO = 0.7 * KGL, W_HI = 2 * KGL; // a liquid's weight: the app's own limits, 0.7 to 2 kg a litre (5.8 to 16.7 lb a gallon), not a guide's (MSU P2647 p. 18: most fluids weigh 10 to 12 lb a gallon; A2809 p. 87: water 8.3)
+  const basisList = form => (form === "liquid" ? [...OWN_BASIS.slice(0, 2), ...OWN_VBASIS] : OWN_BASIS); // a liquid: % or ppm by weight, or by volume
+  const rateList = form => { const L = form === "liquid" ? OWN_VRATE : OWN_RATE, me = metric() ? "si" : "us"; return [...L.filter(u => u[3] === me), ...L.filter(u => u[3] !== me)]; }; // this system's first
+  const pickOf = (list, key) => list.find(x => x[0] === key) || list[0];
   let ownEdit = null; // the product being added or changed: a draft of mem.own's row
   const ownList = () => (Array.isArray(mem.own) ? mem.own.filter(o => o && typeof o === "object" && /^own-[a-z0-9]{1,12}$/.test(o.id || "") && typeof o.name === "string" && (!o.a || typeof o.a === "object")) : []);
-  // a product of your own as the card's other products are: [id, name, grade, group, % by weight (N as available this season), the row, its rate in lb an acre]
+  // a liquid of your own: its weight a gallon (lb) as typed, else null
+  const ownWeight = o => { if (o.form !== "liquid") return null; const w = num(o.dens); return ok(w) && w > 0 ? w * pickOf(OWN_DENS, o.densU)[2] : null; };
+  /* a product of your own as the card's other products are: [id, name, grade, group, % by weight (N as available this
+     season), the row, its rate (lb an acre; a liquid with no weight: gallons an acre), a liquid's weight a gallon (lb)] */
   function ownProduct(o) {
-    const f = (OWN_BASIS.find(b => b[0] === o.basis) || OWN_BASIS[0])[2], pct = {}, av = o.kind === "manure" && ok(num(o.availN)) ? Math.min(100, Math.max(0, num(o.availN))) / 100 : 1;
-    if (o.kind !== "cost") OWN_NUTS.forEach(([k]) => { const x = num((o.a || {})[k]); if (ok(x) && x > 0) pct[k] = x * f * (k === "N" ? av : 1); });
+    const liq = o.form === "liquid", W = ownWeight(o), vb = liq ? OWN_VBASIS.find(b => b[0] === o.basis) : null;
+    // by the gallon: lb a gallon, as % by weight with the weight; without it, lb in 100 gallons (the product counted in gallons)
+    const f = vb ? vb[2] * (W ? 100 / W : 100) : pickOf(OWN_BASIS, o.basis)[2], pct = {}, av = o.kind === "manure" && ok(num(o.availN)) ? Math.min(100, Math.max(0, num(o.availN))) / 100 : 1;
+    if (o.kind !== "cost" && !(liq && !vb && !W)) OWN_NUTS.forEach(([k]) => { const x = num((o.a || {})[k]); if (ok(x) && x > 0) pct[k] = x * f * (k === "N" ? av : 1); }); // a liquid by weight with no weight: none counted (not saved so)
     const main = ["N", "P", "K"].filter(k => pct[k] > 0).sort((a, b) => pct[b] - pct[a])[0] || ["S", "Zn", "Mn", "B", "Ca"].filter(k => pct[k] > 0).sort((a, b) => pct[b] - pct[a])[0] || "own";
-    const r = num(o.rate), lbac = ok(r) && r > 0 ? r * (OWN_RATE.find(u => u[0] === o.rateU) || OWN_RATE[0])[2] : null;
-    return [o.id, o.name || "Your product", ownGrade(o), main, pct, o, lbac];
+    const r = num(o.rate), u = (liq ? OWN_VRATE : OWN_RATE).find(x => x[0] === o.rateU);
+    const per = ok(r) && r > 0 ? (liq ? (u ? r * u[2] * (W || 1) : null) : r * (u || OWN_RATE[0])[2]) : null;
+    return [o.id, o.name || "Your product", ownGrade(o), main, pct, o, per, W];
   }
-  // its analysis as typed ("3-3-2, S 1 (% by weight), N 50% available"), or "amount and cost only"
+  // its analysis as typed ("3-3-2, S 1 (% by weight), N 50% available"; a liquid's ", liquid, 11.1 lb/gal"), or "amount and cost only"
   function ownGrade(o) {
-    if (o.kind === "cost") return "amount and cost only";
-    const a = o.a || {}, v = k => { const x = num(a[k]); return ok(x) && x > 0 ? numTxt(x) : ""; }, b = (OWN_BASIS.find(x => x[0] === o.basis) || OWN_BASIS[0])[1];
+    const liq = o.form === "liquid" ? `, liquid${ownWeight(o) ? `, ${numTxt(num(o.dens))} ${pickOf(OWN_DENS, o.densU)[1]}` : ""}` : "";
+    if (o.kind === "cost") return `amount and cost only${liq}`;
+    const a = o.a || {}, v = k => { const x = num(a[k]); return ok(x) && x > 0 ? numTxt(x) : ""; }, b = pickOf(basisList(o.form), o.basis)[1];
     const npk = ["N", "P", "K"].map(k => v(k) || "0").join("-"), rest = OWN_NUTS.slice(3).filter(([k]) => v(k)).map(([k, l]) => `${l} ${v(k)}`);
     const av = o.kind === "manure" && ok(num(o.availN)) ? `, N ${numTxt(num(o.availN))}% available` : "";
-    return `${npk}${rest.length ? `, ${rest.join(", ")}` : ""} (${b})${av}`;
+    return `${npk}${rest.length ? `, ${rest.join(", ")}` : ""} (${b})${av}${liq}`;
   }
   function ownForm() {
-    const d = ownEdit, sel = (key, list, on) => `<select data-fp-own="${key}">${list.map(x => `<option value="${x[0]}" ${x[0] === on ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select>`;
+    const d = ownEdit, liq = d.form === "liquid", sel = (key, list, on) => `<select data-fp-own="${key}">${list.map(x => `<option value="${x[0]}" ${x[0] === on ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select>`;
     const numIn = (attr, val, lab, ph) => `<label>${lab}<input type="number" inputmode="decimal" min="0" step="any" ${attr} value="${esc(ok(num(val)) ? String(val) : "")}"${ph ? ` placeholder="${ph}"` : ""}></label>`;
-    const units = metric() ? [...OWN_RATE.slice(2), ...OWN_RATE.slice(0, 2)] : OWN_RATE; // all four, this system's first: a rate saved in the other stays in its own unit
+    const units = rateList(d.form), bases = basisList(d.form); // all of the form's units, this system's first: a rate saved in the other stays in its own unit
+    const needW = liq && d.kind !== "cost" && !OWN_VBASIS.some(b => b[0] === d.basis);
     return `<div class="fp-own-form" role="group" aria-label="Your own product">
-      <div class="fp-row"><label>Name<input type="text" maxlength="40" data-fp-own="name" value="${esc(d.name || "")}" placeholder="e.g. Chicken litter"></label><label>What it is${sel("kind", OWN_KIND, d.kind)}</label></div>
-      ${d.kind === "cost" ? "" : `<div class="fp-row"><label>The analysis is in${sel("basis", OWN_BASIS, d.basis)}</label>${d.kind === "manure" ? numIn('data-fp-own="availN"', d.availN, "N available this season, %", "100") : ""}</div>
+      <div class="fp-row"><label>Name<input type="text" maxlength="40" data-fp-own="name" value="${esc(d.name || "")}" placeholder="e.g. Chicken litter"></label><label>What it is${sel("kind", OWN_KIND, d.kind)}</label><label>Form${sel("form", OWN_FORM, liq ? "liquid" : "dry")}</label></div>
+      ${d.kind === "cost" ? "" : `<div class="fp-row"><label>The analysis is in${sel("basis", bases, bases.some(b => b[0] === d.basis) ? d.basis : bases[0][0])}</label>${d.kind === "manure" ? numIn('data-fp-own="availN"', d.availN, "N available this season, %", "100") : ""}</div>
       <div class="fp-row fp-own-nuts">${OWN_NUTS.map(([k, l]) => numIn(`data-fp-own-a="${k}"`, (d.a || {})[k], l, "0")).join("")}</div>`}
+      ${liq ? `<div class="fp-row">${numIn('data-fp-own="dens"', d.dens, needW ? "Its weight (needed for an analysis by weight)" : "Its weight (optional)", metric() ? "1.3" : "11")}<label>per${sel("densU", metric() ? [...OWN_DENS].reverse() : OWN_DENS, pickOf(OWN_DENS, d.densU)[0])}</label></div>` : ""}
       <div class="fp-row">${numIn('data-fp-own="rate"', d.rate, d.kind === "cost" ? "Your rate (needed)" : "Your rate (optional)", "")}<label>per${sel("rateU", units, units.some(u => u[0] === d.rateU) ? d.rateU : units[0][0])}</label></div>
-      <p class="fine">${d.kind === "cost" ? "No nutrients are counted: its rate goes to the cost calculator below, where you type its price." : `P as P₂O₅ and K as K₂O, as labels give them. ${d.kind === "manure" ? "A manure test as received (wet), as it is spread; the share of its N available this season comes from your lab or county agent (empty: all of it). " : ""}With a rate, the product is applied at that rate and its nutrients count first; without one, it shares its main nutrient with the other products ticked for it (one with only Mg, Fe or Cu needs a rate).`} Kept on this device only, never sent.</p>
+      <p class="fine">${d.kind === "cost" ? "No nutrients are counted: its rate goes to the cost calculator below, where you type its price." : `P as P₂O₅ and K as K₂O, as labels give them. ${d.kind === "manure" ? "A manure test as received (wet), as it is spread; the share of its N available this season comes from your lab or county agent (empty: all of it). " : ""}With a rate, the product is applied at that rate and its nutrients count first; without one, it shares its main nutrient with the other products ticked for it (one with only Mg, Fe or Cu needs a rate).`}${liq ? ` A liquid's weight a gallon (lb/gal) or density (kg/L) is on its label or the dealer's sheet: with it the card gives the pounds beside the gallons, without it gallons only; an analysis by weight (% or ppm) needs it.` : " Small amounts, such as a micronutrient, can be typed in oz/ac or g/ha."} Kept on this device only, never sent.</p>
       <p class="fp-own-msg" role="status"></p>
       <p class="fp-own-act"><button type="button" class="btn small primary" data-fp-own-act="save">Save the product</button><button type="button" class="btn small" data-fp-own-act="cancel">Cancel</button>${ownList().some(o => o.id === d.id) ? `<button type="button" class="btn small" data-fp-own-act="del">Delete it</button>` : ""}</p></div>`;
   }
   function ownSave(el) {
-    const d = ownEdit, say = t => { const x = el.querySelector(".fp-own-msg"); if (x) x.textContent = t; }, f = (OWN_BASIS.find(b => b[0] === d.basis) || OWN_BASIS[0])[2];
+    const d = ownEdit, say = t => { const x = el.querySelector(".fp-own-msg"); if (x) x.textContent = t; };
+    const liq = d.form === "liquid", form = liq ? "liquid" : "dry", bases = basisList(form), units = rateList(form);
+    // a choice not in its list (the form changed) is the one its list shows: the first
+    const basis = pickOf(bases, d.basis)[0], rateU = pickOf(units, d.rateU)[0], densU = liq ? pickOf(OWN_DENS, d.densU)[0] : null;
+    const vb = OWN_VBASIS.find(b => b[0] === basis), f = vb ? vb[2] : pickOf(OWN_BASIS, basis)[2]; // to lb a gallon, or to % by weight
     d.name = String(d.name || "").trim().slice(0, 40);
     if (!d.name) return say("Give it a name.");
+    if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(d.name)) return say("Give the product's name, not an email address.");
+    // a liquid's weight: empty, or within the app's own limits (W_LO to W_HI)
+    let W = null; const w0 = num(d.dens);
+    if (liq && String(d.dens ?? "").trim() !== "") {
+      if (!(ok(w0) && w0 > 0)) return say("Type its weight as a number above 0, or leave it empty.");
+      W = w0 * pickOf(OWN_DENS, densU)[2];
+      if (W < W_LO - 1e-9 || W > W_HI + 1e-9) return say("That weight is outside what the app takes, 0.7 to 2 kg a litre (5.8 to 16.7 lb a gallon, the app's own limits): check its weight and unit. Most fluid fertilizers weigh 10 to 12 lb a gallon (Mississippi State P2647); water 8.3 (Wisconsin A2809).");
+    }
+    if (liq && d.kind !== "cost" && !vb && !W) return say("Type its weight a gallon (lb/gal) or its density (kg/L): an analysis by weight needs it to count what a gallon brings.");
     const a = {}; let sum = 0;
     if (d.kind !== "cost") OWN_NUTS.forEach(([k]) => { const x = num((d.a || {})[k]); if (ok(x) && x > 0) { a[k] = x; sum += x * f; } });
     if (d.kind !== "cost" && !Object.keys(a).length) return say("Type at least one nutrient of its analysis, or choose “Only an amount and a cost”.");
-    if (sum > 100.5) return say(`Its nutrients add up to ${numTxt(+sum.toFixed(1))}% of its weight: check the numbers and what they are in.`);
+    if (vb && W && (sum / W) * 100 > 100.5) return say(`Its nutrients add up to ${numTxt(+sum.toFixed(2))} lb a gallon, more than the ${numTxt(+W.toFixed(2))} lb a gallon weighs: check the numbers and what they are in.`);
+    if (vb && !W && sum > W_HI) return say(`Its nutrients add up to ${numTxt(+sum.toFixed(2))} lb a gallon, more than a gallon of liquid fertilizer weighs: check the numbers and what they are in.`);
+    if (!vb && sum > 100.5) return say(`Its nutrients add up to ${numTxt(+sum.toFixed(1))}% of its weight: check the numbers and what they are in.`);
     const r = num(d.rate), shares = ["N", "P", "K", "S", "Zn", "Mn", "B", "Ca"].some(k => a[k] > 0);
     if (d.kind === "cost" && !(ok(r) && r > 0)) return say("Type the rate you apply: its cost needs it.");
     if (d.kind !== "cost" && !shares && !(ok(r) && r > 0)) return say("Type the rate you apply: a product with only Mg, Fe or Cu is not matched to a need, so it goes on at your rate.");
+    if (ok(r) && r > 0) { const x = r * pickOf(units, rateU)[2]; // lb an acre, or gallons an acre
+      if (!liq && x > 200000) return say("That rate is more than 100 tons an acre: check it and its unit.");
+      if (liq && x > 50000) return say("That rate is more than 50,000 gallons an acre: check it and its unit."); }
     const av = num(d.availN);
     if (d.kind === "manure" && ok(av) && (av < 0 || av > 100)) return say("The share of N available is 0 to 100%.");
-    const row = { id: d.id, name: d.name, kind: d.kind, basis: d.basis, a, availN: d.kind === "manure" && ok(av) ? av : null, rate: ok(r) && r > 0 ? r : null, rateU: d.rateU };
+    const row = { id: d.id, name: d.name, kind: d.kind, form, basis, a, availN: d.kind === "manure" && ok(av) ? av : null, rate: ok(r) && r > 0 ? r : null, rateU,
+      dens: liq && W ? w0 : null, densU };
     const list = ownList(), i = list.findIndex(o => o.id === d.id);
+    /* the cost calculator's own rate is kept in the product's unit (lb, or gallons for a liquid with no weight) and typed as
+       shown (a liquid's in gal/ac or L/ha): a new weight a gallon keeps the gallons typed (the lb follow it); a change of
+       unit (dry or liquid, a weight typed or taken away) drops it. A price saved in a unit the product no longer has is
+       dropped too (the cost calculator asks for it again). */
+    if (i >= 0) {
+      const was = ownProduct(list[i]), now = ownProduct(row), W0 = was[7], W1 = now[7], x = mem.rate ? num(mem.rate[d.id]) : null;
+      if (ok(x)) { if (byGal(was) !== byGal(now) || !W0 !== !W1) delete mem.rate[d.id]; else if (W0 > 0 && W1 > 0 && W0 !== W1) mem.rate[d.id] = (x / W0) * W1; }
+      const c = (mem.cost || {})[d.id]; if (c && !perUnits(now).includes(c.u)) delete mem.cost[d.id];
+    }
     if (i >= 0) list[i] = row; else list.push(row);
     mem.own = list; if (i < 0) mem.sel = [...new Set([...(mem.sel || []), d.id])]; keepMem(); // a new product is ticked; a changed one stays as it was
     ownEdit = null; drawBuy(buyNeed, true);
@@ -3196,9 +3268,11 @@ WG.fieldplan = (function () {
     Zn: need.Zn > 0 || need.znLow, Mn: need.Mn > 0, B: need.B > 0, S: need.S > 0,
     Ca: need.Ca > 0 || need.S > 0 || need.peanut || need.phHigh, lime: need.lime > 0 || need.phLow })[q[3]]);
   const chosen = need => { const on = new Set(mem.sel || []); return offered(need).filter(q => on.has(q[0])); };
-  /* each chosen product's amount (lb an acre, rounded to 5 lb, lime to 100 lb) and the nutrients they bring together:
-     phosphate and potash first (their N, S and Cl counted), then the N still needed, the micronutrients, calcium,
-     lime, and the S still needed (elemental sulfur, else gypsum when no calcium need set its amount) */
+  /* each chosen product's amount (lb an acre, rounded to 5 lb; zinc, manganese and boron products to 0.1 lb, so a small
+     need is not lost; lime to 100 lb; a liquid of yours with no weight, gallons rounded to 0.5, its zinc, manganese or
+     boron to 1 fl oz) and the nutrients they bring together: phosphate and potash first (their N, S and Cl counted), then
+     the N still needed, the micronutrients, calcium, lime, and the S still needed (elemental sulfur, else gypsum when no
+     calcium need set its amount) */
   function allocate(need, sel) {
     const amt = new Map(sel.map(q => [q[0], 0])), sup = {}, fx = {};
     const bring = (q, lb) => Object.entries(q[4]).forEach(([k, pc]) => { sup[k] = (sup[k] || 0) + (lb * pc) / 100; });
@@ -3213,13 +3287,28 @@ WG.fieldplan = (function () {
     const sLeft = Math.max(0, (need.S || 0) - (sup.S || 0));
     if (sLeft > 0) { if (sel.some(q => q[3] === "S" && !fixed(q) && q[4].S > 0)) share("S", "S", sLeft); else if (!(need.Ca > 0)) share("Ca", "S", sLeft); }
     const got = {};
-    sel.forEach(q => { const r = q[3] === "lime" ? 100 : 5, lb = fixed(q) ? q[6] : Math.round(amt.get(q[0]) / r) * r; amt.set(q[0], lb); Object.entries(q[4]).forEach(([k, pc]) => { got[k] = (got[k] || 0) + (lb * pc) / 100; }); });
+    sel.forEach(q => { const micro = ["Zn", "Mn", "B"].includes(q[3]), r = byGal(q) ? (micro ? 1 / 128 : 0.5) : q[3] === "lime" ? 100 : micro ? 0.1 : 5, a = amt.get(q[0]);
+      const lb = fixed(q) ? q[6] : r === 0.1 ? Math.round(a * 10) / 10 : Math.round(a / r) * r; amt.set(q[0], lb); Object.entries(q[4]).forEach(([k, pc]) => { got[k] = (got[k] || 0) + (lb * pc) / 100; }); });
     return { amt, got };
   }
-  // the farmer's price of a product ($ per its unit) and rate (lb an acre), kept on this device; an old price per lb carries over
+  /* the farmer's price of a product ($ per its unit) and rate (its unit an acre: lb, or gallons for a liquid of yours with
+     no weight), kept on this device; an old price per lb carries over. A liquid's price is also per gallon or litre
+     (MSU P2647 p. 18: 2,000 ÷ the weight a gallon is the gallons in a ton); one of yours with no weight, only so. */
   const costOf = id => { const c = (mem.cost || {})[id]; if (c) return c; const old = num((mem.price || {})[id]); return ok(old) && old > 0 ? { p: old, u: "lb" } : { p: null, u: metric() ? "tonne" : "ton" }; };
-  const priceLb = id => { const c = costOf(id), x = num(c.p); return ok(x) && x > 0 ? x / (PER[c.u] || 1) : null; };
+  const perUnits = q => (byGal(q) ? ["gal", "L"] : lbGal(q) ? [...Object.keys(PER), "gal", "L"] : Object.keys(PER));
+  const priceUnit = q => { const u = costOf(q[0]).u, L = perUnits(q); return L.includes(u) ? u : byGal(q) ? (metric() ? "L" : "gal") : L.includes(metric() ? "tonne" : "ton") ? (metric() ? "tonne" : "ton") : L[0]; };
+  const perBase = (q, u) => (u === "gal" || u === "L" ? (byGal(q) ? 1 : lbGal(q)) / (u === "L" ? GAL_L : 1) : PER[u]); // the product's units (lb or gallons) in one price unit
+  /* the price as saved, while its unit is still offered for the product: one saved per gallon or litre for a product that
+     has lost its gallons (a grade revised; yours made dry), or per a weight for yours now counted by the gallon, is not read
+     in another unit (null: not set, so its cost shows a dash and the card asks for the price again) */
+  const priceOf = q => { const c = costOf(q[0]), x = num(c.p); return perUnits(q).includes(c.u) && ok(x) && x > 0 ? x : null; };
+  const priceGone = q => { const c = costOf(q[0]), x = num(c.p); return ok(x) && x > 0 && !perUnits(q).includes(c.u); };
+  const priceLb = q => { const x = priceOf(q), d = perBase(q, priceUnit(q)); return x !== null && d > 0 ? x / d : null; };
   const rateOf = (id, rec) => { const x = num((mem.rate || {})[id]); return ok(x) && x >= 0 ? x : rec; };
+  // the cost calculator's rate as typed and shown: a liquid's in gal/ac (L/ha), the others in lb/ac (kg/ha)
+  const rateShow = (q, x) => (volOK(q) ? (metric() ? galOf(q, x) * LHA : galOf(q, x)) : metric() ? x * KG * HA : x);
+  const rateBack = (q, v) => (volOK(q) ? (metric() ? v / LHA : v) * (byGal(q) ? 1 : lbGal(q)) : metric() ? v / (KG * HA) : v);
+  const rateUnit = q => (volOK(q) ? (metric() ? "L/ha" : "gal/ac") : metric() ? "kg/ha" : "lb/ac");
   function drawBuy(need, force) {
     const v = view, el = v && v.el.querySelector("#fpBuy");
     if (!el || !v.live()) return;
@@ -3231,49 +3320,63 @@ WG.fieldplan = (function () {
     const off = offered(buyNeed), sel = chosen(buyNeed), on = new Set(sel.map(q => q[0]));
     const box = GROUPS.map(([g, title]) => { const L = off.filter(q => !q[5] && (g === "x" ? !["N", "P", "K"].includes(q[3]) : q[3] === g)); return L.length ? `<p class="fp-gl">${title}</p>${L.map(q => `<label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[3] === "lime" ? (buyNeed.limeBasis || "the soil lab's rate") : grade(q))}</small></label>`).join("")}` : ""; }).join("");
     const mine = off.filter(q => q[5]);
-    const ownBox = `<p class="fp-gl">Your own products</p>${mine.map(q => `<div class="fp-own-pick"><label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[2])}${q[6] > 0 ? `; ${esc(mass(q[6]))}` : ""}</small></label> <button type="button" class="link" data-fp-own-edit="${esc(q[0])}">Change</button></div>`).join("")}
-      ${ownEdit ? ownForm() : `<button type="button" class="link" data-fp-own-add>+ Add your own product (a fertilizer, a manure or compost, or an amount and a cost)</button>`}`;
+    const ownBox = `<p class="fp-gl">Your own products</p>${mine.map(q => `<div class="fp-own-pick"><label class="fp-pick"><input type="checkbox" data-fp-sel="${q[0]}" ${on.has(q[0]) ? "checked" : ""}> ${esc(q[1])} <small>${esc(q[2])}${q[6] > 0 ? `; ${esc(amtTxt(q, q[6]))}` : ""}</small></label> <button type="button" class="link" data-fp-own-edit="${esc(q[0])}">Change</button></div>`).join("")}
+      ${ownEdit ? ownForm() : `<button type="button" class="link" data-fp-own-add>+ Add your own product (a fertilizer, a manure or compost, or an amount and a cost; dry or liquid)</button>`}`;
     const pick = `<details class="fp-msel" ${keep("buySel")}><summary>Fertilizers you use <small>${sel.length ? `(${sel.length} chosen)` : "(choose)"}</small></summary><div class="fp-msel-box">${box}${ownBox}</div></details>`;
     let body = `<p class="fine">Tick the fertilizers you use: the amounts to apply then show here.</p>`;
     if (sel.length) {
       const { amt, got } = allocate(buyNeed, sel);
       const cols = Object.keys(NUTS).filter(k => buyNeed[k] > 0 || (got[k] > 0 && k !== "Cl") || (k === "Cl" && buyNeed.Cl > 0));
-      const ru = metric() ? "kg/ha" : "lb/ac", cell = (k, x) => (x > 0 ? fmt(metric() ? x * KG * HA : x, x < 10 && !metric() ? 1 : 0) : "—"); // numbers in the table's unit
-      const rows = sel.map(q => { const lb = amt.get(q[0]);
-        const noRate = !(lb > 0) && ((q[3] === "lime" && buyNeed.phLow) || (q[3] === "Ca" && !(buyNeed.Ca > 0) && !(buyNeed.S > 0)) || (q[3] === "Zn" && !(buyNeed.Zn > 0)));
-        return `<tr><td>${esc(pname(q))} <small>${esc(q[3] === "lime" ? "" : grade(q))}</small></td><td><b>${lb > 0 ? cell("x", lb) : noRate ? "your lab's rate" : q[5] && q[3] === "own" ? "type a rate" : "not needed"}</b>${q[5] && q[6] > 0 ? " <small>your rate</small>" : ""}</td>${cols.map(k => `<td>${cell(k, (lb * (q[4][k] || 0)) / 100)}</td>`).join("")}</tr>`; }).join("");
+      const ru = metric() ? "kg/ha" : "lb/ac", cell = (k, x) => { if (!(x > 0)) return "—"; const y = metric() ? x * KG * HA : x; return y < 1 ? nice(y) : fmt(y, y < 10 ? 1 : 0); }; // numbers in the table's unit (under 10 to a tenth; under 1, two figures)
+      const rows = sel.map(q => { const x = amt.get(q[0]), w = x > 0 ? lbOf(q, x) : null;
+        const noRate = !(x > 0) && ((q[3] === "lime" && buyNeed.phLow) || (q[3] === "Ca" && !(buyNeed.Ca > 0) && !(buyNeed.S > 0)) || (q[3] === "Zn" && !(buyNeed.Zn > 0)));
+        // the amount in the table's unit, with a liquid's gallons (litres) or a small amount's oz (g) beside it; a liquid of yours with no weight: its gallons
+        const main = x > 0 ? (w !== null ? cell("x", w) : volTxt(galOf(q, x))) : noRate ? "your lab's rate" : q[5] && q[3] === "own" ? "type a rate" : "not needed";
+        const side = !(x > 0) || w === null ? "" : volOK(q) ? volTxt(galOf(q, x)) : isLiq(q) ? "gallons not known" : smallTxt(w);
+        return `<tr><td>${esc(pname(q))} <small>${esc(q[3] === "lime" ? "" : grade(q))}</small></td><td><b>${main}</b>${side ? ` <small>${esc(side)}</small>` : ""}${q[5] && q[6] > 0 ? " <small>your rate</small>" : ""}</td>${cols.map(k => `<td>${cell(k, (x * (q[4][k] || 0)) / 100)}</td>`).join("")}</tr>`; }).join("");
       const up = buyNeed.upP || buyNeed.upK;
       const left = ["N", "P", "K"].filter(k => buyNeed[k] > 0 && (got[k] || 0) < buyNeed[k] * 0.9).map(k => `${{ N: "nitrogen", P: "phosphate", K: "potash" }[k]} (${mass(buyNeed[k] - (got[k] || 0))} more)`);
       const shr = q => !(q[5] && q[6] > 0) && q[3] !== "own"; // a product that shares its nutrient (not one of your own at your rate)
+      const liqs = sel.filter(q => !q[5] && isLiq(q) && (amt.get(q[0]) > 0 || rateOf(q[0], 0) > 0)), wl = liqs.filter(q => lbGal(q)), nl = liqs.filter(q => !lbGal(q)); // the liquids applied
+      const gone = sel.filter(priceGone); // a price saved in a unit no longer offered: asked for again
       const notes = [sel.some(q => shr(q) && sel.filter(r => shr(r) && r[3] === q[3]).length > 1) ? "Two products ticked for one nutrient share it evenly." : "",
         sel.some(q => !q[5] && q[4].N && q[3] !== "N") && sel.some(q => q[3] === "N") ? "The phosphate product's nitrogen is counted first." : "", // your own products have their own note
         up ? "With no soil test the phosphate and potash are the most the crop could need." : "",
         sel.some(q => q[3] === "lime") ? `Lime: ${esc(buyNeed.limeBasis || "rate as the guide gives it")}; divide by your limestone's neutralizing value (as a fraction) for its own rate.` : "",
         sel.some(q => q[3] === "Ca") && buyNeed.phHigh && !buyNeed.peanut ? "Gypsum adds calcium and sulfur; it does not lower the pH (it helps soils high in sodium)." : "",
-        sel.some(q => q[5]) ? `Your own products are as you typed them${sel.some(q => q[5] && q[6] > 0) ? "; one with your rate is applied at it and its nutrients count first" : ""}${sel.some(q => q[5] && q[5].kind === "manure" && ok(num(q[5].availN))) ? "; a manure's N counts at the share available this season" : ""}.` : "",
+        // the liquids' gallons: each one's weight a gallon (params.json, cited there); a grade revised gets none
+        wl.length ? `${metric() ? "Litres" : "Gallons"} of ${andList(wl.map(q => `${esc(q[2])} at ${metric() ? `${numTxt(+(lbGal(q) / KGL).toFixed(3))} kg a litre (${numTxt(lbGal(q))} lb a gallon)` : `${numTxt(lbGal(q))} lb a gallon`}`))}: the weight the Extension guides print; your dealer's sheet gives your product's.` : "",
+        nl.length ? `${andList(nl.map(q => esc(pname(q))))}: ${nl.some(q => GAL[q[0]]) ? "a revised grade gets no gallons (the weight a gallon is the standard grade's)" : "no weight a gallon in this app, so no gallons"}.` : "",
+        sel.some(q => q[5]) ? `Your own products are as you typed them${sel.some(q => q[5] && q[6] > 0) ? "; one with your rate is applied at it and its nutrients count first" : ""}${sel.some(q => q[5] && q[5].kind === "manure" && ok(num(q[5].availN))) ? "; a manure's N counts at the share available this season" : ""}${sel.some(byGal) ? "; a liquid with no weight typed is in gallons only" : ""}.` : "",
+        gone.length ? `Type the price again for ${andList(gone.map(q => `${esc(pname(q))} (saved per ${esc(PER_NAME[costOf(q[0]).u] || String(costOf(q[0]).u))})`))}: ${gone.length > 1 ? "those units are not offered for them" : "that unit is not offered for it"} now.` : "",
         left.length ? `Not yet covered: ${left.join(", ")}: tick a product for it.` : ""].filter(Boolean);
       body = `<div class="fp-scroll"><table class="fp-y fp-rec"><thead><tr><th>Recommended, ${ru}</th><th>Apply</th>${cols.map(k => `<th>${NUTS[k]}</th>`).join("")}</tr></thead><tbody>${rows}
         <tr class="fp-tot"><td>Nutrients supplied</td><td></td>${cols.map(k => `<td>${cell(k, got[k] || 0)}</td>`).join("")}</tr>
         <tr class="fp-tot"><td>The guide's rate${up ? " (up to)" : ""}</td><td></td>${cols.map(k => `<td>${buyNeed[k] > 0 ? cell(k, buyNeed[k]) : "—"}</td>`).join("")}</tr></tbody></table></div>
         ${notes.length ? `<p class="fine" data-nofold>${notes.join(" ")}</p>` : ""}`;
-      // the cost calculator: each product's rate (placeholder: the amount above), price and its unit; the field's size
-      const shownRate = id => { const x = num((mem.rate || {})[id]); return ok(x) ? String(+(metric() ? x * KG * HA : x).toFixed(1)) : ""; };
-      const recShown = lb => String(Math.round(metric() ? lb * KG * HA : lb));
+      // the cost calculator: each product's rate (placeholder: the amount above; a liquid's in gal/ac or L/ha), price and its unit; the field's size
+      const rtxt = y => String(y >= 1 ? +y.toFixed(1) : +y.toFixed(3));
+      const shownRate = q => { const x = num((mem.rate || {})[q[0]]); return ok(x) ? rtxt(rateShow(q, x)) : ""; };
+      const recShown = (q, x) => { const y = rateShow(q, x); return String(y >= 100 ? Math.round(y) : y >= 1 ? +y.toFixed(1) : +y.toPrecision(2)); };
+      const anyVol = sel.some(volOK); // a liquid chosen: each rate with its unit beside it
       body += `<details class="fp-more fp-fold" ${keep("buyCost")}><summary>Cost calculator for fertilizer</summary>
-        <div class="fp-scroll"><table class="fp-y fp-cost"><thead><tr><th>Product</th><th>Rate, ${ru}</th><th>Price, $</th><th>per</th><th>Cost</th></tr></thead><tbody>${sel.map(q => { const c = costOf(q[0]);
-          return `<tr><td>${esc(pname(q))}</td><td><input type="number" inputmode="decimal" min="0" step="any" data-fp-rate="${q[0]}" value="${shownRate(q[0])}" placeholder="${amt.get(q[0]) > 0 ? recShown(amt.get(q[0])) : "0"}" aria-label="Rate of ${esc(pname(q))}, ${ru}"></td>
-            <td><input type="number" inputmode="decimal" min="0" step="any" data-fp-price="${q[0]}" value="${ok(num(c.p)) ? esc(String(c.p)) : ""}" placeholder="—" aria-label="Price of ${esc(pname(q))}, dollars"></td>
-            <td><select data-fp-per="${q[0]}" aria-label="Price per">${Object.keys(PER).map(u => `<option value="${u}" ${c.u === u ? "selected" : ""}>${PER_NAME[u]}</option>`).join("")}</select></td><td data-buy-cost="${q[0]}">—</td></tr>`; }).join("")}
+        <div class="fp-scroll"><table class="fp-y fp-cost"><thead><tr><th>Product</th><th>${anyVol ? "Rate" : `Rate, ${ru}`}</th><th>Price, $</th><th>per</th><th>Cost</th></tr></thead><tbody>${sel.map(q => { const p = priceOf(q), u = priceUnit(q);
+          return `<tr><td>${esc(pname(q))}</td><td><input type="number" inputmode="decimal" min="0" step="any" data-fp-rate="${q[0]}" value="${shownRate(q)}" placeholder="${amt.get(q[0]) > 0 ? recShown(q, amt.get(q[0])) : "0"}" aria-label="Rate of ${esc(pname(q))}, ${rateUnit(q)}">${anyVol ? ` <small>${rateUnit(q)}</small>` : ""}</td>
+            <td><input type="number" inputmode="decimal" min="0" step="any" data-fp-price="${q[0]}" value="${p !== null ? esc(String(p)) : ""}" placeholder="—" aria-label="Price of ${esc(pname(q))}, dollars"></td>
+            <td><select data-fp-per="${q[0]}" aria-label="Price per">${perUnits(q).map(x => `<option value="${x}" ${u === x ? "selected" : ""}>${PER_NAME[x]}</option>`).join("")}</select></td><td data-buy-cost="${q[0]}">—</td></tr>`; }).join("")}
           <tr class="fp-tot"><td colspan="4">Total</td><td data-buy-cost="all">—</td></tr></tbody></table></div>
         <div class="fp-row"><label>Field size (${metric() ? "hectares" : "acres"}, optional)<input type="number" inputmode="decimal" min="0" step="any" data-fp-acres value="${esc(mem.acres ?? "")}"></label></div>
         <p class="fp-say" data-nofold id="fpBuyCost"></p></details>
         <p class="fine fp-buy-dl"><button type="button" class="link" data-fp-buy-dl="csv">Download this table (CSV)</button> · <button type="button" class="link" data-fp-buy-dl="print">Print it or save it as a PDF</button></p>`;
       buyNeed._amt = amt;
     }
-    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${rvLink("Products")}${info(`<p class="fine">Common products by their grade (% by weight: N, P₂O₅ and K₂O; zinc, manganese, boron, calcium and sulfur as named). The list offers zinc, manganese, boron, sulfur, gypsum or lime only where this field's answer asks for them or its pH is out of range. Amounts are an acre, rounded to 5 lb (lime to 100 lb). The cost calculator takes your own rate (empty: the amount shown), price and its unit (a ton is 2,000 lb, a tonne 1,000 kg), and the field's size; they stay on this device. Spreading and application costs are not included. “Add your own product” takes a fertilizer by its analysis (% by weight, ppm, lb per ton or kg per tonne), a manure or compost by its test (with the share of its N available this season), or only an amount and a cost: for your own plan, kept on this device only. The table downloads as a CSV file, or prints or saves as a PDF.</p>`)}</div>
+    el.innerHTML = `<div class="card"><div class="card-h"><h3>Fertilizer to buy</h3>${rvLink("Products")}${info(`<p class="fine">Common products by their grade (% by weight: N, P₂O₅ and K₂O; zinc, manganese, boron, calcium and sulfur as named). The list offers zinc, manganese, boron, sulfur, gypsum or lime only where this field's answer asks for them or its pH is out of range. Amounts are an acre, rounded to 5 lb (zinc, manganese and boron products to 0.1 lb; lime to 100 lb). Liquids show their gallons an acre beside the pounds (litres a hectare in metric; 1 gal/ac = 9.354 L/ha), from the weight a gallon the Extension guides print: UAN 32 11.05 lb and UAN 28 10.7 lb (Illinois Agronomy Handbook), 10-34-0 11.6 lb (Wisconsin A2809 and California's FREP; the guides give 11.4 to 11.7); anhydrous ammonia stays in pounds. Amounts under 1 lb an acre (1 kg a hectare) also show in oz/ac (g/ha); under a gallon an acre (a litre a hectare), in fl oz/ac (mL/ha). The cost calculator takes your own rate (empty: the amount shown; a liquid's in gal/ac or L/ha), price and its unit (a ton is 2,000 lb, a tonne 1,000 kg; a liquid's also per gallon or litre), and the field's size; they stay on this device. Spreading and application costs are not included. “Add your own product” takes a fertilizer by its analysis (% by weight, ppm, lb per ton or kg per tonne; a liquid's in % by weight, ppm, lb per gallon, lb per 1,000 gallons or g per litre, with its weight a gallon or density), a manure or compost by its test (with the share of its N available this season), or only an amount and a cost, dry or liquid: for your own plan, kept on this device only. The table downloads as a CSV file, or prints or saves as a PDF.</p>`)}</div>
       ${pick}${body}${revCard(K_BUY)}</div>`;
     buyNumbers();
   }
+  // the amounts for the field: a weight (tons or lb, t or kg; a small one in oz or g) and a volume (gallons or litres; a small one in fl oz or mL)
+  const wTot = lb => { if (metric()) { const kg = lb * KG; return kg >= 1000 ? `${fmt(kg / 1000, 2)} t` : kg >= 1 ? `${nice(kg)} kg` : `${nice(kg * 1000)} g`; } return lb >= 2000 ? `${fmt(lb / 2000, 1)} tons` : lb >= 1 ? `${fmt(lb, 0)} lb` : `${nice(lb * 16)} oz`; };
+  const vTot = g => { if (metric()) { const l = g * GAL_L; return l >= 1 ? `${fmt(l, l < 10 ? 1 : 0)} L` : `${nice(l * 1000)} mL`; } return g >= 1 ? `${fmt(g, g < 10 ? 1 : 0)} gal` : `${nice(g * 128)} fl oz`; };
   // the cost calculator's numbers, filled in place (typing keeps the field's focus)
   function buyNumbers() {
     const v = view, el = v && v.el.querySelector("#fpBuy");
@@ -3281,47 +3384,60 @@ WG.fieldplan = (function () {
     const put = (q, html) => { const x = el.querySelector(q); if (x) x.innerHTML = html; };
     const sel = chosen(buyNeed).filter(q => buyNeed._amt.has(q[0]));
     const ac = num(mem.acres), fieldN = ok(ac) && ac > 0 ? ac : null, field = fieldN && (metric() ? fieldN * HA : fieldN); // in acres
-    const tons = lb => (metric() ? `${fmt((lb * KG) / 1000, 2)} t` : lb < 2000 ? `${fmt(lb, 0)} lb` : `${fmt(lb / 2000, 1)} tons`);
     let total = 0, priced = true;
     const buy = [];
     sel.forEach(q => {
-      const lb = rateOf(q[0], buyNeed._amt.get(q[0])), pr = priceLb(q[0]);
+      const lb = rateOf(q[0], buyNeed._amt.get(q[0])), pr = priceLb(q);
       if (!(lb > 0)) { put(`[data-buy-cost="${q[0]}"]`, "—"); return; }
       buy.push([q, lb]);
       if (pr === null) { priced = false; put(`[data-buy-cost="${q[0]}"]`, "—"); return; }
       total += lb * pr; put(`[data-buy-cost="${q[0]}"]`, perArea(lb * pr));
     });
     put(`[data-buy-cost="all"]`, buy.length && priced ? `<b>${perArea(total)}</b>` : "—");
+    // each product for the field: a liquid's gallons (litres) with its weight in brackets; one of yours with no weight, gallons only
+    const forField = (q, x) => { const g = galOf(q, x), w = lbOf(q, x); return volOK(q) ? `<b>${vTot(g)}</b>${w !== null ? ` (${wTot(w)})` : ""}` : `<b>${wTot(w)}</b>`; };
     put("#fpBuyCost", !buy.length ? "" : !field ? `Type the field's size to see what to buy for it.`
-      : `For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([q, lb]) => `<b>${tons(lb * field)}</b> of ${esc(pname(q).toLowerCase())}`).join(", ")}${priced ? `: <b>${money(total * field)}</b> in all` : "; type the prices to see the cost"}.`);
+      : `For ${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${metric() ? "hectares" : "acres"}: ${buy.map(([q, lb]) => `${forField(q, lb * field)} of ${esc(pname(q).toLowerCase())}`).join(", ")}${priced ? `: <b>${money(total * field)}</b> in all` : "; type the prices to see the cost"}.`);
   }
 
-  // the card's table as a report: the place, the crop, each product's amount, nutrients, your rate, price and cost, the totals
+  // the card's table as a report: the place, the crop, each product's amount, nutrients, your rate, price and cost, the totals;
+  // with a liquid chosen, its gallons (litres) an acre and for the field in their own columns
   function buyReport() {
     if (!buyNeed) return null;
     const sel = chosen(buyNeed);
     if (!sel.length) return null;
     const { amt, got } = allocate(buyNeed, sel), m = metric(), ru = m ? "kg/ha" : "lb/ac", conv = x => (m ? x * KG * HA : x);
-    const r1 = x => (x > 0 ? String(+conv(x).toFixed(conv(x) < 10 ? 1 : 0)) : "");
+    const r1 = x => { if (!(x > 0)) return ""; const y = conv(x); return String(y < 1 ? +y.toPrecision(2) : +y.toFixed(y < 10 ? 1 : 0)); };
+    const V = sel.some(isLiq), vu = m ? "L/ha" : "gal/ac", rv = g => { if (!(g > 0)) return ""; const y = m ? g * LHA : g; return String(y < 1 ? +y.toPrecision(3) : +y.toFixed(y < 100 ? 1 : 0)); };
     const cols = Object.keys(NUTS).filter(k => buyNeed[k] > 0 || (got[k] > 0 && k !== "Cl") || (k === "Cl" && buyNeed.Cl > 0));
     const ac = num(mem.acres), fieldN = ok(ac) && ac > 0 ? ac : null, field = fieldN && (m ? fieldN * HA : fieldN);
+    const f3 = (y, d) => String(y >= 10 ? +y.toFixed(d) : +y.toPrecision(3)); // a field's total: small ones to 3 figures
+    // a line of the report: the volume columns only with a liquid chosen
+    const line = (name, an, rec, recV, nuts, rate, rateV, price, per, cost, fw, fv) => [name, an, rec, ...(V ? [recV] : []), ...nuts, rate, ...(V ? [rateV] : []), price, per, cost, fw, ...(V ? [fv] : [])];
     let total = 0, priced = true;
     const rows = sel.map(q => {
-      const rec = amt.get(q[0]), lb = rateOf(q[0], rec), pr = priceLb(q[0]), c = costOf(q[0]), cost = lb > 0 && pr !== null ? lb * pr : null;
+      const rec = amt.get(q[0]), lb = rateOf(q[0], rec), pr = priceLb(q), p = priceOf(q), cost = lb > 0 && pr !== null ? lb * pr : null;
       if (lb > 0) { if (cost === null) priced = false; else total += cost; }
-      return [pname(q), (q[3] === "lime" ? buyNeed.limeBasis || "" : grade(q)) + (q[5] && q[6] > 0 ? "; your rate" : ""), r1(rec), ...cols.map(k => r1((rec * (q[4][k] || 0)) / 100)), r1(lb),
-        ok(num(c.p)) ? String(c.p) : "", ok(num(c.p)) ? PER_NAME[c.u] || c.u : "", cost === null ? "" : (m ? cost * HA : cost).toFixed(2),
-        field && lb > 0 ? String(+(m ? (lb * field * KG) / 1000 : lb * field).toFixed(m ? 2 : 0)) : ""];
+      const w = x => (lbOf(q, x) === null ? "" : r1(x)), g = x => (volOK(q) ? rv(galOf(q, x)) : "");
+      return line(pname(q), (q[3] === "lime" ? buyNeed.limeBasis || "" : grade(q)) + (q[5] && q[6] > 0 ? "; your rate" : ""), w(rec), g(rec), cols.map(k => r1((rec * (q[4][k] || 0)) / 100)), w(lb), g(lb),
+        p !== null ? String(p) : "", p !== null ? PER_NAME[priceUnit(q)] || priceUnit(q) : "", cost === null ? "" : (m ? cost * HA : cost).toFixed(2),
+        field && lb > 0 && lbOf(q, lb) !== null ? f3(m ? (lb * field * KG) / 1000 : lb * field, m ? 2 : 0) : "",
+        field && lb > 0 && volOK(q) ? f3(galOf(q, lb) * field * (m ? GAL_L : 1), 0) : "");
     });
     const h = (view && view.here) || {}, place = [h.county && h.county.name, h.stName].filter(Boolean).join(", ");
-    const head = ["Product", "Analysis", `Recommended, ${ru}`, ...cols.map(k => `${NUTS[k]}, ${ru}`), `Your rate, ${ru}`, "Price, $", "per", `Cost, $/${m ? "ha" : "ac"}`, `For the field, ${m ? "t" : "lb"}`];
-    const tot = [["Nutrients supplied", "", "", ...cols.map(k => r1(got[k] || 0)), "", "", "", "", ""], [`The guide's rate${buyNeed.upP || buyNeed.upK ? " (up to)" : ""}`, "", "", ...cols.map(k => (buyNeed[k] > 0 ? r1(buyNeed[k]) : "")), "", "", "", "", ""],
-      ["Total", "", "", ...cols.map(() => ""), "", "", "", priced && rows.length ? (m ? total * HA : total).toFixed(2) : "", ""],
-      ...(field && priced && rows.length ? [[`Total for the field (${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${m ? "ha" : "acres"}), $`, "", "", ...cols.map(() => ""), "", "", "", (total * field).toFixed(2), ""]] : [])];
+    const head = line("Product", "Analysis", `Recommended, ${ru}`, `Recommended, ${vu}`, cols.map(k => `${NUTS[k]}, ${ru}`), `Your rate, ${ru}`, `Your rate, ${vu}`, "Price, $", "per", `Cost, $/${m ? "ha" : "ac"}`, `For the field, ${m ? "t" : "lb"}`, `For the field, ${m ? "L" : "gal"}`);
+    const blank = cols.map(() => "");
+    const tot = [line("Nutrients supplied", "", "", "", cols.map(k => r1(got[k] || 0)), "", "", "", "", "", "", ""), line(`The guide's rate${buyNeed.upP || buyNeed.upK ? " (up to)" : ""}`, "", "", "", cols.map(k => (buyNeed[k] > 0 ? r1(buyNeed[k]) : "")), "", "", "", "", "", "", ""),
+      line("Total", "", "", "", blank, "", "", "", "", priced && rows.length ? (m ? total * HA : total).toFixed(2) : "", "", ""),
+      ...(field && priced && rows.length ? [line(`Total for the field (${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${m ? "ha" : "acres"}), $`, "", "", "", blank, "", "", "", "", (total * field).toFixed(2), "", "")] : [])];
     const up = buyNeed.upP || buyNeed.upK, gap = ["N", "P", "K"].filter(k => buyNeed[k] > 0 && (got[k] || 0) < buyNeed[k] * 0.9).map(k => `${{ N: "nitrogen", P: "phosphate", K: "potash" }[k]} (${r1(buyNeed[k] - (got[k] || 0))} ${ru} more)`);
+    const wl = sel.filter(q => !q[5] && lbGal(q) && (amt.get(q[0]) > 0 || rateOf(q[0], 0) > 0));
     return { title: `${WG.config.name}: fertilizer to buy`, meta: [["Place", place], ["Crop", cropShort(S.crop)], ["Water", S.irr ? "irrigated" : "dryland"], ["Made", today()], ...(fieldN ? [["Field size", `${fmt(fieldN, fieldN < 10 ? 1 : 0)} ${m ? "ha" : "acres"}`]] : [])],
       head, rows, tot, note: ["A planning estimate from the Field plan at this place; your own products and prices as you typed them. The guide's rate is the recommendation for this field's numbers; your county agent or crop adviser can check it.",
-        up ? "With no soil test the phosphate and potash are the most the crop could need." : "", gap.length ? `Not yet covered: ${gap.join(", ")}.` : ""].filter(Boolean).join(" ") };
+        up ? "With no soil test the phosphate and potash are the most the crop could need." : "",
+        wl.length ? `${m ? "Litres" : "Gallons"} from the weight a gallon the Extension guides print: ${wl.map(q => `${q[2]} ${numTxt(lbGal(q))} lb${m ? ` (${numTxt(+(lbGal(q) / KGL).toFixed(3))} kg a litre)` : ""}`).join(", ")}${m ? "; 1 gal/ac = 9.354 L/ha" : ""}.` : "",
+        sel.some(byGal) ? "A liquid of your own with no weight typed is in gallons only." : "",
+        gap.length ? `Not yet covered: ${gap.join(", ")}.` : ""].filter(Boolean).join(" ") };
   }
   function buyDownload(how) {
     const R = buyReport();
@@ -3348,7 +3464,7 @@ WG.fieldplan = (function () {
     if (!b || !view || !view.el.contains(b)) return;
     const el = view.el.querySelector("#fpBuy"), ds = b.dataset;
     if (ds.fpBuyDl) return buyDownload(ds.fpBuyDl);
-    if ("fpOwnAdd" in ds) ownEdit = { id: `own-${rid(6)}`, name: "", kind: "fert", basis: "pct", a: {}, availN: null, rate: null, rateU: metric() ? "kg" : "lb" };
+    if ("fpOwnAdd" in ds) ownEdit = { id: `own-${rid(6)}`, name: "", kind: "fert", form: "dry", basis: "pct", a: {}, availN: null, rate: null, rateU: metric() ? "kg" : "lb", dens: null, densU: metric() ? "kgl" : "lbgal" };
     else if (ds.fpOwnEdit) { const o = ownList().find(x => x.id === ds.fpOwnEdit); if (!o) return; ownEdit = JSON.parse(JSON.stringify(o)); }
     else if (ds.fpOwnAct === "save") return ownSave(el);
     else if (ds.fpOwnAct === "cancel") ownEdit = null;
@@ -3371,8 +3487,11 @@ WG.fieldplan = (function () {
   document.addEventListener("change", e => {
     const t = e.target.closest && e.target.closest("select[data-fp-own]");
     if (!t || !ownEdit || !view || !view.el.contains(t)) return;
-    ownEdit[t.dataset.fpOwn] = t.value;
-    if (t.dataset.fpOwn === "kind") { drawBuy(buyNeed, true); const k = view.el.querySelector('#fpBuy [data-fp-own="kind"]'); if (k) k.focus(); } // the form's boxes follow what it is
+    const k = t.dataset.fpOwn;
+    ownEdit[k] = t.value;
+    // dry or liquid: the rate's unit and the analysis's basis from that form's lists (the system's first unit; % by weight)
+    if (k === "form") { if (!rateList(t.value).some(u => u[0] === ownEdit.rateU)) ownEdit.rateU = rateList(t.value)[0][0]; if (!basisList(t.value).some(b => b[0] === ownEdit.basis)) ownEdit.basis = "pct"; if (!ownEdit.densU) ownEdit.densU = metric() ? "kgl" : "lbgal"; }
+    if (["kind", "form", "basis"].includes(k)) { drawBuy(buyNeed, true); const x = view.el.querySelector(`#fpBuy [data-fp-own="${k}"]`); if (x) x.focus(); } // the form's boxes follow what it is
   });
 
   /* the fertilizer answer card (#fpFert), drawn again with every change of the soil test or the crop; then the
@@ -3518,7 +3637,9 @@ WG.fieldplan = (function () {
   document.addEventListener("change", e => {
     const t = e.target.closest && e.target.closest("input[data-fp-sel], select[data-fp-per]");
     if (!t || !view || !view.el.contains(t)) return;
-    if (t.matches("select")) { mem.cost = mem.cost || {}; mem.cost[t.dataset.fpPer] = { ...costOf(t.dataset.fpPer), u: t.value }; keepMem(); buyNumbers(); return; }
+    if (t.matches("select")) { // the unit chosen; a price saved in a unit no longer offered is not carried into it
+      const id = t.dataset.fpPer, q = buyNeed && chosen(buyNeed).find(p => p[0] === id), c = costOf(id);
+      mem.cost = mem.cost || {}; mem.cost[id] = { ...c, p: q && priceGone(q) ? null : c.p, u: t.value }; keepMem(); buyNumbers(); return; }
     const on = new Set(mem.sel || []); if (t.checked) on.add(t.dataset.fpSel); else on.delete(t.dataset.fpSel);
     mem.sel = [...on]; keepMem(); drawBuy(buyNeed, true);
   });
@@ -3526,8 +3647,12 @@ WG.fieldplan = (function () {
     const t = e.target.closest && e.target.closest("input[data-fp-price], input[data-fp-rate], input[data-fp-acres]");
     if (!t || !view || !view.el.contains(t)) return;
     if (t.hasAttribute("data-fp-acres")) mem.acres = t.value;
-    else if (t.hasAttribute("data-fp-rate")) { const x = num(t.value); mem.rate = mem.rate || {}; mem.rate[t.dataset.fpRate] = ok(x) && x >= 0 ? (metric() ? x / (KG * HA) : x) : null; }
-    else { const x = num(t.value); mem.cost = mem.cost || {}; mem.cost[t.dataset.fpPrice] = { ...costOf(t.dataset.fpPrice), p: ok(x) && x > 0 ? x : null }; }
+    else if (t.hasAttribute("data-fp-rate")) { // kept in the product's unit an acre (lb; a liquid of yours with no weight, gallons), typed as shown (a liquid's gal/ac or L/ha)
+      const x = num(t.value), q = buyNeed && chosen(buyNeed).find(p => p[0] === t.dataset.fpRate); mem.rate = mem.rate || {};
+      mem.rate[t.dataset.fpRate] = ok(x) && x >= 0 ? (q ? rateBack(q, x) : metric() ? x / (KG * HA) : x) : null; }
+    else { // the price, saved in the unit on show (one of your own liquids with no weight: per gallon or litre, by the units in use)
+      const x = num(t.value), id = t.dataset.fpPrice, q = buyNeed && chosen(buyNeed).find(p => p[0] === id), c = costOf(id);
+      mem.cost = mem.cost || {}; mem.cost[id] = { ...c, u: q ? priceUnit(q) : c.u, p: ok(x) && x > 0 ? x : null }; }
     keepMem(); buyNumbers();
   });
   document.addEventListener("change", e => {

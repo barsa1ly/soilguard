@@ -66,19 +66,27 @@
     ]
   },
   "products": {
-    "about": "Fertilizer products offered on the Fertilizer to buy card: id, name, grade, the nutrient group it is listed under, and the % by weight of each nutrient (on the label's basis: P as P2O5, K as K2O; lime: the guide's own basis).",
-    "src": "common products by their grade",
+    "about": "Fertilizer products offered on the Fertilizer to buy card: id, name, grade, the nutrient group it is listed under, and the % by weight of each nutrient (on the label's basis: P as P2O5, K as K2O; lime: the guide's own basis). A liquid (form \"liquid\") has its weight a U.S. gallon (lbPerGal, lb) and that weight's source (src: refs and the research table's rows), so the card gives its gallons an acre beside the pounds (gallons = lb ÷ lbPerGal; L/ha in metric, 1 gal/ac = 9.354 L/ha). Anhydrous ammonia (a liquid only under pressure) stays in pounds, with no gallons: it is priced by the ton (farmdoc daily, 31 March 2026, p. 3, Table 1: $787 and $1,000 a ton; research rows IL-claude_code-0297 and IL-claude_code-0298), and the guides' weights a gallon differ (5.9 lb, Illinois Agronomy Handbook p. 15; 5.15 lb at 60 °F, Mid-Atlantic handbook p. 191). A grade revised for everyone or for your own plan gets no gallons (the weight a gallon is the standard grade's).",
+    "src": "common products by their grade; the weights a gallon: refs",
+    "refs": {
+      "IAH": "Nitrogen Management for Corn, ch. 9 of the Illinois Agronomy Handbook, E. Nafziger, University of Illinois Extension, 2021, p. 15 (anhydrous ammonia: 5.9 lb a gallon, 4.84 lb N) and p. 17 (UAN 28: a gallon weighs 10.7 lb, 3.0 lb N; UAN 32: 11.05 lb, 3.5 lb N): https://extension.illinois.edu/sites/default/files/iah_-_nitrogen_management_for_corn_v4.pdf",
+      "A2809": "Nutrient application guidelines for field, vegetable, and fruit crops in Wisconsin, A2809, C.A.M. Laboski and J.B. Peters, University of Wisconsin-Extension, 2012, PDF p. 92 (printed p. 87), Liquid weights (water 8.3 lb a gallon; 10-34-0: 11.6 lb; UAN 28: 10.6 lb): https://cropsandsoils.extension.wisc.edu/files/2026/03/A2809-web.pdf",
+      "FREP": "California Crop Fertilization Guidelines: Sunflower, CDFA FREP and UC Davis, Starter Nitrogen (ammonium polyphosphate at 11.6 lb a gallon): https://www.cdfa.ca.gov/is/ffldrs/frep/FertilizationGuidelines/Sunflower.html",
+      "10-34-0 range": "the land-grant guides print 11.4 to 11.7 lb a gallon for 10-34-0: Mississippi State P2647 (2022) p. 18 and Georgia SB 62 (2008) p. 78, 11.4; A2809 and FREP, 11.6; the Mid-Atlantic Nutrient Management Handbook (2006) p. 193, 11.65 at 60 °F; SDSU S-0005-13 (2019) p. 13-103, 11.7 (research rows MS-claude_code-52049, GA-claude_code-52050, CA-claude_code-52051, WI-claude_code-52052, WV-claude_code-52054 and SD-claude_code-52055); the app takes 11.6, the median of the six figures (Wisconsin A2809 and California FREP print it)",
+      "MidAtl": "The Mid-Atlantic Nutrient Management Handbook, MAWP 06-02, K. C. Haering and G. K. Evanylo (eds.), Mid-Atlantic Regional Water Program, 2006, ch. 5, PDF p. 199 (printed p. 191), anhydrous ammonia 82-0-0: 5.15 lb a gallon at 60 °F; PDF p. 201 (printed p. 193), 10-34-0: 11.65 lb: https://vtechworks.lib.vt.edu/bitstreams/44ebf876-5e71-4dc7-aa1d-ac1999df1ba7/download",
+      "farmdoc": "N. Paulson, G. Schnitkey and C. Zulauf, High Fertilizer Prices Suggest Reconsidering Application Rates, farmdoc daily, University of Illinois, March 31, 2026, p. 3, Table 1 (anhydrous ammonia $787 and $1,000 a ton; research rows IL-claude_code-0297 and IL-claude_code-0298): https://farmdocdaily.illinois.edu/wp-content/uploads/2026/03/fdd033126.pdf"
+    },
     "rows": [
       {"id": "urea", "name": "Urea", "grade": "46-0-0", "group": "N", "pct": {"N": 46}},
       {"id": "nh3", "name": "Anhydrous ammonia", "grade": "82-0-0", "group": "N", "pct": {"N": 82}},
-      {"id": "uan32", "name": "UAN solution, 32%", "grade": "32-0-0", "group": "N", "pct": {"N": 32}},
-      {"id": "uan28", "name": "UAN solution, 28%", "grade": "28-0-0", "group": "N", "pct": {"N": 28}},
+      {"id": "uan32", "name": "UAN solution, 32%", "grade": "32-0-0", "group": "N", "pct": {"N": 32}, "form": "liquid", "lbPerGal": 11.05, "src": "IAH p. 17 (IL-claude_code-52046)"},
+      {"id": "uan28", "name": "UAN solution, 28%", "grade": "28-0-0", "group": "N", "pct": {"N": 28}, "form": "liquid", "lbPerGal": 10.7, "src": "IAH p. 17 (IL-claude_code-52039); A2809 prints 10.6 (WI-claude_code-52053)"},
       {"id": "an", "name": "Ammonium nitrate", "grade": "34-0-0", "group": "N", "pct": {"N": 34}},
       {"id": "as", "name": "Ammonium sulfate", "grade": "21-0-0-24S", "group": "N", "pct": {"N": 21, "S": 24}},
       {"id": "dap", "name": "Diammonium phosphate (DAP)", "grade": "18-46-0", "group": "P", "pct": {"N": 18, "P": 46}},
       {"id": "map", "name": "Monoammonium phosphate (MAP)", "grade": "11-52-0", "group": "P", "pct": {"N": 11, "P": 52}},
       {"id": "tsp", "name": "Triple superphosphate", "grade": "0-46-0", "group": "P", "pct": {"P": 46}},
-      {"id": "app", "name": "Ammonium polyphosphate, liquid", "grade": "10-34-0", "group": "P", "pct": {"N": 10, "P": 34}},
+      {"id": "app", "name": "Ammonium polyphosphate, liquid", "grade": "10-34-0", "group": "P", "pct": {"N": 10, "P": 34}, "form": "liquid", "lbPerGal": 11.6, "src": "A2809 p. 87 (WI-claude_code-52052) and FREP (CA-claude_code-52051); see 10-34-0 range"},
       {"id": "mop", "name": "Muriate of potash (potassium chloride)", "grade": "0-0-60", "group": "K", "pct": {"K": 60, "Cl": 47}},
       {"id": "sop", "name": "Potassium sulfate", "grade": "0-0-50-17S", "group": "K", "pct": {"K": 50, "S": 17}},
       {"id": "znso4", "name": "Zinc sulfate", "grade": "35.5% Zn, 17.5% S", "group": "Zn", "pct": {"Zn": 35.5, "S": 17.5}},
