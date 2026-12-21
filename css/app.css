@@ -1780,16 +1780,21 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fp-jump button { border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); color: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .fp-jump button:hover { background: rgba(255, 255, 255, .24); }
-/* the Field plan's two tabs, Fertilizer and Irrigation (the owner's choice of 2026-12-15): one panel, drawn once
-   (js/fieldplan.js); the tab on show is named on it (data-fp-view "fert" or "water", js/app.js showTab) and the other
-   tab's parts (data-fp-for: its cards, the water choices, notes and revised values that are Irrigation's own, Your
+/* the Field plan's tabs, Fertilizer, Irrigation and Fertigation (the owner's choices of 2026-12-15): one panel, drawn once
+   (js/fieldplan.js); the tab on show is named on it (data-fp-view "fert", "water" or "fertig", js/app.js showTab) and the other
+   tabs' parts (data-fp-for: its cards, the water choices, notes and revised values that are Irrigation's own, Your
    field's jumps) are hidden, not removed, so the choices and the drawing stay one. A print shows the tab on show. No view
    named: the first tab's, Fertilizer. One line a view: a part shows on the views its data-fp-for names (a list, as
    "fert water", is allowed); a new tab adds its line here, beside PANE and FP_VIEW (js/app.js) and its button (index.html) */
 #tab-fieldplan:not([data-fp-view]) [data-fp-for]:not([data-fp-for~="fert"]),
 #tab-fieldplan[data-fp-view="fert"] [data-fp-for]:not([data-fp-for~="fert"]),
-#tab-fieldplan[data-fp-view="water"] [data-fp-for]:not([data-fp-for~="water"]) { display: none; }
-#fpCrop, #fpDate, #fpTest, #fpFert, #fpOut { scroll-margin-top: 8px; }
+#tab-fieldplan[data-fp-view="water"] [data-fp-for]:not([data-fp-for~="water"]),
+#tab-fieldplan[data-fp-view="fertig"] [data-fp-for]:not([data-fp-for~="fertig"]) { display: none; }
+#fpCrop, #fpDate, #fpTest, #fpFert, #fpOut, #fpFertig { scroll-margin-top: 8px; }
+/* the Fertigation tab's card (js/fieldplan.js fertigCard): the stage column wide, the dates kept on one line where they fit */
+.fp-fg td:first-child { width: 40%; }
+.fp-fg td:nth-child(2) { min-width: 92px; }
+.fp-fg td small, .fp-fg th small { color: var(--muted); font-weight: 400; }
 .fp-field { display: grid; align-content: start; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
@@ -1805,7 +1810,7 @@ p.fp-hint { margin: 0 0 8px; }
 .fp-gtag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
 .fp-gtag.past { color: #1f5f2a; background: #e3f1e0; border: 1px solid #b9dbb2; }
 .fp-gtag.exp { color: #34465c; background: #eef2f7; border: 1px solid #cfd8e3; }
-.fp-gdd .fp-gfz { color: #8a3b12; }
+.fp-gdd .fp-gfz, .fp-fg .fp-gfz, #fpFertigCard .fp-gfz { color: #8a3b12; } /* a stage after the typical first fall freeze; Fertigation: a split that does not fit the N */
 .fp-gwarn { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #d9a634; background: #fffaf0; border-radius: 0 8px 8px 0; }
 
 /* Field plan, revised values (js/fieldplan.js): the bar at the top, each card's

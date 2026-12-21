@@ -1,7 +1,8 @@
 """The list of which of the Field plan's state files each state has: data/fieldplan/files.json.
 
 js/fieldplan.js asks every state for the same files (its STATE_FILES: county_crops.json, rma_dates.json,
-agrilife_windows.json, swftl.json, n_guidance.json, windows.json, fert_recipe.json), and asks a state only for those this
+agrilife_windows.json, swftl.json, n_guidance.json, windows.json, fert_recipe.json,
+fertigation.json), and asks a state only for those this
 list gives it; one a state does not have is missing for the app without a request (it was asked for until v=141, and
 the server answered 404: Texas has no windows.json or fert_recipe.json). A
 state's other files are not listed and always asked: the app reads them only where another file names them (its
@@ -23,7 +24,7 @@ DIR = os.path.join(ROOT, "data", "fieldplan")
 OUT = os.path.join(DIR, "files.json")
 APP = os.path.join(ROOT, "js", "fieldplan.js")
 # the files every state is asked for: js/fieldplan.js STATE_FILES, in its order
-NAMES = ["county_crops.json", "rma_dates.json", "agrilife_windows.json", "swftl.json", "n_guidance.json", "windows.json", "fert_recipe.json"]
+NAMES = ["county_crops.json", "rma_dates.json", "agrilife_windows.json", "swftl.json", "n_guidance.json", "windows.json", "fert_recipe.json", "fertigation.json"]
 ABOUT = ("Which of the files the app asks every state for (js/fieldplan.js STATE_FILES) each state has in "
          "data/fieldplan/<ST>/: the app asks a state only for these; its other files are always asked. Written by "
          "tools/fieldplan_files.py from the folders; its --check fails when this list and the folders disagree.")

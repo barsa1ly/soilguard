@@ -1,0 +1,810 @@
+{
+ "about": "Fertigation, N through the irrigation water, for the Field plan's Fertigation tab (js/fieldplan.js drawFertig), Texas. Typed in 2026-12-21 from Texas A&M AgriLife guides, the Texas rule 16 TAC 76.107 and NRCS Texas standard 590, through the research table's rows named in refs (row ids); the owner's decisions of 2026-12-21 (docs/METHODS.md) set the stages and the gallons. products: lbN, the pounds of N in a gallon of each solution, as its source gives it or worked out from it where its how says so; also: another source's figure, shown beside it. stages: the stages the guides name that the crop stage table (gdd_stages.json) does not have: gdd, GDD from planting in that table's method and unit (corn's stretched or shrunk with the hybrid's maturity, as its other stages are); after and days, a number of days after another stage (a range [lo, hi]); derived says how the app worked a value out. crops: for each crop one or more patterns, as the guides give them, each for the irrigation systems it names (systems: words; sysSrc: the sources that name them; sys: the app's own irrigation system keys it is chosen first for, only those the guides name); grazing: lines shown in place of the split when the Fertilizer tab's wheat is for grazing and grain (the guides' split is for grain-only wheat). preplant: the share of the season's N (the Fertilizer tab's, after its credits) put on before or at planting (most: at most; least: at least). steps: in order; via 'water' (through the irrigation system) or 'sidedress' (not through the water, shown for the split); amount: share (of the season's N), lb (an acre; about: about that many, as the guide words it) or rest (the season's N less the preplant and the other steps), with most or least as for preplant; when: stage (a stage id of gdd_stages.json or of stages here), stage with days (so many days after that stage), from and to (a window), by (a deadline), before (the window starts before that stage), or none (words: not dated); also: a point the guide names with the step (its stage dated under it); name: as the guide words it ('taken here as' or 'dated here by' where the app matches the guide's words to a stage of the table). last: the last stage the guide names for N through the water. notes: the guide's other lines. Stage words a step takes from a guide's figure rather than its text say so ('in the figure'). rules: Texas's chemigation equipment rule, the NRCS standard and the label (another state's rules never shown here). notFound: what the guides read do not give, or give only in part (crops: the crops it is shown for; sys: only with these irrigation systems chosen). refs: title, url, the pages used, the research rows (agree: rows of other sources that print the same) and state (a source not from Texas is marked 'another state's guide' where it is cited, 'partly another state's guide' when cited beside a Texas one). No season N rate is set here (the N is the Fertilizer tab's); the pounds shown are the guides' own (corn's about 50 lb reserve, the High Plains calculator's 30 lb doses, the 2023 wheat guide's lb a bushel for grazed wheat).",
+ "built": "2026-12-21",
+ "state": "TX",
+ "products": {
+  "uan32": {
+   "name": "UAN 32 (32-0-0)",
+   "lbN": 3.5,
+   "src": [
+    "s16_05"
+   ],
+   "how": "as Texas's S16-6/05 prints it for 32-0-0, p. 2",
+   "also": {
+    "text": "the Illinois handbook (p. 17) prints 3.5 too; Washington's EM022E (6 gallons an acre supply 21.3 lb N) gives 3.55 (21.3 ÷ 6, worked out here)",
+    "src": [
+     "ilIah",
+     "waEm022e"
+    ]
+   }
+  },
+  "uan28": {
+   "name": "UAN 28 (28-0-0)",
+   "lbN": 3.0,
+   "src": [
+    "ilIah"
+   ],
+   "how": "a gallon weighs 10.7 lb and supplies 3.0 lb N"
+  }
+ },
+ "stages": {
+  "corn": [
+   {
+    "id": "V8",
+    "name": "About V8 (between V6 and V9)",
+    "gdd": 756,
+    "src": [
+     "osuAgf101"
+    ],
+    "derived": "two thirds of the way from V6 (592 GDD °F) to V9 (838) by leaf count, 756 GDD °F for a 2,650 GDD °F hybrid: no guide read prints GDD to V8"
+   },
+   {
+    "id": "V15",
+    "name": "V15 (fifteen leaf collars)",
+    "gdd": 1170,
+    "src": [
+     "osuAgf101"
+    ],
+    "others": [
+     "coXcm574a"
+    ]
+   },
+   {
+    "id": "VT",
+    "name": "Tasseling (VT)",
+    "gdd": 1420,
+    "src": [
+     "osuAgf101"
+    ],
+    "others": [
+     "ksuC560",
+     "coXcm574a",
+     "deCorn2025"
+    ],
+    "note": "in Ohio State's table, the same GDD as silking, R1"
+   }
+  ],
+  "cotton": [
+   {
+    "id": "PB",
+    "name": "Peak bloom",
+    "after": "FL",
+    "days": [
+     21,
+     28
+    ],
+    "src": [
+     "msP3951"
+    ],
+    "derived": "first flower here plus 3 to 4 weeks (21 to 28 days)"
+   }
+  ]
+ },
+ "crops": {
+  "corn": {
+   "name": "Corn (grain)",
+   "patterns": [
+    {
+     "id": "sidedress",
+     "name": "Sidedress at V6, then the center pivot",
+     "systems": "center pivots",
+     "sysSrc": [
+      "amarilloCornN"
+     ],
+     "sys": [
+      "lepa",
+      "lesa",
+      "mesa",
+      "impact"
+     ],
+     "preplant": {
+      "share": 0.3333,
+      "most": true,
+      "name": "Preplant: at most one third of the N",
+      "src": [
+       "amarilloCornN"
+      ],
+      "text": "Preplant N at most one third of the season's N; less where the top 6 in already hold enough N."
+     },
+     "steps": [
+      {
+       "name": "Sidedress at about V6 (six leaf collars): the rest, less the pivot's reserve",
+       "via": "sidedress",
+       "when": {
+        "stage": "V6"
+       },
+       "amount": {
+        "rest": true
+       },
+       "src": [
+        "amarilloCornN"
+       ],
+       "text": "A sidedress at about V6 works best; most of the N should be on by about V8, when corn starts using N fast and ear size is being set.",
+       "also": {
+        "stage": "V8",
+        "words": "most N on by about V8"
+       }
+      },
+      {
+       "name": "Brown silk: the reserve through the pivot",
+       "via": "water",
+       "when": {
+        "stage": "R2"
+       },
+       "amount": {
+        "lb": 50,
+        "about": true
+       },
+       "src": [
+        "amarilloCornN",
+        "purdueGrainFill"
+       ],
+       "text": "About 50 lb N held back from the sidedress, put on through the center pivot at brown silk (taken here as blister, R2, whose silks Purdue describes as mostly brown and drying, about 10-12 days after silking)."
+      }
+     ],
+     "last": {
+      "stage": "R2",
+      "name": "brown silk (taken here as blister, R2)",
+      "src": [
+       "amarilloCornN",
+       "purdueGrainFill"
+      ]
+     }
+    },
+    {
+     "id": "pivot",
+     "name": "Center pivot only (no sidedress)",
+     "systems": "center pivots",
+     "sysSrc": [
+      "amarilloCornN"
+     ],
+     "sys": [],
+     "preplant": {
+      "share": 0.3333,
+      "most": true,
+      "name": "Preplant: at most one third of the N",
+      "src": [
+       "amarilloCornN"
+      ],
+      "text": "Preplant N at most one third of the season's N; less where the top 6 in already hold enough N."
+     },
+     "steps": [
+      {
+       "name": "Before about V8 to brown silk: the rest, in several injections",
+       "via": "water",
+       "when": {
+        "from": {
+         "stage": "V8",
+         "before": true
+        },
+        "to": {
+         "stage": "R2"
+        }
+       },
+       "amount": {
+        "rest": true
+       },
+       "src": [
+        "amarilloCornN"
+       ],
+       "text": "Without a sidedress, start N through the center pivot before the 8-leaf stage (V8) and keep on up to brown silk. The guide gives no amount for each injection.",
+       "within": [
+        "V15",
+        "VT"
+       ]
+      }
+     ],
+     "last": {
+      "stage": "R2",
+      "name": "brown silk (taken here as blister, R2)",
+      "src": [
+       "amarilloCornN",
+       "purdueGrainFill"
+      ]
+     }
+    }
+   ]
+  },
+  "sorghum": {
+   "name": "Grain sorghum",
+   "patterns": [
+    {
+     "id": "pivot",
+     "name": "Center pivot",
+     "systems": "center pivots",
+     "sysSrc": [
+      "b6048",
+      "uscp2013"
+     ],
+     "sys": [
+      "lepa",
+      "lesa",
+      "mesa",
+      "impact"
+     ],
+     "preplant": {
+      "share": 0.25,
+      "least": true,
+      "name": "At planting: at least a quarter of the N (a general rule for summer crops)",
+      "src": [
+       "ninecons"
+      ],
+      "text": "A general rule for summer crops (Texas Row Crops, 2022): when N is deferred to in-season, put at least 25% of the total on at planting. The sorghum guides read give no preplant share for a center pivot."
+     },
+     "steps": [
+      {
+       "name": "Early in the season, several injections (dated here by growing point differentiation)",
+       "via": "water",
+       "when": {
+        "by": {
+         "stage": "GPD"
+        }
+       },
+       "amount": {
+        "rest": true
+       },
+       "src": [
+        "b6048",
+        "uscp2013",
+        "ninecons"
+       ],
+       "text": "Under a center pivot, N may go on several times early in the season (B-6048); up to 20% may be held back until after growing point differentiation (GPD) (the handbook), so the app dates the rest by GPD. Texas Row Crops (2022): grain sorghum's in-season N targets growing point differentiation, about 30 to 35 days after planting. A side-dress goes on by 20 days after emergence (B-6048; the handbook: with knives or coulters, about 20-25 days after germination, before GPD): later ones may prune the feeder roots and, more importantly, the head's potential is set 30 to 40 days after emergence. The guides give the pivot no day count."
+      },
+      {
+       "name": "After growing point differentiation, up to a fifth of the N, the last by boot",
+       "via": "water",
+       "when": {
+        "from": {
+         "stage": "GPD"
+        },
+        "to": {
+         "stage": "BT"
+        }
+       },
+       "amount": {
+        "share": 0.2,
+        "most": true
+       },
+       "src": [
+        "uscp2013"
+       ],
+       "text": "Up to 20% of the N may be held back until after growing point differentiation; the last N goes on no later than boot (about 60 days after germination for full-season hybrids, 50 for medium ones). About 70% of the crop's N is in the plant by boot."
+      }
+     ],
+     "last": {
+      "stage": "BT",
+      "name": "boot",
+      "src": [
+       "uscp2013"
+      ]
+     }
+    }
+   ]
+  },
+  "wheat": {
+   "name": "Wheat (winter, for grain)",
+   "grazing": [
+    {
+     "text": "The guides' fertigation split here is for wheat grown for grain only (the soil lab's one third preplant is its note for grain-only wheat), so none is shown for grazing and grain (Wheat for, on the Fertilizer tab). For grazing and grain, the lab's note on its row is a topdress of more N after the cattle come off and before jointing.",
+     "src": [
+      "swftlRowN"
+     ]
+    },
+    {
+     "text": "The 2023 wheat guide's rule for grazing, then grain: up to 2 lb N a bushel of yield goal at planting, then 0.75 lb a bushel when the cattle come off, by first jointing.",
+     "src": [
+      "wheat2023"
+     ]
+    }
+   ],
+   "patterns": [
+    {
+     "id": "pivot",
+     "name": "Center pivot",
+     "systems": "center pivots",
+     "sysSrc": [
+      "wheat2023"
+     ],
+     "sys": [
+      "lepa",
+      "lesa",
+      "mesa",
+      "impact"
+     ],
+     "preplant": {
+      "share": 0.3333,
+      "name": "Preplant: one third of the N",
+      "src": [
+       "swftlRowN"
+      ],
+      "text": "Grain-only wheat: one third of the N preplant and the rest before jointing (the soil lab's report comment for 30-100 bu/A grain-only wheat)."
+     },
+     "steps": [
+      {
+       "name": "With the irrigations needed, from early on, all of it by growing point differentiation (Feekes 5, before jointing)",
+       "via": "water",
+       "when": {
+        "none": "by the crop's stage (no Texas guide gives the heat units to growing point differentiation)"
+       },
+       "amount": {
+        "rest": true
+       },
+       "src": [
+        "wheat2023"
+       ],
+       "text": "Through the pivot, put some N on early with the irrigations the crop needs, and have the whole N target on by growing point differentiation; all topdress N should be on and in the root zone by Feekes 5, before jointing. N put on after jointing may in some cases only raise the grain's protein; in a field short of N it can still help reach the yield potential already set, but not raise it."
+      }
+     ],
+     "last": {
+      "stage": null,
+      "name": "growing point differentiation (Feekes 5), before jointing",
+      "src": [
+       "wheat2023"
+      ]
+     },
+     "notes": [
+      {
+       "text": "The guide's usual jointing dates: about 1 March (give or take 7 days) near Lubbock, 15-20 March in the northwest Panhandle, late February in the northern Rolling Plains, mid-February in Central Texas, and up to a month earlier in South Texas. If unsure, topdress early rather than late.",
+       "src": [
+        "wheat2023"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "cotton": {
+   "name": "Cotton",
+   "patterns": [
+    {
+     "id": "pivot",
+     "name": "Center pivot",
+     "systems": "center pivots",
+     "sysSrc": [
+      "scs2009"
+     ],
+     "sys": [
+      "lesa",
+      "mesa",
+      "impact"
+     ],
+     "preplant": {
+      "share": 0.2,
+      "name": "Preplant: a fifth of the N",
+      "src": [
+       "scs2009"
+      ],
+      "text": "Fertigation through a center pivot: 20% of the N preplant, 50% through squaring and the last 30% by early bloom."
+     },
+     "steps": [
+      {
+       "name": "Through squaring (first square to first flower)",
+       "via": "water",
+       "when": {
+        "from": {
+         "stage": "SQ"
+        },
+        "to": {
+         "stage": "FL"
+        }
+       },
+       "amount": {
+        "share": 0.5
+       },
+       "src": [
+        "scs2009"
+       ]
+      },
+      {
+       "name": "By early bloom (the app dates first flower)",
+       "via": "water",
+       "when": {
+        "by": {
+         "stage": "FL"
+        }
+       },
+       "amount": {
+        "share": 0.3
+       },
+       "src": [
+        "scs2009"
+       ]
+      }
+     ],
+     "last": {
+      "stage": "FL",
+      "name": "early bloom (dated here by first flower)",
+      "src": [
+       "scs2009"
+      ]
+     },
+     "notes": [
+      {
+       "text": "For center pivots, the High Plains N calculator gives the season's N as doses of about 30 lb N an acre (a typical 1,000-gallon tank of UAN 32 through a 120-acre pivot); it has not been checked outside the High Plains.",
+       "src": [
+        "s16_05"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lepa",
+     "name": "LEPA (High Plains)",
+     "systems": "center pivots with LEPA (the High Plains model at AG-CARES, Lamesa)",
+     "sysSrc": [
+      "s16_05"
+     ],
+     "sys": [
+      "lepa"
+     ],
+     "preplant": {
+      "share": 0.2,
+      "name": "Preplant: a fifth of the N (the figure assumes 20%)",
+      "src": [
+       "s16_05"
+      ],
+      "text": "The High Plains LEPA model: 20% of the N preplant, then 25%, 25%, 15% and 15% through the LEPA system between first square and peak bloom."
+     },
+     "steps": [
+      {
+       "name": "About 35 days after emergence (soon after squaring in the figure)",
+       "via": "water",
+       "when": {
+        "stage": "VE",
+        "days": 35
+       },
+       "amount": {
+        "share": 0.25
+       },
+       "src": [
+        "s16_05"
+       ],
+       "fig": true
+      },
+      {
+       "name": "About 48 days after emergence",
+       "via": "water",
+       "when": {
+        "stage": "VE",
+        "days": 48
+       },
+       "amount": {
+        "share": 0.25
+       },
+       "src": [
+        "s16_05"
+       ],
+       "fig": true
+      },
+      {
+       "name": "About 60 days after emergence (soon after first white bloom in the figure)",
+       "via": "water",
+       "when": {
+        "stage": "VE",
+        "days": 60
+       },
+       "amount": {
+        "share": 0.15
+       },
+       "src": [
+        "s16_05"
+       ],
+       "fig": true
+      },
+      {
+       "name": "About 70 days after emergence (before peak bloom in the figure)",
+       "via": "water",
+       "when": {
+        "stage": "VE",
+        "days": 70
+       },
+       "amount": {
+        "share": 0.15
+       },
+       "src": [
+        "s16_05"
+       ],
+       "fig": true
+      }
+     ],
+     "last": {
+      "stage": "PB",
+      "name": "peak bloom (in the guide's figure about 75 days after emergence, read off its axis)",
+      "src": [
+       "s16_05",
+       "msP3951"
+      ]
+     },
+     "notes": [
+      {
+       "text": "The days after emergence are the Lamesa figure's. Where this field's heat units bring first flower sooner, the later injections can fall after the peak bloom date shown: go by the crop's stage (first square to peak bloom).",
+       "src": [
+        "s16_05"
+       ]
+      },
+      {
+       "text": "For center pivots, the High Plains N calculator gives the season's N as doses of about 30 lb N an acre (a typical 1,000-gallon tank of UAN 32 through a 120-acre pivot); it has not been checked outside the High Plains.",
+       "src": [
+        "s16_05"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "rules": [
+  {
+   "text": "Any irrigation system that injects chemicals, fertilizer included, into water pumped from a well needs an in-line, automatic, quick-closing check valve between the pump's discharge and the injection point, kept in working condition whenever fertilizer is injected. The rule applies when a pump is installed or repaired, or a chemigation unit is added.",
+   "src": [
+    "tac76107"
+   ]
+  },
+  {
+   "text": "Between the pump's discharge and that check valve: a vacuum-relief device, an automatic low-pressure drain (at least 3/4 in, its outlet at least 2 in above the ground) and an inspection port (at least 4 in).",
+   "src": [
+    "tac76107"
+   ]
+  },
+  {
+   "text": "Under an NRCS nutrient management plan, a fertigation system needs valves and parts that keep backflow out of ground and surface water.",
+   "src": [
+    "tx590"
+   ]
+  },
+  {
+   "text": "Each application: no more water than the soil's infiltration rate or what the top 24 in can hold; keep the nutrients in the root zone and avoid runoff.",
+   "src": [
+    "tx590"
+   ]
+  },
+  {
+   "text": "Follow the product label's chemigation directions where it gives them: since 1988 EPA's Label Improvement Program has required the labels it covers to say whether a product may go through an irrigation system, with the safety equipment needed (check valve, vacuum relief, low-pressure drain and cutoff, an injection-line check valve and solenoid valve, and the injection pump interlocked with the water pump).",
+   "src": [
+    "fipps2001"
+   ]
+  },
+  {
+   "text": "No Texas permit or licence just for fertigation or chemigation was found: 16 TAC 76.107 sets the equipment only.",
+   "src": [
+    "tac76107"
+   ]
+  }
+ ],
+ "notFound": [
+  {
+   "text": "The Texas guides read give no split for drip or subsurface drip with corn, grain sorghum or wheat, and no most N for each injection (searched 2026-12-20).",
+   "src": [
+    "amarilloCornN",
+    "b6048",
+    "uscp2013",
+    "wheat2023"
+   ],
+   "crops": [
+    "corn",
+    "sorghum",
+    "wheat"
+   ]
+  },
+  {
+   "text": "For subsurface drip, the High Plains cotton guide gives no split by stage: its N calculator gives an injection in lb N an acre for each day from mid-June to mid-August, and that number ÷ 3.5 is the gallons of UAN 32 an acre a day (the calculator is not checked outside the High Plains; the drip-irrigated cotton guide it names was not read).",
+   "src": [
+    "s16_05"
+   ],
+   "crops": [
+    "cotton"
+   ],
+   "sys": [
+    "drip"
+   ]
+  }
+ ],
+ "refs": {
+  "amarilloCornN": {
+   "title": "Getting the Most out of Your Nitrogen Fertilization in Corn, B. Bean and M. McFarland, Texas AgriLife Extension Service (Amarillo, College Station), 2008 (Internet Archive copy of 10 June 2016: the original amarillo.tamu.edu file is gone)",
+   "url": "https://web.archive.org/web/20160610030000id_/http://amarillo.tamu.edu/files/2010/11/NitrogenFertilization.pdf",
+   "pages": "PDF pp. 3-4 (Nitrogen Application), pp. 4-5 (In-Season Nitrogen Application)",
+   "rows": [
+    "TX-claude_code-52001",
+    "TX-claude_code-52002",
+    "TX-claude_code-52003",
+    "TX-claude_code-52004",
+    "TX-claude_code-52015"
+   ],
+   "state": "TX"
+  },
+  "scs2009": {
+   "title": "Nitrogen Management in Cotton, SCS-2009-1 (the file name says SCS-2009-2), Texas AgriLife Extension, 2009",
+   "url": "https://cotton.tamu.edu/wp-content/uploads/sites/27/legacy-files/Fertility/Nitrogen%20Management%20in%20Cotton%20SCS-2009-2.pdf",
+   "pages": "p. 8",
+   "rows": [
+    "TX-claude_code-550"
+   ],
+   "state": "TX"
+  },
+  "s16_05": {
+   "title": "Nitrogen Fertilization Considerations for High Plains Cotton, Crop Production Guide Series S16-6/05, Texas Cooperative Extension (Lubbock), 20 June 2005",
+   "url": "https://cotton.tamu.edu/wp-content/uploads/sites/27/legacy-files/Fertility/NitrogenFertility.pdf",
+   "pages": "p. 1, Figure 1 (the LEPA model at AG-CARES, Lamesa; the shares from its labels, the days after emergence read off its axis here); p. 2 (the High Plains N calculator: 30 lb N doses for center pivots, a daily injection for subsurface drip; 3.5 lb N a gallon of 32-0-0)",
+   "rows": [
+    "TX-claude_code-551",
+    "TX-claude_code-52042",
+    "TX-claude_code-52043",
+    "TX-claude_code-52044"
+   ],
+   "state": "TX"
+  },
+  "uscp2013": {
+   "title": "South & Central Texas Production Handbook (grain sorghum), United Sorghum Checkoff Program with Texas AgriLife Extension authors, 2013",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/8/2020/12/2013_10SouthCentralTexasGuide.pdf",
+   "pages": "pp. 75-76",
+   "rows": [
+    "TX-claude_code-545",
+    "TX-claude_code-546"
+   ],
+   "state": "TX"
+  },
+  "b6048": {
+   "title": "Irrigated and Dryland Grain Sorghum Production, South and Southwest Texas, B-6048, Texas Agricultural Extension Service, about 1997",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/8/2020/12/PUB_Irrigated-and-Dryland-Grain-Sorghum-Production.pdf",
+   "pages": "PDF p. 4 (nitrogen, beside Table 4)",
+   "rows": [
+    "TX-claude_code-52047",
+    "TX-claude_code-52048"
+   ],
+   "state": "TX"
+  },
+  "ninecons": {
+   "title": "Nine Considerations to Guide 2022 Fertilizer Decisions in Summer Crops, Texas Row Crops Newsletter, Texas A&M AgriLife Extension, 3 May 2022",
+   "url": "https://agrilife.org/texasrowcrops/?p=2274",
+   "pages": "'Condition and Growth Stage of Your Crop'",
+   "rows": [
+    "TX-claude_code-547",
+    "TX-claude_code-52045"
+   ],
+   "state": "TX"
+  },
+  "swftlRowN": {
+   "title": "Soil fertility recommendation table: Nitrogen, Texas Grain and Row Crops (report comments), Texas A&M AgriLife Extension Soil, Water and Forage Testing Laboratory, comments updated 30 March 2012 (file posted May 2023)",
+   "url": "https://soiltesting.tamu.edu/soiltesting/wp-content/uploads/sites/13/2023/05/rowN.pdf",
+   "pages": "comments, p. 16 (wheat, grain only and grazing and grain)",
+   "rows": [
+    "TX-claude_code-507",
+    "TX-claude_code-508",
+    "TX-claude_code-509",
+    "TX-claude_code-510",
+    "TX-claude_code-511",
+    "TX-claude_code-512"
+   ],
+   "state": "TX"
+  },
+  "wheat2023": {
+   "title": "Nitrogen and Texas Wheat Grain Production: Topdress N Timing is Critical, Twelve Common Grower Questions, Texas A&M AgriLife Extension, February 2023",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/3/2023/02/TopDress-N-Tips-for-Wheat-2023-Trostle-Mowrer-Final.pdf",
+   "pages": "pp. 1-3, PDF p. 5 (Rule 2; question 3), p. 6 (questions 4 and 5)",
+   "rows": [
+    "TX-claude_code-540",
+    "TX-claude_code-541",
+    "TX-claude_code-52006"
+   ],
+   "state": "TX"
+  },
+  "tac76107": {
+   "title": "16 Texas Administrative Code 76.107, Technical Requirements: Chemical Injection, Chemigation, and Foreign Substance Systems (Texas Department of Licensing and Regulation, Water Well Drillers and Pump Installers rules; adopted 2013, amended effective 1 April 2018), as published by Cornell Law School's LII",
+   "url": "https://www.law.cornell.edu/regulations/texas/16-Tex-Admin-Code-SS-76-107",
+   "pages": "76.107(a), (e), (f), (g), (h)",
+   "rows": [
+    "TX-claude_code-52007",
+    "TX-claude_code-52008",
+    "TX-claude_code-52016"
+   ],
+   "state": "TX"
+  },
+  "tx590": {
+   "title": "Conservation Practice Standard: Nutrient Management, Code 590, USDA NRCS Texas, March 2021",
+   "url": "https://efotg.sc.egov.usda.gov/api/CPSFile/30019/590_TX_CPS_Nutrient_Management_2021",
+   "pages": "PDF pp. 4, 6",
+   "rows": [
+    "TX-claude_code-52012",
+    "TX-claude_code-52013"
+   ],
+   "state": "TX"
+  },
+  "fipps2001": {
+   "title": "Chemigation (slides), G. Fipps and S. Simpson, Extension Agricultural Engineering, Texas A&M, 25 October 2001",
+   "url": "https://gfipps.tamu.edu/files/2019/07/chemigation.pdf",
+   "pages": "slides, PDF pp. 21-27 (EPA's Label Improvement Program, 1988: what the labels it covers must say, and the equipment)",
+   "rows": [
+    "TX-claude_code-52011"
+   ],
+   "state": "TX"
+  },
+  "osuAgf101": {
+   "title": "Corn growing degree days: A method of maturity rating for hybrids, AGF-0101, Ohio State University Extension, 19 September 2023 (V15 1,170 and VT 1,420 GDD °F from planting, a hybrid needing 2,650 to black layer)",
+   "url": "https://cfaes.osu.edu/fact-sheet/corn-growing-degree-days-method-maturity-rating-hybrids",
+   "pages": "Table 1",
+   "rows": [
+    "OH-claude_code-52020",
+    "OH-claude_code-52021",
+    "US-claude_code-52026"
+   ],
+   "state": "OH"
+  },
+  "purdueGrainFill": {
+   "title": "Grain Fill Stages in Corn, R. L. Nielsen, Purdue University, August 2021 (blister, R2: silks mostly brown and drying, about 10-12 days after silking; the app takes the guides' brown silk as R2)",
+   "url": "https://www.agry.purdue.edu/ext/corn/news/timeless/GrainFill.html",
+   "pages": "Kernel Blister Stage (R2)",
+   "rows": [
+    "IN-claude_code-52024"
+   ],
+   "state": "IN"
+  },
+  "msP3951": {
+   "title": "Mississippi Irrigation Manual, Publication 3951, Mississippi State University Extension, 2025 (peak bloom 3-4 weeks after first bloom)",
+   "url": "https://extension.msstate.edu/sites/default/files/publications/P3951_web.pdf",
+   "pages": "PDF p. 22 (printed p. 16), Cotton Irrigation Initiation",
+   "rows": [
+    "MS-claude_code-52029"
+   ],
+   "state": "MS"
+  },
+  "ksuC560": {
+   "title": "Corn Production Handbook, C-560, Kansas State University Research and Extension, 2007 (VT 1,150 GDD from planting, a mid-season hybrid)",
+   "url": "https://bookstore.ksre.ksu.edu/pubs/corn-production-handbook_C560.pdf",
+   "pages": "p. 3, Table 1",
+   "rows": [
+    "KS-claude_code-52017"
+   ],
+   "state": "KS"
+  },
+  "coXcm574a": {
+   "title": "Best Management Practices for Colorado Corn, XCM574A, Colorado State University Extension, 2020 (V15 1,000 and tasseling 1,150 GDU from planting, a 2,500 GDU hybrid)",
+   "url": "https://agsci.colostate.edu/waterquality/wp-content/uploads/sites/118/2023/05/BMP_Corn_033023-1.pdf",
+   "pages": "p. 81, Table 17",
+   "rows": [
+    "CO-claude_code-52018",
+    "CO-claude_code-52019"
+   ],
+   "state": "CO"
+  },
+  "deCorn2025": {
+   "title": "Corn Growth Stages and Management, J. Miller, University of Delaware Cooperative Extension, March 2025 (VT 1,308 GDD on average in Delaware, range 1,232-1,363)",
+   "url": "https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/corn-growth-stages-and-management/",
+   "pages": "Table 1",
+   "rows": [
+    "DE-claude_code-52022"
+   ],
+   "state": "DE"
+  },
+  "waEm022e": {
+   "title": "Growing Wheat in Western Washington, EM022E, Washington State University Extension, 2009 (UAN 32 at 6 gallons an acre is 21.3 lb N: about 3.55 lb N a gallon, worked out here; Internet Archive copy)",
+   "url": "http://web.archive.org/web/20180205152116/http://cru.cahe.wsu.edu:80/CEPublications/EM022E/EM022E.pdf",
+   "pages": "p. 3, Soil Fertility",
+   "rows": [
+    "WA-claude_code-40026"
+   ],
+   "state": "WA"
+  },
+  "ilIah": {
+   "title": "Nitrogen Management for Corn, ch. 9 of the Illinois Agronomy Handbook, E. Nafziger, University of Illinois Extension, 2021 (UAN 28: a gallon weighs 10.7 lb and supplies 3.0 lb N; UAN 32: 11.05 lb and 3.5 lb N)",
+   "url": "https://extension.illinois.edu/sites/default/files/iah_-_nitrogen_management_for_corn_v4.pdf",
+   "pages": "p. 17, Nitrogen solutions",
+   "rows": [
+    "IL-claude_code-52039",
+    "IL-claude_code-52046"
+   ],
+   "agree": [
+    "TN-claude_code-52040",
+    "SD-claude_code-52041"
+   ],
+   "state": "IL"
+  },
+  "gddStages": {
+   "title": "The app's crop stage table (data/fieldplan/gdd_stages.json): corn V6 592, V9 838 and R2 1,686 GDD from Ohio State AGF-101; cotton emergence 55, first square 505 and first flower 813 DD60 from UT PB 1830; grain sorghum emerged 200, growing point differentiation 925 and boot 1,550 heat units from the South & Central Texas handbook (the corn and cotton stages from other states' guides)",
+   "url": "",
+   "pages": "",
+   "rows": [],
+   "state": "TX"
+  }
+ }
+}

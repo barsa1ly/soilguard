@@ -72,7 +72,7 @@
   const LIVE48 = L48.filter(canLive);
   const statesQ = codes => (codes.length === L48.length ? "US" : codes.join(",")); // the states in the link and on this device: US for all of them
   /* The panel's tab in the link (2026-12-15, the owner: use the lead's recommendations). The address names the tab on
-     show when it is not the theme's first (&tab=irrigation, rain, wind, soilmoist …), so a reloaded or shared link opens
+     show when it is not the theme's first (&tab=irrigation, fertigation, rain, wind, soilmoist …), so a reloaded or shared link opens
      on it (the Field plan on Irrigation, not Fertilizer; a detail tab with the details out: setTheme), not on the theme's
      first tab. DOWNLOAD is never named, as a link opens the analysis, not the download sheet: with DOWNLOAD on show the
      address keeps the tab shown before it (tabOn, written by showTab) while that tab is still in the row, and a tab of
@@ -508,16 +508,16 @@
   let details = false;
   try { localStorage.removeItem("fg.details"); } catch (e) { /* storage off */ }
   const isDetail = name => !!$(`.tabs button[data-tab="${name}"][data-detail]`);
-  /* Tabs that share a panel. The Field plan's two tabs, Fertilizer and Irrigation (the owner's choice of 2026-12-15),
-     show one panel (#tab-fieldplan) drawn once by js/fieldplan.js, so the crop, the water and the planting date chosen
-     on one hold on the other. The tab on show only says which parts show: showTab writes it on the panel (data-fp-view,
-     "fert" or "water", FP_VIEW) before the panel is drawn, and css/app.css hides the other tab's parts, so a switch
-     between the two is at once and draws nothing again. More tabs can share the panel the same way: a button in
+  /* Tabs that share a panel. The Field plan's tabs, Fertilizer, Irrigation and Fertigation (the owner's choices of
+     2026-12-15), show one panel (#tab-fieldplan) drawn once by js/fieldplan.js, so the crop, the water and the planting
+     date chosen on one hold on the others. The tab on show only says which parts show: showTab writes it on the panel
+     (data-fp-view, "fert", "water" or "fertig", FP_VIEW) before the panel is drawn, and css/app.css hides the other tabs'
+     parts, so a switch between them is at once and draws nothing again. More tabs can share the panel the same way: a button in
      index.html, PANE and FP_VIEW here, the view's line in css/app.css's hide rule, and data-fp-for on its parts in
      js/fieldplan.js. pane(tab): the panel a tab shows, its "tab-" id and its drawing (wx); tabOf: the old single
      Field plan tab's name ("fieldplan", a link or a call by it) opens the first of its tabs, Fertilizer. Defined here,
      before the first showTab (setTheme at the start). */
-  const PANE = { fertilizer: "fieldplan", irrigation: "fieldplan" }, FP_VIEW = { fertilizer: "fert", irrigation: "water" };
+  const PANE = { fertilizer: "fieldplan", irrigation: "fieldplan", fertigation: "fieldplan" }, FP_VIEW = { fertilizer: "fert", irrigation: "water", fertigation: "fertig" };
   const pane = name => PANE[name] || name, tabOf = name => (name === "fieldplan" ? "fertilizer" : name);
   function tabRow() {
     $$(".tabs button[data-tab]").forEach(b => { b.hidden = !b.dataset.for.split(" ").includes(state.theme) || (!details && b.hasAttribute("data-detail")); });
