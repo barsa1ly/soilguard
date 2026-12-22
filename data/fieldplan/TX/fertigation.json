@@ -1,5 +1,5 @@
 {
- "about": "Fertigation, N through the irrigation water, for the Field plan's Fertigation tab (js/fieldplan.js drawFertig), Texas. Typed in 2026-12-21 from Texas A&M AgriLife guides, the Texas rule 16 TAC 76.107 and NRCS Texas standard 590, through the research table's rows named in refs (row ids); the owner's decisions of 2026-12-21 (docs/METHODS.md) set the stages and the gallons. products: lbN, the pounds of N in a gallon of each solution, as its source gives it or worked out from it where its how says so; also: another source's figure, shown beside it. stages: the stages the guides name that the crop stage table (gdd_stages.json) does not have: gdd, GDD from planting in that table's method and unit (corn's stretched or shrunk with the hybrid's maturity, as its other stages are); after and days, a number of days after another stage (a range [lo, hi]); derived says how the app worked a value out. crops: for each crop one or more patterns, as the guides give them, each for the irrigation systems it names (systems: words; sysSrc: the sources that name them; sys: the app's own irrigation system keys it is chosen first for, only those the guides name); strict (on every crop since 2026-12-22): with an irrigation system none of a crop's patterns names, the card shows no split, only that and the notFound lines for that system; grazing: lines shown in place of the split when the Fertilizer tab's wheat is for grazing and grain (the guides' split is for grain-only wheat). preplant: the share of the season's N (the Fertilizer tab's, after its credits) put on before or at planting (most: at most; least: at least). steps: in order; via 'water' (through the irrigation system) or 'sidedress' (not through the water, shown for the split); amount: share (of the season's N), lb (an acre; about: about that many, as the guide words it) or rest (the season's N less the preplant and the other steps), with most or least as for preplant; when: stage (a stage id of gdd_stages.json or of stages here), stage with days (so many days after that stage), from and to (a window), by (a deadline), before (the window starts before that stage), or none (words: not dated); also: a point the guide names with the step (its stage dated under it); name: as the guide words it ('taken here as' or 'dated here by' where the app matches the guide's words to a stage of the table). last: the last stage the guide names for N through the water. notes: the guide's other lines. Stage words a step takes from a guide's figure rather than its text say so ('in the figure'). rules: Texas's chemigation equipment rule, the NRCS standard and the label (another state's rules never shown here). notFound: what the guides read do not give, or give only in part (crops: the crops it is shown for; sys: only with these irrigation systems chosen). refs: title, url, the pages used, the research rows (agree: rows of other sources that print the same) and state (a source not from Texas is marked 'another state's guide' where it is cited, 'partly another state's guide' when cited beside a Texas one). No season N rate is set here (the N is the Fertilizer tab's); the pounds shown are the guides' own (corn's about 50 lb reserve, the High Plains calculator's 30 lb doses, the 2023 wheat guide's lb a bushel for grazed wheat). Strict since 2026-12-22 (a crop whose guides give N through the water only with the systems they name is strict): corn, grain sorghum, wheat and cotton (the guides read give N through the water for center pivots, LEPA counted with them, and cotton's High Plains guide also for subsurface drip, without a split): with another system the card gives no split, only the line that none is written for that system and the guides' lines for it (one added for corn, sorghum and wheat and one for cotton); the corn split without a sidedress lists the pivots it is written for (it had none, so the card's line would have named center pivots twice).",
+ "about": "Fertigation, N through the irrigation water, for the Field plan's Fertigation tab (js/fieldplan.js drawFertig), Texas. Typed in 2026-12-21 from Texas A&M AgriLife guides, the Texas rule 16 TAC 76.107 and NRCS Texas standard 590, through the research table's rows named in refs (row ids); the owner's decisions of 2026-12-21 (docs/METHODS.md) set the stages and the gallons. products: lbN, the pounds of N in a gallon of each solution, as its source gives it or worked out from it where its how says so; also: another source's figure, shown beside it. stages: the stages the guides name that the crop stage table (gdd_stages.json) does not have: gdd, GDD from planting in that table's method and unit (corn's stretched or shrunk with the hybrid's maturity, as its other stages are); after and days, a number of days after another stage (a range [lo, hi]); derived says how the app worked a value out. crops: for each crop one or more patterns, as the guides give them, each for the irrigation systems it names (systems: words; sysSrc: the sources that name them; sys: the app's own irrigation system keys it is chosen first for, only those the guides name); strict (on every crop since 2026-12-22): with an irrigation system none of a crop's patterns names, the card shows no split, only that and the notFound lines for that system; grazing: lines shown in place of the split when the Fertilizer tab's wheat is for grazing and grain (the guides' split is for grain-only wheat). preplant: the share of the season's N (the Fertilizer tab's, after its credits) put on before or at planting (most: at most; least: at least). steps: in order; via 'water' (through the irrigation system) or 'sidedress' (not through the water, shown for the split); amount: share (of the season's N), lb (an acre; about: about that many, as the guide words it) or rest (the season's N less the preplant and the other steps), with most or least as for preplant; when: stage (a stage id of gdd_stages.json or of stages here), stage with days (so many days after that stage), from and to (a window), by (a deadline), before (the window starts before that stage), or none (words: not dated); also: a point the guide names with the step (its stage dated under it); name: as the guide words it ('taken here as' or 'dated here by' where the app matches the guide's words to a stage of the table). last: the last stage the guide names for N through the water. notes: the guide's other lines. The days after emergence that LEPA cotton's steps take from the guide's figure, with the stages the figure gives beside them, are explained in that split's note, not in the names the table shows. rules: Texas's chemigation equipment rule, the NRCS standard and the label (another state's rules never shown here). notFound: what the guides read do not give, or give only in part (crops: the crops it is shown for; sys: only with these irrigation systems chosen). refs: title, url, the pages used, the research rows (agree: rows of other sources that print the same) and state (a source not from Texas is marked 'another state's guide' where it is cited, 'partly another state's guide' when cited beside a Texas one). No season N rate is set here (the N is the Fertilizer tab's); the pounds shown are the guides' own (corn's about 50 lb reserve, the High Plains calculator's 30 lb doses, the 2023 wheat guide's lb a bushel for grazed wheat). Strict since 2026-12-22 (a crop whose guides give N through the water only with the systems they name is strict): corn, grain sorghum, wheat and cotton (the guides read give N through the water for center pivots, LEPA counted with them, and the High Plains cotton guides also for subsurface drip: their daily injections, the season's N over 45 days, are a split since the owner asked for one on 2026-12-22, its 45 days counted from this field's first square; corn on drip gets Kansas State's practice as a line, not a split): with another system the card gives no split, only the line that none is written for that system and the guides' lines for it (one added for corn, sorghum and wheat and one for cotton); the corn split without a sidedress lists the pivots it is written for (it had none, so the card's line would have named center pivots twice).",
  "built": "2026-12-21",
  "state": "TX",
  "products": {
@@ -109,7 +109,7 @@
      },
      "steps": [
       {
-       "name": "Sidedress at about V6 (six leaf collars): the rest, less the pivot's reserve",
+       "name": "Sidedress at about V6: the rest, less the pivot's reserve",
        "via": "sidedress",
        "when": {
         "stage": "V6"
@@ -120,7 +120,7 @@
        "src": [
         "amarilloCornN"
        ],
-       "text": "A sidedress at about V6 works best; most of the N should be on by about V8, when corn starts using N fast and ear size is being set.",
+       "text": "A sidedress at about V6 (six leaf collars) works best; most of the N should be on by about V8, when corn starts using N fast and ear size is being set.",
        "also": {
         "stage": "V8",
         "words": "most N on by about V8"
@@ -193,7 +193,7 @@
        "src": [
         "amarilloCornN"
        ],
-       "text": "Without a sidedress, start N through the center pivot before the 8-leaf stage (V8) and keep on up to brown silk. The guide gives no amount for each injection.",
+       "text": "Without a sidedress, start N through the center pivot before the 8-leaf stage (V8) and keep on up to brown silk.",
        "within": [
         "V15",
         "VT"
@@ -232,7 +232,7 @@
      "preplant": {
       "share": 0.25,
       "least": true,
-      "name": "At planting: at least a quarter of the N (a general rule for summer crops)",
+      "name": "At planting: at least a quarter of the N",
       "src": [
        "ninecons"
       ],
@@ -240,7 +240,7 @@
      },
      "steps": [
       {
-       "name": "Early in the season, several injections (dated here by growing point differentiation)",
+       "name": "Early in the season, several injections",
        "via": "water",
        "when": {
         "by": {
@@ -258,7 +258,7 @@
        "text": "Under a center pivot, N may go on several times early in the season (B-6048); up to 20% may be held back until after growing point differentiation (GPD) (the handbook), so the app dates the rest by GPD. Texas Row Crops (2022): grain sorghum's in-season N targets growing point differentiation, about 30 to 35 days after planting. A side-dress goes on by 20 days after emergence (B-6048; the handbook: with knives or coulters, about 20-25 days after germination, before GPD): later ones may prune the feeder roots and, more importantly, the head's potential is set 30 to 40 days after emergence. The guides give the pivot no day count."
       },
       {
-       "name": "After growing point differentiation, up to a fifth of the N, the last by boot",
+       "name": "After growing point differentiation: up to a fifth, the last by boot",
        "via": "water",
        "when": {
         "from": {
@@ -329,10 +329,10 @@
      },
      "steps": [
       {
-       "name": "With the irrigations needed, from early on, all of it by growing point differentiation (Feekes 5, before jointing)",
+       "name": "With the irrigations, all of it by growing point differentiation",
        "via": "water",
        "when": {
-        "none": "by the crop's stage (no Texas guide gives the heat units to growing point differentiation)"
+        "none": "by the crop's stage"
        },
        "amount": {
         "rest": true
@@ -405,7 +405,7 @@
        ]
       },
       {
-       "name": "By early bloom (the app dates first flower)",
+       "name": "By early bloom",
        "via": "water",
        "when": {
         "by": {
@@ -439,6 +439,7 @@
     {
      "id": "lepa",
      "name": "LEPA (High Plains)",
+     "sysShort": "center pivots with LEPA (High Plains)",
      "systems": "center pivots with LEPA (the High Plains model at AG-CARES, Lamesa)",
      "sysSrc": [
       "s16_05"
@@ -448,7 +449,7 @@
      ],
      "preplant": {
       "share": 0.2,
-      "name": "Preplant: a fifth of the N (the figure assumes 20%)",
+      "name": "Preplant: a fifth of the N",
       "src": [
        "s16_05"
       ],
@@ -456,7 +457,7 @@
      },
      "steps": [
       {
-       "name": "About 35 days after emergence (soon after squaring, about 31-32 days, in the figure)",
+       "name": "About 35 days after emergence",
        "via": "water",
        "when": {
         "stage": "VE",
@@ -467,8 +468,7 @@
        },
        "src": [
         "s16_05"
-       ],
-       "fig": true
+       ]
       },
       {
        "name": "About 50 days after emergence",
@@ -482,11 +482,10 @@
        },
        "src": [
         "s16_05"
-       ],
-       "fig": true
+       ]
       },
       {
-       "name": "About 61 days after emergence (soon after first white bloom, about 55-57 days, in the figure)",
+       "name": "About 61 days after emergence",
        "via": "water",
        "when": {
         "stage": "VE",
@@ -497,11 +496,10 @@
        },
        "src": [
         "s16_05"
-       ],
-       "fig": true
+       ]
       },
       {
-       "name": "About 73 days after emergence (before peak bloom, about 75 days, in the figure)",
+       "name": "About 73 days after emergence",
        "via": "water",
        "when": {
         "stage": "VE",
@@ -512,13 +510,12 @@
        },
        "src": [
         "s16_05"
-       ],
-       "fig": true
+       ]
       }
      ],
      "last": {
       "stage": "PB",
-      "name": "peak bloom (in the guide's figure about 75 days after emergence, as the app's owner read its axis)",
+      "name": "peak bloom",
       "src": [
        "s16_05",
        "msP3951"
@@ -526,7 +523,7 @@
      },
      "notes": [
       {
-       "text": "The days after emergence are the Lamesa figure's, read off its axis (days after emergence) by the app's owner on 2026-12-21: the injections at about 34-35, 50, 60-62 and 72-73 days, each dated here at the middle of that reading, rounded (35, 50, 61, 73); squaring about 31-32, first white bloom about 55-57 and peak bloom about 75. Where this field's heat units bring first flower sooner, the later injections can fall after the peak bloom date shown: go by the crop's stage (first square to peak bloom).",
+       "text": "The days after emergence are read off the axis of the guide's figure (Lamesa), which assumes 20% of the N preplant: the injections at about 34-35, 50, 60-62 and 72-73 days, each dated here at the middle of that reading, rounded (35, 50, 61, 73); squaring about 31-32, first white bloom about 55-57 and peak bloom about 75. Where this field's heat units bring first flower sooner, the later injections can fall after the peak bloom date shown: go by the crop's stage (first square to peak bloom).",
        "src": [
         "s16_05"
        ]
@@ -535,6 +532,207 @@
        "text": "For center pivots, the High Plains N calculator gives the season's N as doses of about 30 lb N an acre (a typical 1,000-gallon tank of UAN 32 through a 120-acre pivot); it has not been checked outside the High Plains.",
        "src": [
         "s16_05"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sdi",
+     "name": "Subsurface drip, SDI (High Plains)",
+     "systems": "subsurface drip (High Plains)",
+     "sysSrc": [
+      "sdiCotton",
+      "hpNutr",
+      "s16_05"
+     ],
+     "sys": [
+      "drip"
+     ],
+     "preplant": {
+      "share": 0,
+      "name": "No N before or at planting",
+      "src": [
+       "sdiCotton"
+      ],
+      "text": "In most situations the High Plains drip guide advises against N before or at planting: it is far less efficient than N through the drip lines. It recommends 30 lb N an acre before planting in sandy soils, in loamy or clayey soils with much residue, or where the top 6 in of soil has under 4 ppm nitrate-N: for those fields choose the split for sandy soil, residue or low nitrate."
+     },
+     "steps": [
+      {
+       "name": "From first square, every day for 45 days: all of the N",
+       "via": "water",
+       "when": {
+        "from": {
+         "stage": "SQ"
+        },
+        "to": {
+         "stage": "SQ",
+         "days": 44
+        }
+       },
+       "amount": {
+        "rest": true
+       },
+       "dose": {
+        "every": "day",
+        "src": [
+         "hpCalcXls"
+        ]
+       },
+       "src": [
+        "sdiCotton",
+        "hpNutr",
+        "hpCalcXls"
+       ],
+       "text": "Start close to first square, in June on the High Plains, when most irrigation starts up; N goes on with the daily drip irrigations. The High Plains N calculator divides the season's N by 45 days, June 21 to August 5: here the 45 days are counted from this field's first square (this app's dating), so that a field planted at another time keeps the guides' start."
+      }
+     ],
+     "last": {
+      "stage": null,
+      "name": "the 45th day from first square (August 5 in the High Plains N calculator)",
+      "src": [
+       "hpCalcXls"
+      ]
+     },
+     "notes": [
+      {
+       "text": "The guides differ on the last day: August 5 in the N calculator, mid-August on its web page and in the 2005 guide, early bloom in the 2009 guide. Fewer days mean more N each day.",
+       "src": [
+        "hpCalcXls",
+        "hpCalcPage",
+        "s16_05",
+        "hpNutr"
+       ]
+      },
+      {
+       "text": "In a 2005 trial at Lubbock, 90 lb N an acre injected from June 20 to July 22 or from June 20 to August 12, after 22 lb of starter N, gave lint yields that did not differ.",
+       "src": [
+        "bronson2008"
+       ]
+      },
+      {
+       "text": "The guides are for the High Plains; the N calculator has not been checked outside it.",
+       "src": [
+        "sdiCotton",
+        "hpCalcPage"
+       ]
+      },
+      {
+       "text": "Turn off the fertilizer injection pump 1 hour before the irrigation stops for the night.",
+       "src": [
+        "hpCalcPage"
+       ]
+      },
+      {
+       "text": "Against clogging: bring hard water down to pH 6.5 with acid; aim for 2 ppm free chlorine against algae and slime; use one pump for each product, unless it is a dual head pump, and put two products in at least 3 ft apart.",
+       "src": [
+        "sdiCotton"
+       ]
+      },
+      {
+       "text": "If the soil test calls for P, the guide finds it simplest and safest to band 10-34-0 at planting: it settles out in hard water unless the water is brought to pH 6.0.",
+       "src": [
+        "sdiCotton"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sdi30",
+     "name": "SDI (High Plains): sandy soil, residue or low nitrate",
+     "systems": "subsurface drip (High Plains)",
+     "sysSrc": [
+      "sdiCotton",
+      "hpNutr",
+      "s16_05"
+     ],
+     "sys": [
+      "drip"
+     ],
+     "preplant": {
+      "lb": 30,
+      "name": "Before planting: 30 lb N",
+      "src": [
+       "sdiCotton",
+       "hpNutr"
+      ],
+      "text": "For sandy soils, loamy or clayey soils with much residue, or fields with under 4 ppm nitrate-N in the top 6 in of soil (the 2009 guide names low nitrate and heavy residue, not sandy soils). Put on with a ground rig, knifed into the bed on the wet furrow side of the seed row; the rest goes through the drip lines."
+     },
+     "steps": [
+      {
+       "name": "From first square, every day for 45 days: the rest of the N",
+       "via": "water",
+       "when": {
+        "from": {
+         "stage": "SQ"
+        },
+        "to": {
+         "stage": "SQ",
+         "days": 44
+        }
+       },
+       "amount": {
+        "rest": true
+       },
+       "dose": {
+        "every": "day",
+        "src": [
+         "hpCalcXls"
+        ]
+       },
+       "src": [
+        "sdiCotton",
+        "hpNutr",
+        "hpCalcXls"
+       ],
+       "text": "Start close to first square, in June on the High Plains, when most irrigation starts up; N goes on with the daily drip irrigations. The High Plains N calculator divides the season's N by 45 days, June 21 to August 5: here the 45 days are counted from this field's first square (this app's dating), so that a field planted at another time keeps the guides' start."
+      }
+     ],
+     "last": {
+      "stage": null,
+      "name": "the 45th day from first square (August 5 in the High Plains N calculator)",
+      "src": [
+       "hpCalcXls"
+      ]
+     },
+     "notes": [
+      {
+       "text": "The guides differ on the last day: August 5 in the N calculator, mid-August on its web page and in the 2005 guide, early bloom in the 2009 guide. Fewer days mean more N each day.",
+       "src": [
+        "hpCalcXls",
+        "hpCalcPage",
+        "s16_05",
+        "hpNutr"
+       ]
+      },
+      {
+       "text": "In a 2005 trial at Lubbock, 90 lb N an acre injected from June 20 to July 22 or from June 20 to August 12, after 22 lb of starter N, gave lint yields that did not differ.",
+       "src": [
+        "bronson2008"
+       ]
+      },
+      {
+       "text": "The guides are for the High Plains; the N calculator has not been checked outside it.",
+       "src": [
+        "sdiCotton",
+        "hpCalcPage"
+       ]
+      },
+      {
+       "text": "Turn off the fertilizer injection pump 1 hour before the irrigation stops for the night.",
+       "src": [
+        "hpCalcPage"
+       ]
+      },
+      {
+       "text": "Against clogging: bring hard water down to pH 6.5 with acid; aim for 2 ppm free chlorine against algae and slime; use one pump for each product, unless it is a dual head pump, and put two products in at least 3 ft apart.",
+       "src": [
+        "sdiCotton"
+       ]
+      },
+      {
+       "text": "If the soil test calls for P, the guide finds it simplest and safest to band 10-34-0 at planting: it settles out in hard water unless the water is brought to pH 6.0.",
+       "src": [
+        "sdiCotton"
        ]
       }
      ]
@@ -568,6 +766,18 @@
    ]
   },
   {
+   "text": "The same standard: N timed as closely as practical with plant and crop uptake; irrigation water applied in a manner that reduces the risk of nutrient loss to surface and ground water; and, among its additional criteria to reduce emissions of objectionable odors, particulate matter and its precursors, greenhouse gases and ozone precursors, no liquid nutrient sources surface-applied when there is a high probability that wind will blow the liquid droplets applied from sprinklers or other applicable methods offsite.",
+   "src": [
+    "tx590"
+   ]
+  },
+  {
+   "text": "The same standard: no nutrients surface-applied when there is a risk of runoff, including when soils are frozen or snow-covered or the top 2 in of soil are saturated (exceptions can be made when specified conditions are met and adequate conservation measures are installed).",
+   "src": [
+    "tx590"
+   ]
+  },
+  {
    "text": "Follow the product label's chemigation directions where it gives them: since 1988 EPA's Label Improvement Program has required the labels it covers to say whether a product may go through an irrigation system, with the safety equipment needed (check valve, vacuum relief, low-pressure drain and cutoff, an injection-line check valve and solenoid valve, and the injection pump interlocked with the water pump).",
    "src": [
     "fipps2001"
@@ -581,20 +791,6 @@
   }
  ],
  "notFound": [
-  {
-   "text": "The Texas guides read give no split for drip or subsurface drip with corn, grain sorghum or wheat, and no most N for each injection (searched 2026-12-20).",
-   "src": [
-    "amarilloCornN",
-    "b6048",
-    "uscp2013",
-    "wheat2023"
-   ],
-   "crops": [
-    "corn",
-    "sorghum",
-    "wheat"
-   ]
-  },
   {
    "text": "The Texas corn, grain sorghum and wheat guides read (the Amarillo corn guide, B-6048, the 2023 wheat guide) treat N through the water on center pivots only (searched 2026-12-20).",
    "src": [
@@ -617,8 +813,10 @@
    ]
   },
   {
-   "text": "For subsurface drip, the High Plains cotton guide gives no split by stage: its N calculator gives an injection in lb N an acre for each day from mid-June to mid-August, and that number ÷ 3.5 is the gallons of UAN 32 an acre a day (the calculator is not checked outside the High Plains; the drip-irrigated cotton guide it names was not read).",
+   "text": "The Texas guides read give no most N for one day through the drip lines, and no subsurface drip split for cotton outside the High Plains (searched 2026-12-22).",
    "src": [
+    "sdiCotton",
+    "hpNutr",
     "s16_05"
    ],
    "crops": [
@@ -629,10 +827,11 @@
    ]
   },
   {
-   "text": "The Texas cotton guides read give N through the water for center pivots (SCS-2009-1's split; S16-6/05's doses of about 30 lb N an acre for center pivots), for LEPA (S16-6/05's High Plains model at Lamesa) and for subsurface drip (S16-6/05's daily injections from mid-June to mid-August).",
+   "text": "The Texas cotton guides read give N through the water for center pivots (SCS-2009-1's split; S16-6/05's doses of about 30 lb N an acre), for LEPA (S16-6/05's High Plains model at Lamesa) and for subsurface drip (the High Plains guides and N calculator).",
    "src": [
     "scs2009",
-    "s16_05"
+    "s16_05",
+    "sdiCotton"
    ],
    "crops": [
     "cotton"
@@ -644,6 +843,52 @@
     "furrow",
     "surge",
     "border"
+   ]
+  },
+  {
+   "text": "The Texas corn, grain sorghum and wheat guides read give no most N for each injection (searched 2026-12-20).",
+   "src": [
+    "amarilloCornN",
+    "b6048",
+    "uscp2013",
+    "wheat2023"
+   ],
+   "crops": [
+    "corn",
+    "sorghum",
+    "wheat"
+   ]
+  },
+  {
+   "text": "No guide read gives a split for grain sorghum or wheat on subsurface drip: the Texas guides name center pivots only, Kansas State's drip practice is for corn, and Oklahoma State's weekly drip injections at Goodwell are a trial's treatments, not advice (searched 2026-12-22).",
+   "src": [
+    "b6048",
+    "uscp2013",
+    "wheat2023",
+    "txB6151",
+    "ksMf2590",
+    "okGoodwell"
+   ],
+   "crops": [
+    "sorghum",
+    "wheat"
+   ],
+   "sys": [
+    "drip"
+   ]
+  },
+  {
+   "text": "For corn on subsurface drip, Kansas State researchers suggest, for western Kansas (deep, well-drained silt loam soils, a semi-arid climate with summer rain): N solution injected every week or more often, from 20-30 days after emergence to no later than 30 days before black layer, at most 160 lb N an acre through the driplines in a season and at most 190 lb in all, the irrigation water's N included. The Texas corn guide names center pivots only and wants the bulk of the N on by the 8-leaf stage; no check of the Kansas practice in Texas was found (searched 2026-12-22).",
+   "src": [
+    "ksSdi97",
+    "ksSdi04",
+    "amarilloCornN"
+   ],
+   "crops": [
+    "corn"
+   ],
+   "sys": [
+    "drip"
    ]
   }
  ],
@@ -751,10 +996,14 @@
   "tx590": {
    "title": "Conservation Practice Standard: Nutrient Management, Code 590, USDA NRCS Texas, March 2021",
    "url": "https://efotg.sc.egov.usda.gov/api/CPSFile/30019/590_TX_CPS_Nutrient_Management_2021",
-   "pages": "PDF pp. 4, 6",
+   "pages": "PDF pp. 1, 4-6, 9",
    "rows": [
     "TX-claude_code-52012",
-    "TX-claude_code-52013"
+    "TX-claude_code-52013",
+    "TX-claude_code-52081",
+    "TX-claude_code-52082",
+    "TX-claude_code-52083",
+    "TX-claude_code-52086"
    ],
    "state": "TX"
   },
@@ -853,6 +1102,120 @@
    "pages": "",
    "rows": [],
    "state": "TX"
+  },
+  "sdiCotton": {
+   "title": "Nutrient Management of Subsurface Drip Irrigated Cotton, Texas A&M (Lubbock), revised 28 July 2004",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/3/2011/10/dripirrigatecot.pdf",
+   "pages": "pp. 1-2 (Acidification and chlorination), pp. 2-3 (Nitrogen), p. 4 (Phosphorus), p. 5 (Multiple product injections)",
+   "rows": [
+    "TX-claude_code-52064",
+    "TX-claude_code-52065",
+    "TX-claude_code-52066",
+    "TX-claude_code-52067",
+    "TX-claude_code-52084",
+    "TX-claude_code-52073",
+    "TX-claude_code-52074",
+    "TX-claude_code-52075",
+    "TX-claude_code-52076",
+    "TX-claude_code-52079"
+   ],
+   "state": "TX"
+  },
+  "hpNutr": {
+   "title": "Nutrient Management for Texas High Plains Cotton Production, K. Bronson and R. Boman, Texas AgriLife (Lubbock), revised February 2009",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/3/2011/10/nutrmgmtforcot09.pdf",
+   "pages": "p. 3 (Timing of Nitrogen Fertilizer Application)",
+   "rows": [
+    "TX-claude_code-52068",
+    "TX-claude_code-52069"
+   ],
+   "state": "TX"
+  },
+  "hpCalcXls": {
+   "title": "High Plains Calculator for Nitrogen Fertilizer Applications for Cotton (Excel file), K. Bronson and R. Boman, Texas A&M (Lubbock), last saved May 2004",
+   "url": "https://legacy.research.agrilife.org/wp-content/uploads/sites/3/2011/10/mgtprogcot.xls",
+   "pages": "cells D12, E12 and D13 (daily N for subsurface drip: the total ÷ 45, June 21 to August 5)",
+   "rows": [
+    "TX-claude_code-52070"
+   ],
+   "state": "TX"
+  },
+  "hpCalcPage": {
+   "title": "High Plains Fertility Nitrogen Calculator (its instructions), Texas A&M AgriLife (Lubbock), web page",
+   "url": "https://lubbock.tamu.edu/programs/crops/cotton/fertility/high-plains-fertility-nitrogen-calculator/",
+   "pages": "'Understanding the Results' and the note on the High Plains region",
+   "rows": [
+    "TX-claude_code-52085",
+    "TX-claude_code-52072"
+   ],
+   "state": "TX"
+  },
+  "bronson2008": {
+   "title": "Nitrogen Management in Cotton: West Texas, Irrigated (slides), K. Bronson, Texas AgriLife Research and Texas Tech University, November 2008",
+   "url": "https://www.cottoninc.com/wp-content/uploads/2017/03/11121600-Site-Specific-Nitrogen-Bronson-Slides.pdf",
+   "pages": "slides 21-22 (Lubbock, 2005)",
+   "rows": [
+    "TX-claude_code-52077"
+   ],
+   "state": "TX"
+  },
+  "ksSdi97": {
+   "title": "Optimum Nitrogen Fertigation for Corn Using SDI, F. R. Lamm, A. J. Schlegel and G. A. Clark, Kansas State University, 1997 (the authors' best management practice for N through subsurface drip; Internet Archive copy of 3 December 2018: the original ksre.k-state.edu page is gone)",
+   "url": "https://web.archive.org/web/20181203130359id_/https://www.ksre.k-state.edu/sdi/reports/1997/SDI-N-Optimization.html",
+   "pages": "Procedures; Formalized Statement of the BMP; Conclusions",
+   "rows": [
+    "KS-claude_code-53211",
+    "KS-claude_code-53229",
+    "KS-claude_code-53212",
+    "KS-claude_code-53230",
+    "KS-claude_code-53231",
+    "KS-claude_code-53232",
+    "KS-claude_code-53233"
+   ],
+   "state": "KS"
+  },
+  "ksSdi04": {
+   "title": "Development of a Best Management Practice for Nitrogen Fertigation of Corn Using SDI, F. R. Lamm, A. J. Schlegel and G. A. Clark, Applied Engineering in Agriculture 20(2), 2004 (Internet Archive copy of 3 December 2018 of K-State's posted article)",
+   "url": "https://web.archive.org/web/20181203130134id_/https://www.ksre.k-state.edu/sdi/reports/2004/SDIFert04.pdf",
+   "pages": "pp. 213-214; p. 219, Formalized Statement of the BMP",
+   "rows": [
+    "KS-claude_code-53234",
+    "KS-claude_code-53235",
+    "KS-claude_code-53236"
+   ],
+   "state": "KS"
+  },
+  "ksMf2590": {
+   "title": "Management Considerations for Operating a Subsurface Drip Irrigation (SDI) System, MF-2590, K-State Research and Extension, November 2003",
+   "url": "https://bookstore.ksre.ksu.edu/pubs/management-considerations-for-operating-a-subsurface-drip-irrigation-sdi-system_MF2590.pdf",
+   "pages": "pp. 5-6, Nitrogen Fertilization with SDI; Figure 5",
+   "rows": [
+    "KS-claude_code-53237",
+    "KS-claude_code-53238",
+    "KS-claude_code-53239",
+    "KS-claude_code-53240"
+   ],
+   "state": "KS"
+  },
+  "txB6151": {
+   "title": "Installing a Subsurface Drip Irrigation System for Row Crops, B-6151 (now E-244), J. Enciso, Texas Cooperative Extension, July 2004 (design and installation; no N timing)",
+   "url": "https://cotton.tamu.edu/wp-content/uploads/sites/27/legacy-files/Irrigation/InstallSDIRowCrops.pdf",
+   "pages": "whole document",
+   "rows": [
+    "TX-claude_code-52015",
+    "TX-claude_code-52080"
+   ],
+   "state": "TX"
+  },
+  "okGoodwell": {
+   "title": "Irrigation Management and Optimization (2015 DASNR Water Project), final report, Oklahoma State University, 2016 (research: drip trials at Goodwell)",
+   "url": "https://ojs.library.okstate.edu/osu/index.php/OWRC/article/download/7863/7259",
+   "pages": "PDF pp. 17-18",
+   "rows": [
+    "OK-claude_code-54216",
+    "OK-claude_code-54217"
+   ],
+   "state": "OK"
   }
  }
 }

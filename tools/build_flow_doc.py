@@ -1112,7 +1112,8 @@ SOURCES = [
      "and n_guidance.json (tools/build_swftl.py, tools/build_n_guidance.py)", "per acre, crop and yield goal",
      "Your field says a file could not be read, with a reload"),
     ("Field plan: fertigation splits and rules", "Texas A&M AgriLife guides; 16 TAC 76.107 (TDLR) and NRCS Texas 590 on "
-     "chemigation", "built in: data/fieldplan/TX/fertigation.json, typed in from the research table (21 December 2026)",
+     "chemigation", "built in: data/fieldplan/TX/fertigation.json, typed in from the research table (21 December 2026; "
+     "cotton on subsurface drip 22 December)",
      "per crop (corn, sorghum, winter wheat, cotton) and system, by crop stage", "a crop the file lacks: a line saying "
      "so; a file not read: a line with a reload"),
     ("Field plan: approved revised values", "values suggested with a source and approved by the app's moderators",
@@ -1340,7 +1341,8 @@ FIELDPLAN_CALC = [
      "the rest; two products ticked for one nutrient share it; rounded to 5 lb (Zn, Mn, B 0.1 lb; lime 100 lb); gallons = "
      "lb ÷ lb a gallon", "rates, products → amounts", "`allocate`, `drawBuy`"),
     ("Fertigation split", "the season's N × the guide's shares, then its pounds (no more than is left), then the rest; "
-     "rounded so the rows add up; gallons = lb N ÷ lb N a gallon (UAN 32 3.5, UAN 28 3.0); L/ha = gal/ac × 9.354",
+     "rounded so the rows add up; a dose every day = the step's N ÷ its days (cotton on subsurface drip); "
+     "gallons = lb N ÷ lb N a gallon (UAN 32 3.5, UAN 28 3.0); L/ha = gal/ac × 9.354",
      "N, stage dates → lb and gallons by stage", "`fertigCard`"),
 ]
 
@@ -1576,9 +1578,10 @@ LIMITS = [
      "there is no water answer."),
     ("Fertigation: Texas's four crops, irrigated fields.", " Texas's file covers corn, sorghum, winter wheat and cotton; "
      "the tab shows only while Water is Irrigated. Another crop, or wheat grazed before grain, gets a line instead of a "
-     "split. With a system the guides write no split for (drip or subsurface drip, for one), no split is shown: a line "
-     "names the systems the guides' splits are for, with the guides' own lines for that system, the Texas rules and the "
-     "UAN figures. Check the crop's stage in the field before each injection, and calibrate the injector."),
+     "split. The guides' splits are for center pivots and, for cotton, LEPA and subsurface drip (the High Plains guides). "
+     "With another system no split is shown: a line names the systems the splits are for, and a fold under it gives the "
+     "guides' own lines for that system and the UAN figures, with the Texas rules in another. Check the "
+     "crop's stage in the field before each injection, and calibrate the injector."),
     ("Revised values.", " Your own values stay in this browser and are not sent. A suggestion goes to the review service only "
      "with Suggest for everyone…, at most 20 a day from one address, 300 a day in all, and 500 waiting; it may hold no "
      "location, field name or email address. An approved value outside the range for everyone is not used. When GET /live "
@@ -1665,8 +1668,11 @@ FIELDPLAN = [
      "come from the fertigation file, and winter wheat's step goes by the crop's stage alone (no Texas guide gives the "
      "heat units to growing point differentiation). Each step's N is "
      "rounded so the rows add up. Through the water it is also in gallons of UAN 32 (about 3.5 lb N a gallon) and UAN 28 "
-     "(about 3.0), or litres a hectare in metric. Texas's rules for putting fertilizer through irrigation water (16 TAC "
-     "76.107; NRCS Texas 590) are listed under the card. The file covers corn, sorghum, winter wheat and cotton."),
+     "(about 3.0), or litres a hectare in metric; for cotton on subsurface drip, whose N goes on every day for 45 days "
+     "from first square, the N and gallons of each day. The rest is folded under the table, closed at first: how the "
+     "guide splits it (dates, systems, gallons, the guide's words), Texas's rules for putting fertilizer through "
+     "irrigation water (16 TAC 76.107; NRCS Texas 590), and the sources. The file covers corn, sorghum, winter wheat and "
+     "cotton."),
     ("Revised values.", " Recommend Revised Values, at the top of the plan, opens a form: where (this field, its county, its "
      "crop district or Texas), the crop, what, your value and why. Use for my plan keeps the values in this browser "
      "and draws the plan again; they are not sent. Suggest for everyone… asks for a source: a "

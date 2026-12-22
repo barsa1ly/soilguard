@@ -35,8 +35,8 @@ WG.fieldplan = (function () {
   /* Which of the files every state is asked for (STATE_FILES) each state has: data/fieldplan/files.json
      (tools/fieldplan_files.py writes it from the folders and checks it, and that its list of names is this one). One of
      them it does not list is not asked for and is missing (null), as the server's 404 made it until v=141 (Texas has no
-     windows.json or fert_recipe.json, the other states no AgriLife files; fertigation.json, the Fertigation tab's, only the
-     states whose guides are typed in); without the list (not read), every file is
+     windows.json or fert_recipe.json, the other states no AgriLife files; each has a fertigation.json, the Fertigation
+     tab's, since 2026-12-22); without the list (not read), every file is
      asked as before. A state's other files are always asked: they are read only where another file names them (its
      revisions.json where the national revisions.json lists the state, as tools/check_revisions.py writes them; a
      recipe's mapUnitYields file). */
@@ -272,12 +272,17 @@ WG.fieldplan = (function () {
       }
       const failed = sf.filter(x => x instanceof Error).length;
       const [crops, rma, winTx, fert, ng, winSt, recipe, fg] = sf.map(x => (x instanceof Error ? null : x)), win = winTx || winSt, cc = c && crops && crops.counties ? crops.counties[c.fips] : null;
+      /* 2026-12-22 (each state on the map has a fertigation file now): a state with its other files but no fertigation file
+         read (missing on the server, not listed in files.json, or one with no crops) is told it could not be read, with the
+         Reload, which asks for it and files.json again; a place in no state of the map is not */
+      const fgMiss = !!st && !(sf[7] instanceof Error) && !(fg && fg.crops) && !!(crops || recipe);
+      if (fgMiss) { files.delete(`${st}/fertigation.json`); files.delete("files.json"); }
       // a state guide's yields by soil map unit (its recipe's mapUnitYields: NC's Realistic Yield Expectations), when it has them
       const muFile = recipe && recipe.mapUnitYields && /^[\w-]+\.json$/.test(recipe.mapUnitYields.file || "") ? recipe.mapUnitYields.file : null;
       const muY = muFile ? await data(`${st}/${muFile}`).catch(e => { console.warn("field plan", st, muFile, e); return null; }) : null;
-      if (!c || failed) setTimeout(() => Wx.forget("fp:place"), 0); // asked again by a Reload or the next visit to the tab
-      // fgFailed: the state's fertigation file could not be read just now (not a state without one): the Fertigation tab says so, with its Reload
-      return { st, stName: rec ? rec.name : null, county: c, crops, rma, win, fert, ng, recipe, fg, fgFailed: sf[7] instanceof Error, muY, cc, asd: cc ? cc.asd : null, failed, revs };
+      if (!c || failed || fgMiss) setTimeout(() => Wx.forget("fp:place"), 0); // asked again by a Reload or the next visit to the tab
+      // fgFailed: the state's fertigation file could not be read just now, or is missing (fgMiss): the Fertigation tab says so, with its Reload
+      return { st, stName: rec ? rec.name : null, county: c, crops, rma, win, fert, ng, recipe, fg: fgMiss ? null : fg, fgFailed: sf[7] instanceof Error || fgMiss, muY, cc, asd: cc ? cc.asd : null, failed, revs };
     });
   }
 
@@ -2288,7 +2293,9 @@ WG.fieldplan = (function () {
      wheat by its stage only. Each step's N in lb an acre (rounded so the rows add up to the season's N) and, through the
      water, in gallons of UAN 32 and UAN 28 (the file's products); the last stage, the systems, the state's chemigation
      rules and the sources, each line cited (a source from another state marked so, also beside one from this state) and
-     the sources numbered in the order the card shows them (2026-12-21). Dryland: one line to choose Irrigated; a state with no file: a line saying so ("yet"); a crop its file has no split
+     the sources numbered in the order the card shows them (2026-12-21). Dryland: one line to choose Irrigated; a state whose file is
+     missing: a line that it could not be read, with a Reload (each state on the map has one since 2026-12-22; a place in none
+     of them: a line that the app has no guidance there); a crop its file has no split
      for (every crop of a state whose guides give none: Oklahoma): a line saying so, with the guides' lines that name the
      crop, the file's lines for every crop and the state's rules (2026-12-21), a paragraph a line, and the products'
      N a gallon on every card (2026-12-22); a
@@ -2298,7 +2305,11 @@ WG.fieldplan = (function () {
      (sharesOf), a share held to the guide's most for a Fertilizer tab choice (cap), a split for a typed Fertilizer tab input
      (input, nWord: a pre-sidedress nitrate test), a step dated by days after planting (when or last plant), a step's ways
      as the guide names them (viaText), a dose's days as alternatives (daysOr), a point so many days from its stage (also
-     days) and a guide's limit on the share of the N through the water (waterCap). Nothing is stored. */
+     days) and a guide's limit on the share of the N through the water (waterCap). Since the fourth round (2026-12-22, NC
+     to CT): a split for the Fertilizer tab's results (outs), a step after a stage, with no end given (when after), a step
+     through the water whose amount the guide does not give (none) named so in the lead, and a missing file read as one
+     that could not be read. Since v=167, a preplant share of the N before one of the Fertilizer tab's N credits, that
+     credit taken off the row at planting (nCredit: Arkansas corn's deep nitrate test). Nothing is stored. */
   let fgTok = 0;
   /* the guide's split chosen for a crop on this visit (data-fp-fg="pat"), by state and crop ("NE|corn"); it gives way when a
      Fertilizer tab choice that one of the crop's splits names is changed (the data-fp-f change handler below), and when the
@@ -2310,9 +2321,15 @@ WG.fieldplan = (function () {
   const fgChIs = (c, id) => (Array.isArray(c.ids) ? c.ids.includes(id) : c.id === id);
   // a step that puts N through the water: "water", or "either" (the guide names a side-dress as the other way: Arizona's 1991 guide)
   const fgWet = s => s.via === "water" || s.via === "either";
+  /* a split for the Fertilizer tab's results (2026-12-22, outs: {P2O5: 0, K2O: 0}: Maryland corn's table bands no N with the
+     planter where no P and K is recommended): met while that tab gives them so (whole pounds), and then the first for the
+     irrigation system; FG_OUT: the split so met when the card was last drawn, by state and crop (drawFertig) */
+  const FG_OUT = {};
+  const fgOut = (v, p) => { const X = v.nSeason && v.nSeason.crop === S.crop ? v.nSeason.out : null; return !!(p.outs && X) && Object.entries(p.outs).every(([k, x]) => ok(X[k]) && Math.round(X[k]) === x); };
   /* the guide's split shown (drawFertig and fertigCard pick the same one): the one chosen on this visit, else the one for the
      Fertilizer tab's choices it names (the state recipe's choice keys and option ids: Idaho potato's soil texture, Colorado's
-     San Luis Valley potato area and cultivar), else the first for the irrigation system chosen, else the first. A split
+     San Luis Valley potato area and cultivar), else the one for the Fertilizer tab's results it names (outs, 2026-12-22),
+     else the first for the irrigation system chosen, else the first. A split
      with "unless": {input} is not picked by its choices when that input of the Fertilizer tab is typed above 0 (2026-12-21:
      Oregon wheat's 20-30 lb at planting, where the N put on last fall is typed). skip: that split, passed over so (its
      choices met, no split chosen on the card), whose unless {text, src} the card shown says (2026-12-21, the re-check: the
@@ -2323,20 +2340,25 @@ WG.fieldplan = (function () {
     const RC = v.here.recipe, key = `${v.here.st}|${S.crop}`;
     /* 2026-12-22: a split for a Fertilizer tab input (input: its key) is the crop's only split while that input is typed,
        and none while it is not: Kentucky's and Illinois's corn with a pre-sidedress nitrate test typed, whose N on that tab
-       is then the N after the test, not the season's (a split chosen on the card waits until the input is cleared) */
+       is then the N after the test, not the season's (a split chosen on the card waits until the input is cleared, or, where
+       it has a pair among the splits on offer, that one is shown: pair, the same word on a guide's split with the input and
+       its split without, so that typing the test or clearing it keeps the guide chosen, Tennessee corn's W 303 or W 368) */
     const inOn = p => !!p.input && F.has && ok(rInput(p.input));
     const pats = FC.patterns.some(inOn) ? FC.patterns.filter(inOn) : FC.patterns.filter(p => !p.input);
     const chOf = c => (RC && (RC.choices || []).find(x => x.key === c.key)) || null;
     const unl = p => { const k = p.unless && p.unless.input, x = k && F.has ? rInput(k) : null; return ok(x) && x > 0; };
     const chMet = p => { const cs = fgChs(p); return cs.length > 0 && cs.every(c => { const ch = chOf(c); return !!ch && fgChIs(c, rChoice(RC, ch).id); }); };
     const byCh = p => chMet(p) && !unl(p);
-    const sysOk = p => (p.sys || []).includes(S.sys), fits = pats.some(sysOk), cho = pats.find(p => p.id === FG_PAT[key]);
-    const P = cho || pats.find(byCh) || pats.find(sysOk) || pats[0];
+    const want = FC.patterns.find(p => p.id === FG_PAT[key]) || null;
+    const sysOk = p => (p.sys || []).includes(S.sys), fits = pats.some(sysOk), cho = pats.find(p => p === want) || pats.find(p => want && want.pair && p.pair === want.pair);
+    const P = cho || pats.find(byCh) || pats.find(p => fgOut(v, p) && sysOk(p)) || pats.find(p => !p.outs && sysOk(p)) || pats.find(sysOk) || pats[0];
     const skip = cho ? null : pats.find(p => p !== P && p.unless && chMet(p) && unl(p)) || null;
     return { P, pats, RC, chOf, byCh, fits, off: !!FC.strict && !fits, skip };
   }
   // a split with a step dated by a stage (not one whose steps are all by stage name only, or by days after planting: 2026-12-22)
-  const fgDated = P => P.steps.some(s => s.when && !s.when.none && !s.when.plant);
+  const fgDated = P => P.steps.some(s => s.when && !s.when.none && !s.when.plant && !s.when.cal);
+  const fgCal = P => P.steps.some(s => s.when && s.when.cal); // a step on the guide's own calendar days (2026-12-22; no file has one yet: Texas cotton's drip split counts its 45 days from first square)
+  const fgPlant = P => P.steps.some(s => s.when && s.when.plant) || !!(P.last && P.last.plant); // a step or the last N dated by days after planting (2026-12-22: Pennsylvania, New Jersey and Florida potato)
   async function drawFertig() {
     const v = view, el = v && v.el.querySelector("#fpFertig");
     if (!el || !v.live()) return;
@@ -2350,13 +2372,21 @@ WG.fieldplan = (function () {
     const one = t => `<div class="card" id="fpFertigCard">${head}<p class="fine">${t}</p></div>`;
     if (!S.irr) { put(one("Fertigation is for irrigated fields: choose Irrigated under 2. Water.")); return; }
     if (!FG && v.here.fgFailed) { put(one(`The fertigation guidance for ${stName} could not be read just now. ${RETRY}`)); return; }
-    if (!FG || !FG.crops) { put(one(`This app has no fertigation guidance for ${stName} yet: the fertilizer and the water are on the Fertilizer and Irrigation tabs.`)); return; }
+    /* 2026-12-22: each state on the map has a fertigation file, so "yet" is gone: a state's file that is missing is fgFailed
+       (place(), above, with the Reload), and a place in no state of the map has no guidance here */
+    if (!FG || !FG.crops) { put(one(`This app has no fertigation guidance for ${stName}: the fertilizer and the water are on the Fertilizer and Irrigation tabs.`)); return; }
     const FC = FG.crops[crop];
     // a crop the state's file has no split for: a line saying so, with the guides' own lines that name the crop (notFound)
     if (!FC || !(FC.patterns || []).length) { put(fertigCard(v, FG, null, null, null, { head, absent: true })); return; }
     // wheat grazed, then grown for grain (the Fertilizer tab's "Wheat for"): the guides' split is for grain-only wheat, so
     // it is not applied; the card says so, with the soil lab's note for that row (the crop's "grazing" lines)
     if (FC.grazing && F.wheat === "grazing") { put(fertigCard(v, FG, FC, null, null, { head, graze: true })); return; }
+    // a split chosen on the card gives way when the Fertilizer tab's results come to name another split, or no longer name one (outs, 2026-12-22)
+    if (FC.patterns.some(p => p.outs)) {
+      const k = `${v.here.st}|${crop}`, id = (FC.patterns.find(p => fgOut(v, p)) || {}).id || "";
+      if (k in FG_OUT && FG_OUT[k] !== id) delete FG_PAT[k];
+      FG_OUT[k] = id;
+    }
     // a strict crop with a system none of its splits names: no split, so nothing to date
     const pk = fgPick(v, FC);
     if (pk.off) { put(fertigCard(v, FG, FC, null, null, { head })); return; }
@@ -2391,15 +2421,19 @@ WG.fieldplan = (function () {
        shows it so that its sources are numbered in order */
     const sayF = () => (FG.say || []).map(t => `<p class="fine">${esc(t.text)}${ct(t.src)}</p>`).join("");
     const rules = FG.rules || [];
-    const ruleF = () => (rules.length ? `<details class="fp-more fp-fold" ${keep("fgRules")}><summary>Rules and standards for putting fertilizer through irrigation water in ${stN} (${rules.length})</summary><ul class="fp-list">${rules.map(t => `<li>${esc(t.text)}${ct(t.src)}</li>`).join("")}</ul></details>` : "");
+    const ruleF = () => (rules.length ? `<details class="fp-more fp-fold" ${keep("fgRules")}><summary>Rules for fertilizer in irrigation water, ${stN} (${rules.length})</summary><ul class="fp-list">${rules.map(t => `<li>${esc(t.text)}${ct(t.src)}</li>`).join("")}</ul></details>` : "");
     /* the products' N a gallon (the file's products, the shared UAN figures with a state's own printed one beside them): on
        every card, one with no split too (2026-12-22: Mississippi's and Iowa's own printed figures, files with no split, were
        never shown), made where the card shows it so that its sources are numbered in order */
     const m = metric(), U32 = (FG.products || {}).uan32, U28 = (FG.products || {}).uan28;
     const lbG = x => (+x).toFixed(Number.isInteger(Math.round(x * 100) / 10) ? 1 : 2); // 3.55, 3.0: as the sources print them
     const galF = () => (U32 && U28 ? `<p class="fine"><b>Gallons:</b> ${esc(U32.name)} at about ${lbG(U32.lbN)} lb N a gallon (${esc(U32.how)})${ct(U32.src)}${U32.also ? `; ${esc(U32.also.text)}${ct(U32.also.src)}` : ""}; ${esc(U28.name)} at about ${lbG(U28.lbN)} (${esc(U28.how)})${ct(U28.src)}${U28.also ? `; ${esc(U28.also.text)}${ct(U28.also.src)}` : ""}.${m ? " In litres a hectare: 1 gallon an acre is 9.354 L/ha." : ""} Use your product's own analysis and weight where its label gives them.</p>` : "");
+    /* what is under a card's answer is folded, as on the Fertilizer and Irrigation tabs (the owner, 2026-12-22: "the details
+       below the table should be rolled and hidden as done on previous tabs"): on a card with no split the guides' lines for
+       the crop and the gallons, on a split's card the How fold; then the rules and the sources, each its own fold */
+    const saysF = (...h) => { const x = h.filter(Boolean).join(""); return x ? `<details class="fp-more fp-fold" ${keep("fgSays")}><summary>What the guides say, and the gallons</summary>${x}</details>` : ""; };
     // wheat grazed, then for grain: no split (the guides' is for grain-only wheat), the crop's lines saying so instead
-    if (o.graze) { const gl = (FC.grazing || []).map(t => `${esc(t.text)}${ct(t.src)}`).join(" "), sy = sayF(), gp = galF(), rf = ruleF(); return `<div class="card" id="fpFertigCard">${o.head}<p class="fp-say" data-nofold>${gl}</p>${sy}${gp}${rf}${Cs.list()}</div>`; }
+    if (o.graze) { const gl = (FC.grazing || []).map(t => `${esc(t.text)}${ct(t.src)}`).join(" "), sy = sayF(), gp = galF(), rf = ruleF(); return `<div class="card" id="fpFertigCard">${o.head}<p class="fp-say" data-nofold>${gl}</p>${saysF(sy, gp)}${rf}${Cs.list()}</div>`; }
     const lc = t => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t); // a name inside a sentence
     const sysName = (SYS[S.sys] || {}).name || "";
     /* the guides' lines on what they do not give: for this crop (all: also the lines that name no crop) and the system
@@ -2416,16 +2450,22 @@ WG.fieldplan = (function () {
       const any = Object.keys(FG.crops).length > 0;
       const has = Object.keys(FG.crops).filter(k => v.P.crops[k] && (FG.crops[k].patterns || []).some(p => (p.steps || []).some(fgWet))).map(k => esc(cropShort(k).toLowerCase()));
       const nf = nfP(false), sy = sayF(), gp = galF(), rf = ruleF();
-      return `<div class="card" id="fpFertigCard">${o.head}<p class="fine">The guides for ${stN} in this app give no fertigation split for ${esc(cropShort(crop).toLowerCase())}${has.length ? ` (they give one for ${andList(has)})` : any ? "" : ", or for any other crop"}.</p>${nf}${sy}${gp}${rf}${Cs.list()}</div>`;
+      return `<div class="card" id="fpFertigCard">${o.head}<p class="fine">The guides for ${stN} in this app give no fertigation split for ${esc(cropShort(crop).toLowerCase())}${has.length ? ` (they give one for ${andList(has)})` : any ? "" : ", or for any other crop"}.</p>${saysF(nf, sy, gp)}${rf}${Cs.list()}</div>`;
     }
     const { P, pats, RC, chOf, byCh, fits, off, skip } = fgPick(v, FC);
     /* a strict crop with a system none of its splits names (California sunflower off a drip line): that line and the
        guides' others, no split; splits written for the same systems named once (2026-12-22: Arkansas's two pivot splits
        read "for center pivots and center pivots, with the pretassel N") */
     if (off) {
-      const forS = andList(pats.filter((p, i) => !pats.slice(0, i).some(q => String(q.sys || []) === String(p.sys || []))).map(p => `${esc(p.systems || "the systems it names")}${ct(p.sysSrc || (p.preplant && p.preplant.src))}`));
+      /* each split's systems by their short name where the file has one (sysShort, 2026-12-22, the owner's clean card: this one
+         line took a guide's remarks along, up to 670 characters on furrow in Indiana), the full words in the fold; a split
+         whose systems are all among another's is not named again */
+      const sOf = p => p.sys || [], own = pats.filter((p, i) => !pats.some((q, j) => j !== i && sOf(p).every(x => sOf(q).includes(x)) && (sOf(q).length > sOf(p).length || j < i)));
+      const sCt = p => ct(p.sysSrc || (p.preplant && p.preplant.src));
+      const forS = andList(own.map(p => `${esc(p.sysShort || p.systems || "the systems it names")}${sCt(p)}`));
+      const fullS = pats.filter((p, i) => p.sysShort && !pats.slice(0, i).some(q => q.systems === p.systems)).map(p => `<p class="fine"><b>Systems:</b> ${esc(p.systems)}${sCt(p)}.</p>`).join("");
       const nf = nfP(true), sy = sayF(), gp = galF(), rf = ruleF();
-      return `<div class="card" id="fpFertigCard">${o.head}<p class="fine">${esc(cropShort(crop))}: the guide's split through the water here is for ${forS}; your irrigation system (under 2. Water)${sysName ? `, ${esc(lc(sysName))},` : ""} is not one the guides here write a split for.</p>${nf}${sy}${gp}${rf}${Cs.list()}</div>`;
+      return `<div class="card" id="fpFertigCard">${o.head}<p class="fine">${esc(cropShort(crop))}: the guide's split through the water here is for ${forS}; your irrigation system (under 2. Water)${sysName ? `, ${esc(lc(sysName))},` : ""} is not one the guides here write a split for.</p>${saysF(fullS, nf, sy, gp)}${rf}${Cs.list()}</div>`;
     }
     const useD = o.dated && fgDated(P); // a split dated by its stages (winter wheat's is by stage only)
     // the season's N: the Fertilizer tab's, after its credits (null: no N figure for this crop there)
@@ -2476,11 +2516,22 @@ WG.fieldplan = (function () {
       const a = o.p0 + pl[0], b = o.p0 + pl[pl.length - 1];
       return `${a === b ? dl(a) : `${dl(a)} – ${dl(b)}`} ${b < Wd.today() ? `<span class="fp-gtag past">reached</span>` : `<span class="fp-gtag exp">expected</span>`}`;
     };
+    /* 2026-12-22: days the guide gives by the calendar (cal: ["MM-DD", "MM-DD"]): the first such days that are not over at
+       planting, "reached" once the last one is past */
+    const calDays = c => {
+      if (!ok(o.p0)) return null;
+      const [a, b] = c.map(x => x.split("-").map((q, i) => (i ? +q : q - 1))), y = yearOf(o.p0); // the month from 0, as Wd.epochDay takes it
+      for (const yy of [y, y + 1]) { const d0 = Wd.epochDay(yy, a[0], a[1]), d1 = Wd.epochDay(b[0] < a[0] ? yy + 1 : yy, b[0], b[1]); if (d1 >= o.p0) return [d0, d1]; }
+      return null;
+    };
+    const calW = c => { const d = calDays(c); return !d ? "not dated" : `${d[0] === d[1] ? dl(d[0]) : `${dl(d[0])} – ${dl(d[1])}`} ${d[1] < Wd.today() ? `<span class="fp-gtag past">reached</span>` : `<span class="fp-gtag exp">expected</span>`}`; };
     const when = w => {
       if (!w) return "—";
+      if (w.cal) return calW(w.cal);
       if (w.none) return `not dated: ${esc(w.none)}`;
       if (w.plant) return plantW(w.plant);
       if (w.by) { const d = daysOf(w.by); return !d ? why() : late(d[0]) ? nbw : `by ${one(w.by)}`; }
+      if (w.after) { const d = daysOf(w.after); return !d ? why() : late(d[0]) ? nbw : `after ${one(w.after)}`; } // 2026-12-22: no end given (Alabama corn's small doses after R1)
       // a window that opens at a point the guide gives in words, not a stage (2026-12-21: Georgia corn's 8 to 12 in tall), to a dated stage
       if (w.from && w.from.words && !w.from.stage) {
         const b = daysOf(w.to);
@@ -2514,13 +2565,22 @@ WG.fieldplan = (function () {
     const aft = P.sharesOf === "afterPreplant" && !xtra(pp) && (ok(pp.lb) || ok(pp.share));
     const capOf = a => (a.cap || []).find(c => { const ch = chOf(c.choice); return !!ch && fgChIs(c.choice, rChoice(RC, ch).id); }) || null;
     const capHit = new Map();
+    /* 2026-12-22: a preplant share of the N before one of the Fertilizer tab's N credits (nCredit {input, name, text, src}:
+       Arkansas corn, whose MP437 subtracts the total soil profile N above 40 lb from the preplant rate, while that tab
+       takes it off its N). N0 is that tab's N worked out again with the input left empty (recipeRun on the same recipe with
+       the tab's own inputs, choices and goal, view.nSeason.given; a revised final N is the same either way, so no credit),
+       crN the credit, the difference. The row at planting is the share of N0 less the credit, none where the credit is at
+       least that share, and the rows after it take the rest of the season's N as before. With the input empty, or no credit
+       at its value, the share is of the season's N, as in any split */
+    const cr = pp.nCredit && !aft && ok(pp.share) && ok(N) && NS.given && ok(NS.given[pp.nCredit.input]) && RC && RC.crops && RC.crops[crop] ? pp.nCredit : null;
+    const N0 = cr ? recipeRun(RC, crop, { ...NS.given, [cr.input]: null }).out.N : null, crN = ok(N0) && N0 > N ? N0 - N : 0;
     if (ok(N)) {
       let left = N;
       if (aft) { val[0] = Math.min(N, ok(pp.lb) ? pp.lb : N * pp.share); left -= val[0]; }
       const of = left; // the N the shares are of: the season's, or (sharesOf) what the preplant leaves
       A.forEach((a, i) => {
         if ((aft && !i) || xtra(a) || !ok(a.share)) return;
-        const c = capOf(a), want = of * a.share, room = Math.max(0, left);
+        const c = capOf(a), want = !i && crN > 0 ? Math.max(0, N0 * a.share - crN) : of * a.share, room = Math.max(0, left);
         if (c && c.lb < want && c.lb <= room) capHit.set(a, c);
         val[i] = Math.min(room, c ? Math.min(want, c.lb) : want); left -= val[i];
       });
@@ -2550,7 +2610,7 @@ WG.fieldplan = (function () {
     };
     const r1 = x => (ok(x) ? UN.back("massArea", Math.round(UN.conv("massArea", x))) : null); // one value alone, rounded as shown
     const inN = A.map(a => !xtra(a) && !a.tab), part = val.filter((x, i) => inN[i]);
-    const mx = A.map(a => (capOf(a) || {}).lb).filter((x, i) => inN[i]), partR = ok(N) ? rnd(part, mx, N) : part;
+    const mx = A.map(a => (capOf(a) || (a.most && ok(a.lb) ? a : {})).lb).filter((x, i) => inN[i]), partR = ok(N) ? rnd(part, mx, N) : part;
     let pi = 0;
     const [ppR, ...amtR] = val.map((x, i) => (inN[i] ? partR[pi++] : r1(x)));
     /* the same rows rounded in whole pounds whatever unit is shown, as US units show them (a capped row too): a dose's count
@@ -2569,7 +2629,7 @@ WG.fieldplan = (function () {
     const shareTxt = (a, x) => (a.none ? a.none : a.tab ? "the Fertilizer tab's own, apart from the in-season N below" : a.extra ? "the guide's own, on top of the season's N" : a.rest ? "the rest" : ok(a.lb) ? (!ok(x) ? `the guide's ${bound(a)}${lb(a.lb)}` : cut(a, x) ? `the guide's ${bound(a)}${lb(a.lb)}, cut to what is left` : "the guide's amount") : `${ok(x) ? "" : bound(a)}${frac(a.share)} of the ${pp.tab ? "in-season N" : aft && a !== pp ? "N after planting" : "N"}${capHit.has(a) ? `, held to the guide's most for ${chL(capHit.get(a).choice)}` : ""}`);
     // an amount's each (2026-12-21): its pounds are a dose an application, how many not given (Minnesota early potatoes' up to 20 lb)
     const an = a => (a && a.each ? " an application" : "");
-    const nCell = (x, a, raw) => (a.none ? `<small>${esc(a.none)}</small>` : ok(x) ? `${cut(a, raw) || a.tab ? "" : bound(a)}${lb(x)}${an(a)}<small class="fp-hint">${esc(shareTxt(a, raw))}${capHit.has(a) ? ct(capHit.get(a).src) : ""}</small>` : `<small>${esc(shareTxt(a, raw))}</small>`);
+    const nCell = (x, a, raw) => (a.none ? `<small>${esc(a.none)}</small>` : a.share === 0 ? "none" : ok(x) ? `${cut(a, raw) || a.tab ? "" : bound(a)}${lb(x)}${an(a)}<small class="fp-hint">${esc(shareTxt(a, raw))}${capHit.has(a) ? ct(capHit.get(a).src) : ""}</small>` : `<small>${esc(shareTxt(a, raw))}</small>`);
     const gU = m ? "L/ha" : "gal/ac";
     /* a step's dose (2026-12-21): the guide's N an application ({lb, lo: the least, most or about, n: [fewest, most]
        applications, days: apart}): how many at this step's N, with the N and gallons in each, worked out here; where the
@@ -2581,7 +2641,7 @@ WG.fieldplan = (function () {
       const nTxt = n ? (n[0] === n[1] ? `${n[0]}` : `${n[0]} ${n[1] === n[0] + 1 ? "or" : "to"} ${n[1]}`) : "";
       const two = (a, b) => `${fmt(UN.conv("massArea", a), 0)} to ${lb(b)}`, g2 = (a, b, U) => (gal(a, U) === gal(b, U) ? gal(a, U) : `${gal(a, U)} to ${gal(b, U)}`);
       const each = (w, a, b = a) => `about ${a === b ? lb(a) : two(a, b)}${w}${U32 && U28 ? ` (about ${g2(a, b, U32)} ${gU} of UAN 32 or ${g2(a, b, U28)} of UAN 28)` : ""}`;
-      if (!ok(q.lb)) return n ? `This step's N in ${nTxt} applications of ${each(" each", x / n[1], x / n[0])}${dTxt ? `, ${dTxt}` : ""}: worked out here` : "";
+      if (!ok(q.lb)) return n ? `This step's N in ${nTxt} applications of ${each(" each", x / n[1], x / n[0])}${dTxt ? `, ${dTxt}` : ""}` : "";
       /* counted from the step's N in whole pounds, the row as US units round it with the others (xLb), whatever unit is shown
          (2026-12-22, the re-checks: x is the row as shown, rounded in kg/ha and converted back in metric, so Arizona cotton's
          140 kg/ha came back as 124.9 lb and counted 2 applications where 125 lb counted 3, and Colorado potato's 117 kg/ha as
@@ -2594,24 +2654,35 @@ WG.fieldplan = (function () {
       }
       if (n) k = Math.min(Math.max(k, n[0]), n[1]);
       const e = x / k, low = ok(q.lo) && e < q.lo - 0.5 ? `, less than the guide's ${two(q.lo, q.lb)}` : "";
-      return `This step's N in ${k === 1 ? "one application" : `${k} applications`} of ${each(k === 1 ? "" : " each", e)}${dTxt && k > 1 ? `, ${dTxt}` : ""}${low}: worked out here`;
+      return `This step's N in ${k === 1 ? "one application" : `${k} applications`} of ${each(k === 1 ? "" : " each", e)}${dTxt && k > 1 ? `, ${dTxt}` : ""}${low}`;
     };
-    let figSaid = false; // the note on days read off the guide's figure: under the first such step only
-    // the hints under a stage: a point named with it, a stage the app worked out (V8, peak bloom), days read off the guide's figure
+    /* 2026-12-22: a dose the guide puts on every day or every week of a step's days (every): the N and gallons of each, from the
+       step's N and its days */
+    const everyTxt = (s, x) => {
+      const w = s.when || {}, a = w.cal ? calDays(w.cal) : w.from && w.to ? [daysOf(w.from), daysOf(w.to)] : null, d = !a || !a[0] || !a[1] ? null : w.cal ? a : [a[0][0], a[1][1]];
+      if (!d || d[1] < d[0] || late(d[1])) return ""; // an end the heat units reach only next year ("not before winter"): no weeks or days to spread the N over
+      const n = d[1] - d[0] + 1, wk = s.dose.every === "week", k = wk ? Math.max(1, Math.round(n / 7)) : n, e = x / k;
+      return `${wk ? "Every week, on average" : "Every day,"} about ${UN.as("massArea", e, "lb/ac", 1)}${U32 && U28 ? ` (${gal(e, U32)} ${gU} of UAN 32 or ${gal(e, U28)} of UAN 28)` : ""} for ${k} ${wk ? "weeks" : "days"}`;
+    };
+    /* the hints under a stage: a point named with it, and what this field or this N changes. How a stage was worked out (V8,
+       peak bloom) and days read off a guide's figure are under the How fold, not in the table (the owner, 2026-12-22) */
+    const derv = new Map(); // the stages named here that the app worked out, for that fold
     const hint = (s, i) => {
       const h = [];
       // (2026-12-22: the point may be so many days before or after its stage, also.days: Illinois corn's 3 weeks before tasseling)
       if (s.also) { const aw = { stage: s.also.stage, days: s.also.days }, d = daysOf(aw); h.push(`${esc(s.also.words)}${d ? `: ${late(d[0]) ? "not before winter" : `${day(aw)}${fzT(d[1])}`}` : ""}`); }
-      const ids = [s.when && s.when.stage, s.when && s.when.by && s.when.by.stage, s.when && s.when.from && s.when.from.stage, s.when && s.when.to && s.when.to.stage, s.also && s.also.stage].filter(Boolean);
-      h.push(...ids.map(xOf).filter(x => x && x.derived).map(x => `${esc(x.name)}: ${esc(x.derived)} (worked out here)${ct(x.src)}`));
+      const ids = [s.when && s.when.stage, s.when && s.when.by && s.when.by.stage, s.when && s.when.after && s.when.after.stage, s.when && s.when.from && s.when.from.stage, s.when && s.when.to && s.when.to.stage, s.also && s.also.stage].filter(Boolean);
+      ids.map(xOf).filter(x => x && x.derived).forEach(x => derv.set(x.id, x));
       /* the guide wants most of the N on by the point named with this step (corn: about V8), but at a small N the pounds it
          holds back for later (corn's about 50 lb for brown silk) leave half or less on by then: said, with the numbers */
+      let heldAll = false; // said there that the pounds held back leave this step nothing
       if (s.also && ok(N) && N > 0) {
         const held = P.steps.slice(i + 1).filter(t => ok(t.amount.lb) && !xtra(t.amount)), on = ppLb + amt.slice(0, i + 1).reduce((a, x) => a + (ok(x) ? x : 0), 0);
         if (held.length && on <= N / 2 + 1e-9) {
           const onR = ppR + amtR.slice(0, i + 1).reduce((a, x) => a + (ok(x) ? x : 0), 0);
           const forW = andList(held.map(t => `${bound(t.amount)}${lb(t.amount.lb)} for ${esc(lc(String(t.name).split(":")[0]))}`)); // "about 50 lb/ac for brown silk"
           const byW = (String(s.also.words).match(/\bby (.+)$/) || [])[1] || "then"; // "about V8", from "most N on by about V8"
+          heldAll = !(amtR[i] > 0);
           h.push(`At this N, holding back the guide's ${forW} ${!(amtR[i] > 0) ? `leaves nothing for the ${s.via === "sidedress" ? "sidedress" : "step"} and ` : ""}puts only ${fmt(UN.conv("massArea", onR), 0)} of the ${lb(N)} on by ${esc(byW)}, where the guide wants most of it on${ct(s.src)}`);
         }
       }
@@ -2619,16 +2690,17 @@ WG.fieldplan = (function () {
          emergence against this field's peak bloom, first flower plus 3 to 4 weeks): said under the step */
       if (s.via === "water" && s.when && s.when.stage && P.last && P.last.stage) {
         const d = daysOf(s.when), e = daysOf({ stage: P.last.stage });
-        if (d && e && d[0] > e[1] && !late(d[0])) h.push(`At this field this date falls after ${esc(lc(sgName(P.last.stage)))} as dated here (${day({ stage: P.last.stage })}): go by the crop's stage`);
+        if (d && e && d[0] > e[1] && !late(d[0])) h.push(`At this field, after ${esc(lc(sgName(P.last.stage)))} (${day({ stage: P.last.stage })}): go by the crop's stage`);
       }
-      if (s.fig && !figSaid) { figSaid = true; h.push(`the days after emergence (here and below) are read off the guide's figure by the app's owner (2026-12-21)${ct(s.src)}; emergence is dated by the crop stage table`); }
-      /* 2026-12-21: a step through the water that takes "the rest", left with nothing at this N by the guide's pounds
-         before and around it (North Dakota corn's up to 50 lb preplant and 100 lb at the sidedress, at 150 lb or less) */
-      if (s.amount.rest && fgWet(s) && ok(N) && N > 0 && !(amtR[i] > 0)) {
+      /* 2026-12-21: a step that takes "the rest", left with nothing at this N by the guide's pounds before and around it
+         (North Dakota corn's up to 50 lb preplant and 100 lb at the sidedress, at 150 lb or less); 2026-12-22 (the review's
+         fix): whatever way the step goes on, not only through the water (Virginia corn's sidedress, a portion of it through
+         the irrigation system, read 0 lb without a word where the 40 lb starter took all of the N) */
+      if (s.amount.rest && !heldAll && ok(N) && N > 0 && !(amtR[i] > 0)) {
         const took = [[pp, pp], ...P.steps.map(t => [t, t.amount])].filter(([t, a]) => t !== s && ok(a.lb) && !xtra(a));
         if (took.length) h.push(`At this N, the guide's ${andList(took.map(([t, a]) => `${bound(a)}${lb(a.lb)} (${esc(lc(String(t.name || "before or at planting").split(":")[0]))})`))} ${took.length > 1 ? "take" : "takes"} all of it: nothing is left for this step, where the guide puts the rest of the N${ct(s.src)}`);
       }
-      if (s.dose && fgWet(s) && ok(amtR[i]) && amtR[i] > 0) { const t = doseTxt(s.dose, amtR[i], amtLb[i]); if (t) h.push(`${t}${ct(s.dose.src)}`); }
+      if (s.dose && fgWet(s) && ok(amtR[i]) && amtR[i] > 0) { const t = s.dose.every ? everyTxt(s, amtR[i]) : doseTxt(s.dose, amtR[i], amtLb[i]); if (t) h.push(`${t}${ct(s.dose.src)}`); }
       return h.map(t => `<small class="fp-hint${/^At this (N|field)/.test(t) ? " fp-gfz" : ""}">${t}</small>`).join("");
     };
     /* the lines shown above the table are made before its rows, so that their sources are numbered first, in the order the
@@ -2647,12 +2719,17 @@ WG.fieldplan = (function () {
        above the guide's, so that the two never disagree and are the same in either units (the re-check: from the rows as
        shown, Indiana's Purdue split at 160 lb put 40 lb, 25.0%, through the water in US units, no line, but 45 kg/ha, 40.15
        lb, in metric, a line reading 25.1%). The amounts are the lead's and the rows', in the unit on show. The line ends
-       with a period (Indiana's and Michigan's texts end without one) */
+       with a period (Indiana's and Michigan's texts end without one). A limit in pounds instead (lb through the water, allLb
+       in all: Kansas corn on subsurface drip, 160 and 190 lb) shows the line where this N passes either, the same way */
     const wLb = P.steps.reduce((a, s, i) => a + (fgWet(s) && !xtra(s.amount) && ok(amtLb[i]) ? amtLb[i] : 0), 0), nLb = ok(N) ? Math.round(N) : 0;
     const wPct = P.waterCap && nLb > 0 ? Math.round((wLb / nLb) * 1000) / 10 : null; // as pct() prints it
     const wNow = P.steps.reduce((a, s, i) => a + (fgWet(s) && !xtra(s.amount) && ok(amtR[i]) ? amtR[i] : 0), 0);
-    const capP = ok(wPct) && wPct > P.waterCap.share * 100 + 1e-9 ? `<p class="fine">At this N, ${lb(wNow)} of the ${lb(N)} (${pct(wLb / nLb)}) goes through the water: ${esc(P.waterCap.text)}${ct(P.waterCap.src)}${/[.!?]$/.test(P.waterCap.text) ? "" : "."}</p>` : "";
-    const sayP = (P.say || []).map(t => `<p class="fine">${esc(t.text)}${ct(t.src)}</p>`).join(""), sayS = sayF();
+    const wc = P.waterCap || {};
+    /* a limit on all the N counts the N in the irrigation water too, which the Fertilizer tab takes off its N (allInput: that
+       credit's input there, Kansas's irrno3): that tab's N worked out again with the input left empty */
+    const allN = ok(wc.allLb) && wc.allInput && ok(N) && NS.given && ok(NS.given[wc.allInput]) && RC && RC.crops && RC.crops[crop] ? recipeRun(RC, crop, { ...NS.given, [wc.allInput]: null }).out.N : null;
+    const allLb = ok(allN) ? Math.max(nLb, Math.round(allN)) : nLb, overLb = nLb > 0 && ((ok(wc.lb) && wLb > wc.lb) || (ok(wc.allLb) && allLb > wc.allLb));
+    const capP = overLb || (ok(wPct) && ok(wc.share) && wPct > wc.share * 100 + 1e-9) ? `<p class="fine">At this N, ${lb(wNow)} of the ${lb(N)} (${pct(wLb / nLb)}) goes through the water${allLb > nLb ? `, and ${lb(allLb)} goes on in all with the irrigation water's N` : ""}: ${esc(P.waterCap.text)}${ct(P.waterCap.src)}${/[.!?]$/.test(P.waterCap.text) ? "" : "."}</p>` : "";
     /* a split for a Fertilizer tab choice that is not the one chosen there: every split of the crop names one and none is
        the tab's (the crop's choiceMiss line: Nebraska sorghum's sands), or the one shown on this card names another */
     const curOf = c => { const ch = chOf(c); return ch ? rChoice(RC, ch) : null; };
@@ -2661,7 +2738,9 @@ WG.fieldplan = (function () {
        for that" only where the Fertilizer tab's N reads the choice (Wyoming's soil texture sets only its P) */
     const optL = c => { const ch = chOf(c); return (Array.isArray(c.ids) ? c.ids : [c.id]).map(id => { const o2 = ch && ch.options.find(x => x.id === id); return `“${esc(o2 ? o2.label : id)}”`; }).join(" or "); };
     const nReads = RC && RC.crops && RC.crops[crop] ? readsOf(RC, crop, "N") : null;
-    const missP = !miss.length ? "" : pats.every(p => fgChs(p).length) && !pats.some(byCh) && FC.choiceMiss
+    // none of the crop's splits is for the choice on the Fertilizer tab (the crop's choiceMiss line): the split shown is for reference only
+    const refOnly = miss.length > 0 && pats.every(p => fgChs(p).length) && !pats.some(byCh) && !!FC.choiceMiss;
+    const missP = !miss.length ? "" : refOnly
       ? `<p class="fine">${esc(FC.choiceMiss.text).replace("{opt}", esc((curOf(fgChs(P)[0]) || {}).label || ""))}${ct(FC.choiceMiss.src)}</p>`
       : `<p class="fine">This split is the guide's for ${andList(miss.map(optL))}; on <button type="button" class="link" data-goto="fertilizer" data-fp-jump="fpTest">the Fertilizer tab</button> ${andList(miss.map(c => { const ch = chOf(c), o2 = curOf(c); return `${esc(labelFor(ch, crop))} is “${esc(o2 ? o2.label : "")}”`; }))}${!nReads || miss.some(c => nReads.has(c.key)) ? ", and its N is worked out for that" : ""}.</p>`;
     const lbSteps = P.steps.filter(s => ok(s.amount.lb) && !xtra(s.amount));
@@ -2676,7 +2755,16 @@ WG.fieldplan = (function () {
        May", the plan's green-up at this place's typical last spring freeze; Arizona's new seeding, planted on no date the
        plan has, read green-up) */
     const ppD = pp.when && pp.when.none ? `not dated: ${esc(pp.when.none)}` : o.p0 !== null && o.p0 !== undefined ? `${pw}, ${dl(o.p0)}` : pw;
-    const rows = [`<tr><td>${esc(pp.name || "Before or at planting")}${ct(pp.src)}<small class="fp-hint">${viaT(pp.via)}</small>${ppHint}</td><td>${ppD}</td><td>${nCell(ppR, pp, ppLb)}</td><td>—</td><td>—</td></tr>`]
+    /* the row at planting with an N credit taken off it (crN): its N, or none, and in its hint the N before the credit and
+       the credit, as the lead shows the N (the first rounded in the unit on show, the credit its difference from the lead's
+       N, so that the one less the other is the lead's N in either units); what they are is under the How fold */
+    const n0R = r1(N0), crR = crN > 0 ? n0R - r1(N) : 0;
+    const crCell = () => {
+      const t = N0 * pp.share > crN ? `${frac(pp.share)} of ${lb(n0R)}, less ${cr.name} (${lb(crR)})` : `${cr.name} (${lb(crR)}) covers this share (${frac(pp.share)} of ${lb(n0R)})`;
+      return `${ppR > 0 ? `${bound(pp)}${lb(ppR)}` : "none"}<small class="fp-hint">${esc(t)}${ct(cr.src)}</small>`;
+    };
+    const ppNo = pp.share === 0 || (crN > 0 && !(ppR > 0)); // no N at planting (none in the split, or the credit covers it): no way for it to go on
+    const rows = [`<tr><td>${esc(pp.name || "Before or at planting")}${ct(pp.src)}${ppNo ? "" : `<small class="fp-hint">${viaT(pp.via)}</small>`}${ppHint}</td><td>${ppD}</td><td>${crN > 0 ? crCell() : nCell(ppR, pp, ppLb)}</td><td>—</td><td>—</td></tr>`]
       .concat(P.steps.map((s, i) => {
         const w = fgWet(s), vt = s.viaText ? esc(s.viaText) : viaT(s.via); // viaText (2026-12-22): the ways as the guide names them (Louisiana's urea flown on, UAN as a surface treatment or through the pivot; whatever the source, preferably placed near the plant base (Y-drops), if possible)
         return `<tr><td>${esc(s.name)}${ct(s.src)}${vt ? `<small class="fp-hint">${vt}</small>` : ""}${hint(s, i)}</td><td>${when(s.when)}</td><td>${nCell(amtR[i], s.amount, amt[i])}</td><td>${w ? gal(amtR[i], U32) : "—"}</td><td>${w ? gal(amtR[i], U28) : "—"}</td></tr>`;
@@ -2690,18 +2778,31 @@ WG.fieldplan = (function () {
     const xU = P.steps.map((s, i) => (!fgWet(s) && xtra(s.amount) ? amtR[i] : null)), xuSum = xU.reduce((a, x) => a + (ok(x) ? x : 0), 0);
     const galSum = (U, L = viaW) => fmt(L.reduce((a, x) => a + (ok(x) && x > 0 ? galN(x, U) : 0), 0), m ? 0 : 1);
     const xFirst = (P.steps.find(s => fgWet(s) && xtra(s.amount)) || {}).amount, xuFirst = (P.steps.find(s => !fgWet(s) && xtra(s.amount)) || {}).amount;
-    const xLead = (xSum > 0 ? ` On top of the Fertilizer tab's N, the guide's optional N through the water: <b>${bound(xFirst)}${lb(xSum)}</b>${an(xFirst)}${U32 && U28 ? `, about ${galSum(U32, xW)} ${gU} of UAN 32 or ${galSum(U28, xW)} ${gU} of UAN 28${xFirst.each ? " each" : ""}` : ""} (below).` : "")
+    /* not offered where the split is shown for reference only (refOnly, 2026-12-22, the review's fix: Delaware's double-cropped
+       soybeans read "the guide's optional N through the water: up to 30 lb/ac" above the line saying that its split is for
+       full-season soybeans; the lead gives none of the guide's pounds at minN's N either) */
+    const xLead = refOnly ? "" : (xSum > 0 ? ` On top of the Fertilizer tab's N, the guide's optional N through the water: <b>${bound(xFirst)}${lb(xSum)}</b>${an(xFirst)}${U32 && U28 ? `, about ${galSum(U32, xW)} ${gU} of UAN 32 or ${galSum(U28, xW)} ${gU} of UAN 28${xFirst.each ? " each" : ""}` : ""} (below).` : "")
       + (xuSum > 0 ? ` On top of the Fertilizer tab's N${xSum > 0 ? " too" : ""}, the guide's optional N in a way it does not name: <b>${bound(xuFirst)}${lb(xuSum)}</b>${an(xuFirst)} (below).` : "");
     /* no N through the water in the split, but a step whose method the guide does not name (Nebraska's wheat at jointing,
        sorghum after 1 ft; steps, plural: Utah's grass, 2026-12-21), or a step of which the guide lets a portion go through
        the water without a share ("part": Georgia's cotton, 2026-12-21) */
     const unsN = P.steps.filter((s, i) => s.via === "unsaid" && !xtra(s.amount) && amtR[i] > 0).length + (pp.via === "unsaid" && ppR > 0 ? 1 : 0);
     const partN = P.steps.filter((s, i) => s.via === "part" && !xtra(s.amount) && amtR[i] > 0).length;
-    const unsaidN = wSum <= 0 && unsN + partN > 0, steps = k => (k > 1 ? "steps" : "step");
+    /* 2026-12-22: a step through the water whose amount the guide does not give (none: Alabama corn's small doses through an
+       irrigation system after R1) is not "none the guide names" */
+    const noneN = P.steps.filter(s => fgWet(s) && s.amount.none && !xtra(s.amount)).length;
+    const unsaidN = wSum <= 0 && unsN + partN + noneN > 0, steps = k => (k > 1 ? "steps" : "step");
     const unsaidT = partN ? `Through the water: <b>a portion</b> of the ${steps(partN)} marked so below, which the guide does not size${unsN ? `; it does not say whether the other ${steps(unsN)} marked so ${unsN > 1 ? "go" : "goes"} through the water` : ""}.`
+      : noneN ? `Through the water: <b>an amount the guide does not give</b> (“${andList(P.steps.filter(s => fgWet(s) && s.amount.none && !xtra(s.amount)).map(s => esc(String(s.name).split(":")[0])))}”, below)${unsN ? `; for the other ${steps(unsN)} it does not say whether the N goes through the water` : ""}.`
       : `Through the water: <b>none the guide names</b> (it does not say whether the ${steps(unsN)} marked so below ${unsN > 1 ? "go" : "goes"} through the water).`;
     const restW = P.steps.some(s => s.amount.rest && fgWet(s)), eitherW = P.steps.some((s, i) => s.via === "either" && amtR[i] > 0);
     const eitherX = P.steps.some((s, i) => s.via === "either" && amtR[i] > 0 && s.viaText); // the other way named as the guide names it (viaText, 2026-12-22): not always a side-dress
+    /* some of the N through the water only and some either way (2026-12-22, the review's fix: North Carolina's and Virginia's
+       fertigation program, V6 side-dressed or through the water, V10 through the water only, read "Through the water or
+       side-dressed (the guide names both ways)" for the whole of it): the lead says which part may go on the other way */
+    const eithI = P.steps.map((s, i) => (s.via === "either" && !xtra(s.amount) && amtR[i] > 0 ? i : -1)).filter(i => i >= 0), eSum = eithI.reduce((a, i) => a + amtR[i], 0);
+    const mixW = eithI.length > 0 && P.steps.some((s, i) => s.via === "water" && !xtra(s.amount) && amtR[i] > 0);
+    const mixT = mixW ? `; ${lb(eSum)} of it (the ${steps(eithI.length)} marked so below) may ${eitherX ? "go on another way the guide names" : "be side-dressed"} instead` : "";
     /* "none of the season's N" in the lead, not "0 lb/ac" (2026-12-22, the review's fix): the split has no step that puts
        part of the season's N through the water (Wisconsin's loamy-soil potato, all of it at planting; Minnesota's early
        potatoes, side-dressed), or at this N only the guide's optional N on top of it goes through the water, its line
@@ -2726,8 +2827,8 @@ WG.fieldplan = (function () {
        2026-12-21, the review's fix: New Mexico's potato at Farmington, "needs the expected tuber yield", had no hint) */
     const toTest = `<button type="button" class="link" data-goto="fertilizer" data-fp-jump="fpTest">The Fertilizer tab</button>`;
     const lead0 = !ok(N) ? `${toTest} gives no N figure for ${esc(cropShort(crop).toLowerCase())} here${NS && NS.why ? ` (its nitrogen line: “${NS.why}”)` : ""}, so the guide's shares are given without pounds.`
-      : N <= 0 ? `The Fertilizer tab's answer needs no N ${P.input ? "after your test" : pp.tab ? "in season" : "this season"} here${pp.tab && tabN > 0 ? ` (before planting it gives ${lb(tabN)})` : ""}${xSum + xuSum > 0 ? "." : ", so there is none to put through the water."}`
-      : `${P.nWord ? esc(P.nWord) : "The season's N"}: <b>${seasonN}</b> (${toFert} answer, after its credits${tabT}${revN ? `, with your <span class="fp-rvd">revised</span> values` : ""}${NS.notCounted ? "; the irrigation water's nitrate is not counted: see the Fertilizer tab" : NS.wait ? "; the irrigation water's nitrate credit is still waiting for the typical irrigation" : ""}). ${minOn ? minT : unsaidN ? unsaidT : `${eitherW ? (eitherX ? "Through the water or another way the guide names" : "Through the water or side-dressed (the guide names both ways)") : "Through the water"}: <b>${noneW ? "none of the season's N" : lb(wSum)}</b>${U32 && U28 && wSum > 0 ? `, about ${galSum(U32)} ${gU} of UAN 32 or ${galSum(U28)} ${gU} of UAN 28` : ""}${restW && pp.most ? ", or more with less preplant N" : restW && pp.least ? ", or less with more N at planting" : ""}.`}`;
+      : N <= 0 ? `The Fertilizer tab's answer needs no N ${P.input ? "after your test" : pp.tab ? "in season" : "this season"} here${pp.tab && tabN > 0 ? ` (before planting it gives ${lb(tabN)})` : ""}${xLead ? "." : ", so there is none to put through the water."}`
+      : `${P.nWord ? esc(P.nWord) : "The season's N"}: <b>${seasonN}</b> (${toFert} answer, after its credits${tabT}${revN ? `, with your <span class="fp-rvd">revised</span> values` : ""}${NS.notCounted ? "; the irrigation water's nitrate is not counted: see the Fertilizer tab" : NS.wait ? "; the irrigation water's nitrate credit is still waiting for the typical irrigation" : ""}). ${minOn ? minT : unsaidN ? unsaidT : `${eitherW && !mixW ? (eitherX ? "Through the water or another way the guide names" : "Through the water or side-dressed (the guide names both ways)") : "Through the water"}: <b>${noneW ? "none of the season's N" : lb(wSum)}</b>${U32 && U28 && wSum > 0 ? `, about ${galSum(U32)} ${gU} of UAN 32 or ${galSum(U28)} ${gU} of UAN 28` : ""}${mixT}${restW && pp.most ? ", or more with less preplant N" : restW && pp.least ? ", or less with more N at planting" : ""}.`}`;
     const lead = lead0 + xLead;
     /* the Fertilizer tab's N worked out for a timing or method the split does not follow (Kansas's "How the N goes on",
        Nebraska's "When the corn N goes on"): the crop's nChoice names the option for N split through the water (unless: not
@@ -2741,14 +2842,18 @@ WG.fieldplan = (function () {
     // the choices: the guide's split (a crop with more than one), the season and the hybrid (the Irrigation tab's Crop stages part's own: data-fp-g)
     const sel = (attr, label, opts, on) => `<label>${label}<select ${attr}>${opts.map(([val, t]) => `<option value="${esc(String(val))}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const hay = HAY.has(crop), word = hay ? "Green-up" : "Planted";
-    const seasons = [["now", `${word} ${Wd.dayLabel(o.sd.now)}${o.sd.now < Wd.today() - 1 ? ": this season" : ""}`], ["next", `${word} ${Wd.dayLabel(o.sd.next)}: next season, normals only`]];
+    /* the season is the plan's (S.gSeason, the Irrigation tab's Crop stages too), so its list is on each split with a date
+       that follows it: by the stages, by the calendar or by days after planting (2026-12-22, the review's fix: a potato
+       split dated by days after planting took the season chosen for another crop and had no list to see or change it);
+       "normals only" only where the dates are worked out from them */
+    const seasons = [["now", `${word} ${Wd.dayLabel(o.sd.now)}${o.sd.now < Wd.today() - 1 ? ": this season" : ""}`], ["next", `${word} ${Wd.dayLabel(o.sd.next)}: next season${useD ? ", normals only" : ""}`]];
     const gU2 = UN.sym("temp") === "°F" || UN.preset === "default" ? "°F" : "°C", gTxt = x => fmt(Math.round(gU2 === "°F" ? x : (x * 5) / 9), 0);
     const crm = g => (ch && ch.crm ? ` (about ${Math.round((g - ch.crm[1]) / ch.crm[0])} CRM)` : "");
     const choices = [pats.length > 1 ? sel('data-fp-fg="pat"', "The guide's split", pats.map(p => [p.id, p.name]), P.id) : "",
-      useD ? sel('data-fp-g="season"', "Season (target planting date above)", seasons, S.gSeason === "next" ? "next" : "now") : "",
+      useD || fgCal(P) || fgPlant(P) ? sel('data-fp-g="season"', "Season (target planting date above)", seasons, S.gSeason === "next" ? "next" : "now") : "",
       useD && ch ? (ch.kind === "scale" ? sel('data-fp-g="opt"', ch.label, ch.opts.map(g => [g, `${gTxt(g)} GDD ${gU2}${crm(g)}`]), opt) : sel('data-fp-g="opt"', ch.label, ch.opts.map(x => [x.id, x.label]), opt)) : ""].filter(Boolean);
     // the last stage, the points within a window (corn's V15 and tasseling), the systems
-    const L = P.last || {}, lastD = L.plant ? plantW(L.plant) : L.stage && useD ? one({ stage: L.stage }) : "", lx = L.stage ? xOf(L.stage) : null;
+    const L = P.last || {}, lastD = L.cal ? calW([L.cal, L.cal]) : L.plant ? plantW(L.plant) : L.stage && useD ? one({ stage: L.stage }) : "", lx = L.stage ? xOf(L.stage) : null;
     const hAt = lastD.indexOf('<small class="fp-hint'), lastT = hAt < 0 ? lastD : lastD.slice(0, hAt), lastH = hAt < 0 ? "" : lastD.slice(hAt); // the freeze's line after the sentence
     const lastP = `<p class="fine"><b>Last N through the water:</b> ${esc(L.name || "as the guide says")}${ct(L.src)}${lastT ? `, ${lastT}` : ""}${lx && lx.derived && lastD ? ` <small>(${esc(lx.derived)}: worked out here${ct(lx.src)})</small>` : ""}.${lastH}</p>`;
     const within = P.steps.filter(s => s.within && R).flatMap(s => s.within.map(id => {
@@ -2764,12 +2869,15 @@ WG.fieldplan = (function () {
     const forSys = pats.filter(p => p !== P && (p.sys || []).includes(S.sys) && (!fgChs(p).length || byCh(p)));
     const notP = (P.sys || []).length > 0 && !P.sys.includes(S.sys), offP = notP && forSys.length > 0;
     const sysW = !sysName ? "" : !fits ? ` Your irrigation system (under 2. Water), ${esc(lc(sysName))}, is not one the guides here write a split for.`
-      : offP ? ` Your irrigation system (under 2. Water), ${esc(lc(sysName))}, is not one this split is written for: the guides' ${forSys.length > 1 ? "splits" : "split"} for it ${forSys.length > 1 ? "are" : "is"} ${andList(forSys.map(p => `“${esc(p.name)}”`))} (The guide's split, above).`
+      : offP ? ` Your irrigation system (under 2. Water), ${esc(lc(sysName))}, is not one this split is written for: the guides' ${forSys.length > 1 ? "splits" : "split"} for it ${forSys.length > 1 ? "are" : "is"} ${andList(forSys.map(p => `“${esc(p.name)}”`))} (The guide's split, below).`
       : notP ? ` Your irrigation system (under 2. Water), ${esc(lc(sysName))}, is not one this split is written for.` : "";
-    const sysP = `<p class="fine"><b>Systems:</b> this split is for ${esc(P.systems || "the systems the guide names")}${ct(P.sysSrc || (P.preplant && P.preplant.src))}.${sysW}${nfFor(true)}</p>`;
+    // a system the split on show is not written for is said above the table; the rest of the Systems line is in the How fold
+    const sysV = sysW ? `<p class="fine">${sysW.trim()}</p>` : "";
+    const sysP = `<p class="fine"><b>Systems:</b> this split is for ${esc(P.systems || "the systems the guide names")}${ct(P.sysSrc || (P.preplant && P.preplant.src))}.${nfFor(true)}</p>`;
     const galP = galF(); // made here: its sources are numbered after the lines above it
-    // the rules' fold, shown above the How fold: made first, so that its sources are numbered first (2026-12-21, the review's fix)
-    const ruleS = ruleF();
+    const dervP = [...derv.values()].filter(x => !(lx && lx.id === x.id && lastD)).map(x => `<p class="fine">${esc(x.name)}: ${esc(x.derived)} (worked out here)${ct(x.src)}.</p>`).join("");
+    // the N credit's line (preplant nCredit): under the How fold, only while the Fertilizer tab takes a credit off the N (crN)
+    const sayP = (P.say || []).map(t => `<p class="fine">${esc(t.text)}${ct(t.src)}</p>`).join(""), crP = crN > 0 ? `<p class="fine">${esc(cr.text)}${ct(cr.src)}</p>` : "", sayS = sayF();
     /* under the fold: the guide's words for each step, its notes, how the dates are worked out, the caution; with the
        Fertilizer tab's own preplant N (pp.tab, Arizona), the shares are of the in-season N (2026-12-21, the review's fix) */
     const how = [P.preplant && P.preplant.text ? `${esc(P.preplant.text)}${ct(P.preplant.src)}` : "",
@@ -2777,15 +2885,21 @@ WG.fieldplan = (function () {
       ...(P.notes || []).map(t => `${esc(t.text)}${ct(t.src)}`),
       ok(N) && N > 0 ? (pp.tab ? "Each step's N after the first is the in-season N times the guide's share; a step the guide gives in pounds takes them from what is left, and “the rest” is what is left after the others, at the shares shown. Each is rounded so that the rows after the first add up to the in-season N."
         : aft ? "The N before or at planting comes first; each step after it takes the guide's share of the N left after planting, a step the guide gives in pounds takes them from what is left, and “the rest” is what is left after the others, at the shares shown. Each is rounded so that the rows add up to the season's N."
+        : crN > 0 ? `The N at planting is the guide's share of the N before ${esc(cr.name)}, ${lb(n0R)} (the Fertilizer tab's N worked out again with “${esc(labelFor((RC.inputs || []).find(x => x.key === cr.input) || {}, crop))}” left empty), less that credit, ${lb(crR)} (the difference from the season's N); none where the credit is at least that share. A step the guide gives in pounds takes them from what is left, and “the rest” is what is left after the others, at the shares shown. Each is rounded so that the rows add up to the season's N.`
         : `Each step's N is ${P.input ? "the N above" : "the season's N"} times the guide's share; a step the guide gives in pounds takes them from what is left, and “the rest” is what is left after the others, at the shares shown. Each is rounded so that the rows add up to ${P.input ? "it" : "the season's N"}.`) : "",
       capHit.size ? "A share the guide holds to a most for one of the Fertilizer tab's choices is held to it (said in its row), and “the rest” takes what that leaves." : "",
       P.steps.some(s => s.when && s.when.plant) || L.plant ? `A step the guide times by days after planting is dated from this plan's planting date (${o.p0 !== null && o.p0 !== undefined ? dl(o.p0) : "the planting date's box"}) by the calendar, as the guide counts them: no heat units.` : "",
+      fgCal(P) ? "A step the guide gives by the calendar is shown on the guide's own days, whatever the planting date." : "",
+      // 2026-12-22 (the owner's clean card): why a step is not dated is said here, once, not beside each date in the table
+      (pp.when && pp.when.none) || P.steps.some(s => s.when && s.when.none) ? "A step marked “not dated” goes by the stage, height, test or time of year its words name: this app has no heat units to date it by." : "",
       pp.tab ? "The first row is the Fertilizer tab's own N before planting, as that tab gives it apart from its in-season N; the rows after it split the in-season N." : "",
       A.some(xtra) ? "A step marked “the guide's own, on top of the season's N” is an optional dose the guide gives in pounds beside its rate: it is not part of the Fertilizer tab's N." : "",
+      P.steps.some(s => fgWet(s) && s.dose) ? "The number of applications, and the N and gallons in each, are worked out here from the guide's amounts and this step's N." : "",
       useD ? `Dates: the crop stage table's heat units from ${hay ? "green-up" : "planting"}, as on the Irrigation tab's Crop stages part (the same season${ch ? ` and ${esc(String(ch.label || "maturity").replace(/\s*\(.*\)\s*$/, "").toLowerCase())}` : ""})${Cs.cite("gddStages")}: ${o.needWx && !o.wErr && o.W ? "this season's daily highs and lows to the latest day out, then " : ""}the 1991–2020 normal highs and lows here.` : "",
       fzDay !== null ? `A stage expected after this place's typical first fall freeze (${md(fzDay)}, from the 30 seasons of weather under Your field) is marked, and one the heat units reach only next year reads "not before winter", as on the Irrigation tab: a freeze would likely end the season first.` : "",
       ...(useD ? xs.filter(x => x.others && P.steps.some(s => (s.within || []).includes(x.id))) : []).map(x => `${esc(x.name)}: the app uses Ohio State's ${fmt(x.gdd, 0)} GDD °F for a 2,650 GDD °F hybrid, stretched with the hybrid as the table's other corn stages${ct(x.src)}; other guides give other values${Cs.cite(x.others)} (another state's guides).`)].filter(Boolean);
     const caution = `<p class="fine fp-gwarn"><b>A guide, not a prescription.</b> ${useD ? "Heat units count only the air's warmth: check" : "Check"} the crop's stage in the field before each injection, and calibrate the injector to the system's flow and the field's acres.</p>`;
+    const ruleS = ruleF(); // the rules' fold is shown under the How fold, so it is made after it: the sources are numbered as shown
     /* what could not be read, as the Irrigation tab's Crop stages part says it: the crop stage table or the normals (no
        dates), this season's days (every date from the normals, so none "reached") or, with the season's days read, the
        normals (the stages after the last day read not dated) */
@@ -2795,12 +2909,11 @@ WG.fieldplan = (function () {
       : R && o.wErr ? `<p class="fine">This season's days could not be read${srcW} (${eTxt(o.wErr)}): every date below is expected from the normals instead. ${RETRY}</p>`
       : R && o.nErr ? `<p class="fine">The 1991–2020 normals could not be read (${eTxt(o.nErr)}), so stages after ${last !== null ? dl(last) : "the last day read"} cannot be dated. ${RETRY}</p>` : "";
     return `<div class="card" id="fpFertigCard">${o.head}
-      <p class="fp-say" data-nofold>${lead}</p>${minP}${unlP}${capP}${sayP}${sayS}${nChP}${missP}${err}
+      <p class="fp-say" data-nofold>${lead}</p>${minP}${unlP}${capP}${nChP}${missP}${sysV}${err}
       ${choices.length ? `<div class="fp-row">${choices.join("")}</div>` : ""}
       ${table}
-      ${lastP}${withinP}${sysP}${galP}
+      <details class="fp-more fp-fold" ${keep("fgHow")}><summary>How the guide splits it: dates, systems, gallons</summary>${lastP}${withinP}${sysP}${galP}${dervP}${sayP}${crP}${sayS}${how.map(t => `<p class="fine">${t}</p>`).join("")}${caution}</details>
       ${ruleS}
-      <details class="fp-more fp-fold" ${keep("fgHow")}><summary>How the guide splits it, and the dates</summary>${how.map(t => `<p class="fine">${t}</p>`).join("")}${caution}</details>
       ${Cs.list()}</div>`;
   }
   // the guide's split chosen for the crop (this visit only)
@@ -3328,8 +3441,10 @@ WG.fieldplan = (function () {
     /* the results as the form shows them now, with the guide's numbers and cells each was worked out from (uses), and
        the guide's own results (the cached recipe, no revised value) where a revised value is in force */
     const R0 = v.base.here.recipe, FK = ["fert-output", "fert-choice", "fert-coef", "fert-cell", "fert-key"];
-    // the season's in-crop N (a fall N, Nfall, is not through the water); out: the tab's results, for a split whose preplant is one of them (Arizona's Nfall, 2026-12-21)
-    v.nSeason = { crop, N: res.out && ok(res.out.N) ? res.out.N : null, out: res.out || {}, wait: false };
+    /* the season's in-crop N (a fall N, Nfall, is not through the water); out: the tab's results, for a split whose preplant
+       is one of them (Arizona's Nfall, 2026-12-21); given: what they were worked out from, for a split whose preplant share is
+       of the N before one of the tab's N credits (Arkansas corn's deep nitrate test, 2026-12-22) */
+    v.nSeason = { crop, N: res.out && ok(res.out.N) ? res.out.N : null, out: res.out || {}, given: res.given, wait: false };
     v.fertOut = { crop, out: res.out, uses: res.uses || {}, reads: res.reads || {}, replaced: res.replaced || {},
       out0: marksOf(FK).length && R0 && R0.crops && R0.crops[crop] ? recipeRun(R0, crop, res.given, true).out : res.out };
     const lb = x => UN.as("massArea", x, "lb/ac", x < 10 && Math.abs(x - Math.round(x)) > 1e-9 ? 1 : 0); // a rate under 10 lb that is not whole keeps a decimal (boron 1.5, zinc 5.4)
@@ -3806,8 +3921,9 @@ WG.fieldplan = (function () {
      Fertigation tab's card, which splits its N (view.nSeason: { crop, N (lb an acre, after the credits; null: none
      given), wait (Texas's irrigation-water credit still waiting for the typical irrigation), notCounted (that credit not
      counted: the weather could not be read, or too few whole seasons for the planting date), out (a state recipe's
-     results, for a split whose preplant is one of them: Arizona's Nfall), why (a state recipe's N empty: its nitrogen
-     line's words, "needs the expected tuber yield") }) */
+     results, for a split whose preplant is one of them: Arizona's Nfall), given (the inputs, choices and goal a state
+     recipe's results were worked out from, for a split whose preplant share is of the N before an N credit: Arkansas
+     corn), why (a state recipe's N empty: its nitrogen line's words, "needs the expected tuber yield") }) */
   function drawFert() { fertCard(); drawFertig(); }
   function fertCard() {
     const v = view, el = v && v.el.querySelector("#fpFert");

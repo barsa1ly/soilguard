@@ -1792,7 +1792,7 @@ p.fp-hint { margin: 0 0 8px; }
 #tab-fieldplan[data-fp-view="fertig"] [data-fp-for]:not([data-fp-for~="fertig"]) { display: none; }
 #fpCrop, #fpDate, #fpTest, #fpFert, #fpOut, #fpFertig { scroll-margin-top: 8px; }
 /* the Fertigation tab's card (js/fieldplan.js fertigCard): the stage column wide, the dates kept on one line where they fit */
-.fp-fg td:first-child { width: 40%; }
+.fp-fg td:first-child { width: 40%; min-width: 120px; }
 .fp-fg td:nth-child(2) { min-width: 92px; }
 .fp-fg td small, .fp-fg th small { color: var(--muted); font-weight: 400; }
 .fp-field { display: grid; align-content: start; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
