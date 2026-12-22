@@ -192,7 +192,7 @@ WG.landcover = (function () {
   }
 
   /* ---------- the Land cover card of Soil maps › Soil ----------
-     Each class's share of your boundary when one is drawn or uploaded, else of the states on the map, with its curve
+     A fold with its two largest classes beside its title (js/soilmaps.js fold; 2026-12-22). Each class's share of your boundary when one is drawn or uploaded, else of the states on the map, with its curve
      numbers; drawn again when the boundary or the states change. Its table is the tab's "landcover" (js/soilmaps.js): the
      card's CSV, and part of the tab's file of all its tables. */
   const cnOf = () => (WG.basins && WG.basins.CN ? WG.basins : null); // TR-55 by NLCD class: { CN: code -> [A, B, C, D], CN_AS: code -> cover }
@@ -206,8 +206,9 @@ WG.landcover = (function () {
     const el = box, SM = WG.soilmaps;
     if (!el || !SM) return;
     const my = ++cseq, live = () => my === cseq && el === box, b = cur(), recs = WG.region ? WG.region.recs() : [];
-    const put = (csv, what, body) => { if (live()) el.innerHTML = `<div class="card lc-card">${SM.head("Land cover", csv, "NLCD 2021")}${what ? `<p class="fine lc-what">${what}</p>` : ""}${body}</div>`; };
-    const onMap = `<button class="link" data-sm-lc>Show the land cover on the map</button>`;
+    const name = what => `Land cover of ${what}${cnOf() ? ", with curve numbers" : ""}`;
+    const put = (csv, what, answer, body) => { if (live()) el.innerHTML = `<div class="lc-card">${SM.fold("lc", what ? name(what) : "Land cover", answer, body, "NLCD 2021", csv)}</div>`; };
+    const onMap = `<p class="linkrow"><button type="button" class="link" data-sm-lc>Land cover on the map</button></p>`;
     const how = b ? "Your boundary, from the area tool: clear it there for the states on the map." : "For a field or any area of your own, draw or upload its boundary with the area tool (in the map tools): this card then counts it.";
     const paint = (res, what, src, note) => {
       if (!live()) return;
@@ -219,11 +220,13 @@ WG.landcover = (function () {
       const cols = [SM.th("Land cover", T ? "as TR-55 cover" : ""), SM.th("Share", "%"), SM.th("Area", "km²"), ...(T ? HSG.map(g => `<span title="${HSG_TIP[g]}">CN ${g}</span>`) : [])];
       const rows = all.filter(r => r.pct >= 0.05).map(r => [`<i class="lc-sw" style="background:${r.color}"></i>${esc(r.name)}${T ? `<small>${esc(r.as || "no curve number")}</small>` : ""}`,
         fmt(r.pct, 1), km2Txt(r.km2), ...(T ? (r.cn ? r.cn.map(String) : ["—", "—", "—", "—"]) : [])]);
-      put("landcover", `% of ${esc(what)}`, `${SM.grid(cols, rows)}
-        <p class="fine">${esc(src)}${note ? ` ${esc(note)}` : ""} Classes under 0.05% are not listed (the CSV has them all). ${esc(how)} ${onMap}.</p>
+      const top = all.filter(r => r.pct >= 1).sort((a, b) => b.pct - a.pct).slice(0, 2).map(r => `${r.name} ${fmt(r.pct, 0)}%`).join(", ");
+      put("landcover", what, top, `${note ? `<p class="fine">${esc(note)}</p>` : ""}<p class="fine lc-what">% of ${esc(what)}</p>${SM.grid(cols, rows)}
+        <p class="fine">${esc(src)} Classes under 0.05% are not listed (the CSV has them all). ${esc(how)}</p>${onMap}
         ${T ? `<p class="fine">Curve numbers: NRCS TR-55 (1986) Table 2-2, for average wetness before a storm (AMC II): the higher, the more of the rain runs off. A–D: the hydrologic soil groups, from deep sands (A, least runoff) to clays and shallow or wet soils (D). Each class is taken as the TR-55 cover under its name; wetlands 78 (assumed: not in TR-55). The Basin tab gives a storm's runoff at the point and in its watershed.</p>` : ""}`);
     };
-    const none = e => put("", "", `<p class="fine">Land-cover shares are not available${e && e.message ? ` (${esc(e.message)})` : ""}. ${onMap}.</p>`);
+    // shares that could not be read: an ordinary card, not a fold, so that it is seen
+    const none = e => { if (live()) el.innerHTML = `<div class="card lc-card">${SM.head("Land cover", "", "NLCD 2021")}<p class="fine">Land-cover shares are not available${e && e.message ? ` (${esc(WG.util.why(e))})` : ""}.</p>${onMap}</div>`; };
     const states = () => stateData().then(d => {
       const have = recs.filter(r => d.states[r.code]);
       if (!have.length) throw new Error("no shares for the states on the map");
@@ -234,12 +237,12 @@ WG.landcover = (function () {
     });
     if (b) {
       const mine = `your boundary${b.name ? ` (${b.name})` : ""}`;
-      put("", `% of ${esc(mine)}`, `<p class="fine">Reading the land cover inside your boundary from MRLC…</p>`);
+      put("", mine, "reading…", `<p class="fine">Reading the land cover inside your boundary from MRLC…</p>`);
       boundaryShares(b.polys).then(res => paint(res, mine, `NLCD 2021 Land Cover (MRLC WCS), ${res.res} m cells (equal area), ${res.cells.toLocaleString("en-US")} inside the boundary.`),
         () => states().then(([res, nm, src]) => paint(res, nm, src, "Your boundary could not be read from MRLC, so these are the states on the map."), none));
     } else if (!recs.length) none();
     else {
-      put("", `% of ${esc(recs.length === 1 ? recs[0].name : "the chosen states")}`, `<p class="fine">Reading the land cover…</p>`);
+      put("", recs.length === 1 ? recs[0].name : "the chosen states", "reading…", `<p class="fine">Reading the land cover…</p>`);
       states().then(([res, nm, src]) => paint(res, nm, src), none);
     }
   }

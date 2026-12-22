@@ -319,7 +319,7 @@ WG.shares = (function () {
   }
   // the legend's own rows, when they are the classes measured, one for one (a row coloured "transparent" is the uncoloured area)
   function ownRows(el, it) {
-    const g = it.legend || {}, box = el.querySelector(":scope > .rows"), rows = box ? [...box.querySelectorAll(":scope > .row")] : [];
+    const g = it.legend || {}, box = el.querySelector(":scope > .rows"), rows = box ? [...box.querySelectorAll(":scope > .row:not(.lpct-none)")] : []; // not the row this column adds itself (2026-12-22)
     return !g.img && !g.scale && g.rows && g.rows.length && rows.length === g.rows.length ? { box, rows, src: g.rows } : null;
   }
   const cell = (v, wait) => `<span class="lpct${wait ? " lpct-wait" : ""}">${wait ? "…" : fmtPct(v)}</span>`;

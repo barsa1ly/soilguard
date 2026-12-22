@@ -338,7 +338,7 @@ WG.methods = (function () {
     ["Typical and dry year", "typical = the median season;&nbsp; dry year = the 80th percentile of the net irrigation (enough in 8 years in 10); dryland: the 20th percentile of ET<sub>a</sub>/ET<sub>c</sub>", "the last 30 seasons with whole weather at the point", "Field plan", "NRCS NEH 623 ch. 2; NEH 652 ch. 4", USED],
     ["Water pumped", "gross = net / E<sub>a</sub>", "E<sub>a</sub>: the system's application efficiency, a planning value (the range across sources shown with it)", "Field plan", "NEH 652 ch. 4, 6; Texas A&amp;M B-6113", USED],
     ["Peak use and well capacity", "gpm per acre = peak (in/day) ÷ E<sub>a</sub> × 18.857", "peak: each season's highest 7-day mean ET<sub>c</sub>, the median over the seasons; 1 acre-inch = 27,154 gal", "Field plan", "App", USED],
-    ["Whole season row (When water matters most)", "crop water use = Σ ET<sub>c</sub> over the typical season (full water);&nbsp; average rain = Σ<sub>seasons</sub> season rain ÷ the number of seasons;&nbsp; share met = ET<sub>a</sub>/ET<sub>c</sub> (dryland) or (rain used + soil water used) / ET<sub>c</sub> (irrigated, rice), the typical season's", "planting or green-up to the season's last day; the dryland share is the headline's; irrigated, the row adds the typical and dry year's irrigation, pumped and net, and the peak use with its gpm an acre", "Field plan", "App", USED],
+    ["Whole season row (When water matters most)", "crop water use = Σ ET<sub>c</sub> over the typical season (full water);&nbsp; average rain = Σ<sub>seasons</sub> season rain ÷ the number of seasons;&nbsp; share met = ET<sub>a</sub>/ET<sub>c</sub> (dryland) or (rain used + soil water used) / ET<sub>c</sub> (irrigated, rice), the typical season's", "planting or green-up to the season's last day; the dryland share is the headline's; irrigated, the typical and dry year's irrigation, pumped and net, is in the headline above, and the peak use with its gpm an acre on a line under the table", "Field plan", "App", USED],
     ["Growing degree days (crop stages)", "GDD<sub>day</sub> = max(0, (T<sub>max</sub>′ + T<sub>min</sub>′) / 2 − T<sub>base</sub>);&nbsp; a stage's date: the first day Σ GDD ≥ the guide's GDD", "T′: the day's high and low capped or floored as the guide says (corn 86/50 °F; sorghum base 50, high to 100; cotton base 60; wheat base 32; rice base 50, high to 94, low to 70; sunflower 44; peanut 56, high to 95; alfalfa 41); from the day after planting (rice: emergence, 8–20 days after seeding by the first week's mean temperature); this season's days, then normal days, the count stopping at the last stage once every stage is reached; shown in °F, in °C (5/9 × °F GDD) only with metric units chosen", "Field plan, crop stages", "Ohio State AGF-0101, NDAWN, Texas AgriLife, UT PB 1830, Idaho BUL 827, Arkansas MP192, NDSU A1995, NC State AG-331", USED],
     ["Corn stages for another hybrid", "GDD′ = VE + (GDD − VE) × (R6′ − VE) / (2650 − VE);&nbsp; R6′ = 24.908 × CRM − 82.821", "the Ohio State timeline is for a 2,650 GDD hybrid; R6′: the hybrid's GDD to black layer (Purdue's line for Pioneer hybrids gives its CRM); a proportional stretch, the app's own approximation", "Field plan, crop stages (corn)", "App; Purdue AY-312-W Figure 1", USED],
     ["Corn hybrid first shown", "R6′ = the longest rating in the list, up to 2,650, with date(R6′) ≤ typical first fall freeze − 21 days;&nbsp; else the shortest", "date(R6′): black layer in a normal year (the normals) planted on the target date; the freeze: 32 °F, the median of the last 30 seasons at the point; your own choice is kept", "Field plan, crop stages (corn)", "Purdue AY-312-W p. 3 (grain maturity about three weeks before a typical fall frost)", USED],
@@ -356,6 +356,19 @@ WG.methods = (function () {
   ];
   const EQ_COLS = ["Quantity", "Equation", "Terms and units", "Used for", "Source"];
 
+  /* The data sources by subject, each in a closed fold (2026-12-22, the design round: 70 rows in one table); a row goes to
+     the first subject whose words its name holds, tested in this order and shown in SRC_SHOWN's */
+  const SRC_GROUPS = [["Field plan", /field plan/i], ["Soil maps", /soil maps|soil tab|soil moisture tab|basin tab/i],
+    ["Drought and weather", /drought|forecast tab|rain and temperature tabs/i],
+    ["Map, search and files", /^(boundary files|base maps|visitor counts|soil map-unit lines|land cover by year|animated gif|place suggestions|zip codes|streets|building footprints|roads|water bodies)/i],
+    ["Weather and wind", /wind|weather|precipitation|CO₂|station/i], ["Soil and land", /./]];
+  const SRC_SHOWN = ["Weather and wind", "Soil and land", "Drought and weather", "Soil maps", "Field plan", "Map, search and files"];
+  function sourcesHTML() {
+    const of = row => SRC_GROUPS.find(([, re]) => re.test(row[0]))[0];
+    return SRC_SHOWN.map(g => { const rows = SOURCES.filter(r => of(r) === g);
+      return `<details class="fp-more fp-fold"><summary>${g} (${rows.length})</summary>${table(["Data", "Producer", "How the app reads it", "Resolution · period", "If it fails"], rows, "sources")}</details>`; }).join("");
+  }
+
   function siteHTML() {
     const rows = WG.siteSources ? WG.siteSources() : [];
     if (!WG.state.site) return '<p class="fine">Tap a location on the map to see which source supplied each value there.</p>';
@@ -365,13 +378,14 @@ WG.methods = (function () {
 
   function render() {
     $("#methodsBody").innerHTML = `
-      <p class="fine">“Direct” means the app downloads from the agency that produces the data. Every default source is direct, except the soil moisture models by depth on the Soil maps theme's Soil moisture tab (ERA5-Land and ECMWF IFS), which only Open-Meteo's copy serves without a personal key. Otherwise Open-Meteo is only a backup: for hourly wind when NASA POWER errors or has not answered within 20 s, for daily weather when gridMET and NASA POWER both fail, and for elevation when USGS fails. You can still pick <b>ECMWF (Open-Meteo copy)</b> under Model on the Wind tab; Copernicus's own data store needs each user's personal key and a queued job that takes minutes. At Lubbock, ECMWF tracks the airport hour by hour slightly better (r = 0.80 against 0.71 for MERRA-2), and after calibration both give 1,291–1,295 erosive h/yr, Feb–Apr, from the WSW.</p>
       <section id="m-site"><h4>This location</h4>${siteHTML()}</section>
       <section id="m-scales"><h4>Classes and scales</h4>${table(["Number on screen", "Scale", "What it means"], scaleRows(), "scales")}
-        <p class="fine">Every number follows the units table (the ruler button on the map). Classes keep the units they are defined in (E and I in t/ac/yr, NRCS practice specifications in US units) and are converted for display; model files always use each model's own units.</p>
+        <p class="fine">Every number follows the units table (the ruler button on the map). Classes keep the units they are defined in (E and I in t/ac/yr, NRCS practice specifications in US units) and are converted for display; model files always use each model's own units. Two CSV files keep fixed units, named in their columns: the soil profile from the Soil maps › Soil tab (cm, cm/h) and the area analysis (acres, t/ac/yr). Erodibility I is an NRCS figure in tons per acre per year, and the risk classes are this app's own, set in the same unit. Practice specifications come from Texas NRCS standards and keep the original in brackets when converted. Your choice of units is kept on this device.</p>
         <h4>Wind Erodibility Groups</h4>${table(["WEG", "Texture guide", "I, t/ac/yr"], wegRows(), "weg")}
         <p class="fine">For a named soil, NRCS uses the group recorded in the soil survey; the texture guide is for soils that are not identified (${A("https://efotg.sc.egov.usda.gov/references/public/TX/Wind_Erosion.pdf", "National Agronomy Manual, Part 502")}). So a soil's group can differ from what its texture suggests: Pullman clay loam, for example, is WEG 7. The app shows the survey's group, and uses the guide only when you edit the surface layer. Where the main component is urban land, pits, dumps, water or another miscellaneous area, the survey gives it no erodibility (I = 0), so the Overview reads “Not rated” instead of a risk class. Texture guide: USDA-NRCS ${A("https://directives.nrcs.usda.gov/sites/default/files2/1725389517/Part%20618%20Subpart%20B%20%E2%80%93%20Exhibits.pdf", "National Soil Survey Handbook, Part 618 Subpart B")}, §618.93 (amended August 2024). Calcareous: strong or violent fizzing of the fine earth in cold dilute (1N) HCl. Rock fragments move a soil to a less erodible group, meaning the next lower I (86 → 56): one group at 15–35% by volume, two at 35–60%, I = 0 above 60% (sands and loamy sands move less).</p></section>
-      <section id="m-sources"><h4>Data sources</h4>${table(["Data", "Producer", "How the app reads it", "Resolution · period", "If it fails"], SOURCES, "sources")}
+      <section id="m-sources"><h4>Data sources</h4>
+        <p class="fine">“Direct” means the app downloads from the agency that produces the data. Every default source is direct, except the soil moisture models by depth on the Soil maps theme's Soil moisture tab (ERA5-Land and ECMWF IFS), which only Open-Meteo's copy serves without a personal key. Otherwise Open-Meteo is only a backup: for hourly wind when NASA POWER errors or has not answered within 20 s, for daily weather when gridMET and NASA POWER both fail, and for elevation when USGS fails. You can still pick <b>ECMWF (Open-Meteo copy)</b> under Model on the Wind tab; Copernicus's own data store needs each user's personal key and a queued job that takes minutes. At Lubbock, ECMWF tracks the airport hour by hour slightly better (r = 0.80 against 0.71 for MERRA-2), and after calibration both give 1,291–1,295 erosive h/yr, Feb–Apr, from the WSW.</p>
+        ${sourcesHTML()}
         <p class="fine">Reliability: a page keeps at most 6 requests open to one server, and more wait their turn (a wait, never a limit on use). A busy answer is asked again, at most twice, after about 1 s and then 3 s; a request that does not get through, once only (a dropped connection and a server that sends no CORS header look the same to the page), and not at all after its server has failed that way twice in a row with no answer between. After 3 failures in a row a server is left alone for 2 minutes (the cards say it is not answering and that the app waits 2 minutes so as not to crowd it, with their reload icon); then one request goes first as a trial, and its success lets the others through again.</p>
         <h4>Other wind networks</h4>
         <p class="fine">Calibration uses airports: no other network gives a web page hourly 10 m wind for years without a key, at the airport standard, and for public use. Checked in October 2026:</p>
@@ -386,18 +400,21 @@ WG.methods = (function () {
       <section id="m-wind"><h4>Wind and climate equations</h4>${table(EQ_COLS, eqRows(WIND), "eqs")}</section>
       <section id="m-soil"><h4>Soil water and profile equations</h4>${table(EQ_COLS, eqRows(SOIL), "eqs")}</section>
       <section id="m-states"><h4>States on the map</h4>
-        <p class="fine">For now visitors can choose Texas only: js/config.js lists the states that can be chosen, and the others are shown as “(later)”. The code and the data keep every state, so more are added by listing them there. Each state's file (outline, airports within about 150 km, statewide erosion maps, each county's climatic factor) loads only when the state is chosen, and its statewide map images only as the map comes near it. Where SSURGO gives a county no usable C (none in 16 states, some counties in 19 more), C is estimated, and the legend says where. Days are in the location's state's standard time. While typing, the search box suggests towns, cities and counties from the app's own Census list (no server asked); Enter searches streets and addresses in OpenStreetMap Nominatim, at most one request a second, each answer kept for the visit (Nominatim's usage policy). A place looked at again within 15 days loads at once: the answers that stay the same for days (soil survey, elevation, land cover, past weather and station records, place search) are kept in this browser for 15 days; live layers and this week's Drought Monitor are always asked fresh. Practice plans: Texas from Texas sources; every other state from a profile of its own NRCS technical guide, each statement cited (docs/METHODS.md §6). Details: docs/METHODS.md §10.</p></section>
+        <p class="fine">For now visitors can choose Texas only: js/config.js lists the states that can be chosen, and the others are left out of the state list until then. The code and the data keep every state, so more are added by listing them there. Each state's file (outline, airports within about 150 km, statewide erosion maps, each county's climatic factor) loads only when the state is chosen, and its statewide map images only as the map comes near it. Where SSURGO gives a county no usable C (none in 16 states, some counties in 19 more), C is estimated, and the legend says where. Days are in the location's state's standard time. While typing, the search box suggests towns, cities and counties from the app's own Census list (no server asked); Enter searches streets and addresses in OpenStreetMap Nominatim, at most one request a second, each answer kept for the visit (Nominatim's usage policy). A place looked at again within 15 days loads at once: the answers that stay the same for days (soil survey, elevation, land cover, past weather and station records, place search) are kept in this browser for 15 days; live layers and this week's Drought Monitor are always asked fresh. Practice plans: Texas from Texas sources; every other state from a profile of its own NRCS technical guide, each statement cited (docs/METHODS.md §6). Details: docs/METHODS.md §10.</p></section>
       <section id="m-live"><h4>Drought and weather</h4>${table(EQ_COLS, eqRows(LIVE), "eqs")}
-        <p class="fine">The map's themes (Field plan, Soil maps, Wind erosion, Drought &amp; weather: the bar's tabs, in this order until you move them: drag a tab, or Alt+← or Alt+→ on the one in focus; Layers' Default tab order puts them back; kept on this device) choose its overlay and the panel's tabs. The app opens on the bar's first tab, unless the link names a theme; the link also names the panel's tab when it is not the theme's first (Irrigation, Rain, a detail tab; never Download) and opens on it. Each opens on the default map: Satellite (Esri World Imagery) with the place and county names (U.S. Census, drawn by the app), its own overlay alone on top (the land cover and soil map units off); Topographic or Plain, chosen in Layers, stays until a theme is chosen or the view is reset. In Drought &amp; weather, with a drought layer on (the Drought Monitor, a drought index or outlook), a point or an area turns the base map Plain, so the drought layer reads on its own; removing the point (the panel's ×) and the area, the reset button or the logo bring Satellite back (a base chosen in Layers stays). The statewide Wind erosion overlays start at 0.75 opacity (the live layers as before), and the spring wind's arrows have a white edge. Drought &amp; weather's layers come in three groups (drought, rain, temperature), and its Overview opens History, Rain, Temperature and Forecast. Live overlays are shown as their producers draw them, with the producers' own legends; none of their values is changed. The U.S. Drought Monitor's statistics service, which gives a county's weekly record, sends no header that lets a web page read it, so the between-years graphs use gridMET's drought indices at the point instead. Downloads: the data sheet's table drought_monitor_weekly.csv gives the class of every week the chosen dates touch (2000 on), and daily_weather.csv each day's class; the area grid's Drought Monitor columns give dm_now, the share of weeks in D0+ to D4 (dm_d0p–dm_d4p), the worst class (dm_max) and the longest run of D1+ weeks (dm_run), with each week's share of cells per class in drought/weeks.csv.</p></section>
+        <p class="fine">The map's themes (Field plan, Soil maps, Wind erosion, Drought &amp; weather: the bar's tabs, in this order until you move them: drag a tab, or Alt+← or Alt+→ on the one in focus; Layers' Default tab order puts them back; kept on this device) choose its overlay and the panel's tabs. The app opens on the bar's first tab, unless the link names a theme; the link also names the panel's tab when it is not the theme's first (Irrigation, Rain, a detail tab; never Download) and opens on it. Each opens on the default map: Satellite (Esri World Imagery) with the place and county names (U.S. Census, drawn by the app), its own overlay alone on top (the land cover and soil map units off); Topographic or Plain, chosen in Layers, stays until a theme is chosen or the view is reset. In Drought &amp; weather, with a drought layer on (the Drought Monitor, a drought index or outlook), a point or an area turns the base map Plain, so the drought layer reads on its own; removing the point (the panel's ×) and the area, the reset button or the logo bring Satellite back (a base chosen in Layers stays). The statewide Wind erosion overlays start at 0.75 opacity (the live layers as before), and the spring wind's arrows have a white edge. Drought &amp; weather's layers come in three groups (drought, rain, temperature), and its Overview opens History, Rain, Temperature and Forecast. Live overlays are shown as their producers draw them, with the producers' own legends; none of their values is changed. The U.S. Drought Monitor's statistics service, which gives a county's weekly record, sends no header that lets a web page read it, so the between-years graphs use gridMET's drought indices at the point instead. Downloads: the data sheet's table drought_monitor_weekly.csv gives the class of every week the chosen dates touch (2000 on), and daily_weather.csv each day's class; the area grid's Drought Monitor columns give dm_now, the share of weeks in D0+ to D4 (dm_d0p–dm_d4p), the worst class (dm_max) and the longest run of D1+ weeks (dm_run), with each week's share of cells per class in drought/weeks.csv.</p>
+        <p class="fine">Drought outlooks: “Drought remains but improves” is CPC's Improvement, “Drought persists” its Persistence, “Drought removal likely” its Removal, “Drought development likely” its Development. A place opens at a region's size here (zoom 8, or nearer when the map already is), as a map drawn for regions is one flat colour over a field; another theme gives the usual zoom back. Rain opens on the last 7 days' rain; the radar is in Layers.</p></section>
       <section id="m-soilmaps"><h4>Soil maps</h4>${table(EQ_COLS, eqRows(SOILMAPS), "eqs")}
-        <p class="fine">Survey and model values describe typical soil, not a soil test. USGS DS-801 values are total element contents after a near-total four-acid digest, not plant-available; its 10 map classes are the national deciles of its 4,857 sites. No map covers the US for soil-test (plant-available) N, P, K, Ca, Mg or S, or DTPA micronutrients; boron and phosphorus survey data is also limited for the US. KSSL pedons are sparse and often old, and their Ca is inflated in calcareous soils.</p>
+        <p class="fine">Survey and model values describe typical soil, not a soil test. USGS DS-801 values are total element contents after a near-total four-acid digest, not plant-available; its 10 map classes are the national deciles of its 4,857 sites. The nutrients a plant can take up are what a <b>soil test</b> measures: nitrate; phosphorus (Bray, Olsen or Mehlich-3); potassium, calcium, magnesium and sulfur; zinc, iron, manganese and copper (DTPA). No map covers the US for them; boron and phosphorus survey data is also limited for the US. For a field's fertility, take a soil test: the total elements and lab pedons here are background, not a recommendation. KSSL pedons are sparse and often old, and their Ca is inflated in calcareous soils.</p>
         <h4>Basins</h4>${table(EQ_COLS, eqRows(BASINS), "eqs")}
+        <p class="fine">The Basin tab's watershed is the small one (HU12) that holds the point, from the USGS Watershed Boundary Dataset, drawn on the map with its catchments while Soil maps is on.</p>
         <h4>Soil moisture</h4>${table(EQ_COLS, eqRows(MOISTURE), "eqs")}
         <p class="fine">Basin runoff (EROM), the curve number and RUSLE are <b>models</b>; soil moisture is labelled <b>model</b> (ERA5-Land, IFS, the National Water Model, SPoRT-LIS), <b>satellite</b> (SMAP L4 and GRACE-DA, each merged into a model) or <b>station</b> (SCAN, SNOTEL, USCRN), in m³/m³. Compare soil moisture changes more than levels. Details: docs/METHODS.md §12 and §13.</p></section>
       <section id="m-fieldplan"><h4>Field plan</h4>${table(EQ_COLS, eqRows(FIELDPLAN), "eqs")}
         <p class="fine">Three tabs, one plan (2026-12-15): Fertilizer (the crop, the water choice, the planting date, the soil test, the fertilizer and the products to buy, dry or liquid: a liquid's gallons an acre beside its pounds, small amounts in oz or fl oz), Irrigation (the same three choices with the irrigation system, the soil water at planting and, in Texas, the crop water curve; the water answer, when water matters most and the crop stages by heat units, GDD) and, since 2026-12-21, Fertigation (the same three choices with the irrigation system; for an irrigated field the Fertilizer tab's N split as the state's guide splits it, a part before or at planting and the rest through the water at the crop stages it names, dated by heat units, with gallons of UAN 32 and UAN 28, and, folded under its table, the last stage, the systems and the state's rules; Texas so far). The choices are shared: a crop chosen on one tab is the crop on the others. The Fertigation tab shows once Water is Irrigated (rice always), and hides again with Dryland, Fertilizer then opening in its place; as the water starts at dryland on every visit, a link naming it opens Fertilizer. Details: docs/METHODS.md §17.</p>
+        <p class="fine">How the water answer is put together: the typical year is the middle one of the seasons, by the irrigation it needs (irrigated) or by the share of the crop's water met (dryland), and its own numbers are shown, so they add up: the crop's water use = the rain used + the soil's stored water used + the irrigation (dryland: + the water the crop went short). Not all the rain is used: the rest ran off, drained below the roots or was still in the soil at the season's end. The average rain, the dry year and the peak use come from all the seasons. A stage's needed and rain are medians over the seasons: the water the crop needs in its dates with full water, and the rain kept within the roots' reach then. The water season's last day comes from FAO-56's stage lengths, TexasET's curve or the crop table's harvest date, and can differ from the maturity date, which comes from the guide's growing degree days. With NASA POWER's weather, used when gridMET cannot be read, Kc is adjusted to the wind only, as it gives no daily minimum humidity.</p>
         <p class="fine">A planning estimate for one point: the soil survey's dominant soil there, 30 years of weather there, a crop's published coefficients and stage lengths, and the planting date chosen. It leaves out what only the field can tell: the variety, the planting date's effect on stage lengths, water stored deeper than the roots, shallow groundwater, salty water, and the well's real capacity. Rice is its crop water use only, not the flood. Your county Extension agent, your crop adviser and your groundwater district's rules come first.</p>
-        <p class="fine">Revised values: “Recommend Revised Values” at the top of the plan changes a value for your own plan at once, kept in this browser only (“Show original” turns them all off). A value suggested for everyone needs a published source, or an Extension, faculty or research expert's own judgement; “Send for review” sends it to the app's review service, and once a moderator accepts it, it shows in the plan for everyone, marked “revised” with the guide's value beside it and its contributor's name and source under Sources. The plan's own set values (system efficiencies, runoff curve numbers, the dry year's share, the freeze threshold, the nitrate credits, the fertilizer grades) are in data/fieldplan/params.json. Since v=135 the form judges a value “far from the guide's” against the guide's own value, not a revised one already in force. Details: docs/METHODS.md §17.</p>
+        <p class="fine">Revised values: “Recommend Revised Values” at the foot of the plan changes a value for your own plan at once, kept in this browser only (“Show original” turns them all off). A value suggested for everyone needs a published source, or an Extension, faculty or research expert's own judgement; “Send for review” sends it to the app's review service, and once a moderator accepts it, it shows in the plan for everyone, marked “revised” with the guide's value beside it and its contributor's name and source under Sources. The plan's own set values (system efficiencies, runoff curve numbers, the dry year's share, the freeze threshold, the nitrate credits, the fertilizer grades) are in data/fieldplan/params.json. Since v=135 the form judges a value “far from the guide's” against the guide's own value, not a revised one already in force. Details: docs/METHODS.md §17.</p>
         <p class="fine"><button type="button" class="btn small" data-m-review>Reviewer: review suggested values</button> Lists the suggestions waiting for a decision, each as a table with who sent it and its sources' links; for the app's moderators, after signing in with a name and pass code: accept or reject each value, then save the decisions, kept on the review service and used in everyone's plan at once.</p></section>
       <section id="m-files"><h4>Model files and downloads</h4>${table(EQ_COLS, eqRows(FILES), "eqs")}
         <p class="fine">The data sheet writes DSSAT 4.8, SWAT+ (and the SWAT2012 text format), EPIC 1102, APEX 1501, APSIM Next Gen / 7.10, AquaCrop 7, CENTURY 4.0 and 4.5, and DayCent (December 2016) files. Their layouts were checked against each model's manual, official example files and the reading code of its source. The app runs none of these models, CENTURY and DayCent included: it writes the files for you to run in the model yourself, and they have not been run in the models here.</p></section>
@@ -410,6 +427,7 @@ WG.methods = (function () {
     if (!x || !WG.fieldplan || !WG.fieldplan.approved) return;
     WG.fieldplan.approved().then(s => {
       if (!x.isConnected) return;
+      items = null; // the search reads the page again
       const n = s.nation + s.state + (s.shared || 0);
       x.innerHTML = `${n ? `${n} approved: ${s.nation} in the national file${s.st ? `, ${s.state} in ${esc(s.stName || s.st)}'s own` : ""}${s.shared ? `, ${s.shared} on the review service (approved by a moderator, in everyone's plan at once)` : ""}` : "none approved yet"}${s.st ? `<details class="fp-more"><summary>Those for ${esc(s.stName || s.st)} (${s.list.length})</summary>${s.list.length
         ? `<ul class="fine">${s.list.map(r => `<li><b>${esc(r.what)}</b>: ${esc(r.value)}, ${esc(r.where)}. ${esc(r.credit)}</li>`).join("")}</ul>` : `<p class="fine">None yet.</p>`}</details>` : ". Choose a location in Texas to list them."}`;
@@ -419,34 +437,182 @@ WG.methods = (function () {
   // the sections' row scrolls sideways on a narrow sheet: the chosen one is brought fully into view
   function chipInView(b) {
     if (!b) return;
-    const n = b.parentElement, r = b.getBoundingClientRect(), nr = n.getBoundingClientRect(), pad = 36;
+    const n = $("#methodsNav"), r = b.getBoundingClientRect(), nr = n.getBoundingClientRect(), pad = 36;
     if (r.left < nr.left + pad) n.scrollLeft -= nr.left + pad - r.left;
     else if (r.right > nr.right - pad) n.scrollLeft += r.right - (nr.right - pad);
   }
-  function open(section) {
-    render();
-    $("#methodsSheet").hidden = false;
-    $("#sheetBackdrop").hidden = false;
-    const target = section && $("#" + section);
-    setTimeout(() => { $("#methodsBody").scrollTop = target ? target.offsetTop : 0; }, 0); // after the sheet has laid out
-    $$("#methodsNav button").forEach(b => b.classList.toggle("on", b.dataset.sec === (section || "m-site")));
-    setTimeout(() => chipInView($("#methodsNav .on")), 0);
+  /* ---------- the sheet (2026-12-22, the design round: it was 21,000 words in one scroll, always opened on the wind notes) ----------
+     One section at a time, the chips as its tabs; the others are hidden but stay in the page, as fillRev writes in one and
+     the search reads them all. It opens on the section of the theme on show, unless a link (data-methods) names one. The
+     focus goes to its heading (not to the search box: a phone's keyboard would come up), stays inside while it is open,
+     and goes back to what opened it when it closes; opened from the Units sheet, that sheet is back when it closes. */
+  const SEC_OF = { fieldplan: "m-fieldplan", soilmaps: "m-soilmaps", erosion: "m-erod", drought: "m-live" };
+  const sheet = $("#methodsSheet"), body = $("#methodsBody"), hits = $("#methodsHits"), find = $("#methodsFind"), count = $("#methodsCount");
+  const chips = $$("#methodsNav [data-sec]");
+  chips.forEach(b => { b.type = "button"; b.id = `chip-${b.dataset.sec}`; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", b.dataset.sec); });
+  let from = null, under = null; // what had the focus as it opened; the sheet it was opened from
+  function show(sec) {
+    const x = body.querySelector(`#${sec}`) ? sec : "m-site";
+    [...body.children].filter(s => s.tagName === "SECTION").forEach(s => {
+      s.hidden = s.id !== x;
+      s.setAttribute("role", "tabpanel"); s.setAttribute("aria-labelledby", `chip-${s.id}`); s.tabIndex = 0; // the keys scroll a section with nothing to press in it
+    });
+    chips.forEach(b => { const on = b.dataset.sec === x; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    body.scrollTop = 0;
   }
-  function close() {
-    $("#methodsSheet").hidden = true;
-    $("#sheetBackdrop").hidden = true;
+  function open(section) {
+    if (sheet.hidden) {
+      from = document.activeElement;
+      under = $("#unitsSheet") && !$("#unitsSheet").hidden ? $("#unitsSheet") : null;
+      if (under) under.hidden = true;
+    }
+    render();
+    items = null;
+    find.value = ""; search();
+    show(section || SEC_OF[WG.state.theme] || "m-site");
+    sheet.hidden = false;
+    $("#sheetBackdrop").hidden = false;
+    setTimeout(() => chipInView($("#methodsNav .on")), 0); // after the sheet has laid out
+    $("#methodsTitle").focus({ preventScroll: true });
+  }
+  // all: the sheet it was opened from closes with it (the backdrop: js/app.js openSheet)
+  function close(all) {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    if (under && all !== true) under.hidden = false; else $("#sheetBackdrop").hidden = true;
+    under = null;
+    const to = from && from !== document.body && from.isConnected && from.getClientRects().length ? from : $("#methodsBtn");
+    from = null;
+    to.focus({ preventScroll: true });
   }
 
+  /* The search: from 2 letters the section gives way to the table rows, paragraphs and list items of every section that
+     hold the words, under their section's name, the words marked. The words as typed, side by side, when something holds
+     them so; else each of them anywhere in the item. Letters are compared plainly: P₂O₅ = P2O5, ET₀ = ET0, no accents,
+     one kind of dash and quote; a word of up to 3 letters starts a word (Kc is not in “backcast”), a single letter is one. */
+  const norm = c => c.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[‘’′]/g, "'").replace(/[“”″]/g, '"').replace(/[–—−‐‑]/g, "-").replace(/\s/g, " ");
+  const BLOCK = "td, th, p, li, summary";
+  // an element's text so, with the text node and the place in it that each letter came from
+  function flat(el) {
+    const at = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let s = "", box = null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const b = n.parentElement.closest(BLOCK);
+      if (box && b !== box) { s += " "; at.push(null); }
+      box = b;
+      for (let i = 0; i < n.data.length; i++) for (const c of norm(n.data[i])) { s += c; at.push([n, i]); }
+    }
+    return { s, at };
+  }
+  const LET = /[a-z0-9]/;
+  function places(s, t) { // where t stands in s
+    const out = [];
+    for (let i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+      const word = t.split(" ")[0], short = word.length <= 3 && LET.test(word[0]);
+      if (short && i && LET.test(s[i - 1])) continue;
+      if (t.length === 1 && LET.test(s[i + 1] || " ")) continue;
+      out.push([i, i + t.length]);
+    }
+    return out;
+  }
+  let items = null; // every row, paragraph and list item with its section's name, read at the first search after the sheet opens
+  function readItems() {
+    items = [];
+    [...body.children].filter(s => s.tagName === "SECTION").forEach(sec => {
+      const chip = chips.find(b => b.dataset.sec === sec.id), name = chip ? chip.textContent.trim() : "";
+      let sub = "";
+      sec.querySelectorAll("h4, tbody tr, p, li").forEach((el, k) => {
+        if (el.tagName === "H4") { sub = k ? el.textContent.trim() : ""; return; } // a section's own heading says what its chip does
+        if (el.parentElement.closest("tr, p, li")) return; // a part of an item already taken
+        const fold = el.closest("details.fp-fold"), s = fold ? fold.querySelector("summary").textContent.replace(/ \(\d+\)$/, "") : sub;
+        items.push({ el, sec: sec.id, name: s ? `${name} › ${s}` : name, s: flat(el).s });
+      });
+    });
+  }
+  function mark(el, terms) {
+    const { s, at } = flat(el), cut = new Map(); // text node -> [from, to) to mark
+    terms.flatMap(t => places(s, t)).forEach(([a, b]) => {
+      for (let k = a; k < b; k++) { if (!at[k]) continue; const [n, i] = at[k]; if (!cut.has(n)) cut.set(n, new Set()); cut.get(n).add(i); }
+    });
+    cut.forEach((on, n) => {
+      const f = document.createDocumentFragment();
+      for (let i = 0; i < n.data.length;) {
+        let j = i + 1;
+        while (j < n.data.length && on.has(j) === on.has(i)) j++;
+        const t = n.data.slice(i, j);
+        if (on.has(i)) { const m = document.createElement("mark"); m.textContent = t; f.append(m); } else f.append(t);
+        i = j;
+      }
+      n.replaceWith(f);
+    });
+    return el;
+  }
+  let goTo = []; // the first item of each heading of the hits, for its Open
+  function search() {
+    const q = find.value.trim().replace(/\s+/g, " "), t = [...q].map(norm).join("").trim(), on = t.length >= 2;
+    body.hidden = on; hits.hidden = !on;
+    hits.replaceChildren(); goTo = [];
+    if (!on) { count.textContent = ""; return; }
+    if (!items) readItems();
+    let terms = [t], list = items.filter(x => places(x.s, t).length);
+    if (!list.length && t.includes(" ")) { terms = t.split(" "); list = items.filter(x => terms.every(w => places(x.s, w).length)); }
+    let name = null, last = null, box = null;
+    list.forEach(x => {
+      if (x.name !== name) {
+        name = x.name; last = null;
+        const h = document.createElement("h4"); h.textContent = `${name} `;
+        h.insertAdjacentHTML("beforeend", `<button type="button" class="link" data-m-go="${goTo.push(x) - 1}" aria-label="Open ${esc(name)}">Open →</button>`);
+        hits.append(h);
+      }
+      const c = mark(x.el.cloneNode(true), terms);
+      c.querySelectorAll("[data-m-rev]").forEach(e => e.removeAttribute("data-m-rev"));
+      if (x.el.tagName === "TR") {
+        const tb = x.el.closest("table");
+        if (last !== tb) {
+          const wrap = document.createElement("div"); wrap.className = "mtable-wrap";
+          const cp = tb.cloneNode(false); cp.append(tb.tHead.cloneNode(true), box = document.createElement("tbody")); wrap.append(cp); hits.append(wrap);
+          last = tb;
+        }
+      } else if (x.el.tagName === "LI") {
+        if (last !== x.el.parentElement) { last = x.el.parentElement; box = last.cloneNode(false); hits.append(box); }
+      } else { last = null; box = hits; }
+      box.append(c);
+    });
+    count.textContent = list.length ? `${list.length} ${list.length === 1 ? "match" : "matches"}` : `Nothing found for “${q}”.`;
+    if (!list.length) hits.innerHTML = '<p class="fine">Try one word of it, or open a section above.</p>';
+    hits.scrollTop = 0;
+  }
+  function endSearch() { find.value = ""; search(); }
+
   $("#methodsBtn").addEventListener("click", () => open());
-  $("#methodsClose").addEventListener("click", close);
+  $("#methodsClose").addEventListener("click", () => close());
+  find.addEventListener("input", WG.util.debounce(search, 150));
+  hits.addEventListener("click", e => { // a hit's section, at the hit, its fold opened
+    const b = e.target.closest("[data-m-go]"), x = b && goTo[+b.dataset.mGo];
+    if (!x) return;
+    endSearch(); show(x.sec); chipInView($("#methodsNav .on"));
+    const d = x.el.closest("details"); if (d) d.open = true;
+    body.scrollTop += x.el.getBoundingClientRect().top - body.getBoundingClientRect().top - 40;
+    $(`#${x.sec}`).focus({ preventScroll: true });
+  });
   $("#methodsNav").addEventListener("click", e => {
     const b = e.target.closest("button[data-sec]");
     if (!b) return;
-    const t = $("#" + b.dataset.sec);
-    if (!t) return;
-    $("#methodsBody").scrollTo({ top: t.offsetTop, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    $$("#methodsNav button").forEach(x => x.classList.toggle("on", x === b));
+    if (find.value) endSearch();
+    show(b.dataset.sec);
     chipInView(b);
+  });
+  $("#methodsNav").addEventListener("keydown", e => { // as the panel's tabs: the arrows move along, Enter or Space opens
+    const i = chips.indexOf(document.activeElement), j = i < 0 ? undefined : { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: chips.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    const b = chips[(j + chips.length) % chips.length];
+    b.focus({ preventScroll: true }); chipInView(b);
+  });
+  sheet.addEventListener("keydown", e => { // Tab stays in the sheet, which covers the page
+    if (e.key !== "Tab") return;
+    const f = [...sheet.querySelectorAll("a[href], button, input, select, summary, [tabindex]")].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length), i = f.indexOf(document.activeElement);
+    if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-methods]");
@@ -458,7 +624,12 @@ WG.methods = (function () {
     if (!b || !WG.fieldplan || !WG.fieldplan.openReviewer) return;
     e.preventDefault(); close(); WG.fieldplan.openReviewer($("#methodsBtn")); // the focus goes back to the Methods button
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#methodsSheet").hidden) close(); });
+  // Escape empties the search first, then closes; the sheet under it (Units) is not closed by the same key
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || sheet.hidden) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (find.value) { endSearch(); find.focus(); } else close();
+  });
 
   return { open, close };
 })();

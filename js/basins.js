@@ -563,7 +563,9 @@ WG.basins = (function () {
   let M = null; // what the part shows now: its data and its own live()
   const T = () => SM.tables();
   const box = id => (M && M.live() ? M.el.querySelector(`#${id}`) : null);
-  const kv = items => `<div class="wx-kv">${items.filter(Boolean).map(([k, v, s]) => `<div><span>${k}</span><b>${v}</b><span>${s || ""}</span></div>`).join("")}</div>`;
+  // a value in words (a land cover, "sink", a HUC) smaller than a number: class txt (2026-12-22)
+  const words = v => { const t = String(v).replace(/<small[\s\S]*?<\/small>/g, "").replace(/<[^>]*>/g, "").trim(); return t.length > 2 && /^[A-Za-z]/.test(t); };
+  const kv = items => `<div class="wx-kv">${items.filter(Boolean).map(([k, v, s]) => `<div><span>${k}</span><b${words(v) ? ' class="txt"' : ""}>${v}</b><span>${s || ""}</span></div>`).join("")}</div>`;
   const P_U = v => UN.fmt("precip", v), small = u => ` <small>${esc(u)}</small>`;
   const t2 = v => (ok(v) ? +v.toFixed(3) : null);
 
@@ -583,8 +585,9 @@ WG.basins = (function () {
     ])}
       ${legend}
       ${N.v2 ? `<p class="fine"><b>Stream network: NHDPlus V2</b> (medium resolution, 1:100,000, from the USGS water data server), as The National Map's NHDPlus HR (1:24,000) did not answer. V2's catchments are larger, so its values differ from HR's; HR is asked first again later.</p>` : ""}
-      <p class="fine">${N.nIn} ${netName(N)} catchment${N.nIn === 1 ? "" : "s"} ${N.v2 ? `${N.nIn === 1 ? "has its" : "have their"} centre in the HU12 (V2's do not follow its edge)` : "in the HU12"}: ${N.nRun} drain${N.nRun === 1 ? "s" : ""} to the stream network (${fmt(N.runKm2, 1)} km²)${N.nSink ? `, ${N.nSink} to sinks such as playas and stock ponds${N.v2 ? " or to no stream mapped in V2" : ""} (${fmt(N.sinkKm2, 1)} km², no runoff in EROM)` : ""}; the HU12 is ${fmt(hu.km2, 1)} km². Upstream catchments are traced through the flowlines' hydrologic sequence (hydroseq) inside this HU12 only${N.upOut ? ", and counted whole, a catchment that reaches past the HU12's edge with all its area" : ""}${ha && num(ha.totdasqkm) > N.upKm2 * 1.05 ? `; the stream here also gathers water from upstream HU12s (its whole drainage area is ${fmt(num(ha.totdasqkm), 1)} km²)` : ""}.
-      <button class="link" data-bs-act="zoom">Zoom to the HU12</button> · <button class="link" data-bs-act="nldi">${M.nldi ? "Upstream basin drawn" : "Draw the whole upstream basin (USGS NLDI)"}</button>${M.nldiNote ? ` · ${M.nldiNote}` : ""} · <button class="link" data-sm-csv="basin_catchments">catchments (CSV)</button> · Maps: ${SM.showBtn("wbd", "watershed boundaries")} · ${SM.showBtn("flow", "streams")}</p>
+      <p class="fine">${N.nIn} ${netName(N)} catchment${N.nIn === 1 ? "" : "s"} ${N.v2 ? `${N.nIn === 1 ? "has its" : "have their"} centre in the HU12 (V2's do not follow its edge)` : "in the HU12"}: ${N.nRun} drain${N.nRun === 1 ? "s" : ""} to the stream network (${fmt(N.runKm2, 1)} km²)${N.nSink ? `, ${N.nSink} to sinks such as playas and stock ponds${N.v2 ? " or to no stream mapped in V2" : ""} (${fmt(N.sinkKm2, 1)} km², no runoff in EROM)` : ""}; the HU12 is ${fmt(hu.km2, 1)} km². Upstream catchments are traced through the flowlines' hydrologic sequence (hydroseq) inside this HU12 only${N.upOut ? ", and counted whole, a catchment that reaches past the HU12's edge with all its area" : ""}${ha && num(ha.totdasqkm) > N.upKm2 * 1.05 ? `; the stream here also gathers water from upstream HU12s (its whole drainage area is ${fmt(num(ha.totdasqkm), 1)} km²)` : ""}.</p>
+      ${M.nldiNote ? `<p class="fine" data-nofold>Drawn on the map: ${M.nldiNote}.</p>` : ""}
+      <p class="linkrow"><button type="button" class="link" data-bs-act="zoom">Zoom to this watershed</button><button type="button" class="link" data-bs-act="nldi" title="USGS NLDI">${M.nldi ? "Upstream basin drawn" : "Draw the whole upstream basin"}</button><button type="button" class="link" data-sm-csv="basin_catchments">Catchments (CSV)</button>${SM.showBtn("wbd", "Watershed boundaries")}${SM.showBtn("flow", "Streams")}</p>
       <p class="fine"><b>Model values, not measured:</b> mean annual runoff generated in each catchment by ${netName(N)}'s flow estimates (EROM step A: the McCabe-Wolock monthly water-balance model, 1971–2000 climate), 893.6 × ${N.v2 ? "the catchment's own flow (its flowline's QA_MA less the QA_MA of the flowlines that flow into it, cfs)" : "qincrama (cfs)"} ÷ area (km²) = mm/yr; the HU12's is the sum over its stream catchments. Other models can differ by a factor of two here (EPA StreamCat's runoff on the NHDPlus V2 network is one); check against a stream gauge before relying on it. ${N.v2 ? `${V2_CREDIT}; catchments` : `${HR_CREDIT}; catchments read by id,`} coloured on the map.</p>`;
   }
   // the design storm and its runoff by the curve number
@@ -652,7 +655,9 @@ WG.basins = (function () {
         header: ["NLCD code", "NLCD class", "Share of land (%)", "Area (km2)", "TR-55 cover type", "CN A", "CN B", "CN C", "CN D", "CN for the HU12's soil groups", `Runoff Q for ${r0(M.P)} mm (mm)`, "RUSLE C", "C literature range"],
         rows: R.cls.map(c => [c.code, c.name, t2(100 * c.share), t2(c.km2), CN_AS[c.code], ...CN[c.code], t2(c.cnMix), t2(c.q), c.code === 82 ? pick.cropC : C_OF[c.code], C_RANGE[c.code]]) };
       return `<p class="bs-hu">Curve number <b>${fmt(R.cn, 1)}</b> (area-weighted, land only) · runoff <b>${P_U(R.q)}</b>, ${fmt((100 * R.q) / M.P, 0)}% of the rain · <b>${fmt(vol / 1233.48, 0)} ac-ft</b> (${fmt(vol / 1e6, 2)} million m³) from ${fmt(R.land, 1)} km² of land</p>
-        <p class="fine">Hydrologic soil groups in the HU12 (SSURGO${M.soils && M.soils.backup ? `, from the backup copy's ${M.soils.backup.res} m grid as Soil Data Access did not answer: see the caution under Soil loss estimation (RUSLE method)` : ""}, by area): ${HSG.map(g => `${g} ${fmt(100 * R.h[g], 0)}%`).join(" · ")}${R.hsgCover < 0.995 ? `; ${fmt(100 * (1 - R.hsgCover), 0)}% of the area has no group (urban land, water, pits) and is left out` : ""}. ${R.water > 0.005 ? `Open water (${fmt(R.water, 1)} km²) is left out. ` : ""}Each land cover's share and curve numbers: <button class="link" data-sm-csv="basin_landcover">land cover table (CSV)</button>; for the states on the map or your own boundary, the <button class="link" data-goto="soilmaps" data-so-go="#smLc">Land cover card in Soil</button>. <button class="link" data-bs-act="nlcd">Land cover on the map</button>.</p>`;
+        ${M.soils && M.soils.backup ? `<p class="fine" data-nofold>The soil groups come from the backup copy's ${M.soils.backup.res} m grid, as Soil Data Access did not answer: see the caution under Soil loss estimation (RUSLE method).</p>` : ""}
+        <p class="fine">Hydrologic soil groups in the HU12 (SSURGO, by area): ${HSG.map(g => `${g} ${fmt(100 * R.h[g], 0)}%`).join(" · ")}${R.hsgCover < 0.995 ? `; ${fmt(100 * (1 - R.hsgCover), 0)}% of the area has no group (urban land, water, pits) and is left out` : ""}. ${R.water > 0.005 ? `Open water (${fmt(R.water, 1)} km²) is left out. ` : ""}The land cover table has each land cover's share and curve numbers in this HU12; the Land cover card in Soil, those of the states on the map or your own boundary.</p>
+        <p class="linkrow"><button type="button" class="link" data-sm-csv="basin_landcover">Land cover table (CSV)</button><button type="button" class="link" data-goto="soilmaps" data-so-go="#smLc">Land cover card</button><button type="button" class="link" data-bs-act="nlcd">Land cover on the map</button></p>`;
     };
     x.innerHTML = `${here}<h4 class="sm-h">The whole HU12</h4>${hu()}${foot}`;
     summary();
@@ -709,7 +714,8 @@ WG.basins = (function () {
       <details class="bs-fac"${M.facOpen ? " open" : ""}><summary>The factors (R, K, LS, C, P)</summary>
       ${SM.grid([SM.th("Factor"), SM.th("Value", "US units"), SM.th("SI"), SM.th("Source"), SM.th("Covers")], rows.map(r => [`${esc(r[0])}${r[7] ? `<small class="bs-mean">${esc(r[7])}</small>` : ""}`, `${r[1]}${r[2] ? ` <small>${esc(r[2])}</small>` : ""}`, r[3] ? `${r[3]} <small>${esc(r[4])}</small>` : "", esc(r[5]), esc(r[6])]))}</details>
       ${helpBox("What the letters mean", RUSLE_VARS, P_TABLE)}
-      <p class="fine">A = R × K × LS × C × P (RUSLE, USDA Agriculture Handbook 703) in short tons per acre per year; × 2.2417 = metric tonnes per hectare. K and LS are taken together for each soil component, and land cover as independent of the soils inside the HU12; P applies to the cropland (NLCD cultivated crops), as the practices are ways of farming it. <button class="link" data-sm-csv="basin_soils">soil components (CSV)</button> · <button class="link" data-sm-csv="basin_rusle">factors (CSV)</button></p>
+      <p class="fine">A = R × K × LS × C × P (RUSLE, USDA Agriculture Handbook 703) in short tons per acre per year; × 2.2417 = metric tonnes per hectare. K and LS are taken together for each soil component, and land cover as independent of the soils inside the HU12; P applies to the cropland (NLCD cultivated crops), as the practices are ways of farming it.</p>
+      <p class="linkrow"><button type="button" class="link" data-sm-csv="basin_soils">Soil components (CSV)</button><button type="button" class="link" data-sm-csv="basin_rusle">Factors (CSV)</button></p>
       <p class="fine"><b>Limits:</b> gross sheet and rill erosion on the slopes, a long-term yearly average; not gullies, stream banks or channels, and not the sediment that leaves the HU12 (only part of it reaches the stream). LS comes from the survey's representative slope and slope length for each soil, not from a terrain model; C from land-cover classes is coarse (crops, residue and tillage change it ten-fold, so set cropland's C from your rotation); RUSLE fits rangeland, urban land and wetlands poorly. R: USGS RF7100 (Wieczorek &amp; LaMotte 2010; the PRISM-based 1971–2000 R of Daly &amp; Taylor) for the point's NHDPlus V2 catchment (USGS NLDI), or the nearest catchment's where the point's has none (a sink's), kept to 1%.</p>` };
   }
   /* The Basin tab's soil loss: the Soil loss card gives EPA EnviroAtlas's for the HUC12 (eaAt; the Overview's row too),
@@ -817,7 +823,7 @@ WG.basins = (function () {
     M = { el, live, tok: WG.state.token, hu, lat, lon, st, net: null, soils: null, lc: null, R: undefined, Rv: null, a14: undefined, own: null, err: {}, nldi: null, v2try: hyOff("hr"), ea: undefined, say: say || (() => {}) };
     const me = M, mine = () => M === me && live();
     el.innerHTML = `<div class="card">${SM.head("Basin: watershed and mean annual runoff", "basin", `HU12 ${hu.huc12}`)}
-        <p class="fine" data-nofold style="margin-top:0"><b>${esc(hu.name)}</b>, HUC ${esc(hu.huc12)}: ${fmt(hu.km2, 1)} km² (${UN.fmt("area", hu.km2 * 1e6)}), flows to HU12 ${esc(hu.tohuc || "—")}. The small watershed (HU12) that holds the point, from the USGS Watershed Boundary Dataset${HU_WHY[hu.src] || ""}, drawn on the map with its catchments while this theme is on.</p>
+        <p class="fine" data-nofold style="margin-top:0"><b>${esc(hu.name)}</b>, HUC ${esc(hu.huc12)}: ${fmt(hu.km2, 1)} km² (${UN.fmt("area", hu.km2 * 1e6)}), flows to HU12 ${esc(hu.tohuc || "—")}.${HU_WHY[hu.src] ? ` From the USGS Watershed Boundary Dataset${HU_WHY[hu.src]}.` : ""}</p>
         <div id="bsNet"></div></div>
       <div class="card">${SM.head("Design-storm runoff (curve number)", "basin_landcover", "TR-55")}<div id="bsCnCtl"></div><div id="bsCnOut"></div></div>
       <div class="card">${SM.head("Soil loss", "", "EPA EnviroAtlas")}<div id="bsEaOut"></div></div>
@@ -908,7 +914,7 @@ WG.basins = (function () {
         me.nldiNote = `the whole upstream basin (dashed): ${fmt(km2, km2 < 100 ? 1 : 0)} km² on the NHDPlus V2 network (COMID ${c}, the V2 catchment's outlet, not split at the point; USGS NLDI)`;
         overlay(me); drawNet(); summary();
         WG.map.fitBounds(L.geoJSON(j).getBounds(), { padding: [24, 24] });
-      } catch (err) { console.warn("nldi", err); if (M === me) { b.textContent = "Draw the whole upstream basin (USGS NLDI)"; WG.util.toast(`USGS NLDI did not give the basin: ${err.message || err}`, 5000); } }
+      } catch (err) { console.warn("nldi", err); if (M === me) { b.textContent = "Draw the whole upstream basin"; WG.util.toast(`USGS NLDI did not give the basin: ${err.message || err}`, 5000); } }
     }
   });
 

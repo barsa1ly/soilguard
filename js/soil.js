@@ -561,6 +561,35 @@ WG.soil = (function () {
     };
   }
 
+  /* ---------------- the profile drawn to scale (2026-12-22) ----------------
+     Soil maps › Soil's Horizons card (js/app.js renderSoilDetail puts it into #profDraw): the picture a soil class starts
+     from. Each horizon is a button as tall as it is thick, its sand, silt and clay as a bar; a tap, the pointer or the
+     focus on one writes its line under the drawing. 280 px in all, up to 420 so that the thinnest horizon has 18 (never
+     under 14, the height of its text). layers: profileLayers' own; restr: { kind, depth } or null. */
+  const PF_C = [["s", "Sand", "sand", "#ecd6a4"], ["si", "Silt", "silt", "#c09a68"], ["c", "Clay", "clay", "#7a3f2a"]];
+  function profileDraw(layers, { name = "", restr = null } = {}) {
+    const { esc, fmt } = WG.util, UN = WG.units, L = (layers || []).filter(l => l.top !== null && l.bot !== null && l.bot > l.top);
+    if (!L.length) return "";
+    const deep = L[L.length - 1].bot - L[0].top, thin = Math.min(...L.map(l => l.bot - l.top)), k = Math.min(420 / deep, Math.max(280 / deep, 18 / thin));
+    const cm = v => UN.num("depth", v), has = l => [l.sand, l.silt, l.clay].every(v => v !== null && v !== undefined);
+    const tex = l => String(l.texdesc || TEX[l.texture] || l.texture || "texture not given").toLowerCase();
+    const parts = l => PF_C.map(([, n, p]) => `${n.toLowerCase()} ${fmt(l[p], 0)}%`).join(", ");
+    const say = l => `${l.hz || "Horizon"}${l.edited ? " (your values)" : ""}, ${UN.range("depth", l.top, l.bot)}, ${tex(l)}${has(l) ? `: ${parts(l)}` : ""}${l.awc !== null && l.awc !== undefined ? `; holds ${UN.fmt("awc", l.awc)} of water for a crop` : ""}${l.ph !== null && l.ph !== undefined ? `; pH ${fmt(l.ph, 1)}` : ""}.`;
+    const stop = restr && restr.depth !== null && restr.depth !== undefined ? restr : null, at = stop ? L.findIndex(l => l.top >= stop.depth) : -1;
+    const bar = stop ? `<div class="pf-stop" title="${esc(`${stop.kind || "Restrictive layer"} at ${UN.fmt("depth", stop.depth)}`)}"></div>` : "";
+    return `<div class="pf" role="group" aria-label="Soil profile${name ? ` of ${esc(name)}` : ""}, to scale">${L.map((l, i) => `${i === at ? bar : ""}<button type="button" class="pf-hz${i ? "" : " on"}" style="height:${Math.max(14, (l.bot - l.top) * k).toFixed(0)}px" aria-label="${esc(`${l.hz || "Horizon"}, ${cm(l.top)} to ${UN.fmt("depth", l.bot)}: ${tex(l)}${has(l) ? `, ${parts(l)}` : ""}`)}" data-pf-say="${esc(say(l))}">
+        <span class="pf-d">${cm(l.top)}</span><span class="pf-n">${esc(l.hz)}</span><span class="pf-bar">${has(l) ? PF_C.map(([c, , p]) => (l[p] > 0 ? `<i class="${c}" style="width:${l[p]}%">${l[p] >= 12 ? fmt(l[p], 0) : ""}</i>` : "")).join("") : `<i class="x" style="width:100%">${esc(tex(l))}</i>`}</span><span class="pf-t">${esc(tex(l))}</span></button>`).join("")}${stop && at < 0 ? bar : ""}<span class="pf-d" style="width:4.4em;white-space:nowrap">${UN.fmt("depth", L[L.length - 1].bot)}</span></div>
+      <p class="pf-say" aria-live="polite">${esc(say(L[0]))}</p>
+      <div class="pf-key">${PF_C.map(([, n, , c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}${stop ? `<span><i style="background:repeating-linear-gradient(135deg,#6b6458 0 2px,#cfcabd 2px 5px)"></i>${esc(stop.kind || "Restrictive layer")} at ${UN.fmt("depth", stop.depth)}</span>` : ""}<span>Drawn to scale; the colours show texture, not the soil's own colour.</span></div>`;
+  }
+  ["click", "pointerover", "focusin"].forEach(ev => document.addEventListener(ev, e => {
+    const b = e.target.closest && e.target.closest(".pf-hz"), box = b && b.closest(".pf"), p = box && box.parentElement.querySelector(".pf-say");
+    if (!p || b.classList.contains("on")) return;
+    box.querySelectorAll(".pf-hz.on").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    p.textContent = b.dataset.pfSay;
+  }));
+
   /* ---------------- exports ---------------- */
   // cf: the C the app used (js/app.js cFactor); surf: the surface the app uses (js/app.js currentSurface), whose WEG and I
   // are the edits' when they move the group (surf.calc), as Wind erosion › Soil shows
@@ -598,6 +627,6 @@ WG.soil = (function () {
     return { ef: Math.min(1, Math.max(0, ef)), scf, inRange };
   }
 
-  return { fetchSoil, tablesAt, backupIn, sda, parseTexture, textureClass, refineCode, wegFromSurface, saxtonRawls, profileLayers, siteParams, surfaceIndex,
+  return { fetchSoil, tablesAt, backupIn, sda, parseTexture, textureClass, refineCode, wegFromSurface, saxtonRawls, profileLayers, profileDraw, siteParams, surfaceIndex,
     rweq, toCSV, slu1, TEX, FAMILY, WEG_I, WEG_INFO, wegInfo, curveNumber, DRAIN, pickCounty, symOf };
 })();

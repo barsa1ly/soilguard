@@ -44,7 +44,7 @@ WG.units = (function () {
     solar: { label: "Solar radiation", use: "weather downloads", base: "MJ/m²/d",
       units: { "MJ/m²/d": F(1, 1), "kWh/m²/d": F(1 / 3.6, 2), "langley/d": F(23.9006, 0) }, default: "MJ/m²/d", metric: "MJ/m²/d", us: "MJ/m²/d" },
   };
-  const PRESETS = { default: "US field, soil lab in SI", metric: "All metric (SI)", us: "All US customary" };
+  const PRESETS = { default: "US units; soil and temperature metric", metric: "All metric", us: "All US units" };
   // names from the address, storage or the page are looked up as own keys only ("constructor" is not a preset)
   const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
 

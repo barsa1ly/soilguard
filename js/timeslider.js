@@ -3,7 +3,7 @@
    PRISM's frames since 1981 in an app that has them, and any map that registers). It spans every frame its source
    keeps, the first to the latest, with year ticks; hovering or dragging shows a frame's date; play and pause loop over a
    chosen range (from and to dates; the last 52 frames of a weekly map at first) at a chosen speed; the step buttons and
-   the arrow keys move one frame; and the range can be saved as an animated GIF.
+   the arrow keys move one frame, Go to a date shows the frame nearest it; and the range can be saved as an animated GIF.
    A map says it has dates with an adapter pushed onto WG.tsAdapters, which may be made before this file loads (its push
    is wrapped here, so a map may register at any time):
      { key, item, label, start, end, step, frames, show, current, dateLabel }, and optionally also, prefetch, wait
@@ -42,7 +42,7 @@ WG.timeslider = (function () {
   let map = null, el = null, A = null; // the map, the bar, the adapter on show
   let F = [], lo = 0, hi = 0, pos = null, from = null, to = null; // A's frames (days, in order), its span, the frame on show, the range played
   const ranges = new Map(); // key -> [from, to] chosen, kept for each map while the page is open
-  let speed = 600, playing = false, playId = 0, openId = 0, busy = null, want = null, loading = false, drag = false, dragT = null, job = null;
+  let speed = 600, playing = false, playId = 0, openId = 0, busy = null, want = null, loading = false, drag = false, dragT = null, job = null, typed = null; // typed: the date box in use (init)
   let guess = false; // A's latest day could not be read (its server is down): its frames run to today, which the bar says
 
   /* ---------- the adapters ---------- */
@@ -123,6 +123,12 @@ WG.timeslider = (function () {
     if (!v) { el.innerHTML = ""; el.classList.remove("open", "busy", "loading"); }
     size();
   }
+  // Go to a date: beside the date on show; with the range's choices behind the ⋯ button on a bar too narrow for both (a phone)
+  function place() {
+    const g = el.querySelector(".ts-goto"), o = el.querySelector(".ts-opts"), m = el.querySelector(".ts-more"), narrow = el.clientWidth < 430;
+    if (!g || !o || !m || g.contains(document.activeElement)) return;
+    if (narrow && g.parentElement !== o) o.prepend(g); else if (!narrow && g.parentElement === o) m.before(g);
+  }
   // the bar's height, for the legend, the past-date bar and the zoom buttons that move up clear of it (css "time slider")
   function size() { const p = el && el.parentElement; if (p) p.style.setProperty("--ts-h", `${el.hidden ? 0 : Math.ceil(el.offsetHeight)}px`); }
   // the adapter's span and frames read (again: soft keeps the bar on show while they are read), then the bar drawn
@@ -148,8 +154,9 @@ WG.timeslider = (function () {
     el.innerHTML = `<div class="ts-row">
       <div class="ts-btns"><button type="button" class="ts-b ts-play" data-ts="play"></button><button type="button" class="ts-b" data-ts="prev" aria-label="Previous frame (left arrow)">${ICON.prev}</button><button type="button" class="ts-b" data-ts="next" aria-label="Next frame (right arrow)">${ICON.next}</button></div>
       <div class="ts-now"><b></b><small${guess ? ' title="Its latest date could not be read (its server did not answer), so the frames run to today; the last ones may be empty."' : ""}>${esc(a.label)}${guess ? " · latest date not read" : ""}</small></div>
-      <button type="button" class="ts-b ts-more" data-ts="more" aria-expanded="${el.classList.contains("open")}" aria-label="Range, speed and GIF">${ICON.more}</button>
-      <div class="ts-opts"><label>From<input type="date" data-ts="from" min="${iso(lo)}" max="${iso(hi)}"></label><label>to<input type="date" data-ts="to" min="${iso(lo)}" max="${iso(hi)}"></label>
+      <label class="ts-goto">Go to<input type="date" data-ts="at" min="${iso(lo)}" max="${iso(hi)}"></label>
+      <button type="button" class="ts-b ts-more" data-ts="more" aria-expanded="${el.classList.contains("open")}" aria-label="Go to a date, range, speed and GIF">${ICON.more}</button>
+      <div class="ts-opts"><label>Play from<input type="date" data-ts="from" min="${iso(lo)}" max="${iso(hi)}"></label><label>to<input type="date" data-ts="to" min="${iso(lo)}" max="${iso(hi)}"></label>
         <span class="ts-n"></span><button type="button" class="link ts-reset" data-ts="reset">Reset</button>
         <label>Speed<select data-ts="speed">${sp}</select></label>
         <button type="button" class="ts-gif" data-ts="gif" title="An animated GIF of the range: at most ${MAX_FRAMES} frames, ${MAX_W} px wide">Download GIF</button></div></div>
@@ -157,7 +164,7 @@ WG.timeslider = (function () {
         <input type="range" data-ts="pos" min="${lo}" max="${hi}" step="1" aria-label="Date of the map, ${esc(a.label)}: arrow keys step a frame, Page Up and Down a year">
         <span class="ts-tip" hidden></span></div>
       <div class="ts-job" hidden><div class="ts-prog"><i></i></div><span class="ts-jt"></span><button type="button" class="link" data-ts="cancel">Cancel</button></div>`;
-    ticks(); paint(); size();
+    place(); ticks(); paint(); size();
   }
   function paint() {
     const r = el && el.querySelector('[data-ts="pos"]');
@@ -168,9 +175,11 @@ WG.timeslider = (function () {
     r.setAttribute("aria-valuetext", lab);
     const band = q(".ts-band");
     band.style.left = `${f(from).toFixed(2)}%`; band.style.width = `${Math.max(0.5, f(to) - f(from)).toFixed(2)}%`;
+    const ai = q('[data-ts="at"]'), free = x => x !== typed && document.activeElement !== x; // a box being typed in is left as typed
+    if (free(ai)) ai.value = iso(pos);
     const fi = q('[data-ts="from"]'), ti = q('[data-ts="to"]'), n = count();
-    if (document.activeElement !== fi) fi.value = iso(from);
-    if (document.activeElement !== ti) ti.value = iso(to);
+    if (free(fi)) fi.value = iso(from);
+    if (free(ti)) ti.value = iso(to);
     q(".ts-n").textContent = `${n} ${n === 1 ? "frame" : "frames"}`;
     const p = q(".ts-play");
     p.innerHTML = playing ? ICON.pause : ICON.play;
@@ -228,6 +237,13 @@ WG.timeslider = (function () {
   function onChange(e) {
     const t = e.target, k = t.dataset.ts;
     if (k === "speed") { speed = +t.value || 600; return; }
+    if (k === "at") { // the frame nearest a date typed or picked (2026-12-22: 1,400 weeks to drag across); a date still being typed, or outside the record, waits
+      const d = parse(t.value);
+      if (d === null || !t.validity.valid || !F.length || job) return;
+      stop(); tipHide();
+      pos = F[near(d)]; paint(); go(pos);
+      return;
+    }
     if (k !== "from" && k !== "to") return;
     const d = parse(t.value);
     if (d === null || !F.length) return; // a date still being typed
@@ -438,6 +454,10 @@ WG.timeslider = (function () {
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
     el.addEventListener("keydown", onKey);
+    /* the date box in use, until the focus leaves it: as a month or a day typed is complete, Chrome moves on by way of the
+       page's body, and a date written then changed what was being typed (2026-12-22) */
+    el.addEventListener("focusin", e => { typed = e.target.type === "date" ? e.target : null; });
+    el.addEventListener("focusout", e => { if (e.target === typed) { typed = null; setTimeout(paint, 0); } });
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", () => { if (!drag) tipHide(); });
     el.addEventListener("pointerdown", e => { if (e.target.dataset && e.target.dataset.ts === "pos" && !job) { drag = true; stop(); } });
@@ -449,7 +469,7 @@ WG.timeslider = (function () {
     // each legend drawn again (a frame's, or the map's own controls'): the slider follows the day the map shows
     const lg = document.getElementById("legend");
     if (lg) new MutationObserver(() => setTimeout(sync, 0)).observe(lg, { childList: true });
-    if (window.ResizeObserver) new ResizeObserver(() => { size(); ticks(); }).observe(el);
+    if (window.ResizeObserver) new ResizeObserver(() => { place(); size(); ticks(); }).observe(el);
     check();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true }); else setTimeout(init, 0);

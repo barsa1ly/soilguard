@@ -1,5 +1,5 @@
 /* The long notes of the panel's cards, folded as the legend's are (js/app.js foldNotes): the paragraphs that say how a
-   value is worked out, where it comes from and what it leaves out wait under one small "More" button at the lower right of each
+   value is worked out, where it comes from and what it leaves out wait under one small "More" button at the foot of each
    card and Overview tile, so each card shows its results first. A note is folded when it is a p.fine of 140 characters or more (MIN) inside a
    .card, with no button, box, choice or colour key in it (used, or read with a chart), not a card's lead into another
    tab (.cta), not in the Download tab (its notes go with its choices) and not marked data-nofold. Never folded either:
@@ -27,7 +27,7 @@
   // a note with a colour key in it (a chart's swatches) is that chart's legend: it stays in view too
   const fits = p => { const t = (p.textContent || "").replace(/\s+/g, " ").trim();
     return !p.hidden && t.length >= MIN && !p.querySelector("button, input, select, textarea, .skeleton, .sw, [style*='background'], svg") && !p.closest("[data-nofold], .cta, #tab-download") && !KEEP.test(t) && !RESULT.test(t); };
-  const SAY = on => (on ? "Less ▴" : "More ▾");
+  const SAY = on => (on ? "Less" : "More");
   const TFAIL = /^\s*(could not|reading|looking|loading|no )/i;
   // a note is a leaf: text and inline marks only, none of the parts that are results, choices or tables
   const INLINE = "b, i, em, strong, a, span, small, sup, sub, code, br, abbr";
@@ -88,7 +88,7 @@
       tgs.slice(1).forEach(b => b.remove());
       let b = tgs[0];
       if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "fold-tg"; }
-      // the last thing of the card or tile, at its lower right
+      // the last thing of the card or tile
       if (sc.lastElementChild !== b) sc.append(b);
       if (b.textContent !== SAY(on)) b.textContent = SAY(on);
       if (b.getAttribute("aria-expanded") !== String(on)) b.setAttribute("aria-expanded", String(on));

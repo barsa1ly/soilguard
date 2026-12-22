@@ -1,4 +1,4 @@
-/* SoilGuard — layout and components */
+/* Layout and components (the same file in each copy of the app) */
 :root {
   --bg: #f3f1ea;
   --surface: #ffffff;
@@ -73,6 +73,14 @@ svg { display: block; }
 }
 .app:not(.has-site) .panel,
 .app.map-big .panel { visibility: hidden; }
+
+/* the bar between the map and the results, dragged to resize the map (js/app.js, 2026-12-22); a phone uses the grip */
+.panel-split { position: absolute; z-index: 6; left: 0; top: 0; bottom: 0; width: 11px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: flex-start; }
+.panel-split::before { content: ""; width: 4px; height: 52px; margin-left: 2px; border-radius: 3px; background: #c3beb0; transition: background .2s, height .2s; }
+.panel-split:hover::before, .panel-split:focus-visible::before, .app.sizing .panel-split::before { background: var(--accent); height: 84px; }
+.panel-split:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app.sizing { transition: none; user-select: none; -webkit-user-select: none; }
+.app.sizing .map-pane, .app.sizing .panel-body { pointer-events: none; }
 
 /* ---------- floating map chrome ---------- */
 .topbar {
@@ -504,11 +512,6 @@ label.btn { display: inline-flex; align-items: center; cursor: pointer; }
 .risk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .risk-level { font-size: 26px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; }
 .risk-text { margin: 10px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .92); }
-.risk-card.r1 { background: linear-gradient(135deg, #3f9a66, #23633f); }
-.risk-card.r2 { background: linear-gradient(135deg, #8aa846, #5a7a26); }
-.risk-card.r3 { background: linear-gradient(135deg, #d9a634, #a6731b); }
-.risk-card.r4 { background: linear-gradient(135deg, #e0742c, #a94818); }
-.risk-card.r5 { background: linear-gradient(135deg, #c3352b, #7d1813); }
 .risk-card.loading .risk-level { opacity: .8; }
 .risk-gauge { flex: none; width: 76px; height: 76px; }
 .risk-gauge svg { width: 100%; height: 100%; }
@@ -540,10 +543,6 @@ label.btn { display: inline-flex; align-items: center; cursor: pointer; }
 .stat .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .stat .s { display: block; margin-top: 3px; font-size: 11px; line-height: 1.35; color: var(--muted); }
 .stat .s:empty { display: none; }
-.weg-strip { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; margin: 3px 0 1px; }
-.weg-strip i { font-style: normal; font-size: 9.5px; font-weight: 600; line-height: 15px; text-align: center; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
-.weg-strip i.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.weg-ends { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; margin-bottom: 2px; }
 
 .month-strip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
 .month-strip .m { text-align: center; font-size: 11px; font-weight: 600; }
@@ -659,6 +658,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .plan-head .chip { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); color: #fff; }
 .calendar { display: grid; grid-template-columns: 92px repeat(12, minmax(0, 1fr)); gap: 3px 2px; font-size: 11px; align-items: center; }
 .calendar .lbl { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }
+@container (max-width: 421px) { .calendar .lbl { white-space: normal; line-height: 1.15; } } /* a phone: "Barriers / strips" on two lines, not cut */
 .calendar .mh { text-align: center; font-weight: 600; color: var(--muted); }
 .calendar .mh.hi { color: var(--red); }
 .calendar .cell { height: 16px; border-radius: 4px; background: var(--surface-2); }
@@ -668,18 +668,13 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .calendar .cell.act { background: var(--blue); }
 .prac { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
 .prac:first-of-type { border-top: 0; padding-top: 0; }
-.prac-h { display: flex; gap: 10px; align-items: flex-start; }
 .prac-n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
-.prac-h b { font-size: 14px; }
-.prac-h .code { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 4px; white-space: nowrap; }
 .prac p { margin: 0; font-size: 13px; color: var(--ink-2); }
 .prac ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
 .prac li { margin: 2px 0; }
 .prac .when { font-size: 12px; color: var(--accent-2); font-weight: 600; }
-.prac.pri-1 .prac-n { background: var(--red); }
-.prac.pri-2 .prac-n { background: var(--risk-4); }
-.prac.pri-3 .prac-n { background: var(--risk-2); }
 .species td.l i { color: var(--muted); }
+.species td.l:last-child { white-space: normal; min-width: 150px; line-height: 1.35; } /* the notes are read down, not across */
 .refs { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
 .refs li { margin: 3px 0; }
 .note-box { background: #fff8e8; border: 1px solid #f1dfb0; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #5d4612; }
@@ -733,14 +728,15 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 /* ---------- phone layout: map on top, results below ---------- */
 @media (max-width: 767px) {
   .app { grid-template-columns: 100%; grid-template-rows: minmax(0, 1fr) 0px; }
-  .app.has-site { grid-template-columns: 100%; grid-template-rows: minmax(0, 38fr) minmax(0, 62fr); }
+  .app.has-site { grid-template-columns: 100%; grid-template-rows: minmax(0, var(--map-fr, 38fr)) minmax(0, var(--res-fr, 62fr)); }
+  .panel-split { display: none; }
   /* the bigger map (js/app.js setLayout 'peek'): the results drop to a bar at the foot that keeps the grip and the place's
      name; fr to fr and a length to a length, so the rows can move smoothly between the two */
   .app.has-site.map-big { grid-template-columns: 100%; grid-template-rows: minmax(0, 100fr) minmax(calc(54px + env(safe-area-inset-bottom)), 0fr); }
   .app.map-big .panel { visibility: visible; }
   .app.map-big .tabs, .app.map-big .panel-body { visibility: hidden; }
   .app.map-big .panel-head { cursor: pointer; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-  .app.map-big #dataBtn, .app.map-big #expandMapBtn, .app.map-big #siteElev, .map-toggle { display: none; }
+  .app.map-big #shareBtn, .app.map-big #expandMapBtn, .app.map-big #siteElev, .map-toggle { display: none; }
   .panel {
     border-left: 0;
     border-radius: 18px 18px 0 0;
@@ -771,8 +767,8 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   /* the legend at the foot of the map, at most a quarter of the screen, scrolling inside: shown while the map has the
      screen (no location, or the results lowered to their bar), hidden while the results take most of it */
   .app.has-site:not(.map-big) .legend { display: none; }
-  .legend { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 16px); left: 10px; max-width: min(320px, calc(100% - 20px));
-    max-height: 25vh; max-height: 25dvh; overflow: auto; overscroll-behavior: contain; }
+  .legend { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 16px); left: 10px; max-width: min(320px, calc(100% - 66px)); /* clear of the reset button */
+    max-height: 26vh; max-height: 26dvh; overflow: auto; overscroll-behavior: contain; }
   .legend > h5:first-child { position: sticky; top: -10px; z-index: 1; margin: -10px -12px 6px; padding: 10px 12px 2px; background: rgba(255, 255, 255, .97); }
   .legend > h5:first-child button { padding: 2px 0 2px 8px; }
   .app.has-site.map-big .legend, .app.has-site.map-big .time-bar { bottom: 28px; } /* the bar's top is 16 px into the map */
@@ -787,7 +783,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .sheet { top: auto; bottom: 0; right: 0; left: 0; width: 100%; max-height: 82%; border-radius: 18px 18px 0 0; }
 }
 @media (max-width: 767px) and (max-height: 560px) {
-  .app.has-site { grid-template-rows: minmax(0, 30fr) minmax(0, 70fr); }
+  .app.has-site { grid-template-rows: minmax(0, var(--map-fr, 30fr)) minmax(0, var(--res-fr, 70fr)); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   :root { --panel-w: 52vw; }
@@ -798,6 +794,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 
 /* ---------- print: the open tab as a clean report ---------- */
 @media print {
+  .panel-split { display: none !important; }
   @page { margin: 14mm; }
   html, body { height: auto; overflow: visible; background: #fff; }
   .app { position: static; display: block; }
@@ -862,22 +859,19 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .mtable td:first-child::before { display: none; }
   .mtable td:empty { display: none; }
 }
-/* short phones: the map tools in two rows, or in one from the height where the map row (30fr) has no room for two, so
-   they all stay above the results panel (its top is 16 px into the map row) */
-@media (max-width: 767px) and (max-height: 851px) {
-  .app.has-site:not(.map-big) .map-tools { grid-template-columns: repeat(3, 44px); direction: rtl; }
-}
+/* short phones: the map tools in one row, so they all stay above the results panel (its top is 16 px into the map row):
+   under the theme bar on phones 561 to 851 px high (at the end, 2026-12-22), in its place on lower ones */
 @media (max-width: 767px) and (max-height: 560px) {
-  .app.has-site:not(.map-big) .map-tools { grid-template-columns: repeat(6, 44px); }
+  .app.has-site:not(.map-big) .map-tools { grid-template-columns: repeat(6, 48px); direction: ltr; }
 }
 /* landscape phones: no room for that row under the topbar either (below 413 px), so it moves up beside the topbar */
 @media (max-width: 767px) and (min-width: 560px) and (max-height: 412px) {
-  .app.has-site:not(.map-big) .map-tools { top: max(10px, env(safe-area-inset-top)); }
-  .app.has-site:not(.map-big) .topbar { width: calc(100% - 324px); } /* the tools' 294 px, and 10 px at each edge and between */
+  .app.has-site:not(.map-big) .map-tools { top: max(10px, env(safe-area-inset-top)); gap: 3px; }
+  .app.has-site:not(.map-big) .topbar { width: calc(100% - 333px); } /* the tools' 303 px, and 10 px at each edge and between */
 }
 /* too narrow for that: the map row grows to hold the topbar and the row of tools */
 @media (max-width: 559px) and (max-height: 412px) {
-  .app.has-site { grid-template-rows: minmax(calc(max(10px, env(safe-area-inset-top)) + 120px), 30fr) minmax(0, 70fr); }
+  .app.has-site { grid-template-rows: minmax(calc(max(10px, env(safe-area-inset-top)) + 120px), var(--map-fr, 30fr)) minmax(0, var(--res-fr, 70fr)); }
 }
 /* phones: each quantity with its unit dropdown on one row and the use and example under them, nothing to scroll sideways */
 @media (max-width: 767px) {
@@ -948,7 +942,6 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
 .region-pop .rp-list label { display: flex; align-items: center; gap: 6px; padding: 5px 2px; cursor: pointer; }
 .region-pop .rp-list label.off { color: var(--muted); cursor: default; }
 .region-pop .rp-list input { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
-.region-pop .rp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 .region-pop .fine { margin: 0; }
 .region-pop .rp-foot { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 767px) {
@@ -1043,13 +1036,8 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .theme-bar .full { display: none; }
   .theme-bar .short { display: inline; }
 }
-/* short phones with a location open: the map tools sit in rows beside the theme bar, so the bar keeps to their left with
-   icons only, the theme on show keeping its name; where the tools take a whole row the bar gives way (the layer sheet
-   still has the themes) */
-@media (max-width: 767px) and (max-height: 851px) {
-  .app.has-site:not(.map-big) .theme-bar { max-width: calc(100% - 174px); }
-  .app.has-site:not(.map-big) .theme-bar button:not(.on) .short { display: none; }
-}
+/* low phones with a location open: the map tools take the theme bar's row, so the bar gives way (the layer sheet still
+   has the themes) */
 @media (max-width: 767px) and (max-height: 560px) {
   .app.has-site:not(.map-big) .theme-bar { display: none; }
 }
@@ -1173,12 +1161,7 @@ table.grid.sm-table small.bs-mean { display: block; font-weight: 400; white-spac
 .legend.min .smm-ctl-box { display: none; }
 
 /* ---------- the Soil maps theme: its Overview (js/soilmaps.js) and the map's layers as buttons ---------- */
-/* the headline's colour follows the pH group, as the risk card's follows the risk class */
-.so-head.ph1 { background: linear-gradient(135deg, #c8553d, #8a2f1d); }
-.so-head.ph2 { background: linear-gradient(135deg, #c98a2e, #8f5a14); }
-.so-head.ph3 { background: linear-gradient(135deg, #4f9a5a, #2d6236); }
-.so-head.ph4 { background: linear-gradient(135deg, #3a7fa8, #1f4f72); }
-.so-head.ph5 { background: linear-gradient(135deg, #6a5aae, #3b2d73); }
+/* the headline's colour follows the pH group, as the risk card's follows the risk class (the --h- colours, at the end) */
 /* the longer class names ("Strongly alkaline") wrap on a phone rather than end in "…"; the ranges stay in line at the foot */
 .so-head .risk-scale div { display: flex; flex-direction: column; justify-content: space-between; }
 .so-head .risk-scale b { white-space: normal; }
@@ -1190,7 +1173,6 @@ table.grid.sm-table small.bs-mean { display: block; font-weight: 400; white-spac
    note) and a → to its card. The table ends the card, so its last row follows the card's rounded corners. */
 .card.so-glcard { padding: 0; overflow: hidden; }
 .so-glcard .card-h { padding: 14px 16px 0; margin-bottom: 2px; }
-.so-glcard .so-glsub { margin: 0; padding: 0 16px 10px; }
 table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .so-gl col.so-gc1 { width: 36%; }
 .so-gl col.so-gc3 { width: 48px; }
@@ -1246,7 +1228,6 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
 .sm-chip-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.35; }
 .sm-mapcard .sm-chips { margin-top: 0; }
 .sm-mapcard .sm-chips-k { display: none; } /* the card title already names the group */
-.sm-sources { margin: 4px 2px 10px; }
 .sm-all { display: grid; gap: 4px; justify-items: start; }
 .sm-all .btn { display: inline-flex; align-items: center; gap: 6px; }
 .sm-all .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1255,16 +1236,16 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
 .so-flash { animation: so-flash 1.4s ease-out; }
 /* other short screens (a low window, a landscape phone with the map alone): the six tools in two columns, so the last
    stays on the screen and clear of the zoom buttons at the foot; the search, the theme bar and the date bar leave room
-   for the second column (its 96 px, and 12 or 10 px at the edge and between) */
+   for the second column (its 104 px, and 12 or 10 px at the edge and between) */
 @media (min-width: 768px) and (max-height: 500px) {
-  .map-tools { grid-template-columns: repeat(2, 44px); direction: rtl; }
-  .topbar { width: min(560px, calc(100% - 136px)); }
-  .theme-bar { max-width: calc(100% - 136px); }
-  .time-bar { width: min(340px, calc(100% - 136px)); }
+  .map-tools { grid-template-columns: repeat(2, 48px); direction: rtl; }
+  .topbar { width: min(560px, calc(100% - 144px)); }
+  .theme-bar { max-width: calc(100% - 144px); }
+  .time-bar { width: min(340px, calc(100% - 144px)); }
 }
 @media (max-width: 767px) and (max-height: 500px) {
-  .map-tools { grid-template-columns: repeat(2, 44px); direction: rtl; }
-  .theme-bar { max-width: calc(100% - 126px); }
+  .map-tools { grid-template-columns: repeat(2, 48px); direction: rtl; }
+  .theme-bar { max-width: calc(100% - 134px); }
 }
 
 /* ---------- the footer of a saved map image (js/mapimage.js): laid out here, off the screen, then drawn onto the image ---------- */
@@ -1427,23 +1408,17 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
   .theme-bar { max-width: calc(100% - var(--tools)); }
   .time-bar { width: min(340px, calc(100% - var(--tools))); }
 }
-/* phones, low windows, and a map beside the results on a screen under 1240 px (the map under about 690 px): no room for
-   the words in front, so each tool keeps its 44 px square, the word in a dark strip under a smaller icon, and the rows
-   and columns of the short-screen rules above hold as they were */
+/* phones and low windows: no room for the words in front, so each tool is 48 px wide and 44 high (44 square before
+   2026-12-22, its word 9.5 px), the word in a dark strip under a smaller icon, and the rows and columns of the
+   short-screen rules above hold as they were. A narrow map on a wide screen: by the map's own width, at the end */
 @media (max-width: 767px), (min-width: 768px) and (max-height: 500px) {
-  .map-pane { --tools: 84px; }
-  .tool-btn { width: 44px; flex-direction: column; }
+  .map-pane { --tools: 88px; }
+  .tool-btn { width: 48px; flex-direction: column; }
   .tool-btn svg { width: 18px; height: 18px; margin: 7px auto 3px; }
-  .tool-w { order: 1; flex: 1; justify-content: center; padding: 0 1px; border-radius: 0 0 12px 12px; font-size: 9.5px; letter-spacing: 0; }
-}
-@media (min-width: 768px) and (max-width: 1239px) {
-  .app.has-site:not(.map-big) .map-pane { --tools: 84px; }
-  .app.has-site:not(.map-big) .tool-btn { width: 44px; flex-direction: column; }
-  .app.has-site:not(.map-big) .tool-btn svg { width: 18px; height: 18px; margin: 7px auto 3px; }
-  .app.has-site:not(.map-big) .tool-w { order: 1; flex: 1; justify-content: center; padding: 0 1px; border-radius: 0 0 12px 12px; font-size: 9.5px; letter-spacing: 0; }
+  .tool-w { order: 1; flex: 1; justify-content: center; padding: 0 1px; border-radius: 0 0 12px 12px; font-size: 11px; line-height: 1.2; letter-spacing: -.035em; }
 }
 
-/* a card's or tile's folded text (js/fold.js): shut under one small "More" button at its lower right; all open in print */
+/* a card's or tile's folded text (js/fold.js): shut under one small "More" button at its foot; all open in print */
 #panelBody :is(.fold-p, .tf-more, .tf-nh, small.tf-hint):not(.fold-show) { display: none; }
 #panelBody .tf-more.fold-show { display: block; margin-top: 2px; }
 #panelBody small.tf-hint.fold-show { display: block; }
@@ -1485,7 +1460,7 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
 .ts-ticks { position: absolute; left: 8px; right: 8px; top: 16px; height: 18px; pointer-events: none; }
 .ts-ticks i { position: absolute; top: 0; width: 1px; height: 4px; background: #b3afa1; }
 .ts-ticks i.y { height: 6px; background: #77736a; }
-.ts-ticks span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 10px; line-height: 12px; color: var(--muted); white-space: nowrap; }
+.ts-ticks span { position: absolute; top: 6px; transform: translateX(-50%); font-size: 11px; line-height: 12px; color: var(--muted); white-space: nowrap; }
 .ts-ticks .e0 { left: 0; transform: none; }
 .ts-ticks .e1 { right: 0; transform: none; }
 .ts-track input[type=range] { position: absolute; left: 0; top: 0; width: 100%; height: 24px; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
@@ -1507,12 +1482,7 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
   .app .map-pane.ts-on .legend { bottom: calc(var(--ts-h, 0px) + 36px); max-height: calc(100% - 156px - var(--ts-h, 0px)); }
   .app .map-pane.ts-on:has(> .time-bar:not([hidden])) .legend { max-height: calc(100% - 308px - var(--ts-h, 0px)); }
 }
-/* a phone or a narrow map (a tablet with the results open): the options behind the ⋯ button, so the bar stays two rows */
-@media (max-width: 1023px) {
-  .ts-more { display: grid; }
-  .ts-opts { display: none; flex-basis: 100%; padding: 2px 0; }
-  .ts-bar.open .ts-opts { display: flex; }
-}
+/* a phone or a narrow map: the options go behind the ⋯ button by the bar's own width (at the end, 2026-12-22) */
 @media (max-width: 767px) {
   .ts-bar { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 4px 8px 0; }
   .app.has-site .ts-bar { bottom: 28px; } /* the results' bar or panel is 16 px into the map */
@@ -1531,7 +1501,6 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
 /* the hint at the TOP of the map, one short line ("Tap anywhere in Texas"): under the search and theme bars, clear of the
    map buttons on the right; gone once a point is chosen, while the area tool or a time slider is on */
 .hint { top: calc(max(12px, env(safe-area-inset-top)) + 100px); bottom: auto; left: 12px; transform: none; width: auto; max-width: calc(100% - 160px); padding: 7px 12px; }
-.hint #hintText { display: none; }
 .map-pane:has(#tsBar:not([hidden])) .hint { display: none; }
 @media (max-width: 767px) {
   .hint { display: grid; top: calc(max(10px, env(safe-area-inset-top)) + 98px); left: 10px; max-width: calc(100% - 140px); padding: 6px 10px; border-radius: 10px; }
@@ -1554,8 +1523,6 @@ table.so-gl { width: 100%; border-collapse: collapse; table-layout: fixed; font-
 /* audit round 1 */
 .risk-scale b { font-size: 11px; }
 .risk-scale span { font-size: 11px; }
-.weg-strip i { font-size: 11px; }
-.weg-ends { font-size: 11px; }
 table.grid th small { font-size: 11px; }
 table.weg-table .here { font-size: 11px; }
 .lu .sugg { font-size: 11px; }
@@ -1579,18 +1546,12 @@ table.weg-table .here { font-size: 11px; }
 .leaflet-control.map-reset svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* audit round 2 */
-/* the drought card (js/weather.js RENDER.drought): the Drought Monitor's class as its headline, the indices in three groups */
-.dr-head b { font-size: 16px; line-height: 1.3; }
-.dr-groups { display: grid; gap: 6px; margin-top: 10px; }
-.dr-g { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
-.dr-g h4 { margin: 4px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.dr-g > div { display: grid; gap: 8px; min-width: 0; }
+/* the drought indices (js/weather.js RENDER.drought): a row each; its scale and the rest at the end (2026-12-22) */
 .dr-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; }
 .dr-n { font-size: 12.5px; color: var(--ink-2); }
 .dr-r > b { font-size: 21px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .dr-c { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
 .dr-c i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 1px solid rgba(0, 0, 0, .15); border-radius: 2px; vertical-align: -1px; }
-@container (max-width: 340px) { .dr-g { grid-template-columns: minmax(0, 1fr); } .dr-g h4 { margin: 0 0 4px; } }
 /* the Wind erosion Overview (js/app.js renderRisk): one plain sentence over the factors, the formulas under the card's More */
 .risk-legend .risk-plain { grid-column: 1 / -1; margin: 0 0 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .risk-more { grid-column: 1 / -1; display: grid; gap: 4px; margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--ink-2); }
@@ -1601,11 +1562,9 @@ table.weg-table .here { font-size: 11px; }
 /* phones: a point opens with its results on about half of the screen (46 % of the rows, the panel's top 16 px into the
    map row), the map strip above larger than before (38 / 62); the grip, the bar and the swipes as before */
 @media (max-width: 767px) and (min-height: 561px) {
-  .app.has-site { grid-template-rows: minmax(0, 54fr) minmax(0, 46fr); }
+  .app.has-site { grid-template-rows: minmax(0, var(--map-fr, 54fr)) minmax(0, var(--res-fr, 46fr)); }
 }
 /* audit round 3 */
-/* the drought card's one plain line under its headline (js/weather.js RENDER.drought summary) */
-.dr-sum { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
 /* the save dialog's map hint: one line, its More opening the rest (js/downloads.js) */
 .sv-bar .sv-tips-tg { font-size: inherit; vertical-align: baseline; }
 /* phones: 44 px tap targets for the tab row (its bottom padding gives most of the height back), the panel head's buttons
@@ -1614,7 +1573,6 @@ table.weg-table .here { font-size: 11px; }
   .tabs { padding-bottom: 2px; }
   .tabs button { min-height: 44px; }
   .head-actions .icon-btn { width: 44px; height: 44px; }
-  #dataBtn { display: none; } /* the DOWNLOAD tab just below does the same; its room keeps the place's lines from wrapping */
   .legend h5 button { min-height: 44px; min-width: 44px; margin: -14px -10px -14px 0; }
 }
 /* the Wind erosion Overview's At a glance (index.html #ovGlance): the Soil maps Overview's table; its months row carries
@@ -1749,15 +1707,10 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 
 /* Field plan: headline cards in the theme's colours (Your field; the water answer by the share of the crop's water the
    rain and the stored soil water meet) and a green line on top of its other cards */
-.fp-hero { margin-bottom: 12px; }
 .fp-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 /* Your field: white text, as the other headline cards (the card also carries .fp-field, the form fields' class below,
-   whose muted grey made the county name about 2:1 on the green; fixed 2026-12-15, the owner's request) */
-.fp-hero.fp-field { background: linear-gradient(135deg, #4f9a5a, #2d6236); color: #fff; }
-.fp-hero.w1 { background: linear-gradient(135deg, #3a7fa8, #1f4f72); }
-.fp-hero.w2 { background: linear-gradient(135deg, #3f9a86, #23634f); }
-.fp-hero.w3 { background: linear-gradient(135deg, #a3505f, #6d2a39); }
-.fp-hero.w4 { background: linear-gradient(135deg, #e0742c, #a94818); }
+   whose muted grey made the county name about 2:1 on the green; fixed 2026-12-15, the owner's request); the cards'
+   colours are the --h- ones, at the end */
 .fp-hero .risk-level { font-size: 22px; }
 .fp-hero .risk-text b { color: #fff; }
 .fp-hero .fp-kv th { color: rgba(255, 255, 255, .78); }
@@ -1794,11 +1747,14 @@ p.fp-hint { margin: 0 0 8px; }
 /* the Fertigation tab's card (js/fieldplan.js fertigCard): the stage column wide, the dates kept on one line where they fit */
 .fp-fg td:first-child { width: 40%; min-width: 120px; }
 .fp-fg td:nth-child(2) { min-width: 92px; }
+@container (max-width: 400px) { /* a phone or narrow results: the four columns fit without a sideways scroll */
+  .fp-fg th, .fp-fg td { padding-left: 6px; padding-right: 6px; }
+  .fp-fg td:first-child { min-width: 104px; }
+  .fp-fg td:nth-child(2) { min-width: 78px; }
+}
 .fp-fg td small, .fp-fg th small { color: var(--muted); font-weight: 400; }
 .fp-field { display: grid; align-content: start; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .fp-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.fp-hero.f1 { background: linear-gradient(135deg, #8a6a4a, #5a4230); }
-.fp-hero.f2 { background: linear-gradient(135deg, #a3505f, #6d2a39); }
 .fp-hero .risk-level small { font-size: 13px; font-weight: 600; opacity: .85; }
 /* Field plan: crop stages by heat units (js/fieldplan.js drawStages): each stage's date, marked reached (this season's
    weather) or expected (the normals); a stage after the typical first fall freeze in brown */
@@ -1901,4 +1857,468 @@ p.fp-hint { margin: 0 0 8px; }
   .fp-rv-tab input, .fp-rv-tab select, .fp-rv-tab textarea, .fp-rv .fp-row input, .fp-rv .fp-row select, .fp-rv-form textarea { min-height: 44px; font-size: 16px; padding: 6px; }
   .fp-rv-tab .fp-md { grid-template-columns: 1fr; }
   .fp-rv-u { font-size: 11px; }
+}
+
+/* ---------- the design round of 2026-12-22 (v=169) ----------
+   One block, last in the file so that it wins over the older rules of the same weight. The headline cards' colours keep
+   their hues, darker: white text on each is at least 5.2:1 (92% white at least 4.7:1). */
+:root {
+  --accent-ink: #9c4420;  /* text links: 6.4:1 on white, 5.7:1 on the page */
+  --field-line: #918c7b;  /* the border of a box one can type in or choose from: 3.4:1 on white */
+  --gap: 12px;
+  --h-green: linear-gradient(135deg, #33743f, #23502c);
+  --h-olive: linear-gradient(135deg, #5c7422, #3f5213);
+  --h-maroon: linear-gradient(135deg, #94424f, #5f2431);
+  --h-orange: linear-gradient(135deg, #b04a14, #7c300b);
+  --h-red: linear-gradient(135deg, #a92a21, #6f1510);
+  --h-blue: linear-gradient(135deg, #2c6a90, #1a4460);
+  --h-teal: linear-gradient(135deg, #287264, #19493e);
+  --h-brown: linear-gradient(135deg, #7a5b3d, #4d3827);
+  --h-clay: linear-gradient(135deg, #a9432d, #73271a);
+  --h-violet: linear-gradient(135deg, #5d4ea0, #362a69);
+}
+
+/* headline cards */
+.risk-card.r1, .so-head.ph3, .fp-hero.fp-field { background: var(--h-green); }
+.fp-hero.fp-field { color: #fff; } /* over .fp-field, the form fields' class, whose grey it would take */
+.risk-card.r2 { background: var(--h-olive); }
+.risk-card.r3, .so-head.ph2, .fp-hero.w3, .fp-hero.f2 { background: var(--h-maroon); } /* maroon in place of gold (the owner, 2026-12-14) */
+.risk-card.r4, .fp-hero.w4 { background: var(--h-orange); }
+.risk-card.r5 { background: var(--h-red); }
+.so-head.ph1 { background: var(--h-clay); }
+.so-head.ph4, .fp-hero.w1 { background: var(--h-blue); }
+.so-head.ph5 { background: var(--h-violet); }
+.fp-hero.w2 { background: var(--h-teal); }
+.fp-hero.f1 { background: var(--h-brown); }
+.risk-card .eyebrow, .risk-text, .fp-hero .fp-kv th, .fp-hero .fp-kv small, .fp-hero .fine, .fp-hero .fp-revd .fp-gl { color: rgba(255, 255, 255, .92); }
+.fp-hero .risk-level small { opacity: .92; }
+.fp-hero .fp-revise, .fp-hero .fp-zoom button:not(.on), .fp-jump button, .fp-hero .fp-rvd, .fp-hero .fp-revd { background: rgba(0, 0, 0, .18); }
+.fp-hero .fp-revise:hover, .fp-hero .fp-zoom button:not(.on):hover, .fp-jump button:hover { background: rgba(0, 0, 0, .32); }
+.fp-hero :is(.fp-cn, .fp-src, .fp-src a, .link), .fp-hero .fp-more > summary { color: #fff; }
+.fp-hero .link { text-decoration: underline; text-underline-offset: 2px; }
+/* the links at a headline card's foot, as the Field plan's jump links */
+.risk-links { gap: 6px; margin-top: 12px; }
+.risk-links .risk-how { min-height: 30px; padding: 5px 11px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: rgba(0, 0, 0, .18); font-size: 12px; opacity: 1; text-decoration: none; }
+.risk-links .risk-how:hover { background: rgba(0, 0, 0, .32); }
+.risk-scale.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@container (max-width: 420px) { .risk-scale.six span { display: none; } } /* the headline says the class in words */
+.risk-card:has(.wx-retry) { position: relative; }
+
+/* one gap between cards, whatever box they are in */
+.tab > :not(.two-col, .profile-detail) > :is(.card, .risk-card) ~ :is(.card, .risk-card) { margin-top: var(--gap); }
+.tab > div:empty { display: none; }
+#tab-forecast .card .card { border: 0; box-shadow: none; padding: 0; }
+
+/* type: a clear step from a card's title to its text; no text under 11px */
+.card-h h3 { font-size: 16px; }
+.fine, .source, .fp-org, .fp-hint, .card .fp-hint { font-size: 12.5px; line-height: 1.5; }
+:where(.card, .risk-card) small:where(:not([class])) { font-size: max(11px, .86em); }
+.fp-cn, .fp-gtag, .so-gv .ov-ms .m, table.grid.sm-table small.bs-mean { font-size: 11px; }
+.fp-gtag { margin-left: 0; } /* in line with the date when it goes under it */
+#legend :is(h5 small, .lc small, .lticks, .lpct-h, .lc-key .row > .lpct) { font-size: 11px; } /* the map's own legend; a saved map keeps its sizes */
+.card p.fine:not(.fp-gwarn), .card .fp-list li, .risk-text, .fp-note p { max-width: 76ch; }
+#methodsBody :is(p.fine, ul.fine) { max-width: 80ch; font-size: 13px; line-height: 1.55; }
+
+/* tiles: one look, no card inside a card */
+.card .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; box-shadow: none; }
+@container (min-width: 460px) { .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+:is(.stat-grid, .wx-kv):has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 640px) { :is(.stat-grid, .wx-kv):has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat .v { font-size: 20px; }
+.wx-kv b.txt { font-size: 14px; font-weight: 650; letter-spacing: 0; line-height: 1.35; }
+@container (min-width: 421px) { #glance { grid-template-columns: minmax(0, 11em) minmax(0, max-content) minmax(0, 1fr); } } /* narrower: .facts' own two columns, the note under its value */
+@container (min-width: 460px) { :is(.stat-grid, .wx-kv):has(> :nth-child(5):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* five: three and two, not four and one */
+#glance .v { white-space: normal; }
+.risk-level { text-wrap: balance; } /* a headline of two lines: no lone number on the second */
+/* a headline card's rows: the ones under More stand in the same columns as those above them */
+@container (min-width: 421px) { .risk-legend .facts { grid-template-columns: minmax(0, 11.4em) minmax(6.8em, max-content) minmax(0, 1fr); } }
+#riskMore .facts { margin-inline: 0; }
+.wx-kv div > b ~ span { display: block; } /* against the average, against the normal: a line each */
+.derived div { align-content: start; } /* a value right under its name, beside a name of two lines too */
+.fp-dtiles, .fp-test-in { margin-top: 10px; }
+.card :is(p, .fine) + :is(.stat-grid, .wx-kv, .table-wrap), .card .pf-key { margin-top: 8px; }
+.card .table-wrap + .chart-box { margin-top: 12px; }
+.note-box.sm-nomap { margin: 0; }
+.chips .chip { display: inline-flex; align-items: center; }
+
+/* links: inline in a sentence; a row of links alone keeps its height (class linkrow) */
+.link:not(.risk-how) { color: var(--accent-ink); }
+:is(p, li, td, small, .source, .wx-kv span):not(.linkrow) > .link:not(.risk-how) { display: inline; min-height: 0; padding: 0; font-size: inherit; text-align: left; }
+.card-h > .link { flex: none; white-space: nowrap; }
+:where(a) { color: var(--blue); } /* a link with no rule of its own (a list of sources, an ecological site) was the browser's own blue */
+.linkrow { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 4px 0 0; }
+.linkrow .link { font-size: 12.5px; }
+.so-go { background: transparent; color: var(--muted); }
+
+/* folds: one look everywhere */
+:is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more, .tpl, .g-cols) > summary { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0; padding: 6px 0; cursor: pointer; }
+:is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more, .tpl, .g-cols) > summary::marker { color: var(--accent); }
+:is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more) > summary:hover { color: var(--accent-ink); }
+/* in a card each is a row under a thin line, its words at the left: the buttons More and Less (js/fold.js, js/app.js) too */
+.card :is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more):not(.fp-i) { border-top: 1px solid var(--line); margin: 8px 0 0; padding: 2px 0 0; }
+.card :is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more):not(.fp-i) + :is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more) { margin-top: 2px; }
+:is(.fold-tg, .risk-more-tg) { justify-self: start; min-height: 0; margin: 4px 0 0; padding: 6px 0; border: 0; border-radius: 4px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1.45; text-align: left; }
+:is(.fold-tg, .risk-more-tg):is(:hover, [aria-expanded="true"]) { color: var(--ink-2); }
+:is(.fold-tg, .risk-more-tg):hover { color: var(--accent-ink); }
+:is(.fold-tg, .risk-more-tg)::before { content: ""; display: inline-block; width: 7px; height: 9px; margin-right: 6px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+:is(.fold-tg, .risk-more-tg)[aria-expanded="true"]::before { transform: rotate(90deg); }
+.card > .fold-tg { width: 100%; margin-top: 8px; padding: 8px 0 6px; border-top: 1px solid var(--line); border-radius: 0; }
+.card > :is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more) + .fold-tg { margin-top: 2px; }
+/* a card that is itself a fold (js/util.js foldCard): its summary gives the answer */
+.fold-card { padding: 0; }
+.fold-card > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 13px 16px 13px 34px; position: relative; cursor: pointer; list-style: none; border-radius: var(--radius); }
+.fold-card > summary::-webkit-details-marker { display: none; }
+.fold-card > summary::before { content: ""; position: absolute; left: 17px; top: 20px; width: 6px; height: 6px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); transition: transform .15s; }
+.fold-card[open] > summary::before { transform: rotate(45deg); }
+.fold-card > summary h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.fold-card > summary .fold-a { color: var(--muted); font-size: 12.5px; }
+.fold-card > summary:hover h3 { color: var(--accent-ink); }
+.fold-b { padding: 0 16px 14px; }
+.fold-b > .card-tools:first-child { justify-content: flex-end; margin: -4px 0 8px; }
+.fold-card > .fold-tg { width: calc(100% - 32px); margin: 0 16px; } /* js/fold.js's More, after the body: the card's own room under it */
+.fold-card[open]:has(> .fold-tg) { padding-bottom: 10px; }
+@media (max-width: 767px) { .fold-card { padding: 0; } .fold-card > summary { padding: 12px 13px 12px 31px; } .fold-card > summary::before { left: 14px; top: 19px; } .fold-b { padding: 0 13px 12px; } }
+
+/* boxes to type in or choose from */
+:is(input[type=checkbox], input[type=radio]) { accent-color: var(--accent); }
+.units-table select { min-width: 92px; } /* one width, so the units stand in a column */
+:is(.fp-row select, .fp-row input, .fp-msel > summary, .form-grid input, .form-grid select, .form-grid textarea, .toolbar select, .soil-edit input:not(.edited), .coord-form input, .period-custom input, .region-pop input[type=search], .mini-select, .fp-buy input, .fp-cost input, .fp-cost select) { border-color: var(--field-line); }
+.search:focus-within { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.region-pop input[type=search] { flex: none; }
+
+/* the (i): a bigger place to tap; its box is held by the card or bar it is in */
+:is(.card, .risk-card, .toolbar):has(.fp-i) { position: relative; }
+.fp-i > summary { position: relative; }
+.fp-i > summary::after { content: ""; position: absolute; inset: -5px; }
+.toolbar .fp-i, .wx-kv .fp-i, .sm-h .fp-i { display: inline-block; vertical-align: middle; margin-left: 5px; }
+.fp-i-box { text-transform: none; letter-spacing: 0; font-weight: 400; line-height: 1.45; }
+@media (max-width: 767px) { .fp-i > summary::after { inset: -13px -13px -6px; } }
+
+/* the scroll bar's room is kept on a tab too short to scroll, so the cards do not change width from tab to tab */
+.panel-body { scrollbar-gutter: stable; }
+/* the map legend's title: hide at its right, and "% of Texas" over the column it names */
+.legend h5 button { flex: none; }
+.legend h5:has(> .lpct-h) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: end; }
+.legend h5:has(> .lpct-h) > span:first-child { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+.legend h5:has(> .lpct-h) > button { grid-area: 1 / 2; justify-self: end; }
+.legend h5 > .lpct-h { grid-area: 2 / 2; justify-self: end; }
+/* closed: the title and "show" only, no heading for a column that is not on show */
+.legend.min { overflow: hidden; } /* the button's tap area is taller than the row: no scroll bar for it */
+.legend.min h5 { margin-bottom: -2px; }
+.legend.min h5 > .lpct-h { display: none; }
+.legend.min h5:has(> .lpct-h) > button { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+@media (max-width: 767px) { .legend > h5:first-child button { padding: 0 10px 0 0; text-align: right; } }
+/* the results' width is set from the start, so the text does not wrap again while the panel slides in */
+@media (min-width: 768px) {
+  .panel { width: var(--panel-w); }
+  .app:not(.has-site) .panel, .app.map-big .panel { transition: visibility 0s .35s; }
+  .tabs { gap: 2px; }
+  .tabs button { flex: 0 0 auto; padding: 8px 10px; font-size: 13.5px; }
+}
+/* the map's own width sets what stands on it, as it can be resized (js/app.js SIZE) and stands beside the results: the
+   tools' words in line in front of the icons, or under smaller ones on a map under 694 px; on a narrower one the logo
+   alone, the short names, and lists and boxes as wide as the search row, inside the map. Not on phones, whose lists are
+   placed on the screen */
+@media (min-width: 768px) { .map-pane { container: map / inline-size; } }
+@media (min-width: 768px) and (min-height: 501px) {
+  @container map (min-width: 694px) { .map-tools { justify-items: stretch; } .tool-w { flex: 1; justify-content: flex-end; } }
+}
+@container map (max-width: 693px) {
+  .topbar, .theme-bar, .time-bar { --tools: 88px; }
+  .tool-btn { width: 48px; flex-direction: column; }
+  .tool-btn svg { width: 18px; height: 18px; margin: 7px auto 3px; }
+  .tool-w { order: 1; flex: 1; justify-content: center; padding: 0 1px; border-radius: 0 0 12px 12px; font-size: 11px; line-height: 1.2; letter-spacing: -.035em; }
+}
+@container map (max-width: 600px) {
+  .theme-bar .full { display: none; }
+  .theme-bar .short { display: inline; }
+}
+@container map (max-width: 480px) {
+  .brand { width: 44px; padding: 0; justify-content: center; }
+  .brand span { display: none; }
+  .region > button { padding: 0 6px 0 10px; }
+  .region > button span { font-size: 0; }
+  .region > button span::after { content: attr(data-short); font-size: 14px; }
+  .topbar { gap: 6px; }
+  .search, .region { position: static; } /* their lists take the row's width, not the box's */
+  .region-pop { width: min(330px, calc(100cqw - 24px)); }
+  .topbar:has(> .search:focus-within) > :is(.brand, .region) { display: none; } /* the whole row to type in */
+}
+@container map (max-width: 425px) { /* the legend beside the zoom buttons, not under them, and below the pin; no room for the scale bar */
+  .legend { max-width: calc(100% - 74px); }
+  .app.has-site .map-pane .legend { max-height: calc(50% - 44px); }
+  .app.has-site .map-pane.ts-on .legend { max-height: calc(50% - 52px - var(--ts-h, 0px)); }
+  .leaflet-control-scale { display: none; }
+}
+/* the results drawn narrow: the short tab names, and the place's line in smaller type, as on a phone */
+@media (min-width: 768px) { .panel { container: panel / inline-size; } }
+@container panel (max-width: 460px) {
+  .panel-head { gap: 4px; }
+  .site-name { font-size: 15.5px; }
+  .site-sub { gap: 0 8px; font-size: 11.5px; }
+  .head-actions { gap: 0; }
+  .head-actions .icon-btn { width: 32px; }
+  .tabs .full { display: none; }
+  .tabs .short { display: inline; }
+  .tabs button { padding: 8px 7px; font-size: 13px; }
+}
+@container panel (max-width: 400px) {
+  .tabs { gap: 1px; padding-left: 8px; padding-right: 8px; }
+  .tabs button { padding-left: 6px; padding-right: 6px; font-size: 12.5px; }
+  .tabs button.tab-dl { gap: 4px; padding-left: 7px; padding-right: 7px; }
+}
+/* the largest text on a phone or narrow results: Revise and the text sizes on a row above the county's name, inside the card */
+@container (max-width: 420px) { [data-fp-size="2"] .fp-hero-top { flex-direction: column-reverse; align-items: stretch; gap: 8px; } [data-fp-size="2"] .fp-hero-r { justify-content: flex-end; } }
+/* tabs scrolled under DOWNLOAD fade out before it, and none shows past it */
+.tabs button.tab-dl { box-shadow: 0 0 0 4px var(--bg), 12px 0 0 4px var(--bg); } /* a shadow, not a box: a box past the row's end would lengthen the row, and the fade would stay */
+.tabs:not(.at-end) button.tab-dl::before { content: ""; position: absolute; top: -4px; bottom: -4px; width: 14px; pointer-events: none; }
+.tabs:not(.at-end) button.tab-dl::before { right: calc(100% + 4px); background: linear-gradient(to left, var(--bg), transparent); }
+:is(.export-row, .sm-all) .btn { max-width: 100%; height: auto; min-height: 38px; white-space: normal; }
+.export-row .btn.small { min-height: 32px; }
+.leaflet-control-attribution { max-width: min(70vw, 100cqw); }
+* { scrollbar-width: thin; scrollbar-color: #c3beb0 transparent; }
+
+/* phones */
+@media (max-width: 767px) {
+  .theme-bar { gap: 2px; } /* the four themes in one row on a 375 px screen, beside the tools */
+  .panel-head { gap: 6px; padding-left: 14px; padding-right: 6px; } /* the elevation and its source keep to one line beside three buttons */
+  .site-sub { gap: 0 8px; font-size: 11.5px; }
+  .head-actions { gap: 0; }
+  .head-actions .icon-btn { width: 40px; } /* three of them: share, hide the results, close */
+  .hint { top: calc(max(10px, env(safe-area-inset-top)) + 112px); max-width: calc(100% - 76px); }
+  .map-pane:has(> .time-bar:not([hidden])) .legend, .app .map-pane.ts-on .legend { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
+  body.lnotes-open .legend.min .lnote.folded { display: none; }
+  .risk-links .risk-how { min-height: 40px; }
+  :is(.fp-more, .fp-fold, .bs-help, .bs-fac, .smm-tbl, details.more) > summary, .fold-tg, .card > .fold-tg, .risk-more-tg { padding: 11px 0; }
+  .fold-card > .fold-tg { width: calc(100% - 26px); margin: 0 13px; }
+  .linkrow .link { min-height: 40px; }
+}
+/* a phone with a place open: every theme keeps its word, the six tools in one row under the bar */
+@media (max-width: 767px) and (min-height: 561px) and (max-height: 851px) {
+  .app.has-site:not(.map-big) .theme-bar { max-width: calc(100% - 20px); }
+  .app.has-site:not(.map-big) .theme-bar button:not(.on) .short { display: inline; }
+  .app.has-site:not(.map-big) .map-tools { grid-template-columns: repeat(6, 48px); direction: ltr; top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
+}
+
+/* the hint on the map (js/app.js): what a tap gives, with a way to start */
+.hint { pointer-events: none; }
+.hint strong { font-weight: 600; }
+.hint-go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; pointer-events: auto; }
+.hint-go button { min-height: 30px; padding: 4px 11px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; font-weight: 600; }
+.hint-go button:hover { background: rgba(255, 255, 255, .24); }
+@media (max-width: 767px) { .hint-go button { min-height: 40px; } }
+
+/* a message with a button, and its cross */
+.toast { display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(640px, calc(100% - 32px)); } /* its words' width: half of a phone's screen before */
+.toast button { flex: none; border: 0; background: none; color: #f3b38f; font-weight: 700; padding: 6px 2px; min-height: 32px; }
+.toast .toast-x { color: #fff; font-size: 16px; font-weight: 500; min-width: 28px; }
+
+/* the point just tapped, while the app looks at what is there */
+.tap-ring i { display: block; width: 30px; height: 30px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 2px var(--accent); animation: tap-ring .9s ease-in-out infinite alternate; }
+@keyframes tap-ring { from { scale: .65; } to { scale: 1.1; } }
+
+/* the state picker: one state in one tap */
+.region-pop .rp-list { overflow-x: hidden; }
+@media (min-width: 768px) { .region-pop .rp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 6px; } }
+.region-pop .rp-list .rp-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.region-pop .rp-only { border: 0; background: none; color: var(--accent-ink); font-size: 11.5px; font-weight: 600; padding: 4px 6px; opacity: 0; }
+.region-pop .rp-row:hover .rp-only, .region-pop .rp-only:focus-visible { opacity: 1; }
+@media (hover: none) { .region-pop .rp-only { opacity: 1; min-height: 32px; } }
+
+/* a map that could not be drawn, said in its legend */
+.legend .lnote.fail { color: #8f231b; font-weight: 600; font-size: 12px; }
+.legend .lnote.fail .link { display: inline; min-height: 0; padding: 0; font-size: inherit; text-decoration: underline; }
+
+/* Methods: the search and its hits */
+.m-find { padding: 2px 18px 8px; }
+.m-find input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--surface); font-size: 14px; }
+.m-hits h4 { margin: 14px 0 6px; }
+.m-hits mark, #methodsBody mark { background: #ffe9a8; color: inherit; border-radius: 3px; }
+.m-count { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 767px) { .m-find input { font-size: 16px; } }
+
+/* DOWNLOAD: its parts as cards, as on the other tabs */
+#dataBody .data-sec { background: var(--surface); border: 0; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-top: 12px; }
+#dataBody .data-sec > h4:first-child { margin: 0 0 8px; font-size: 16px; }
+.model-grid label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Field plan ---------- */
+#tab-fieldplan:not([hidden]) { display: flex; flex-direction: column; gap: var(--gap); } /* not a grid: a grid row would hold the answer bar */
+#tab-fieldplan > * { min-width: 0; }
+/* the answer, in view while the choices are made; away while its headline card is on the screen (class seen) */
+#fpAns { position: sticky; top: -14px; z-index: 4; }
+#fpAns.seen { visibility: hidden; opacity: 0; }
+[data-fp-size="1"] #fpAns { top: -12px; } [data-fp-size="2"] #fpAns { top: -11px; } /* the text size zooms this too */
+.fp-ans-bar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 7px 12px; text-align: left; border: 1px solid var(--line); border-left: 4px solid #33743f; border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgba(28, 36, 32, .14); font-size: 14px; line-height: 1.3; }
+.fp-ans-bar > span { flex: 1; min-width: 0; }
+.fp-ans-bar b { font-weight: 700; }
+.fp-ans-bar i { font-style: normal; color: var(--accent); font-weight: 700; }
+.fp-ans-bar:hover { border-color: var(--accent); }
+#fpCrop, #fpDate, #fpTest, #fpStages { scroll-margin-top: 58px; } /* clear of the answer bar */
+@media (max-width: 767px) { #fpAns { top: -12px; } [data-fp-size="1"] #fpAns, [data-fp-size="2"] #fpAns { top: -10px; } .fp-ans-bar { font-size: 13px; padding: 7px 10px; } .fp-ans-w { display: none; } }
+/* each nutrient: the unit in the card's title, three across on a phone too */
+.fp-nut { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fp-nut .stat { padding: 9px 10px; }
+.fp-nut .stat .v { white-space: normal; overflow: visible; }
+.card-h h3 small { font-weight: 500; font-size: 12.5px; color: var(--muted); }
+@container (max-width: 420px) { .fp-nut .stat { padding: 8px; } .fp-nut .stat .v { font-size: 17px; } }
+@container (max-width: 340px) { .fp-nut { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 420px) { [data-fp-size="2"] .fp-nut { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* a quiet Revise on each card; the buttons for contributors at the plan's foot */
+.card-h > .fp-revise { padding: 3px 4px; border-color: transparent; background: none; color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.card-h > .fp-revise:hover, .card-h > .fp-revise:focus-visible { color: var(--accent-ink); }
+.fp-revbar { margin: 0; }
+.fp-revfoot { padding: 2px 4px; }
+.fp-revfoot .fp-gl { margin: 0 0 6px; }
+@media (max-width: 767px) {
+  .card-h > .fp-revise { margin-block: -10px; }
+  .fp-hero .fp-revise { position: relative; min-height: 28px; }
+  .fp-hero .fp-revise::after { content: ""; position: absolute; inset: -8px 0; } /* 44 px to tap, the button itself as low as its neighbours */
+}
+/* the soil test's boxes: in line, the (i) at the right of the first line */
+.fp-test-in label { grid-template-rows: 1fr auto; align-content: normal; }
+.fp-row label > span:has(> .fp-i) { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.fp-row label > span > .fp-i { flex: none; }
+/* boxes side by side with a hint under each: names, boxes and hints in line, whichever name takes two lines */
+@container (min-width: 480px) {
+  .fp-row:has(> label > input + .fp-hint) { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 10px; }
+  .fp-row:has(> label > input + .fp-hint) > label { grid-row: span 3; grid-template-rows: subgrid; align-items: end; }
+  .fp-row:has(> label > input + .fp-hint) > label > .fp-hint { align-self: start; }
+}
+.fp-water { flex: 1 1 100%; min-width: 0; } /* a row of its own: the other water choices have their names above them */
+.fp-water .seg { flex-wrap: nowrap; }
+.fp-water .seg button { flex: 1; min-height: 40px; }
+.fp-water .fp-hint, .fp-test + .fp-hint { margin-top: 6px; }
+/* a button that makes a choice for the reader, under the line that says why */
+.fp-act { display: inline-flex; align-items: center; min-height: 34px; margin: 6px 0 2px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; text-align: left; }
+.fp-act:hover { background: var(--accent-soft); }
+@media (max-width: 767px) { .fp-act, .fp-water .seg button, .fp-test button { min-height: 44px; } }
+/* where the N comes from: the credits as a bar and a table */
+.fp-cbar { display: flex; height: 18px; margin: 10px 0 6px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+.fp-cbar i { display: block; height: 100%; }
+.fp-cbar .c { background: #3f9a86; box-shadow: inset -1px 0 0 #fff; }
+.fp-cbar .n { background: #7a5b3d; }
+.fp-cred td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fp-cred tr:last-child td { font-weight: 650; background: var(--surface-2); }
+/* this field's own values, a line each */
+.fp-vals th { width: 30%; }
+/* a stage's swatch, as in the bar above its table */
+.fp-crit td > b.fp-cr { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; background: repeating-linear-gradient(135deg, #c8372d 0 3px, #e5675c 3px 6px); }
+.fp-crit td > b.fp-cr.r2 { background: repeating-linear-gradient(135deg, #e7a33a 0 3px, #f1c27a 3px 6px); }
+.fp-peak { margin: 6px 0 0; font-size: 13px; }
+/* a table wider than its card shows that it goes on */
+.fp-scroll, .table-wrap { background: linear-gradient(to right, var(--surface) 30%, transparent) left / 32px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local, linear-gradient(to right, rgba(28, 36, 32, .16), transparent) left / 12px 100% no-repeat scroll, linear-gradient(to left, rgba(28, 36, 32, .16), transparent) right / 12px 100% no-repeat scroll; }
+.fp-scroll { margin: 8px 0 4px; }
+.fp-scroll > .fp-y { margin: 0; }
+.fp-more .fp-gl:first-child { margin-top: 2px; }
+
+/* ---------- Drought & weather ---------- */
+.dr-ix { display: grid; gap: 0; }
+.dr-r { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; border-top: 1px solid var(--line); }
+.dr-ix > .dr-r:first-child { border-top: 0; }
+.dr-r .dr-n { font-size: 13px; color: var(--ink-2); }
+.dr-r > b { font-size: 14px; font-weight: 650; letter-spacing: 0; text-align: right; }
+.dr-m { position: relative; grid-column: 1 / -1; height: 8px; margin: 6px 0 2px; border-radius: 4px; background: linear-gradient(to right, #e60000, #ffaa00 18%, #fcd37f 30%, #ffff00 38%, #e9e7dd 42%, #e9e7dd 58%, #b9d5ea 75%, #2f6f9f); }
+.dr-m i { position: absolute; top: -3px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 1.5px #fff; }
+.dr-52 { display: grid; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 1px; height: 26px; margin: 4px 0; }
+.dr-52 button { height: 100%; padding: 0; border: 0; border-radius: 2px; background: var(--c, #e9e7dd); box-shadow: inset 0 0 0 1px rgba(28, 36, 32, .12); }
+.dr-52 button:hover { box-shadow: 0 0 0 2px var(--ink); }
+.dr-52x { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.dr-btns .btn { height: auto; min-height: 48px; padding: 6px 4px; display: grid; align-content: center; justify-items: center; gap: 1px; white-space: normal; }
+.dr-btns .btn small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.wx-day { grid-template-columns: 4.2em minmax(0, 1fr) auto; }
+.wx-day .wx-w { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+.wx-day .wx-w b { color: #1f5f8a; font-weight: 600; }
+.wx-day > b:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.wx-chips button { min-height: 32px; }
+.wx-tu { flex-wrap: nowrap; gap: 0; }
+.wx-tu button { padding: 4px 10px; border-radius: 0; }
+.wx-tu button:first-child { border-radius: 999px 0 0 999px; }
+.wx-tu button:last-child { border-radius: 0 999px 999px 0; margin-left: -1.5px; }
+@media (max-width: 767px) { .wx-chips button, .wx-tu button { min-height: 40px; } .wx-chips { gap: 5px; } .wx-chips button { flex: 1 1 auto; padding: 6px 8px; } }
+.chart-box { position: relative; }
+.chart-wait { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface); color: var(--muted); font-size: 12.5px; }
+
+.rose-box svg { max-width: 360px; } /* its small labels near 11 px */
+
+/* the time slider: its options fold by the bar's own width (the map can be resized), and a box goes to a date */
+.ts-bar { container-type: inline-size; }
+.ts-goto { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; }
+.ts-goto input { height: 28px; border: 1px solid var(--field-line); border-radius: 7px; padding: 0 4px; font: inherit; font-size: 12px; background: var(--surface); color: var(--ink); }
+@container (max-width: 900px) {
+  .ts-more { display: grid; }
+  .ts-opts { display: none; flex-basis: 100%; padding: 2px 0; }
+  .ts-bar.open .ts-opts { display: flex; }
+}
+@container (max-width: 300px) { /* a very narrow map: the date on a line of its own, not cut */
+  .ts-now { order: 1; flex-basis: 100%; }
+  .ts-more { margin-left: auto; }
+}
+@container (max-width: 520px) { /* a phone: the box for a date is with the other options, so the closed bar keeps its two rows */
+  .ts-goto { order: 2; }
+  .ts-opts { order: 3; }
+  .ts-bar:not(.open) .ts-goto { display: none; }
+}
+
+/* ---------- Soil maps: the soil profile drawn to scale (js/soil.js profileDraw) ---------- */
+.pf { display: grid; gap: 0; margin: 2px 0 6px; }
+.pf-hz { display: grid; grid-template-columns: 3.4em 3.6em minmax(0, 1fr) minmax(0, 8.5em); align-items: stretch; gap: 0 8px; width: 100%; padding: 0; border: 0; border-top: 1px solid rgba(28, 36, 32, .35); background: none; color: var(--ink); text-align: left; font-size: 12px; line-height: 1.2; }
+.pf-hz:last-of-type { border-bottom: 1px solid rgba(28, 36, 32, .35); }
+.pf-d { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+.pf-n { font-weight: 650; align-self: center; }
+.pf-bar { display: flex; min-width: 0; }
+.pf-bar i { display: grid; place-items: center; min-width: 0; overflow: hidden; font-style: normal; font-size: 11px; font-weight: 600; }
+.pf-bar .s { background: #ecd6a4; color: #1c2420; }
+.pf-bar .si { background: #c09a68; color: #1c2420; }
+.pf-bar .c { background: #7a3f2a; color: #fff; }
+.pf-bar .x { background: #d6d3c9; color: #1c2420; }
+.pf-t { align-self: center; font-size: 11.5px; color: var(--ink-2); overflow: hidden; }
+.pf-hz:hover .pf-bar, .pf-hz.on .pf-bar { box-shadow: 0 0 0 2px var(--ink); }
+.pf-stop { height: 12px; background: repeating-linear-gradient(135deg, #6b6458 0 3px, #cfcabd 3px 7px); }
+.pf-say { min-height: 2.6em; margin: 6px 0 0; font-size: 13px; }
+.pf-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+.pf-key span { display: inline-flex; align-items: center; gap: 5px; }
+.pf-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+@container (max-width: 420px) { .pf-hz { grid-template-columns: 2.8em 3em minmax(0, 1fr); } .pf-t { display: none; } }
+/* a class under its value in a wide table */
+table.grid td small.cls { display: block; font-size: 11px; line-height: 1.25; color: var(--muted); white-space: normal; }
+
+/* ---------- Wind erosion: the practices as a list one can read down; what residue does ---------- */
+.prac { padding: 0; gap: 0; }
+.prac > summary { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; cursor: pointer; list-style: none; }
+.prac > summary::-webkit-details-marker { display: none; }
+.prac > summary > div { flex: 1; min-width: 0; }
+.prac > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 7px 4px 0 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+.prac[open] > summary::after { transform: rotate(-135deg); margin-top: 11px; }
+.prac-b { display: grid; gap: 6px; padding: 0 0 12px 34px; }
+.prac .prac-n { background: var(--ink); } /* one colour for the numbers: white on the third one's green was 2.4:1 */
+.prac > summary b { font-size: 14px; }
+.prac > summary .code { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.rs { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 5px 10px; margin: 4px 0 10px; font-size: 12.5px; }
+.rs div { display: contents; } /* one grid for all of them, so the bars start and end in line */
+.rs i { display: block; height: 14px; min-width: 3px; border-radius: 4px; background: var(--c); }
+.rs b { font-weight: 650; }
+
+/* ---------- small, short motion; none with reduced motion asked for (the rule above) ----------
+   Never from fully clear: a page in the background may not run it, and what opened is still to be read. */
+@keyframes in-side { from { opacity: .8; translate: 24px 0; } }
+@keyframes in-up { from { opacity: .8; translate: 0 32px; } }
+@keyframes in-rise { from { opacity: .8; translate: 0 8px; } }
+@keyframes in-fade { from { opacity: .75; translate: 0 -3px; } }
+.sheet:not([hidden]) { animation: in-side .2s ease-out; }
+.sheet.sv:not([hidden]), .sheet-backdrop:not([hidden]), .region-pop:not([hidden]), .search-results:not([hidden]), .coord-form:not([hidden]), .fp-i[open] > .fp-i-box { animation: in-fade .15s ease-out; }
+.toast:not([hidden]) { animation: in-rise .2s ease-out; }
+.pin { animation: in-rise .25s ease-out; }
+@media (max-width: 767px) { .sheet:not([hidden], .sv) { animation-name: in-up; } }
+@media (prefers-reduced-motion: no-preference) { :is(.btn, .tool-btn, .icon-btn, .map-reset, .tabs button, .theme-bar button:not(.dragging), .seg button, .seg-nav button, .sm-maptabs button, .lu, .hint-go button, .fp-act, .fp-ans-bar):active { transform: scale(.97); } }
+
+@media print {
+  .panel { width: auto !important; }
+  #fpAns, .fp-revfoot, .wx-chips, .wx-tu, .hint, .linkrow, .risk-links, .so-go, .fp-act, .fp-revise, [data-prac-all] { display: none !important; }
+  .card p.fine, .card .fp-list li, .risk-text, .fp-note p { max-width: none; }
+  /* what is drawn with a background colour (scales, bars, swatches) is printed with it: a browser leaves backgrounds out */
+  :is(.risk-scale div, .month-strip i, .calendar .cell, .sw, .so-c, .prac-n, .rs i, .dr-m, .dr-m i, .dr-52 button, .pf-bar i, .pf-stop, .pf-key i, .fp-bar, .fp-bar *, .fp-leg i, .fp-leg b, .fp-cr, .fp-cbar i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .fold-card > summary::before, .prac > summary::after { display: none; }
+  .sheet, .pin { animation: none !important; }
 }

@@ -67,7 +67,7 @@
     state.theme = WG.weather.THEMES.some(t => t.key === mq) ? mq : old ? "erosion" : themeOrder()[0]; // no theme in the link: the bar's first
   }
   const L48 = SI.list.filter(x => x.l48).map(x => x.c); // the 48 contiguous states and DC: the picker's Whole US
-  // the states this copy lets a visitor choose (js/config.js); the rest are listed as "(later)" and kept in the code and data
+  // the states this copy lets a visitor choose (js/config.js); the rest are left out of the state list and kept in the code and data
   const LIVE = WG.config && WG.config.live ? new Set(WG.config.live) : null, canLive = c => !LIVE || LIVE.has(c);
   const LIVE48 = L48.filter(canLive);
   const statesQ = codes => (codes.length === L48.length ? "US" : codes.join(",")); // the states in the link and on this device: US for all of them
@@ -373,7 +373,7 @@
       fitMinZoom();
       // a link's location in a chosen state: the map opens on it, so only the pieces near it load (not the whole US)
       const at = opts.at && recs.some(r => inPolys(r.polys, opts.at[0], opts.at[1])) ? opts.at : null;
-      if (at) map.setView(at, 13, { animate: false });
+      if (at) map.setView(at, state.theme === "drought" ? DR_ZOOM : 13, { animate: false }); // Drought & weather's maps are read at a region's size (droughtZoom)
       else if (!opts.keepView) map.fitBounds(regionBounds, { animate: false });
       refs.labels.layer.setStates(codes.map(c => [c, STATE_OF[c].b])); // the names of the chosen states, for the view the map ends on
     } finally { holdFill = false; }
@@ -383,7 +383,7 @@
     $("#regionLabel").textContent = all ? "Whole US" : recs.length > 1 ? `${recs.length} states` : recs[0].name;
     $("#regionLabel").dataset.short = all ? "US" : recs.length > 1 ? `${recs.length}` : recs[0].code;
     $("#regionBtn").title = `States on the map: ${all ? "the 48 contiguous states and DC" : recs.map(r => r.name).join(", ")}`;
-    $("#hintWhere").textContent = `Tap anywhere in ${regionName()}`;
+    drawHint();
     renderLegend();
     document.dispatchEvent(new Event("wg-states")); // the Soil tab's Land cover card counts the new states (js/landcover.js)
     if (WG.timemap) WG.timemap.setStates(recs);
@@ -393,6 +393,15 @@
     else bareUrl();
     return true;
   }
+  /* The hint on the map while no place is open: what a tap gives in the theme on show, with two ways to start under it,
+     the reader's own location and another state (left out where this copy shows some states only). 2026-12-22, the design
+     round: "Tap anywhere in Texas" did not say what for. */
+  const HINT = { fieldplan: w => `Tap your field in ${w} for its fertilizer and water plan`, soilmaps: w => `Tap anywhere in ${w} for its soil, moisture and watershed`,
+    erosion: w => `Tap anywhere in ${w} for its wind-erosion risk`, drought: w => `Tap anywhere in ${w} for its drought, rain and forecast` };
+  const drawHint = () => { $("#hintWhere").textContent = (HINT[state.theme] || (w => `Tap anywhere in ${w}`))(regionName()); };
+  $('#hint [data-hint="loc"]').addEventListener("click", () => $("#locateBtn").click());
+  if (LIVE) $('#hint [data-hint="state"]').hidden = true;
+  else $('#hint [data-hint="state"]').addEventListener("click", () => setTimeout(() => openPicker(true), 0)); // after this click, which would close it (the listener below)
   // a place outside the states on show: its state is added; the state's record, or null with the reason shown
   async function ensureState(lat, lon) {
     const here = stateAt(lat, lon);
@@ -427,15 +436,23 @@
     $("#regionCount").textContent = n === L48.length ? "Whole US" : n ? `${n} chosen` : "Choose any number";
     $("#regionApply").disabled = !n;
   }
-  function renderPicker() {
+  /* A row a state: its box, for several at once with Show, and "only", which shows that state at once, as Enter in the
+     filter does when one state matches or is named whole ("kansas", "NE"). 2026-12-22, the design round: Texas to Nebraska
+     took four steps, and a dot beside every state (its statewide maps) told nothing, as each has them. A copy with some
+     states only lists those (js/config.js live). */
+  const pickList = () => {
     const f = $("#regionFilter").value.trim().toLowerCase();
-    const list = SI.list.slice().sort((a, b) => a.n.localeCompare(b.n)).filter(x => !f || x.n.toLowerCase().includes(f) || x.c.toLowerCase() === f);
-    $("#regionList").innerHTML = list.map(x => {
-      const on = pick.has(x.c), off = !x.l48 || !canLive(x.c);
-      return `<label class="${off ? "off" : ""}"${!x.l48 ? ' title="Later: several sources cover the 48 contiguous states only"' : off ? ` title="Later: ${esc(WG.config.name)} shows ${esc(LIVE48.join(", "))} for now"` : ""}><input type="checkbox" value="${x.c}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>${esc(x.n)}${x.ov && !off ? ' <i class="rp-dot" title="Statewide erosion maps"></i>' : ""}${off ? " <small>(later)</small>" : ""}</label>`;
-    }).join("");
+    return SI.list.filter(x => canLive(x.c) && (!f || x.n.toLowerCase().includes(f) || x.c.toLowerCase() === f)).sort((a, b) => a.n.localeCompare(b.n));
+  };
+  function renderPicker() {
+    $("#regionList").innerHTML = pickList().map(x => {
+      const on = pick.has(x.c), off = !x.l48;
+      return `<div class="rp-row"><label class="${off ? "off" : ""}"${off ? ' title="Later: several sources cover the 48 contiguous states only"' : ""}><input type="checkbox" value="${x.c}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>${esc(x.n)}${off ? " <small>(later)</small>" : ""}</label>${off ? ""
+        : `<button type="button" class="rp-only" data-only="${x.c}" aria-label="Show ${esc(x.n)} only">only</button>`}</div>`;
+    }).join("") || '<p class="fine">No state here matches.</p>';
     pickCount();
   }
+  function showOnly(code) { openPicker(false); $("#regionBtn").focus({ preventScroll: true }); setRegion([code]); }
   function openPicker(open) {
     if (open) { pop.hidden = true; pick = new Set(region.codes); $("#regionFilter").value = ""; renderPicker(); }
     pop.hidden = !open;
@@ -445,6 +462,14 @@
   $("#regionBtn").addEventListener("click", () => openPicker(pop.hidden));
   $("#regionCancel").addEventListener("click", () => openPicker(false));
   $("#regionFilter").addEventListener("input", renderPicker);
+  $("#regionFilter").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const t = e.target.value.trim().toLowerCase(), can = pickList().filter(x => x.l48), x = t && (can.find(s => s.n.toLowerCase() === t || s.c.toLowerCase() === t) || (can.length === 1 && can[0]));
+    if (x) showOnly(x.c);
+  });
+  $("#regionList").addEventListener("click", e => { const b = e.target.closest("[data-only]"); if (b) showOnly(b.dataset.only); });
+  if (LIVE) $("#regionNote").textContent = "The other states come later.";
   $("#regionList").addEventListener("change", e => { // in place, so the box just ticked keeps the focus
     const i = e.target;
     if (i.checked) pick.add(i.value); else pick.delete(i.value);
@@ -478,7 +503,7 @@
     $("#soilToggles").innerHTML = Object.entries(soilLayers).map(([k, r]) => toggle("soilLayers", k, r)).join("");
     const th = state.theme, T = WG.weather.THEMES.find(t => t.key === th);
     $("#themeSeg").innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => `<button data-theme="${t.key}" class="${t.key === th ? "on" : ""}">${esc(t.name)}</button>`).join("");
-    if ($("#orderReset")) $("#orderReset").title = `The theme bar's tabs in the default order: ${defOrder().map(themeName).join(", ")}`;
+    if ($("#orderReset")) { $("#orderReset").title = `The theme bar's tabs in the default order: ${defOrder().map(themeName).join(", ")}`; $("#orderBox").hidden = themeOrder().join() === defOrder().join(); } // only once the order was changed (2026-12-22)
     $("#themeNote").textContent = T.note;
     $("#erosionBox").hidden = th !== "erosion";
     $("#liveBox").hidden = th === "erosion";
@@ -495,7 +520,7 @@
   // grp: the group a layer is in (Drought, Rain, Temperature: its own head, else the last one above it)
   const live = Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => { let g = null; return [t, Object.fromEntries(list.map(x => [x.key, { ...x, on: false, grp: (g = x.head || g) }]))]; }));
   // the group each Drought & weather tab is about, and the layer last chosen in each group (showTab's mapFollows)
-  const TAB_GRP = { rain: "Rain", temp: "Temperature", drought: "Drought", droughthist: "Drought" }, lastIn = {};
+  const TAB_GRP = { rain: "Rain", temp: "Temperature", drought: "Drought", droughthist: "Drought" }, lastIn = {}, FIRST_IN = { Rain: "qpe7" }; // FIRST_IN: the layer a group opens on when not its first (mapFollows)
   const choice = { erosion: Object.keys(themes).find(k => themes[k].on) || null,
     // a theme marked startOff opens with none of its layers on (the Field plan's crop map is slow to draw: on by choice)
     ...Object.fromEntries(Object.entries(WG.weather.layers).map(([t, list]) => [t, (WG.weather.THEMES.find(T => T.key === t) || {}).startOff ? null : (list.find(x => x.def) || list[0] || {}).key || null])) };
@@ -580,6 +605,14 @@
     const was = state.theme;
     tab = tab && tabOf(tab); // the old Field plan tab's name: its first tab, Fertilizer
     state.theme = WG.weather.THEMES.some(x => x.key === t) ? t : themeOrder()[0];
+    if (state.theme !== was) U.toastHide(); // a message of the theme left (Drought's Plain base) does not stay over this one; before droughtBase, which may give its own
+    /* The Field plan opens where it was left, its tab and its place on the page, when it is chosen again at the same point in
+       this visit (2026-12-22: comparing drought with an irrigation plan meant finding the place each time). A new point
+       forgets it (state.token); DOWNLOAD on show stays on show; the other themes open on their Overview */
+    const btn = $(".tabs button.active"), dl = !!btn && btn.dataset.tab === "download";
+    if (was === "fieldplan" && state.theme !== was && state.site) fpAt = { token: state.token, tab: tabOn, top: dl ? 0 : $("#panelBody").scrollTop };
+    const back = state.theme === "fieldplan" && was !== "fieldplan" && !tab && !dl && state.site && fpAt && fpAt.token === state.token ? fpAt : null;
+    if (back) tab = back.tab;
     if (picked) Object.entries(soilLayers).forEach(([k, s]) => { if (s.on) setToggle("soilLayers", k, false); });
     // chosen with no data layer on (its layers turned off, or after the logo's reset): its first layer again (none for the Field plan)
     if (picked && !choice[state.theme]) choice[state.theme] = START[state.theme];
@@ -591,8 +624,7 @@
     renderLegend();
     renderThemeBar();
     if (!$("#layerSheet").hidden) buildLayerSheet();
-    const T = WG.weather.THEMES.find(x => x.key === state.theme);
-    $("#hintText").textContent = T.hint;
+    drawHint();
     /* the panel's tabs: those of this theme. Another theme opens with its details put away, and a link to one of its
        detail tabs brings them out; the tab on show stays if it belongs, else the theme's first opens */
     if (state.theme !== was) { details = false; tabOn = null; fgNote = false; } // tabOn: DOWNLOAD kept on show names no tab of the theme left or of this one (linkTab); fgNote: a link's Fertigation note is not given once the reader has gone to another theme
@@ -600,10 +632,34 @@
     tabRow();
     const on = $(".tabs button.active"), to = tab && $(`.tabs button[data-tab="${tab}"]:not([hidden])`);
     showTab(to ? tab : on && !on.hidden ? on.dataset.tab : $(".tabs button[data-tab]:not([hidden])").dataset.tab);
+    if (back && to) { const pb = $("#panelBody"), top = back.top; pb.scrollTop = top; setTimeout(() => { if (state.theme === "fieldplan" && tabOn === back.tab && pb.scrollTop === 0) pb.scrollTop = top; }, 60); } // again once drawn
+    droughtZoom(was);
+    pageTitle();
     try {
       if (state.site) history.replaceState(null, "", `?lat=${state.site.lat.toFixed(5)}&lon=${state.site.lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`);
       else bareUrl();
     } catch (e) { /* file:// */ }
+  }
+  let fpAt = null; // the Field plan as it was left: { token, tab, top }
+  /* Drought & weather's maps show a region's pattern, not a field's: at zoom 13 the Drought Monitor is one flat colour
+     (2026-12-22, the design round). Choosing the theme with a place open and the map at zoom 11 or nearer goes to 8;
+     leaving it gives the zoom back, unless the reader has zoomed since. A new place opens in it at 8 or nearer
+     (selectSite), and at its usual zoom once another theme is chosen. */
+  const DR_ZOOM = 8;
+  let drBack = null; // { z: the zoom to give back, now: the one the app set }
+  function droughtZoom(was) {
+    const inDr = state.theme === "drought";
+    if (!state.site || inDr === (was === "drought")) return;
+    const ll = L.latLng(state.site.lat, state.site.lon), z = pendingView ? pendingView.z : map.getZoom();
+    const go = x => { if (pendingView) pendingView = { ll, z: x }; else map.setView(seat(ll, x), x, { animate: !RM }); };
+    if (!inDr) { if (drBack && Math.abs(z - drBack.now) < 0.5) go(drBack.z); drBack = null; }
+    else if (z >= 11) { drBack = { z, now: Math.max(DR_ZOOM, map.getMinZoom()) }; go(drBack.now); }
+    else drBack = null;
+  }
+  // the page's title names the place and the theme, so a browser's tab, a bookmark or a link sent on says what it opens (2026-12-22)
+  function pageTitle() {
+    const s = state.site, at = s ? (state.place || "").replace(/^Near [^,]+, (?=.)/, "") || `${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}` : "";
+    document.title = at ? `${at} · ${themeName(state.theme)} · ${WG.config.name}` : WG.config.name;
   }
   /* The theme bar: a row of tabs (role tablist in index.html) in the reader's order (themeOrder, at the top). The theme
      on show is the selected tab and the bar's one stop for Tab; the arrow keys, Home and End move along the tabs, Enter
@@ -614,10 +670,16 @@
     const bar = $("#themeBar"), had = bar.contains(document.activeElement) ? document.activeElement.dataset.theme : null;
     bar.innerHTML = themeOrder().map(k => WG.weather.THEMES.find(t => t.key === k)).map(t => { const on = t.key === state.theme;
       return `<button type="button" role="tab" data-theme="${t.key}" class="${on ? "on" : ""}" aria-selected="${on}" tabindex="${on ? 0 : -1}" aria-controls="map" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" title="${esc(t.title)}">${t.icon}<span class="full">${esc(t.name)}</span><span class="short">${esc(t.short)}</span></button>`; }).join("");
-    const on = $("#themeBar .on"); // a narrow screen scrolls the bar: the theme on show stays in view
-    if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+    centreTheme();
     const f = had && bar.querySelector(`[data-theme="${had}"]`);
     if (f) f.focus({ preventScroll: true });
+  }
+  // a narrow screen scrolls the bar: the theme on show stays in view, also once the bar has another width (the results opened, the
+  // map resized: 2026-12-22, its word was cut at the bar's edge), but not under a tab being dragged
+  function centreTheme() { const bar = $("#themeBar"), on = $("#themeBar .on"); if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2); }
+  {
+    let w = 0;
+    if (window.ResizeObserver) new ResizeObserver(() => { const bar = $("#themeBar"); if (bar.clientWidth === w || bar.classList.contains("dragging")) return; w = bar.clientWidth; centreTheme(); }).observe($("#themeBar"));
   }
   // the order as the bar shows it, kept on this device (the default order is not kept: a later default then applies)
   function saveOrder(keys) {
@@ -630,6 +692,8 @@
     renderThemeBar();
     const msg = `${was ? "The tabs are already in the default order" : "The tabs are back in the default order"}: ${defOrder().map(themeName).join(", ")}`;
     U.toast(msg, 3000); WG.say(msg);
+    const next = $("#themeSeg .on"); // the button has gone with the order it put back: the focus stays in the sheet
+    if (next && $("#orderBox").hidden) next.focus({ preventScroll: true });
   });
   $("#themeBar").addEventListener("click", e => { const b = e.target.closest("[data-theme]"); if (b) setTheme(b.dataset.theme, null, true); });
   /* rows that scroll sideways (the theme bar, the Methods sheet's sections, the unit systems): the mouse wheel scrolls
@@ -819,7 +883,7 @@
      panel's close, the area's Clear and its sheet, a USGS site's or pedon's pin; the Basin tab's watershed goes with the
      point), the map fits the states, and the default map comes back under the data layer on show (defaultMap). */
   function wholeView() {
-    pickSeq++; map.getContainer().classList.remove("checking"); // a tap still being checked (buildings, roads, water) is dropped
+    pickSeq++; map.getContainer().classList.remove("checking"); tapRing(); // a tap still being checked (buildings, roads, water) is dropped
     const open = !!state.site, resizes = open && (!app.classList.contains("map-big") || phone());
     if (open) $("#closePanelBtn").click();
     if (WG.soilmaps && WG.soilmaps.clearPin) WG.soilmaps.clearPin();
@@ -864,9 +928,9 @@
   const openSheet = open => {
     const was = !$("#layerSheet").hidden;
     if (open && !was) layerFrom = document.activeElement;
+    if (!open) WG.methods.close(true); // the backdrop closes the Methods sheet too, the focus back to what opened it (js/methods.js)
     $("#layerSheet").hidden = !open;
     $("#sheetBackdrop").hidden = !open;
-    if (!open) $("#methodsSheet").hidden = true;
     if (open) { const f = $("#layerSheet button, #layerSheet input, #layerSheet select"); if (f) f.focus({ preventScroll: true }); }
     else if (was && layerFrom && layerFrom.isConnected) layerFrom.focus({ preventScroll: true });
     if (!open) layerFrom = null;
@@ -928,7 +992,38 @@
   function renderLegend() {
     drawBaseLegend();
     lcKey();
+    drawErMaps();
   }
+  /* The four statewide maps as tiles on the Wind erosion Overview, in the markup of the Soil maps' (js/soilmaps.js chips),
+     with one line on the map that is on (2026-12-22: three of the four were only in Layers). The pressed tile follows the
+     map, whichever way it was changed; a map the point's state lacks is left out. The images fade as the map comes near
+     (applyOpacity) and are gone from zoom 14: a tile tapped there goes back to 11, so its map shows. */
+  const ER_MAPS = {
+    susceptibility: ["Bare-soil risk", () => `${UN.sym("soilLoss")} · 1 km`, "What a bare, smooth, unsheltered field could lose in a year."],
+    weg: ["Erodibility group", () => "WEG 1 to 8", "How easily the surface soil blows, from the soil survey: 1 the most, 8 not erodible."],
+    climate: ["Climatic factor C", () => "% of Garden City, KS", "How windy and dry the climate is, against Garden City, Kansas (100)."],
+    wind: ["Spring wind", () => "speed and direction, Feb–May", "The mean wind from February to May; the arrows point where the soil is carried."],
+  };
+  function drawErMaps() {
+    const box = $("#erMaps");
+    if (!box) return;
+    const files = ((state.siteState && state.siteState.overlays) || {}).files || {}, keys = Object.keys(ER_MAPS).filter(k => files[k] && themes[k]), sig = `${keys}|${UN.sym("soilLoss")}`;
+    box.hidden = !keys.length;
+    if (!keys.length) return;
+    if (box.dataset.sig !== sig) { // drawn once for a state and a unit, so a tile pressed keeps the focus
+      box.dataset.sig = sig;
+      box.innerHTML = `<div class="card-h"><h3>Select map layers</h3></div><div class="sm-chips"><div class="sm-maptabs" role="group" aria-label="Wind erosion maps">${keys.map(k => `<button type="button" data-er-map="${k}"><b>${ER_MAPS[k][0]}</b><small>${esc(ER_MAPS[k][1]())}</small></button>`).join("")}</div><p class="sm-chip-note"></p></div>`;
+    }
+    box.querySelectorAll("[data-er-map]").forEach(b => { const on = themes[b.dataset.erMap].on; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    const k = keys.find(x => themes[x].on);
+    box.querySelector(".sm-chip-note").textContent = k ? ER_MAPS[k][2] : "Tap a map to show it on the map; its legend opens at the side.";
+  }
+  $("#erMaps").addEventListener("click", e => {
+    const b = e.target.closest("[data-er-map]");
+    if (!b) return;
+    setToggle("themes", b.dataset.erMap, true);
+    if (map.getZoom() >= 14 && state.site) map.setView([state.site.lat, state.site.lon], 11, { animate: !RM });
+  });
   /* a layer's legend drawn again by its own file (a depth or a day chosen, its colour scale read: js/soilmaps.js,
      js/soilmoisture.js, js/weather.js) fills the whole box: the land cover key goes back under it while that overlay is on */
   /* a legend's long note (what the classes mean, the map's date, the credit) folds under one small button, as METHODS and
@@ -1298,7 +1393,8 @@
       ensureState(p.coords.latitude, p.coords.longitude).then(ok => ok && selectSite(p.coords.latitude, p.coords.longitude, { zoom: 15 }));
     }, err => {
       b.classList.remove("busy");
-      U.toast("Couldn't get your location: " + err.message);
+      U.toast(err.code === 1 ? "Location is blocked for this site. Allow it in the browser, or search for a town or address." // 2026-12-22: what to do, not the browser's own words
+        : err.code === 3 ? "No location yet. Try again, or search for a town or address." : "Your location could not be read. Try again, or search for a town or address.", 6000);
     }, { enableHighAccuracy: true, timeout: 15000 });
   });
 
@@ -1322,7 +1418,7 @@
   let pendingView = null, pendingFit = null; // pendingFit: the chosen states, fitted again once the panel has closed (wholeView)
   function settleMap() {
     map.invalidateSize({ pan: false });
-    if (pendingView) { map.setView(pendingView.ll, pendingView.z, { animate: false }); pendingView = null; }
+    if (pendingView) { map.setView(seat(pendingView.ll, pendingView.z), pendingView.z, { animate: !RM && !document.hidden }); pendingView = null; } // a short glide to the place, so the eye can follow it (2026-12-22); at once in a page in the background, whose frames wait
     else if (pendingFit) { map.fitBounds(pendingFit, { animate: false }); pendingFit = null; }
     else if (state.site) keepPinVisible();
     Ch.resizeAll();
@@ -1330,38 +1426,106 @@
   const settleSoon = U.debounce(settleMap, 140);
   new ResizeObserver(() => { map.invalidateSize({ pan: false }); settleSoon(); }).observe($(".map-pane"));
   function keepPinVisible() {
-    const p = L.latLng(state.site.lat, state.site.lon);
-    if (!map.getBounds().pad(-0.15).contains(p)) map.panTo(p, { animate: !RM });
+    const ll = L.latLng(state.site.lat, state.site.lon), p = map.latLngToContainerPoint(ll), s = map.getSize(), { top, foot } = covered();
+    if (p.x < s.x * .15 || p.x > s.x * .85 || p.y > (foot ? s.y - foot : s.y * .85) || p.y < (top ? top + 44 : s.y * .15)) map.panTo(seat(ll, map.getZoom()), { animate: !RM }); // 44: the pin's height
   }
-  $("#expandMapBtn").addEventListener("click", () => setLayout("mapbig"));
+  /* A phone with a place open: the theme bar and the row of tools cover the map's head (css "phones", 2026-12-22), the time
+     slider its foot, so a place is put in the middle of what is left between them, not of the whole map, where a short
+     screen's pin would lie under the tools. covered: how much of the map's head and foot they take, 0 elsewhere; seat:
+     the map's centre that puts ll there */
+  function covered() {
+    const none = { top: 0, foot: 0 };
+    if (!phone() || app.classList.contains("map-big") || !app.classList.contains("has-site")) return none;
+    const box = s => $(s).getBoundingClientRect(), m = box(".map-pane"), t = box(".map-tools"), ts = $("#tsBar").hidden ? null : box("#tsBar");
+    const top = Math.max(0, box("#themeBar").bottom - m.top, t.height < 120 ? t.bottom - m.top : 0); // the tools in a column at the side leave the middle free
+    const foot = ts && ts.height ? Math.max(0, m.bottom - ts.top) : 0;
+    return top + foot < m.height - 48 ? { top, foot } : top < m.height - 48 ? { top, foot: 0 } : none;
+  }
+  function seat(ll, z) { const { top, foot } = covered(); return top || foot ? map.unproject(map.project(ll, z).subtract([0, (top - foot) / 2 + 20]), z) : ll; } // 20: the pin stands above its point
+  { // the slider comes a moment after the map: the pin is brought clear of it then, once
+    let h = 0;
+    new ResizeObserver(() => { const now = $("#tsBar").offsetHeight, came = now && !h; h = now; if (came && phone() && state.site && !pendingView) keepPinVisible(); }).observe($("#tsBar"));
+  }
+  // the focus goes with the pair (2026-12-22): from the button that hides the results to the one that shows them, and back
+  const focusOn = (...ids) => { const x = ids.map(id => $(id)).find(e => e.getClientRects().length); if (x) x.focus({ preventScroll: true }); };
+  $("#expandMapBtn").addEventListener("click", () => { setLayout("mapbig"); focusOn("#mapToggle", "#panelGrip"); });
   const raisePanel = () => { if (state.site) pendingView = { ll: L.latLng(state.site.lat, state.site.lon), z: map.getZoom() }; setLayout("split"); };
-  $("#mapToggle").addEventListener("click", raisePanel);
+  $("#mapToggle").addEventListener("click", () => { raisePanel(); focusOn("#expandMapBtn"); });
   /* the phone's grip and the panel's head: a tap on the grip lowers the results to the bar or brings them back, a tap on
      the bar brings them back, and a swipe on either (down 40 px or more: the bar; up: the results) does the same. Only
      these two take the swipe (touch-action: none in css/app.css), so the results scroll as before. */
   const phone = () => window.matchMedia("(max-width: 767px)").matches, bar = () => app.classList.contains("map-big");
+  /* the map's size (2026-12-22, the owner: "allow to incease or decrease the size of map showing window"): on a wide screen
+     the bar between the map and the results is dragged (or moved with the arrow keys; Home and End to the ends), on a phone the grip;
+     a double click on the bar, or Enter, gives the usual size back. Kept on this device as the results' share of the
+     window's width and the map's share of its height (css: --panel-w; --map-fr and --res-fr) */
+  const SIZE = { w: "fg.panelw", h: "fg.maph" }, split = $("#panelSplit");
+  const share = k => { try { const x = +localStorage.getItem(k); return x > 0 && x < 1 ? x : null; } catch (e) { return null; } };
+  const keepShare = (k, x) => { try { if (x === null) localStorage.removeItem(k); else localStorage.setItem(k, x.toFixed(4)); } catch (e) { /* storage off: for this visit */ } };
+  const PANEL_MIN = 372, MAP_MIN = 280; // 372: a phone's width, which every card is laid out for (at 320 the class names were cut)
+  function sizeW(x) { // the results' share of the width, null: the usual size
+    if (x === null) app.style.removeProperty("--panel-w");
+    else app.style.setProperty("--panel-w", `clamp(${PANEL_MIN}px, ${(x * 100).toFixed(2)}vw, max(${PANEL_MIN}px, calc(100vw - ${MAP_MIN}px)))`);
+    const now = x === null ? $("#panel").offsetWidth / innerWidth : x;
+    split.setAttribute("aria-valuenow", String(Math.round((1 - now) * 100)));
+  }
+  function sizeH(x) { // the map's share of the height on a phone, null: the usual size
+    ["--map-fr", "--res-fr"].forEach((v, i) => (x === null ? app.style.removeProperty(v) : app.style.setProperty(v, `${((i ? 1 - x : x) * 100).toFixed(1)}fr`)));
+  }
+  const clampW = x => Math.min(Math.max(x, PANEL_MIN / innerWidth), Math.max(PANEL_MIN, innerWidth - MAP_MIN) / innerWidth);
+  sizeW(share(SIZE.w)); sizeH(share(SIZE.h));
+  // a drag's end: the size is laid out before the rows' and columns' smooth change comes back, so it is not animated from the old one
+  const sized = () => { void app.offsetWidth; setTimeout(() => { if (!drag && !(swipe && swipe.h !== undefined)) app.classList.remove("sizing"); }, 60); }; // a timer, not rAF: background tabs settle too
+  let drag = null;
+  split.addEventListener("pointerdown", e => { if (e.button > 0) return; e.preventDefault(); drag = { id: e.pointerId, x: null }; split.setPointerCapture(e.pointerId); app.classList.add("sizing"); });
+  split.addEventListener("pointermove", e => { if (drag && e.pointerId === drag.id) sizeW(drag.x = clampW((innerWidth - e.clientX) / innerWidth)); });
+  const dropSplit = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.x !== null) keepShare(SIZE.w, drag.x); drag = null; sized(); };
+  split.addEventListener("pointerup", dropSplit); split.addEventListener("pointercancel", dropSplit);
+  const usualW = () => { keepShare(SIZE.w, null); sizeW(null); };
+  split.addEventListener("dblclick", usualW);
+  split.addEventListener("keydown", e => {
+    const now = $("#panel").offsetWidth / innerWidth, to = { ArrowLeft: now + .03, ArrowRight: now - .03, Home: 1, End: 0 }[e.key];
+    if (e.key === "Enter") { e.preventDefault(); usualW(); return; }
+    if (to === undefined) return;
+    e.preventDefault(); const x = clampW(to); sizeW(x); keepShare(SIZE.w, x);
+  });
   let swipe = null, swiped = 0;
   const lower = () => setLayout("peek");
   [$("#panelGrip"), $(".panel-head")].forEach(el => el.addEventListener("pointerdown", e => {
     if (!phone() || !state.site || e.button > 0 || e.target.closest(".head-actions")) return;
     if (e.pointerType === "mouse" && el !== $("#panelGrip")) e.preventDefault(); // a mouse drag on the head would select the place's name, and the next drag from that selection drags the text (pointercancel) instead
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
   }));
+  /* a slow drag of the grip (or the head) sets the map's height; a quick swipe still lowers or raises the results */
+  window.addEventListener("pointermove", e => {
+    if (!swipe || e.pointerId !== swipe.id || bar()) return;
+    if (swipe.h === undefined && (Math.abs(e.clientY - swipe.y) < 8 || Date.now() - swipe.t < 180)) return;
+    app.classList.add("sizing");
+    sizeH(swipe.h = Math.min(Math.max(e.clientY / innerHeight, .12), .9));
+  });
   window.addEventListener("pointerup", e => {
     if (!swipe || e.pointerId !== swipe.id) return;
-    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, h = swipe.h;
     swipe = null;
+    sized();
+    if (h !== undefined) { // dragged: kept, or lowered to the bar when dragged to the foot (its size then as it was)
+      swiped = Date.now();
+      if (h > .84) { sizeH(share(SIZE.h)); lower(); } else keepShare(SIZE.h, h);
+      return;
+    }
     if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
     swiped = Date.now(); // the click that may follow the swipe is not a tap
     if (dy > 0 && !bar()) lower(); else if (dy < 0 && bar()) raisePanel();
   });
-  window.addEventListener("pointercancel", () => { swipe = null; });
+  window.addEventListener("pointercancel", () => { if (swipe && swipe.h !== undefined) sizeH(share(SIZE.h)); swipe = null; sized(); });
   $("#panelGrip").addEventListener("click", () => { if (Date.now() - swiped < 500) return; if (bar()) raisePanel(); else lower(); });
   $(".panel-head").addEventListener("click", e => { if (Date.now() - swiped < 500 || !phone() || !bar() || e.target.closest(".head-actions")) return; raisePanel(); });
   $("#closePanelBtn").addEventListener("click", () => {
     setLayout("none");
     if (marker) { map.removeLayer(marker); marker = null; }
     state.site = null;
+    drBack = null;
+    pageTitle();
     droughtBase(); // Drought & weather: the default map again when no area is left
     if (WG.timemap) WG.timemap.refresh(); // the past-date map's line no longer gives the closed pin's value
     tabRow(); // no place, no plan: the Fertigation tab goes (fgOff, 2026-12-21), so the address below does not name it
@@ -1375,13 +1539,14 @@
   function wx(n) { return n === "droughthist" ? "drought" : pane(n); }
   /* Drought & weather: the map follows the tab to its group. Rain shows a rain layer and Temperature a temperature
      layer, Overview and History a drought layer: the one last chosen in that group, else its first. Only a layer of
-     another group is swapped; with no layer on, or on Forecast (rain and temperature both), the map stays as it is. */
+     another group is swapped; with no layer on, or on Forecast (rain and temperature both), the map stays as it is. Rain
+     opens on the last 7 days' rain (FIRST_IN; 2026-12-22), as the radar, the group's first layer, is empty on most days. */
   function mapFollows(name) {
     const g = TAB_GRP[name], set = live[state.theme];
     if (!g || !set) return;
     const on = Object.values(set).find(t => t.on);
     if (!on || !on.grp || on.grp === g) return;
-    const k = lastIn[g] && set[lastIn[g]] ? lastIn[g] : (Object.entries(set).find(([, t]) => t.grp === g) || [])[0];
+    const k = lastIn[g] && set[lastIn[g]] ? lastIn[g] : set[FIRST_IN[g]] ? FIRST_IN[g] : (Object.entries(set).find(([, t]) => t.grp === g) || [])[0];
     if (k) setToggle("live", k, true);
   }
   function showTab(name) {
@@ -1396,7 +1561,7 @@
        drawing below, which returns at once when the panel is already drawn for this place; and the tab that names it */
     if (box && FP_VIEW[name]) box.dataset.fpView = FP_VIEW[name];
     if (box && btn) box.setAttribute("aria-labelledby", btn.id);
-    $$(".tab").forEach(t => { t.hidden = t !== box; });
+    $$("#panelBody > .tab").forEach(t => { t.hidden = t !== box; }); // the panels only: the Practices plan's own box is a .tab in a .tab
     $("#panelBody").scrollTop = 0;
     fitTabRow();
     if (name === "wind" && state.wind) setTimeout(renderWindCharts, 0);
@@ -1458,7 +1623,17 @@
   function tabRowEnd() { const row = $(".tabs"); if (row.clientWidth) row.classList.toggle("at-end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 1); }
   $(".tabs").addEventListener("scroll", tabRowEnd, { passive: true });
   new ResizeObserver(() => fitTabRow()).observe($(".tabs"));
-  $("#dataBtn").addEventListener("click", () => showTab("download"));
+  /* Share: the address, which already names the place, the theme and its tab (urlNow), through a phone's own share sheet,
+     else copied; when the browser lets neither, the address is in the message to copy (2026-12-22, in place of a second
+     download button: an agent can send a grower the exact page) */
+  $("#shareBtn").addEventListener("click", async () => {
+    const url = location.href;
+    if (phone() && navigator.share) {
+      try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } // closed by the reader: nothing more
+    }
+    try { await navigator.clipboard.writeText(url); U.toast("Link copied. It opens this place on this page."); }
+    catch (e) { U.toast(`Copy this link: ${url}`, 20000); }
+  });
   $(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
   /* the tab row for the keyboard and screen readers: each tab names its panel, the open one is selected and is the row's
      one stop for Tab; the arrow keys, Home and End move along the tabs on show, and Enter or Space opens the one reached.
@@ -1524,16 +1699,23 @@
      TIGER and USGS NHD; if they are slow the point is accepted). The point's soil survey and elevation, the slowest
      reads that need nothing but the point, start while it is checked: each is kept for the point (js/soil.js tablesAt,
      fetchElevation), so the analysis takes them up instead of asking again; a refused point leaves them unused. */
-  let pickSeq = 0;
+  let pickSeq = 0, ring = null;
+  // a ring at the point tapped, at once, until the check has ended (0.3 to 3.5 s with no sign on a phone made people tap
+  // again: 2026-12-22); no point takes the last one off
+  function tapRing(lat, lon) {
+    if (ring) { map.removeLayer(ring); ring = null; }
+    if (lat !== undefined) ring = L.marker([lat, lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "tap-ring", html: "<i></i>", iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map);
+  }
   async function pickSite(lat, lon, opts) {
     if (!inRegion(lat, lon) || !WG.area) return selectSite(lat, lon, opts);
     const my = ++pickSeq, el = map.getContainer();
     el.classList.add("checking");
+    tapRing(lat, lon);
     S.fetchSoil(lat, lon).catch(() => {});
     fetchElevation(lat, lon).catch(() => {});
-    const hit = await WG.area.excludedAt(lat, lon);
+    let hit;
+    try { hit = await WG.area.excludedAt(lat, lon); } finally { if (my === pickSeq) { el.classList.remove("checking"); tapRing(); } } // replaced by a later tap: that one's ring stays
     if (my !== pickSeq) return;
-    el.classList.remove("checking");
     if (!hit) return selectSite(lat, lon, opts);
     U.toast(`That spot is ${hit.label} according to ${hit.src}. Pick a point on open land.`, 4500);
     if (marker && state.site) marker.setLatLng([state.site.lat, state.site.lon]);
@@ -1542,7 +1724,9 @@
   function selectSite(lat, lon, opts = {}) {
     const here = stateAt(lat, lon);
     if (!here) {
-      U.toast(opts.why || `That point is outside ${regionName()}. Pick a point inside the outline, or add its state with the state button.`);
+      // the button does what the message used to ask for (2026-12-22): the point's state added, then the point opened
+      if (LIVE) U.toast(`That point is outside ${regionName()}. ${WG.config.name} shows ${LIVE48.map(c => STATE_OF[c].n).join(", ")} for now.`);
+      else U.toast(`That point is outside ${regionName()}.`, 3500, { label: "Add its state", fn: async () => { if (await ensureState(lat, lon)) selectSite(lat, lon, opts); } });
       if (marker && state.site) marker.setLatLng([state.site.lat, state.site.lon]); // undo a drag across the line
       return;
     }
@@ -1563,13 +1747,19 @@
     droughtBase(); // Drought & weather on a point: the Plain base
 
     const wasOpen = app.classList.contains("has-site") && !app.classList.contains("map-big");
-    const z = opts.keepZoom ? Math.max(map.getZoom(), 9) : opts.zoom || Math.max(map.getZoom(), 12);
-    if (wasOpen) map.setView(ll, z, { animate: !RM });
+    let z = opts.keepZoom ? Math.max(map.getZoom(), 9) : opts.zoom || Math.max(map.getZoom(), 12);
+    if (state.theme === "drought") { // its maps at a region's size, 8 or nearer; the usual zoom (or the one kept) waits for another theme (droughtZoom)
+      const now = Math.max(map.getZoom(), DR_ZOOM), usual = Math.max(z, drBack && Math.abs(drBack.now - map.getZoom()) < 0.5 ? drBack.z : 0);
+      drBack = usual > now ? { z: usual, now } : null;
+      z = now;
+    } else drBack = null;
+    if (wasOpen) map.setView(seat(ll, z), z, { animate: !RM });
     else { pendingView = { ll, z }; setLayout("split"); }
 
     try { history.replaceState(null, "", `?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${windQ()}${UN.query()}${KEEP_Q}`); } catch (e) { /* file:// */ }
     renderHeader();
     resetPanels();
+    drawErMaps(); // the maps this place's state has
     WG.timemap.refresh();
     /* a new place opens Wind erosion on its Overview, other tabs stay. The first place shown after a link that named a
        tab (linkKeep: the link's own place, or the first one chosen when the link has none) keeps the tab the link named
@@ -1593,6 +1783,7 @@
     const { lat, lon } = state.site;
     $("#siteName").textContent = state.place || "Selected location";
     $("#siteCoords").textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    pageTitle();
     $("#siteElev").textContent = state.elev ? `${UN.fmt("elev", state.elev.z)} elev · ${fmt(state.elev.slope, 1)}% slope (${state.elev.src.replace(/ \d+ m.*$/, "")})` : "";
     ovSlope();
   }
@@ -1606,10 +1797,9 @@
     renderRiskScale(0);
     $("#riskUnit").textContent = "";
     $("#riskFacts").innerHTML = "";
-    $("#glance").innerHTML = ["Mean wind (10 m)", "Erosive wind", "Prevailing erosive wind", "Wind data", "Land cover"]
+    $("#glance").innerHTML = ["Mean wind (10 m)", "Erosive wind", "Prevailing erosive wind", "Wind data"]
       .map(k => `<span class="k">${k}</span><span class="v"><span class="skeleton" style="width:80px"></span></span><span class="n"></span>`).join("");
     renderWegTable(null);
-    monthStrips(U.MONTHS.map(m => `<div class="m"><i class="skeleton" style="height:28px"></i>${m[0]}</div>`).join(""), "Red: 10% or more of the year's erosive wind energy, in dry conditions.");
     Object.keys(OVG).forEach(k => ovRow(k));
     $("#ovWindSrc").textContent = "";
     $("#soilSummary").innerHTML = '<span class="skeleton"></span><span class="skeleton" style="width:60%"></span>';
@@ -1626,7 +1816,7 @@
   const WIND_CHARTS = ["chSeason", "chSpeed", "chWater", "chTrend", "chCal"];
   function clearWind() {
     $("#windSrcTag").textContent = "loading…";
-    ["#moistTag", "#roseBox", "#roseNote", "#trendTag", "#trendNote", "#calKv", "#windIdx", "#windSource"].forEach(s => { $(s).textContent = ""; });
+    ["#moistTag", "#monthNote", "#roseBox", "#roseNote", "#trendTag", "#trendNote", "#calKv", "#calAns", "#windIdx", "#idxAns", "#windSource"].forEach(s => { $(s).textContent = ""; });
     $("#calCard").hidden = true;
     Ch.clear(WIND_CHARTS);
     ovWind(); // the Overview's wind rows and their heading wait for the new series too
@@ -2002,7 +2192,7 @@
     riskMoreOpen = box.hidden;
     box.hidden = !riskMoreOpen;
     b.setAttribute("aria-expanded", String(riskMoreOpen));
-    b.textContent = riskMoreOpen ? "Less ▴" : "More ▾";
+    b.textContent = riskMoreOpen ? "Less" : "More";
     try { localStorage.setItem("fg.riskmore", riskMoreOpen ? "1" : "0"); } catch (err) { /* storage off: for this visit */ }
   });
   /* the card's answer read out for screen readers (WG.say, js/util.js): once for a place, and again only when it
@@ -2063,8 +2253,9 @@
     Ch.gauge($("#riskGauge"), notSoil ? null : r.frac);
     renderRiskScale(notSoil ? 0 : r.level);
     const est = !r.cSrc.startsWith("NRCS"), ap = est ? "≈ " : "", tDp = UN.sym("soilLoss") === "t/ha/yr" ? 1 : 0;
-    /* the answer first: one plain sentence under the level and its scale, then the factors under plain names; the
-       formulas wait under the card's More */
+    /* the answer first: one plain sentence under the level and its scale, then the soil and the two facts that give the
+       number its meaning (what this soil can lose, and how many times that it is: 2026-12-22); the factors under plain
+       names, and the formulas, wait under the card's More, which prints */
     const plain = notSoil ? `The soil survey maps this point as ${dom.compname || "a miscellaneous area"}, not farm soil, so a wind-erosion rate does not apply here (Wind Erodibility Group 8, I = 0). For a field nearby, tap it on the map, or enter its soil test on the Soil tab.`
       : r.I === 0 ? "This soil is in Wind Erodibility Group 8 (I = 0): stony, gravelly or wet ground that the wind does not move, so bare ground here rates no loss."
       : `Bare, smooth, unsheltered ground here could lose ${r.E < 0.5 ? `under ${UN.fmt("soilLoss", 0.5, 1)}` : `about ${E}`} of soil to wind, ${r.level === 5 ? "an" : "a"} ${lv.toLowerCase()} risk; cover, residue, roughness and barriers can cut that by 80–99%.`;
@@ -2076,12 +2267,13 @@
     ].filter(Boolean);
     $("#riskFacts").innerHTML = `<p class="risk-plain">${esc(plain)}</p>${facts([
       soilFact(),
+      r.T ? ["Tolerable loss (T)", UN.fmt("soilLoss", r.T, tDp), "the most this soil can lose each year (NRCS)"] : null,
+      r.EI ? ["Erodibility index", `${ap}${fmt(r.EI, 1)}`, r.EI >= 8 ? `${fmt(r.EI, 0)} times the tolerable loss; 8 or more is highly erodible land (NRCS)` : "below 8: not highly erodible land (NRCS)"] : null,
+    ])}<div class="risk-more" id="riskMore"${riskMoreOpen ? "" : " hidden"}><div class="facts">${facts([
       ["Soil erodibility (I)", UN.fmt("soilLoss", r.I, 0), "how easily this soil blows when bare"],
       ["Wind factor (C)", `${ap}${fmtC(r.C)}`, `${est ? "estimated" : "NRCS"} · windier and drier places score higher`],
-      r.T ? ["Tolerable loss (T)", UN.fmt("soilLoss", r.T, tDp), "the yearly loss this soil can take (NRCS)"] : null,
       ["Erodibility group (WEG)", r.weg || "—", "1 most erodible, 8 least"],
-      r.EI ? ["Erodibility index", `${ap}${fmt(r.EI, 1)}`, r.EI >= 8 ? "highly erodible land (NRCS)" : "not highly erodible land (NRCS)"] : null,
-    ])}<div class="risk-more" id="riskMore"${riskMoreOpen ? "" : " hidden"}>${more.map(t => `<p>${esc(t)}</p>`).join("")}</div><button type="button" class="risk-more-tg" aria-controls="riskMore" aria-expanded="${riskMoreOpen}">${riskMoreOpen ? "Less ▴" : "More ▾"}</button>`;
+    ])}</div>${more.map(t => `<p>${esc(t)}</p>`).join("")}</div><button type="button" class="risk-more-tg" aria-controls="riskMore" aria-expanded="${riskMoreOpen}">${riskMoreOpen ? "Less" : "More"}</button>`;
     $("#riskUnit").textContent = "";
     $("#riskText").textContent = "";
   }
@@ -2114,35 +2306,33 @@
           : ["Erosive wind", `${fmt(w.eroHours, 0)} h`, `in the months covered, per year, ≥ ${thrTxt(w.thr)}`],
         w.prevailing === null ? ["Prevailing erosive wind", "none", `no wind ≥ ${thrTxt(w.thr)} in this period`]
           : ["Prevailing erosive wind", `${U.compass(w.prevailing)}, from ${fmt(w.prevailing, 0)}°`, w.rdd === null ? "" : `soil moves toward ${U.compass(w.rdd)}`],
-        ["Wind data", src[0], src[1]],
-        ["Land cover", state.nlcd ? state.nlcd.name || "n/a" : "…", state.nlcd ? { nlcd: "NLCD 2021, 30 m", io: "Sentinel-2, 10 m" }[state.nlcd.src] || "" : ""],
+        ["Wind data", src[0], src[1]], // the land cover is the Overview's Current land use row (2026-12-22)
       ]);
       // the months are ranked by their share of the year only when the period covers all 12
       const cells = w.months.map((m, i) => `<div class="m ${m.level}" title="${U.MONTHS_LONG[i]}: ${m.valid ? `${(m.share * 100).toFixed(0)}% of ${w.annualized ? "annual" : "the covered months'"} risk` : "no data in this period"}"><i></i>${U.MONTHS[i][0]}</div>`).join("");
-      const mNote = !w.annualized
-        ? `Months covered: ${monthsText(w.months.flatMap((m, i) => (m.valid ? [i] : [])))}. Months are ranked (red: 10% or more of the year's erosive wind energy, in dry conditions) only when the period covers all 12.`
-        : w.riskMonths.length ? `High-risk: ${monthsText(w.riskMonths)}. Red: 10% or more of the year's erosive wind energy, in dry conditions.`
-          : "Erosive wind is spread evenly across the year here.";
-      monthStrips(cells, mNote);
-      ovWind(w, src, cells, mNote, share);
+      // the answer of the Wind tab's "When is erosive wind worst?", over its chart; the Overview's strip has the same months
+      const [mLead, mRest] = !w.annualized
+        ? [`Months covered: ${monthsText(w.months.flatMap((m, i) => (m.valid ? [i] : [])))}.`, " Months are ranked (red: 10% or more of the year's erosive wind energy, in dry conditions) only when the period covers all 12."]
+        : w.riskMonths.length ? [`High-risk: ${monthsText(w.riskMonths)}.`, " Red: 10% or more of the year's erosive wind energy, in dry conditions."]
+          : ["Erosive wind is spread evenly across the year here.", ""];
+      $("#monthNote").innerHTML = `<b>${esc(mLead)}</b>${esc(mRest)}`;
+      ovWind(w, src, cells, mLead + mRest, share);
     } else if (w && w.error) { // the series failed to load, or has no usable month in the period: a message, no numbers
       const what = w.insufficient ? "Not enough wind data" : "Wind history unavailable";
-      $("#glance").innerHTML = facts([["Wind history", w.insufficient ? "not enough data" : "unavailable", w.error], ["Land cover", state.nlcd ? state.nlcd.name || "n/a" : "…", ""]]);
-      monthStrips(`<p class="fine" style="grid-column:1/-1">${what}: ${esc(w.error)}</p>`, w.insufficient ? "Each month is summarised from 20 or more days of hourly wind." : "");
+      $("#glance").innerHTML = facts([["Wind history", w.insufficient ? "not enough data" : "unavailable", w.error]]);
+      $("#monthNote").textContent = `${what}: ${w.error}${w.insufficient ? " Each month is summarised from 20 or more days of hourly wind." : ""}`;
       ovWind(w);
     }
   }
-  // the month strip and its note, on the Wind tab (the Overview's months row is ovWind's)
-  function monthStrips(html, note) { $("#monthStrip").innerHTML = html; $("#monthStripNote").textContent = note; }
 
   /* ---------- the Overview's At a glance table: the wind and the land at this point, as the Soil maps Overview's
      (js/soilmaps.js: the same classes, and its handlers for the → and a tap on the row). A row a value: its label, the
      value with a short note (the row's tip says more) and a → that opens its tab at its card. Each row waits on its own
      read (a skeleton) and is written again only when it changes: the wind rows from renderStats, the land use from
      renderOvPractice, the texture from the soil (renderSoilSummary, renderSoil), the slope from the elevation
-     (renderHeader). The months row carries the Wind tab's 12-month strip, small; the Wind tab keeps its own. ---------- */
+     (renderHeader). The months row carries a small strip of the 12 months; its → opens the Wind tab's chart of them. ---------- */
   const OVG = { // id -> [label, the tab its → opens, its card there]; the slope has no card of its own
-    months: ["Most wind-prone months", "wind", "#monthStrip"], ero: ["Erosive wind", "wind", "#glance"], dir: ["Prevailing erosive wind", "wind", "#roseBox"],
+    months: ["Most wind-prone months", "wind", "#chSeason"], ero: ["Erosive wind", "wind", "#glance"], dir: ["Prevailing erosive wind", "wind", "#roseBox"],
     mean: ["Mean wind (10 m)", "wind", "#chSpeed"], lu: ["Current land use", "practices", "#luGrid"], tex: ["Surface texture", "soil", "#soilSummary"], slope: ["Slope", "", ""] };
   // v: undefined while read (a skeleton), else the value's html ("—" when none); side: the note's html; tip: the row's title
   function ovRow(id, v, side = "", tip = "") {
@@ -2172,7 +2362,7 @@
     ovRow("ero", ovVal(fmt(w.eroHours, 0), w.annualized ? "h/yr" : "h"), ovSide(w.annualized ? `${fmt(share, share < 10 ? 1 : 0)}% of hours ≥ ${thrTxt(w.thr)}` : `months covered, ≥ ${thrTxt(w.thr)}`),
       `Hours ${w.annualized ? "a year " : ""}with the wind at 10 m at or above the erosive threshold, ${thrTxt(w.thr)}, the speed that starts bare soil moving (set on the Wind tab)`);
     if (w.prevailing === null) ovRow("dir", "—", ovSide(`no wind ≥ ${thrTxt(w.thr)}`), `No wind at or above ${thrTxt(w.thr)} in this period`);
-    else ovRow("dir", ovVal(esc(U.compass(w.prevailing)), `from ${fmt(w.prevailing, 0)}°`), w.rdd === null ? "" : ovSide(`soil moves toward ${U.compass(w.rdd)}`),
+    else ovRow("dir", ovVal(esc(U.compass(w.prevailing)), `from ${fmt(w.prevailing, 0)}°`), ovSide([w.rdd === null ? "" : `soil moves toward ${U.compass(w.rdd)}`, `run barriers ${barrierDirs(w)}`].filter(Boolean).join("; ")),
       `The direction the erosive wind blows from most, weighted by its strength; a barrier works best across it${w.rdd === null ? "" : `. Blown soil moves toward ${U.compass(w.rdd)} (resultant drift direction)`}`);
     ovRow("mean", `<span class="so-gval">${UN.html("wind", w.meanSpeed, UN.sym("wind") === "km/h" ? 0 : 1)}</span>`, "", `The mean wind speed at 10 m, ${w.period ? w.period.label : periodLabel()}`);
   }
@@ -2220,9 +2410,12 @@
     if (!$("#tab-wind").hidden) renderWindCharts();
     renderCalibration();
     const t = w.trend, partial = w.annual.some(a => !a.complete);
-    $("#trendTag").textContent = t ? `${t.slope >= 0 ? "+" : ""}${fmt(t.slope * 10, 0)} h/decade` : "";
+    const per10 = t ? Math.round(t.slope * 10) : 0, signed = `${per10 > 0 ? "+" : per10 < 0 ? "−" : ""}${fmt(Math.abs(per10), 0)}`;
+    // a slope the t-test does not tell from none is not given as the answer (2026-12-22)
+    $("#trendTag").textContent = !t ? "" : t.significant ? `${signed} h/decade` : `no clear trend (${signed} h/decade)`;
+    $("#trendLegend [data-trend-line]").hidden = !t;
     $("#trendNote").textContent = (t
-      ? `Erosive-wind hours per year, ${yl}. Linear trend ${t.slope >= 0 ? "+" : ""}${fmt(t.slope * 10, 0)} hours per decade (${t.significant ? "statistically significant at 95%" : "not statistically significant"} over ${w.completeYears} complete years). Red bars: ≥ 15% above average; gray: ≥ 15% below.`
+      ? `Erosive-wind hours per year, ${yl}. Linear trend ${signed} hours per decade (${t.significant ? "statistically significant at 95%" : "not statistically significant"} over ${w.completeYears} complete years).`
       : `Erosive-wind hours per year, ${yl}. A trend needs 5 or more complete calendar years (this period has ${w.completeYears}).`)
       + (partial ? " Pale bars are partial years, scaled to a year and left out of the trend." : "");
     const fmtS = v => UN.fmt("wind", v, UN.sym("wind") === "km/h" ? 0 : 1), pr = v => UN.fmt("precip", v, UN.sym("precip") === "in" ? 1 : 0);
@@ -2242,6 +2435,7 @@
       [w.annualized ? "Annual precipitation / ET₀" : "Precipitation / ET₀, months covered", `${pr(w.precip)} / ${pr(w.et0)} (P/ET₀ = ${fmt(w.aridity, 2)})`],
     ].map(([k, v]) => `<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`).join("")
       + `<span class="d">${esc(sourceCaveat())}</span>`;
+    $("#idxAns").textContent = `sand drift ${fmt(w.dp, 0)} VU, ${dpClass}`;
     $("#windSource").innerHTML = `Source: ${windSourceText()} ${esc(yl)}. <button class="link" data-methods="m-site">All sources and equations →</button>`;
   }
 
@@ -2252,6 +2446,7 @@
     $("#windSrcTag").textContent = w.insufficient ? "not enough data" : "unavailable";
     $("#moistTag").textContent = "";
     $("#windIdx").innerHTML = `<span class="d">${esc(why)}</span>`;
+    $("#idxAns").textContent = w.insufficient ? "not enough wind data" : "wind history unavailable";
     $("#roseBox").innerHTML = "";
     $("#roseNote").textContent = "";
     $("#trendTag").textContent = "";
@@ -2351,7 +2546,9 @@
     card.classList.toggle("waiting", !st || !c); // only the message below: the stations, chart and table come with the comparison
     if (!st || !c) {
       card.hidden = !state.windStationPending && !tw;
-      $("#calKv").innerHTML = `<span class="k">${tw && !state.windStationPending ? `Reading the ${esc(tw.id)} mesonet tower…` : "Looking for the nearest airport station…"}</span><span class="v"></span>`;
+      const wait = tw && !state.windStationPending ? `Reading the ${esc(tw.id)} mesonet tower…` : "Looking for the nearest airport station…";
+      $("#calKv").innerHTML = `<span class="k">${wait}</span><span class="v"></span>`;
+      $("#calAns").innerHTML = wait.charAt(0).toLowerCase() + wait.slice(1);
       return;
     }
     card.hidden = false;
@@ -2360,6 +2557,7 @@
     const cands = Wd.nearestStations(state.site.lat, state.site.lon, state.windPeriod);
     const want = state.windStationPending && state.windStationChoice ? cands.find(c => c.id === state.windStationChoice) : null; // picked, still loading
     $("#stnSel").innerHTML = cands.map(c => `<option value="${esc(c.id)}" ${c.id === (want || m).id ? "selected" : ""}>${esc(c.id)} · ${esc(c.name.replace(/,.*$/, ""))} · ${UN.fmt("distance", c.km)}${c.awos ? " · AWOS" : c.tower ? " · mesonet tower" : ""}</option>`).join("");
+    $("#calAns").textContent = `${m.id} ${m.tower ? "mesonet tower" : "airport"}, ${UN.fmt("distance", m.km)}: r ${fmt(c.r, 2)}`;
     const sp = v => UN.fmt("wind", v, UN.sym("wind") === "m/s" ? 2 : 1);
     const tm = a => (!a ? "—" : a.error ? "too little data" : !a.annualized ? "not ranked" : WG.monthsText(a.riskMonths) || "—");
     $("#calKv").innerHTML = [
@@ -2389,10 +2587,10 @@
 
   function orientation(w) {
     // barriers/strips should run perpendicular to the prevailing erosive wind (callers check that there is one)
-    const perp = (w.prevailing + 90) % 180;
-    const a = U.compass(perp), b = U.compass(perp + 180);
-    return `${a}–${b} rows (perpendicular to ${U.compass(w.prevailing)} winds${w.annualized ? "" : " in the months covered"})`;
+    return `${barrierDirs(w)} rows (perpendicular to ${U.compass(w.prevailing)} winds${w.annualized ? "" : " in the months covered"})`;
   }
+  // the two ways such a row runs, "SSE–NNW"
+  function barrierDirs(w) { const perp = (w.prevailing + 90) % 180; return `${U.compass(perp)}–${U.compass(perp + 180)}`; }
   WG.orientation = orientation;
 
   function renderWindCharts() {
@@ -2405,8 +2603,26 @@
     Ch.rose($("#roseBox"), w);
     if (state.windAll && (state.windAll.station || state.windCompare)) Ch.calib(state.windAll, state.windAirport && `${state.windAirport.meta.id} airport`);
     const tot = w.rose.reduce((a, r) => a + r.bins.reduce((x, y) => x + y, 0), 0);
-    $("#roseNote").textContent = w.prevailing === null ? `No wind at or above ${thrTxt(w.thr)} in this period, so no erosive wind rose.`
-      : `Erosive winds blow ${fmt(tot, 1)}% of the time, mostly from the ${U.compass(w.prevailing)}.${w.rdd === null ? "" : ` Soil moves toward the ${U.compass(w.rdd)}.`}`;
+    // how to read the rose, and the line a grower acts on, which was the sixth row of the index table (2026-12-22)
+    $("#roseNote").innerHTML = w.prevailing === null ? `No wind at or above ${esc(thrTxt(w.thr))} in this period, so no erosive wind rose.`
+      : `Petals point to where erosive wind comes from${w.rdd === null ? "" : "; the arrow shows where the soil goes"}. <b>Run barriers and strips ${barrierDirs(w)}, across the wind${w.annualized ? "" : " of the months covered"}.</b> Erosive winds blow ${fmt(tot, 1)}% of the time, mostly from the ${U.compass(w.prevailing)}.${w.rdd === null ? "" : ` Soil moves toward the ${U.compass(w.rdd)}.`}`;
+  }
+  // the station comparison's chart, drawn at no size while its card was folded, drawn again as the card opens or is printed
+  // (js/util.js opens the folds of the tab on show for a print; this runs after it)
+  $("#calCard").addEventListener("toggle", () => { if ($("#calCard").open && !$("#tab-wind").hidden && state.windAll && state.windCompare) Ch.calib(state.windAll, state.windAirport && `${state.windAirport.meta.id} airport`); });
+  addEventListener("beforeprint", () => {
+    if ($("#tab-wind").hidden) return;
+    Ch.resizeAll();
+    const c = window.Chart && Chart.getChart("chCal");
+    if (c) { c.stop(); c.update("none"); } // whole at once, not on its way in
+  });
+  /* beside Erosive threshold, what it is, in the reader's unit; written again only when the unit changes, so an open box
+     stays open while the slider moves */
+  function thrInfo() {
+    const box = $("#thrInfo"), text = `The wind speed at 10 m that starts bare soil moving: ${thrTxt(8)} (${UN.sym("wind") === "m/s" ? "18 mph" : "8 m/s"}) unless you move the slider (Lyles & Krauss 1971).`;
+    if (box.dataset.text === text) return;
+    box.dataset.text = text;
+    box.innerHTML = U.info(`<p>${esc(text)}</p>`, "What the erosive threshold is");
   }
 
   $("#unitSel").addEventListener("change", e => UN.set("wind", e.target.value)); // shortcut for the wind row of the units table
@@ -2559,7 +2775,7 @@
       <div class="sub">${esc(s.mapunit.muname || "")}</div></div>
       <div class="chips">${chips}</div>
       ${!s.dominantIsTop ? `<p class="fine">Largest component (${esc(s.components[0].compname)}) has no horizon data; showing the largest soil component.</p>` : ""}
-      <p class="fine">Horizons, chemistry, classification, site parameters and the map unit's other soils: <button class="link" data-goto="soilmaps" data-goto-theme="soilmaps" data-so-go="#smHz">Soil maps › Soil →</button></p>`;
+      <p class="linkrow"><button class="link" data-goto="soilmaps" data-goto-theme="soilmaps" data-so-go="#smHz">Full soil profile →</button></p>`;
     // the texture is the survey's unless sand, silt or clay was edited (a pH, OM or CaCO₃ edit keeps it)
     const tx = surf && tex && tex !== "—" ? String(tex) : "", texEd = !!surf && !!s.surface && ["sand", "silt", "clay"].some(k => surf[k] !== s.surface[k]);
     ovRow("tex", tx ? ovVal(esc(`${tx.charAt(0).toUpperCase()}${tx.slice(1)}`)) : "—", ovSide(!tx ? "no surface data" : texEd ? "from your soil test" : "soil survey, surface layer"),
@@ -2661,6 +2877,7 @@
       $("#profSoil").innerHTML = `<p class="fine">${msg}</p>`;
       box.innerHTML = `<p class="fine">No horizons of a dominant soil here; the survey's chemistry by horizon, where it has one, is in the Chemistry view.</p>`;
       if (more) more.innerHTML = ""; if (phBox) phBox.innerHTML = ""; if ($("#profSource")) $("#profSource").innerHTML = "";
+      if ($("#profDraw")) $("#profDraw").innerHTML = "";
       return;
     }
     const d = s.dominant, surf = currentSurface();
@@ -2718,13 +2935,28 @@
       P("MLRA", s.mlra ? `${esc(s.mlra.sym)}` : "—"), P("Survey area", esc(s.mapunit.areasymbol || "—")), P("Map unit key", esc(String(s.mukey))),
     ].join("");
     const card = (title, body, tools) => `<div class="card"><div class="card-h"><h3>${title}</h3>${tools || ""}</div>${body}</div>`;
-    const yields = d.yields.length ? card("Typical yields (survey estimates)", `<div class="table-wrap"><table class="grid"><thead><tr><th>Crop</th><th>Dryland</th><th>Irrigated</th><th>Units</th></tr></thead>
-      <tbody>${d.yields.map(y => `<tr><td>${esc(y.cropname)}</td><td>${f(num(y.nonirryield_r), 0)}</td><td>${f(num(y.irryield_r), 0)}</td><td>${esc(y.yldunits || "")}</td></tr>`).join("")}</tbody></table></div>`) : "";
+    /* the profile drawn to scale, at the top of the Horizons card (js/soil.js profileDraw; the box is js/soilmaps.js's), and
+       the tables under the pH box as folds with their answer beside the title (js/util.js foldCard): 2026-12-22, the
+       design round: the tab was 16 open cards and never drew the profile */
+    if ($("#profDraw") && S.profileDraw) $("#profDraw").innerHTML = S.profileDraw(layers, { name: d.compname, restr: site.restriction });
+    const grid = (head, rows) => `<div class="table-wrap"><table class="grid"><thead><tr>${head}</tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+    const siteCard = U.foldCard({ id: "site", title: "Site and classification", answer: esc([d.taxorder, (site.drainage || "").toLowerCase(), site.slope !== null ? `slope ${fmt(site.slope, 1)}%` : ""].filter(Boolean).join(" · ")),
+      body: `<div class="param-grid">${params}</div>` });
+    // in the summary, the first crop with both a dryland and an irrigated yield (else the first), with its unit
+    const y0 = d.yields.find(y => num(y.nonirryield_r) !== null && num(y.irryield_r) !== null) || d.yields[0], yv = y0 && [[y0.nonirryield_r, "dryland"], [y0.irryield_r, "irrigated"]].filter(([v]) => num(v) !== null).map(([v, w]) => `${f(num(v), 0)} ${w}`).join(", ");
+    const yields = !y0 ? "" : U.foldCard({ id: "yields", title: "Typical yields", answer: yv ? esc(`${y0.cropname} ${yv}${y0.yldunits ? ` (${y0.yldunits})` : ""}`) : "",
+      body: `<p class="fine">The soil survey's estimates, an acre.</p>${grid("<th>Crop</th><th>Dryland</th><th>Irrigated</th><th>Units</th>",
+        d.yields.map(y => `<tr><td>${esc(y.cropname)}</td><td>${f(num(y.nonirryield_r), 0)}</td><td>${f(num(y.irryield_r), 0)}</td><td>${esc(y.yldunits || "")}</td></tr>`).join(""))}` });
     const plants = d.plants.filter(p => p.plantsciname).slice(0, 12);
-    const plantTbl = plants.length ? card("Reference native plant community (% of production)", `<div class="table-wrap"><table class="grid"><thead><tr><th>Plant</th><th>Scientific name</th><th>%</th></tr></thead>
-      <tbody>${plants.map(p => `<tr><td>${esc(p.plantcomname || p.plantsym)}</td><td class="l"><i>${esc(p.plantsciname)}</i></td><td>${f(num(p.rangeprod), 0)}</td></tr>`).join("")}</tbody></table></div>`) : "";
-    const comps = card("Components in this map unit", `<div class="table-wrap"><table class="grid"><thead><tr><th>Component</th><th>%</th><th>WEG</th><th>I<small>${esc(UN.sym("soilLoss"))}</small></th><th>Slope<small>%</small></th><th>Drainage</th><th>Ecological site</th></tr></thead>
-      <tbody>${s.components.map(c => `<tr><td>${esc(c.compname)}${c.cokey === d.cokey ? " ★" : ""}</td><td>${f(c.comppct_r, 0)}</td><td>${esc(c.weg || "—")}</td><td>${num(c.wei) === null ? "—" : UN.num("soilLoss", num(c.wei), 0)}</td><td>${f(num(c.slope_r), 1)}</td><td class="l">${esc(c.drainagecl || "—")}</td><td class="l">${esc(c.eco ? c.eco.ecoclassname : "—")}</td></tr>`).join("")}</tbody></table></div>`);
+    const plantTbl = !plants.length ? "" : U.foldCard({ id: "plants", title: `Native plants (${plants.length})`, answer: esc(plants.slice(0, 2).map(p => p.plantcomname || p.plantsym).join(", ")),
+      body: `<p class="fine">The reference native plant community, % of its production.</p>${grid("<th>Plant</th><th>Scientific name</th><th>%</th>",
+        plants.map(p => `<tr><td>${esc(p.plantcomname || p.plantsym)}</td><td class="l"><i>${esc(p.plantsciname)}</i></td><td>${f(num(p.rangeprod), 0)}</td></tr>`).join(""))}` });
+    const rest = s.components.filter(c => c.cokey !== d.cokey);
+    const comps = U.foldCard({ id: "comps", title: rest.length ? `Other soils in this map unit (${rest.length})` : "Components in this map unit",
+      answer: rest.length ? esc(rest.slice(0, 3).map(c => `${c.compname} ${f(c.comppct_r, 0)}%`).join(" · ") + (rest.length > 3 ? " …" : "")) : esc(`${d.compname} ${f(d.comppct_r, 0)}%`),
+      body: grid(`<th>Component</th><th>%</th><th>WEG</th><th>I<small>${esc(UN.sym("soilLoss"))}</small></th><th>Slope<small>%</small></th><th>Drainage</th><th>Ecological site</th>`,
+        s.components.map(c => `<tr><td>${esc(c.compname)}${c.cokey === d.cokey ? " ★" : ""}</td><td>${f(c.comppct_r, 0)}</td><td>${esc(c.weg || "—")}</td><td>${num(c.wei) === null ? "—" : UN.num("soilLoss", num(c.wei), 0)}</td><td>${f(num(c.slope_r), 1)}</td><td class="l">${esc(c.drainagecl || "—")}</td><td class="l">${esc(c.eco ? c.eco.ecoclassname : "—")}</td></tr>`).join("")) });
     box.innerHTML = `<p class="fine sm-hzwho"><b>${esc(d.compname)}</b>, the dominant soil: texture, density, water retention and conductivity of each horizon.</p>${table}<p class="fine">Water retention, conductivity and bulk density come from the survey; a row marked ✎ holds your edits, and where they change sand, silt, clay or organic matter its water retention, conductivity and bulk density are Saxton &amp; Rawls (2006) estimates (a pH edit alone keeps the survey's). Root growth factor = exp(−0.02 × mid-depth) below 15 cm, 0 below a restrictive layer. The profile CSV has every column of both views for this soil (pH, CEC, OM, organic C, total N, CaCO₃, gypsum, EC, SAR too) and keeps cm and cm/h whatever the units table says.</p>
         <div class="export-row"><button class="btn small" id="dlCsv">Download the profile (CSV)</button><button class="btn small" id="dlSol">Download DSSAT .SOL</button></div>`;
     // the pH box: drawn once per Soil tab (an input redrawn while typed in would lose its focus), then only its value follows
@@ -2733,7 +2965,7 @@
     const ph = $("#inPh");
     if (ph && document.activeElement !== ph) { const v = surf ? surf.ph : null; ph.value = v ?? ""; ph.classList.toggle("edited", !!state.edits && (v ?? null) !== (s.surface ? s.surface.ph ?? null : null)); }
     if ($("#profPh .reset-soil")) $("#profPh .reset-soil").hidden = !state.edits;
-    if (more) more.innerHTML = card("Site and classification", `<div class="param-grid">${params}</div>`) + comps + yields + plantTbl;
+    if (more) more.innerHTML = siteCard + comps + yields + plantTbl;
     const csv = () => U.download(`soil_${s.mukey}_${d.compname.replace(/\W+/g, "_")}.csv`, S.toCSV(s, layers, site, cFactor(), surf), "text/csv");
     $("#dlCsv").onclick = csv;
     $("#dlSol").onclick = () => { // a component without water retention or bulk density (urban land, pits) has no DSSAT soil
@@ -2813,6 +3045,7 @@
     $("#unitSel").value = UN.sym("wind");
     renderLegend(); buildLayerSheet();
     $("#thrVal").textContent = thrTxt(state.thr);
+    thrInfo();
     if (!state.site) {
       bareUrl(); // keep ?units= in the address in step with the choice, so a reload does not bring an old one back
       return;
@@ -2827,6 +3060,7 @@
   });
   $("#unitSel").value = UN.sym("wind");
   $("#thrVal").textContent = thrTxt(state.thr);
+  thrInfo();
 
   /* first paint: the states in the link; else the state of the location in it (an older link); else the states last
      chosen on this device; else Texas */

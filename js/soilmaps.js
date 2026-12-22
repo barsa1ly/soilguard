@@ -4,7 +4,7 @@
    geochemistry WMS from Data Series 801, one element at a time) and total nitrogen (the ISRIC SoilGrids WMS, a model).
    The panel's tabs: Overview (the soil at a glance, a table row per value), Soil (the dominant soil and its horizons, drawn
    with js/app.js's profile from the survey read for the wind erosion, then the survey's chemistry by depth through Soil
-   Data Access, the land cover of the states on the map or of your boundary (js/landcover.js's card, whose tile joins the
+   Data Access; under them, each a fold with its answer beside its title (2026-12-22): the maps, the land cover of the states on the map or of your boundary (js/landcover.js's card, whose tile joins the
    soil maps' row), the Forest Service values, SoilGrids' total N, the nearest USGS sites and NRCS lab pedons (KSSL), each
    labelled for what it measures), Soil moisture (js/soilmoisture.js's) and Basin (js/basins.js's parts). No map covers the
    US for soil-test (plant-available) N, P, K, Ca, Mg or S, nor for boron: the Soil tab says so. Loaded after weather.js,
@@ -32,7 +32,7 @@ WG.soilmaps = (function () {
   const SAL = ["Non-saline", "Very slightly saline", "Slightly saline", "Moderately saline", "Strongly saline"];
   const salinity = v => (ok(v) ? SAL[[2, 4, 8, 16].filter(l => v >= l).length] : "");
   // U.S. Salinity Laboratory (Handbook 60): saline at EC 4 dS/m or more; sodic at SAR 13 or ESP 15 or more
-  // what the soil chemistry values mean, as title tooltips (rough, typical ranges)
+  // what the soil chemistry values mean, in an (i) box beside each (rough, typical ranges); they were title tooltips, which a phone or a projector never shows (2026-12-22)
   const SAR_TIP = "SAR = sodium adsorption ratio of the saturated-paste extract; ESP = % of the CEC held by sodium. Sodic (poor structure, crusting) at SAR 13 or more, or ESP 15% or more; below that, not sodic.";
   const CEC_TIP = "CEC: how many nutrient cations the soil holds. Rough ranges: sand under 5, loam 10–25, clay or high organic matter 25–40+ cmol(+)/kg. Higher holds more nutrients and buffers pH better.";
   const BS_TIP = "Base saturation: the share of the CEC filled by Ca, Mg, K and Na. 100 or more in calcareous soils; below about 50–60% means acid, leached soil (rough).";
@@ -68,23 +68,29 @@ WG.soilmaps = (function () {
   // sr: the map's Web Mercator, or EPSG:4326 for the legend's % column (js/shares.js), whose box is in degrees
   const usfsUrl = (k, sr = 3857) => (bbox, w, h) => `${USFS}${SVC[k][0]}/ImageServer/exportImage?${new URLSearchParams({ bbox, bboxSR: sr, imageSR: sr, size: `${w},${h}`, format: "png", transparent: true, f: "image",
     renderingRule: JSON.stringify(rule(SVC[k][2])), mosaicRule: JSON.stringify({ multidimensionalDefinition: [{ variableName: SVC[k][1], dimensionName: "Depth", values: [pick.depth] }] }) })}`;
-  /* one image of the whole view from an ArcGIS exportImage, asked again after each move; the old image stays until the
-     new one has loaded, so a pan never shows a blank map */
+  /* one image of the whole view from an ArcGIS exportImage, asked again once the map has rested 250 ms after a move; the
+     old image stays until the new one has loaded, so a pan never shows a blank map. Leaflet says moveend at every step
+     while the panel opens or the map is resized (class sizing on #app: held until it is gone), so 5 to 8 images were asked
+     in half a second, the last failed and the map stayed half uncoloured (2026-12-22). An image that fails is asked once
+     more after 1.5 s, and the message comes only if that fails too */
+  const sizing = () => { const a = document.getElementById("app"); return !!a && a.classList.contains("sizing"); };
   const ViewImage = L.Layer.extend({
-    initialize(url, o) { this._url = url; this._o = o; this._op = 0.72; this._seq = 0; this._img = null; this._k = null; },
-    onAdd(m) { m.on("moveend", this._go, this); this._go(); },
-    onRemove(m) { m.off("moveend", this._go, this); this._seq++; if (this._img) m.removeLayer(this._img); this._img = null; },
+    initialize(url, o) { this._url = url; this._o = o; this._op = 0.72; this._seq = 0; this._img = null; this._k = null; this._t = 0; this._t2 = 0; },
+    onAdd(m) { m.on("moveend", this._soon, this); this._go(); },
+    onRemove(m) { m.off("moveend", this._soon, this); clearTimeout(this._t); clearTimeout(this._t2); this._seq++; if (this._img) m.removeLayer(this._img); this._img = null; },
+    _soon() { clearTimeout(this._t); this._t = setTimeout(() => { if (!this._map) return; if (sizing()) this._soon(); else this._go(); }, 250); },
     getAttribution() { return this._o.attribution; },
     setOpacity(o) { this._op = o; if (this._img) this._img.setOpacity(o); return this; },
     redraw() { if (this._map && this._k !== this._o.key()) this._go(); return this; }, // only when its choice (the depth) changed
-    _go() {
+    _go(again) { // again: the second try of an image that failed
+      clearTimeout(this._t2);
       const m = this._map, b = m.getBounds(), s = m.getSize(), k = Math.min(2, window.devicePixelRatio || 1); // sharp on a dense screen, at most 4096 px a side (the server's limit is far above)
       const a = L.CRS.EPSG3857.project(b.getSouthWest()), z = L.CRS.EPSG3857.project(b.getNorthEast()), w = Math.min(4096, Math.round(s.x * k)), h = Math.min(4096, Math.round(s.y * k));
       if (w < 2 || h < 2) return;
       this._k = this._o.key();
       const my = ++this._seq, img = L.imageOverlay(this._url(`${a.x.toFixed(1)},${a.y.toFixed(1)},${z.x.toFixed(1)},${z.y.toFixed(1)}`, w, h), b, { pane: "thematic", opacity: 0, interactive: false });
       img.once("load", () => { if (my !== this._seq) { m.removeLayer(img); return; } if (this._img) m.removeLayer(this._img); this._img = img; img.setOpacity(this._op); });
-      img.once("error", () => { m.removeLayer(img); if (my === this._seq && Date.now() - (this._warned || 0) > 60e3) { this._warned = Date.now(); WG.util.toast(`${this._o.name} could not be drawn: the Forest Service's map server did not answer. Move the map to try again.`, 5000); } });
+      img.once("error", () => { m.removeLayer(img); if (my !== this._seq) return; if (again !== true) { this._t2 = setTimeout(() => { if (this._map && my === this._seq) this._go(true); }, 1500); return; } if (Date.now() - (this._warned || 0) > 60e3) { this._warned = Date.now(); WG.util.toast(`${this._o.name} could not be drawn: the Forest Service's map server did not answer. Move the map to try again.`, 5000); } });
       img.addTo(m);
     },
   });
@@ -194,6 +200,7 @@ WG.soilmaps = (function () {
     want(nLayer, `nitrogen_${pick.nd}_mean`);
     Object.keys(CTL).forEach(k => $$(`[data-sm="${k}"]`).forEach(s => { s.value = String(pick[k]); }));
     redrawLegend();
+    syncChips(); // the On the map card names the depth or the element
   }
   function choose(k, v) { pick[k] = k === "depth" ? +v : v; apply(); }
   document.addEventListener("change", e => { const s = e.target.closest && e.target.closest("[data-sm]"); if (s) choose(s.dataset.sm, s.value); });
@@ -205,7 +212,6 @@ WG.soilmaps = (function () {
   // after wind erosion in THEMES; the theme bar and the layer sheet list the themes in the reader's order (js/app.js themeOrder)
   Wx.THEMES.splice(Wx.THEMES.findIndex(t => t.key === "erosion") + 1, 0, { key: "soilmaps", name: "Soil maps", short: "Soil", icon: ICON, layersTitle: "Soil maps",
     title: "Soil maps: pH, salinity, sodicity, CEC, organic matter, total nutrients and nitrogen, and land cover",
-    hint: "to see the soil's chemistry by depth: pH, salinity, sodicity, CEC and organic matter from the soil survey, total nutrients from USGS sites, and nutrients measured at nearby NRCS lab pedons.",
     note: "Grids: pH, CEC and organic matter 30 m; salinity and sodicity 800 m.",
     layersNote: "Survey and model values describe typical soil, not a soil test. Total elements are not plant-available. No map covers the US for soil-test (plant-available) N, P, K, Ca, Mg or S, or for boron.",
     controls: sheetControls });
@@ -353,7 +359,13 @@ WG.soilmaps = (function () {
   const tabOf = id => (/^basin/.test(id) ? "soilbasin" : /^moisture/.test(id) ? "soilmoist" : "soilmaps");
   const DL = `<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>`;
   const head = (title, csv, tag = "") => `<div class="card-h"><h3>${esc(title)}</h3><div class="card-tools">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${csv ? `<button class="dl-btn" data-sm-csv="${csv}" title="Download this table (CSV)" aria-label="Download ${esc(title)} (CSV)">${DL}</button>` : ""}</div></div>`;
-  const grid = (cols, rows) => `<div class="table-wrap"><table class="grid sm-table"><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="l"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const grid = (cols, rows) => `<div class="table-wrap"><table class="grid sm-table"><thead><tr>${cols.map((c, i) => `<th${i === 0 ? ' class="l"' : ""}>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="l"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  /* a card of reference values as a fold, its answer beside its title (js/util.js foldCard; 2026-12-22): the Soil tab had
+     5,900 px of tables shown whole. While its source is read it says so; one that fails is Wx.failed's open card, so that
+     its reload button shows. tag and csv: as head's */
+  const fold = (id, title, answer, body, tag = "", csv = "") => WG.util.foldCard({ id: `sm-${id}`, title: esc(title), answer: esc(answer), body,
+    tools: `${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${csv ? `<button type="button" class="dl-btn" data-sm-csv="${csv}" title="Download this table (CSV)" aria-label="Download ${esc(title)} (CSV)">${DL}</button>` : ""}` });
+  const foldWait = (id, title, what) => fold(id, title, "reading…", `<p class="fine">Reading ${esc(what)}…</p>`);
   const th = (name, unit) => `${esc(name)}${unit ? `<small>${esc(unit)}</small>` : ""}`;
   const r1 = v => (ok(v) ? +v.toFixed(2) : null); // CSV values: two decimals, blank when missing
   const showBtn = (key, label, data = {}) => `<button class="link" data-sm-show="${key}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}>${esc(label)}</button>`;
@@ -421,24 +433,33 @@ WG.soilmaps = (function () {
   const LC_ABOUT = "Land cover, NLCD 2021 (MRLC), 30 m: Soil › Land cover gives each class's share and curve numbers.";
   const lcTile = () => `<button type="button" data-sm-lc class="${lcOn() ? "on" : ""}" aria-pressed="${lcOn()}" title="Land cover (NLCD 2021): MRLC, 30 m"><b>Land cover</b><small>NLCD 2021 · 30 m</small></button>`;
   // which: the groups to give, of "chem", "wet" and "water" (the Overview gives all three, the basins last; each tab its own)
-  function chips(which) {
+  function chipGroups() {
     const wet = new Set(WG.soilmoisture ? WG.soilmoisture.layers.map(x => x.key) : []), lc = !!(hooks && hooks.lcLayer);
-    const G = { chem: [lc ? "Soil and land" : "Soil chemistry", x => OWN.has(x.key)], water: ["Water: basins", x => !OWN.has(x.key) && !wet.has(x.key)], wet: ["Soil moisture", x => wet.has(x.key)] };
-    return (which || ["chem", "wet", "water"]).filter(k => G[k]).map(k => [k, ...G[k]]).map(([k, g, f]) => { const list = LAYERS.filter(f), withLc = lc && k === "chem"; return list.length ? `<div class="sm-chips"><span class="sm-chips-k">${esc(g)}</span><div class="sm-maptabs" role="group" aria-label="${esc(g)} maps">${list.map(x =>
-      `<button type="button" data-sm-show="${x.key}" data-sm-chip class="${onMap(x) ? "on" : ""}" aria-pressed="${onMap(x)}" title="${esc(x.name)}${x.sub ? `: ${esc(x.sub)}` : ""}"><b>${esc(SHORT[x.key] || x.name.split(/[:,(]/)[0].trim())}</b>${TILE[x.key] ? `<small>${esc(TILE[x.key])}</small>` : ""}</button>`).join("")}${withLc ? lcTile() : ""}</div><p class="sm-chip-note" data-sm-note="${k}">${esc(chipNote(list, withLc))}</p></div>` : ""; }).join("");
+    return { chem: [lc ? "Soil and land" : "Soil chemistry", x => OWN.has(x.key)], water: ["Water: basins", x => !OWN.has(x.key) && !wet.has(x.key)], wet: ["Soil moisture", x => wet.has(x.key)] };
   }
-  // the one line under a row: what the map on show is (its name and source), or how to get one
+  function chips(which) {
+    const G = chipGroups(), lc = !!(hooks && hooks.lcLayer);
+    return (which || ["chem", "wet", "water"]).filter(k => G[k]).map(k => [k, ...G[k]]).map(([k, g, f]) => { const list = LAYERS.filter(f), withLc = lc && k === "chem"; return list.length ? `<div class="sm-chips"><span class="sm-chips-k">${esc(g)}</span><div class="sm-maptabs" role="group" aria-label="${esc(g)} maps">${list.map(x =>
+      `<button type="button" data-sm-show="${x.key}" data-sm-chip class="${onMap(x) ? "on" : ""}" aria-pressed="${onMap(x)}" title="${esc(x.name)}${x.sub ? `: ${esc(x.sub)}` : ""}"><b>${esc(SHORT[x.key] || x.name.split(/[:,(]/)[0].trim())}</b>${TILE[x.key] ? `<small>${esc(TILE[x.key])}</small>` : ""}</button>`).join("")}${withLc ? lcTile() : ""}</div><p class="sm-chip-note" data-sm-note="${k}"${chipNote(list, withLc) ? "" : " hidden"}>${esc(chipNote(list, withLc))}</p></div>` : ""; }).join("");
+  }
+  // the one line under a row: what the map on show is (its name and source); none while no map of the row is on
   function chipNote(list, lc) {
     const x = list.find(onMap), t = [x && (ABOUT[x.key] || `${x.name}${x.sub ? `: ${x.sub}` : ""}.`), lc && lcOn() && LC_ABOUT].filter(Boolean);
-    return t.length ? t.join(" ") : "Tap a map to show it on the map; its legend opens at the side.";
+    return t.join(" ");
   }
-  // a card of one group's maps, at the top of its tab
-  const mapCard = (k, title) => `<div class="card sm-mapcard">${head(title, "", "")}${chips([k])}</div>`;
+  // a fold of one group's maps, the map on show beside its title (kept by syncChips): the Soil, Soil moisture and Basin tabs
+  function mapNow(k) {
+    const list = LAYERS.filter(chipGroups()[k][1]), x = list.find(onMap), lc = k === "chem" && !!(hooks && hooks.lcLayer);
+    if (x) return OWN.has(x.key) ? legendOf(x).title : x.name;
+    return lc && lcOn() ? "Land cover (NLCD 2021)" : `${list.length + (lc ? 1 : 0)} maps to choose from`;
+  }
+  const mapCard = k => `<div class="sm-mapcard">${WG.util.foldCard({ id: `sm-map-${k}`, title: "On the map", answer: `<span data-sm-on="${k}">${esc(mapNow(k))}</span>`, body: chips([k]) })}</div>`;
   // the pressed chip follows the map, whichever way the layer changed (a chip, a link, the layer sheet, another theme)
   function syncChips() {
     $$("[data-sm-chip]").forEach(b => { const on = onMap(byKey(b.dataset.smShow)); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $$(".sm-maptabs [data-sm-lc]").forEach(b => { b.classList.toggle("on", lcOn()); b.setAttribute("aria-pressed", lcOn()); });
-    $$("[data-sm-note]").forEach(p => { const list = [...p.parentNode.querySelectorAll("[data-sm-chip]")].map(b => byKey(b.dataset.smShow)).filter(Boolean); p.textContent = chipNote(list, !!p.parentNode.querySelector("[data-sm-lc]")); });
+    $$("[data-sm-note]").forEach(p => { const list = [...p.parentNode.querySelectorAll("[data-sm-chip]")].map(b => byKey(b.dataset.smShow)).filter(Boolean); p.textContent = chipNote(list, !!p.parentNode.querySelector("[data-sm-lc]")); p.hidden = !p.textContent; });
+    $$("[data-sm-on]").forEach(s => { const t = mapNow(s.dataset.smOn); if (s.textContent !== t) s.textContent = t; });
   }
   let chipT = 0;
   const chipSoon = e => { if (LAYERS.some(x => x.layer === e.layer) || (hooks && e.layer === hooks.lcLayer)) { clearTimeout(chipT); chipT = setTimeout(syncChips, 0); } };
@@ -500,8 +521,8 @@ WG.soilmaps = (function () {
     return `<button class="link sm-pin-btn" data-sm-pin="${id}" title="Show ${esc(label)} on the map">${esc(text || label)}</button>`;
   };
 
-  const SOURCES = `Each part comes from its own source and says what it measures: <b>survey</b> values describe the soil mapped here (not a test of a field); <b>model</b> values are predictions; <b>total</b> elements include what is locked in minerals (not plant-available); <b>lab</b> values were measured on samples at a pedon, often decades ago.`;
-  const NO_MAP = `<div class="card">${head("What data is missing", "")}<p class="fine" style="margin-top:0">No map covers the US for the nutrients a plant can take up, as a <b>soil test</b> measures them: nitrate, phosphorus (Bray, Olsen or Mehlich-3), potassium, calcium, magnesium and sulfur, or zinc, iron, manganese and copper (DTPA). Boron and phosphorus survey data is also limited for the US. For a field's fertility, take a soil test: the total elements and lab pedons here are background, not a recommendation.</p></div>`;
+  // the one caution a grower needs, in a line of its own (2026-12-22: it was a card's folded text); Methods › Soil maps has the rest, and what survey, model, total and lab values are
+  const NO_MAP = `<p class="note-box sm-nomap">No map shows the nutrients a crop can use (N, P, K, S, zinc, boron): take a soil test. <button type="button" class="link" data-methods="m-soilmaps">Why →</button></p>`;
 
   /* more parts from other files: {key, wait, render(el, live, lat, lon, say), tab}, each in its own box of its tab, the
      Soil tab's ("soilmaps", the default) or the Basin tab's ("soilbasin": js/basins.js). say(row, v): how the reads
@@ -518,8 +539,10 @@ WG.soilmaps = (function () {
     return Promise.resolve().then(() => { const x = at(`smPart-${p.key}`); return x && p.render(x, live, lat, lon, say); })
       .then(() => end("done"), e => { const err = e instanceof Error ? e : new Error(String(e)); console.warn(p.key, e); end(err); const x = at(`smPart-${p.key}`); if (x) x.innerHTML = Wx.failed(p.wait, err); });
   });
+  // the folds' titles
+  const USFS_T = "The 30 m map values here", N_T = "Total nitrogen, model", USGS_T = "USGS total elements", KSSL_T = "Lab-measured soils nearby";
   const allBtn = (tab, what) => `<div class="card sm-all"><button class="btn" data-sm-csv="all:${tab}">${DL}<span>Download ${esc(what)} (CSV)</span></button>
-    <p class="fine">Every table of this tab in one file, each row headed by its table's name; each card's own button gives its table alone.</p></div>`;
+    <p class="fine">One file with every table of this tab.</p></div>`;
 
   /* the Horizons card's Chemistry view: every horizon of the map unit's major components (the survey's), with your edits
      of the dominant soil's surface layer (app.js state.edits: Wind erosion › Soil and the pH box) marked ✎. Drawn again
@@ -543,34 +566,43 @@ WG.soilmaps = (function () {
         `${fmt(h.cec, 1)}${h.ecec && ok(h.cec) ? " ECEC" : ""}`, ok(h.bs) ? fmt(Math.min(100, h.bs), 0) : "—", `${fmt(om, 1)}${mk("om")}`, fmt(oc, 2), ok(oc) ? fmt(Math.min(oc / 10, 0.5), 3) : "—", `${fmt(v("caco3"), 0)}${mk("caco3")}`, fmt(h.gyps, 0)];
     }));
     x.innerHTML = `${grid(cols, rows)}
-      <p class="fine">Every horizon of the map unit's major components (representative values, USDA-NRCS SSURGO through Soil Data Access, public domain). pH 1:1 in water ("CaCl₂": the survey gives only pH in calcium chloride, about 0.5 below water pH); EC and SAR of the saturated-paste extract; ESP: exchangeable sodium percentage; CEC by ammonium acetate at pH 7 ("ECEC": effective CEC, where CEC at pH 7 is not given); base saturation: sum of bases over CEC at pH 7 (100 in calcareous soils, where bases exceed it); organic C = OM ÷ 1.724; total N estimated as organic C ÷ 10, at most 0.5%. ${edited ? "✎: your value in the dominant soil's surface layer (the CSV keeps the survey's). " : ""}${SURVEY_NOTE} <button class="link" data-sm-csv="horizons">chemistry by horizon (CSV)</button></p>`;
+      <p class="fine">Every horizon of the map unit's major components (representative values, USDA-NRCS SSURGO through Soil Data Access, public domain). pH 1:1 in water ("CaCl₂": the survey gives only pH in calcium chloride, about 0.5 below water pH); EC and SAR of the saturated-paste extract; ESP: exchangeable sodium percentage; CEC by ammonium acetate at pH 7 ("ECEC": effective CEC, where CEC at pH 7 is not given); base saturation: sum of bases over CEC at pH 7 (100 in calcareous soils, where bases exceed it); organic C = OM ÷ 1.724; total N estimated as organic C ÷ 10, at most 0.5%. ${SURVEY_NOTE}</p>
+      ${edited ? `<p class="fine">✎: your value in the dominant soil's surface layer (the CSV keeps the survey's).</p>` : ""}
+      <p class="linkrow"><button type="button" class="link" data-sm-csv="horizons">Chemistry by horizon (CSV)</button></p>`;
   }
   document.addEventListener("wg-soil", () => { if (chem && chem.tok === WG.state.token && chem.x.isConnected) drawChem(chem.x, chem.S); });
 
   /* ---------- the Soil tab ----------
      The dominant soil and its horizons from js/app.js (hooks.profile: the survey read for the wind erosion, no request of
-     its own), with the chemistry of this file's own survey read beside it, then each other source in its own card. */
+     its own), with the chemistry of this file's own survey read beside it and the surface pH: the answer. Then each
+     reference source as a fold with its own answer in its summary (2026-12-22; the horizons' numbers too, under the
+     profile drawn to scale, js/soil.js profileDraw). */
+  let hzOpen = false, hzPrint = null; // the horizons' numbers open (kept while the tab is drawn again), or opened for a print
+  document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-hz-nums]") && e.target !== hzPrint) hzOpen = e.target.open; }, true);
+  addEventListener("beforeprint", () => { const d = document.querySelector(".tab:not([hidden]) [data-hz-nums]:not([open])"); if (d) { hzPrint = d; d.open = true; } });
+  addEventListener("afterprint", () => { const d = hzPrint; if (d) { d.open = false; setTimeout(() => { hzPrint = null; }, 0); } });
   Wx.RENDER.soilmaps = async (el, live) => {
     const { lat, lon } = WG.state.site, at = id => (live() ? el.querySelector(`#${id}`) : null);
     fresh();
     const list = partsOf("soilmaps"), P = !!(hooks && hooks.profile);
     const seg = [["phys", "Physical and water"], ["chem", "Chemistry"]];
     el.innerHTML = `${P ? `<div class="card" id="smSoil"><div class="card-h"><h3>Dominant soil</h3><span class="tag" id="profSrcTag">SSURGO</span></div><div id="profSoil" class="soil-summary"><span class="skeleton"></span></div></div>` : ""}
-      ${mapCard("chem", hooks && hooks.lcLayer ? "Soil and land on the map" : "Soil chemistry on the map")}
-      <div id="smSurvey">${Wx.wait("the soil survey's chemistry (SSURGO)")}</div>
-      <div class="card" id="smHz"><div class="card-h"><h3>Horizons</h3><div class="card-tools"><button class="dl-btn" data-hz-csv title="Download the view on show (CSV)" aria-label="Download the horizons (CSV)">${DL}</button></div></div>
+      <div class="card" id="smHz"><div class="card-h"><h3>Horizons</h3><div class="card-tools"><button class="dl-btn" data-hz-csv title="Download the horizons (CSV)" aria-label="Download the horizons (CSV)">${DL}</button></div></div>
+        ${P ? `<div id="profDraw"></div>` : ""}<details class="fp-more fp-fold" data-hz-nums data-nofold${hzOpen || !P ? " open" : ""}><summary>Every number for each horizon</summary>
         ${P ? `<div class="seg sm-hzseg" role="group" aria-label="Horizons: what to show">${seg.map(([k, n]) => `<button type="button" data-hzv-btn="${k}">${esc(n)}</button>`).join("")}</div>
         <div data-hzv="phys" id="profHz"><p class="fine"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading the soil survey…</p></div>` : ""}
-        <div data-hzv="chem" id="smHzChem"><p class="fine"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading the soil survey's chemistry by horizon…</p></div></div>
-      ${P ? `<div id="profPh"></div><div id="profMore"></div><p class="source" id="profSource"></p>` : ""}
-      ${WG.landcover ? `<div id="smLc"></div>` : ""}
-      <div id="smUsfs">${Wx.wait("the Forest Service's 30 m maps at this cell")}</div>
-      <div id="smN">${Wx.wait("SoilGrids' total nitrogen")}</div>
-      <div id="smUsgs">${Wx.wait("the nearest USGS soil geochemistry sites")}</div>
-      <div id="smKssl">${Wx.wait("the nearest NRCS lab pedons (KSSL)")}</div>
-      ${list.map(p => `<div id="smPart-${p.key}">${Wx.wait(p.wait)}</div>`).join("")}
+        <div data-hzv="chem" id="smHzChem"><p class="fine"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading the soil survey's chemistry by horizon…</p></div></details></div>
+      <div id="smSurvey">${Wx.wait("the soil survey's chemistry (SSURGO)")}</div>
+      ${P ? `<div id="profPh"></div>` : ""}
       ${NO_MAP}
-      <p class="fine sm-sources">${SOURCES}</p>
+      ${mapCard("chem")}
+      ${P ? `<div id="profMore"></div><p class="source" id="profSource"></p>` : ""}
+      ${WG.landcover ? `<div id="smLc"></div>` : ""}
+      <div id="smUsfs">${foldWait("usfs", USFS_T, "the Forest Service's 30 m maps at this cell")}</div>
+      <div id="smN">${foldWait("n", N_T, "SoilGrids' total nitrogen")}</div>
+      <div id="smUsgs">${foldWait("usgs", USGS_T, "the nearest USGS soil geochemistry sites")}</div>
+      <div id="smKssl">${foldWait("kssl", KSSL_T, "the nearest NRCS lab pedons (KSSL)")}</div>
+      ${list.map(p => `<div id="smPart-${p.key}">${Wx.wait(p.wait)}</div>`).join("")}
       ${allBtn("soilmaps", "all the tables")}`;
     hzView();
     if (P) { try { hooks.profile(); } catch (e) { console.warn("soil profile", e); } }
@@ -592,9 +624,11 @@ WG.soilmaps = (function () {
       const P = (v, cacl2) => (ok(v) ? `${fmt(v, 1)}${cacl2 ? " CaCl₂" : ""}` : "—");
       const rowsHtml = [], rowsCsv = [];
       const avg = (a, b) => { const w = comps.map(c => [c.pct || 0, layerOf(c.hz, a, b)]), o = {}; PROPS.forEach(k => { let s = 0, t = 0; w.forEach(([p, l]) => { if (ok(l[k]) && p) { s += p * l[k]; t += p; } }); o[k] = t ? s / t : null; }); o.cacl2 = w.some(([, l]) => l.cacl2); o.ecec = w.some(([, l]) => l.ecec); return o; };
+      // on the screen each class stands under its value (12 columns for 15; 907 px in a 490 px card before, 2026-12-22); the CSV keeps a column for each
+      const cl = t => (t ? `<small class="cls">${esc(t.toLowerCase())}</small>` : "");
       const line = (name, pct, a, b, l) => {
         const sod = sodicity(l.ec, l.sar, l.esp), bs = ok(l.bs) ? Math.min(100, l.bs) : null;
-        rowsHtml.push([esc(name), pct === null ? "" : fmt(pct, 0), D(a, b), P(l.ph, l.cacl2), esc(l.cacl2 ? "" : reaction(l.ph)), fmt(l.ec, 1), esc(salinity(l.ec)), fmt(l.sar, 1), fmt(l.esp, 0), esc(sod),
+        if (PROPS.some(k => ok(l[k]))) rowsHtml.push([esc(pct === null ? "Map unit average" : name), pct === null ? "" : fmt(pct, 0), D(a, b), `${P(l.ph, l.cacl2)}${cl(l.cacl2 ? "" : reaction(l.ph))}`, `${fmt(l.ec, 1)}${cl(salinity(l.ec))}`, `${fmt(l.sar, 1)}${cl(sod)}`, fmt(l.esp, 0),
           `${fmt(l.cec, 1)}${l.ecec && ok(l.cec) ? " ECEC" : ""}`, ok(bs) ? `${fmt(bs, 0)}${l.bs > 100 ? "+" : ""}` : "—", fmt(l.om, 1), fmt(l.caco3, 0), fmt(l.gyps, 0)]);
         rowsCsv.push([name, pct, a, b, r1(l.ph), l.cacl2 ? "CaCl2" : "1:1 water", l.cacl2 ? "" : reaction(l.ph), r1(l.ec), salinity(l.ec), r1(l.sar), r1(l.esp), sod, r1(l.cec), l.ecec ? "ECEC" : "CEC7", r1(bs), r1(l.om), r1(l.caco3), r1(l.gyps)]);
       };
@@ -605,19 +639,21 @@ WG.soilmaps = (function () {
       tables.horizons = { title: "Soil survey chemistry by horizon (SSURGO representative values)", header: ["Component", "Horizon", "Top (cm)", "Bottom (cm)", "pH", "pH method", "EC (dS/m)", "SAR", "ESP (%)", "CEC (cmol(+)/kg)", "CEC method", "Base saturation (%)", "Organic matter (%)", "CaCO3 equivalent (%)", "Gypsum (%)"], rows: hzRows.map(r => r.map(v => (typeof v === "number" ? r1(v) : v))) };
       const l15 = top ? layerOf(top.hz, 0, 15) : null, sod = l15 ? sodicity(l15.ec, l15.sar, l15.esp) : "";
       const vu = (v, d, u) => (ok(v) ? `${fmt(v, d)}${u ? ` <small>${u}</small>` : ""}` : "—");
+      const none = S.comps.filter(c => !c.hz.length || !PROPS.some(k => ok(layerOf(c.hz, 0, 30)[k]))), tip = (t, label) => WG.util.info([].concat(t).map(esc).join("<br><br>"), label);
       const kv = l15 ? `<div class="wx-kv">
           <div><span>pH${l15.cacl2 ? " (CaCl₂)" : ""}</span><b>${P(l15.ph, false)}</b><span>${esc(l15.cacl2 ? "classes are for water pH, about 0.5 higher" : reaction(l15.ph))}</span></div>
           <div><span>Salinity, EC</span><b>${vu(l15.ec, 1, "dS/m")}</b><span>${esc(salinity(l15.ec))}</span></div>
-          <div><span title="${SAR_TIP}">Sodicity, SAR · ESP</span><b>${fmt(l15.sar, 1)} · ${vu(l15.esp, 0, "%")}</b><span>${esc(sod)}</span></div>
-          <div><span title="${CEC_TIP}">${l15.ecec ? "ECEC" : "CEC at pH 7"}</span><b>${vu(l15.cec, 1, "cmol(+)/kg")}</b><span>${ok(l15.bs) ? `<span title="${BS_TIP}">base saturation ${fmt(Math.min(100, l15.bs), 0)}%</span>` : ""}</span></div>
-          <div><span title="${OM_TIP}">Organic matter</span><b>${vu(l15.om, 1, "%")}</b><span>${ok(l15.caco3) ? `CaCO₃ ${fmt(l15.caco3, 0)}%` : ""}${ok(l15.gyps) && l15.gyps > 0 ? ` · gypsum ${fmt(l15.gyps, 0)}%` : ""}</span></div></div>` : "";
-      const cols = [th("Component"), th("Share", "%"), th("Depth"), th("pH"), th("Reaction"), th("EC", "dS/m"), th("Salinity"), th("SAR"), th("ESP", "%"), th("Sodicity"), th("CEC", "cmol(+)/kg"), th("Base sat.", "%"), th("OM", "%"), th("CaCO₃", "%"), th("Gypsum", "%")];
+          <div><span>Sodicity, SAR · ESP${tip(SAR_TIP, "What SAR and ESP mean")}</span><b>${fmt(l15.sar, 1)} · ${vu(l15.esp, 0, "%")}</b><span>${esc(sod)}</span></div>
+          <div><span>${l15.ecec ? "ECEC" : "CEC at pH 7"}${tip([CEC_TIP, BS_TIP], "What the CEC and the base saturation mean")}</span><b>${vu(l15.cec, 1, "cmol(+)/kg")}</b><span>${ok(l15.bs) ? `base saturation ${fmt(Math.min(100, l15.bs), 0)}%` : ""}</span></div>
+          <div><span>Organic matter${tip(OM_TIP, "What is low and high organic matter")}</span><b>${vu(l15.om, 1, "%")}</b><span>${ok(l15.caco3) ? `CaCO₃ ${fmt(l15.caco3, 0)}%` : ""}${ok(l15.gyps) && l15.gyps > 0 ? ` · gypsum ${fmt(l15.gyps, 0)}%` : ""}</span></div></div>` : "";
+      const cols = [th("Component"), th("Share", "%"), th("Depth"), th("pH"), th("EC", "dS/m"), th("SAR"), th("ESP", "%"), th("CEC", "cmol(+)/kg"), th("Base sat.", "%"), th("OM", "%"), th("CaCO₃", "%"), th("Gypsum", "%")];
       x.innerHTML = `<div class="card">${head("Soil chemistry, 0–15 and 0–30 cm", "survey", `${S.mu.sym} · ${S.mu.area}`)}
           <p class="fine" style="margin-top:0">${top ? `${esc(top.name)} (${fmt(top.pct, 0)}% of the map unit), 0–15 cm, the survey's values:` : "No horizon data."}</p>${kv}
-          <h4 class="sm-h">Each major component, depth-weighted</h4>${grid(cols, rowsHtml)}
-          <p class="fine">Depth-weighted over the horizons with a value; each horizon is in Horizons › Chemistry below. Base saturation is the sum of bases over CEC at pH 7 (shown as 100+ in calcareous soils, where bases exceed it). "CaCl₂": the survey gives only pH in calcium chloride (common in New England), about 0.5 below water pH. "ECEC": effective CEC, given where CEC at pH 7 is not (acid soils). Classes: Soil Survey Manual (reaction, salinity); sodic at SAR 13 or ESP 15 or more, saline at EC 4 dS/m or more (U.S. Salinity Laboratory, Handbook 60). SAR is the sodium adsorption ratio of the saturated-paste extract, ESP the % of the CEC held by sodium. Rough guides: CEC under 5 in sand, 10–25 in loam, 25–40+ in clay or high-organic soils; organic matter under 1% low, 1–3% usual in cropland, over 4% high. USDA-NRCS SSURGO through Soil Data Access, representative values of the map unit's major components, public domain. ${SURVEY_NOTE}</p></div>`;
+          <h4 class="sm-h">Each major component, depth-weighted</h4>${rowsHtml.length ? grid(cols, rowsHtml) : ""}
+          ${none.length ? `<p class="fine">No values: ${none.map(c => `${esc(c.name)}${ok(c.pct) ? ` (${fmt(c.pct, 0)}%)` : ""}`).join(", ")}.</p>` : ""}
+          <p class="fine">Depth-weighted over the horizons with a value; each horizon is in Horizons above, under Every number. Base saturation is the sum of bases over CEC at pH 7 (shown as 100+ in calcareous soils, where bases exceed it). "CaCl₂": the survey gives only pH in calcium chloride (common in New England), about 0.5 below water pH. "ECEC": effective CEC, given where CEC at pH 7 is not (acid soils). Classes: Soil Survey Manual (reaction, salinity); sodic at SAR 13 or ESP 15 or more, saline at EC 4 dS/m or more (U.S. Salinity Laboratory, Handbook 60). SAR is the sodium adsorption ratio of the saturated-paste extract, ESP the % of the CEC held by sodium. Rough guides: CEC under 5 in sand, 10–25 in loam, 25–40+ in clay or high-organic soils; organic matter under 1% low, 1–3% usual in cropland, over 4% high. USDA-NRCS SSURGO through Soil Data Access, representative values of the map unit's major components, public domain. ${SURVEY_NOTE}</p></div>`;
       if (hz) drawChem(hz, S);
-    }, e => { fail("smSurvey", "the soil survey's chemistry")(e); const hz = at("smHzChem"); if (hz) hz.innerHTML = `<p class="fine">Could not read the survey's chemistry: ${esc(e.message || String(e))}. <button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button></p>`; });
+    }, e => { fail("smSurvey", "the soil survey's chemistry")(e); const hz = at("smHzChem"); if (hz) hz.innerHTML = `<p class="fine">Could not read the survey's chemistry: ${esc(WG.util.why(e))}. <button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button></p>`; });
 
     /* the Forest Service's 30 m values: each property's column fills as its service answers */
     const R = {}, drawUsfs = () => {
@@ -627,9 +663,14 @@ WG.soilmaps = (function () {
       const done = Object.keys(SVC).every(k => R[k] !== undefined), bad = Object.keys(SVC).filter(k => R[k] instanceof Error);
       if (done) tables.usfs = { title: "USDA Forest Service 30 m soil maps from gNATSGO 2022 (survey values)", header: ["Depth", "pH (1:1 water)", "Reaction class", "CEC at pH 7 (cmol(+)/kg)", "Organic matter (%)"],
         rows: DEPTHS.map(([d, n]) => { const g = k => (R[k] instanceof Error ? null : r1(R[k][d])); return [n, g("ph"), reaction(g("ph")), g("cec"), g("om")]; }) };
-      x.innerHTML = `<div class="card">${head("Soil survey maps at this 30 m cell", done ? "usfs" : "", "USDA Forest Service")}
+      if (done && bad.length === Object.keys(SVC).length) { x.innerHTML = Wx.failed("the Forest Service's 30 m maps at this cell", R.ph); return; }
+      const v0 = [["ph", "pH", ""], ["cec", "CEC", ""], ["om", "organic matter", "%"]].filter(([k]) => done && !(R[k] instanceof Error) && ok(R[k][5])).map(([k, n, u]) => `${n} ${fmt(R[k][5], 1)}${u}`).join(", ");
+      const body = `${bad.length ? `<p class="fine" style="margin-top:0">The Forest Service's server did not answer for ${bad.map(k => ({ ph: "pH", cec: "CEC", om: "organic matter" })[k]).join(", ")}. ${RETRY}</p>` : ""}
         ${grid([th("Depth"), th("pH", "1:1 water"), th("Reaction"), th("CEC", "cmol(+)/kg"), th("Organic matter", "%")], DEPTHS.map(([d, n]) => [n, v("ph", d), esc(R.ph && !(R.ph instanceof Error) ? reaction(R.ph[d]) : ""), v("cec", d), v("om", d)]))}
-        <p class="fine">${bad.length ? `The Forest Service's server did not answer for ${bad.map(k => ({ ph: "pH", cec: "CEC", om: "organic matter" })[k]).join(", ")}; pick the location again to retry. ` : ""}The soil survey's representative values thickness-weighted over each depth, as rasters at 30 m: ${USFS_CREDIT}. They follow the same survey as the table above, cell by cell, so they can differ from it where the point sits near a map unit's edge or the survey has been updated since 2022. CEC is at pH 7 only: blank where the survey gives only effective CEC. Maps: ${showBtn("ph", "pH", { depth: pick.depth })} · ${showBtn("cec", "CEC")} · ${showBtn("om", "organic matter")}.</p></div>`;
+        <p class="fine">The soil survey's representative values thickness-weighted over each depth, as rasters at 30 m: ${USFS_CREDIT}. They follow the same survey as the table above, cell by cell, so they can differ from it where the point sits near a map unit's edge or the survey has been updated since 2022. CEC is at pH 7 only: blank where the survey gives only effective CEC.</p>
+        <p class="linkrow"><span class="fine">Show on the map:</span> ${showBtn("ph", "pH", { depth: pick.depth })} ${showBtn("cec", "CEC")} ${showBtn("om", "Organic matter")}</p>`;
+      // a part that did not come leaves the card open, its reload button in view
+      x.innerHTML = bad.length ? `<div class="card">${head(USFS_T, done ? "usfs" : "", "USDA Forest Service")}${body}</div>` : fold("usfs", USFS_T, !done ? "reading…" : v0 ? `${v0} at 0–5 cm` : "no survey value here", body, "USDA Forest Service", done ? "usfs" : "");
     };
     drawUsfs();
     const pUsfs = Promise.all(Object.keys(SVC).map(k => usfsAt(k, lat, lon).then(o => { R[k] = o; }, e => { console.warn("usfs", k, e); R[k] = e instanceof Error ? e : new Error(String(e)); }).then(drawUsfs)));
@@ -640,17 +681,18 @@ WG.soilmaps = (function () {
       if (!x) return;
       const any = rows.some(r => ok(r.mean));
       tables.n = { title: "Total nitrogen, ISRIC SoilGrids 2.0 (model, 250 m)", header: ["Top (cm)", "Bottom (cm)", "Total N mean (g/kg)", "5th percentile (g/kg)", "95th percentile (g/kg)", "Total N mean (%)"], rows: rows.map(r => [r.t, r.b, r1(r.mean), r1(r.lo), r1(r.hi), ok(r.mean) ? +(r.mean / 10).toFixed(3) : null]) };
-      x.innerHTML = `<div class="card">${head("Total nitrogen (model)", any ? "n" : "", "SoilGrids, 250 m")}
-        ${any ? grid([th("Depth"), th("Total N", "g/kg"), th("90% range", "g/kg"), th("Total N", "%")], rows.map(r => [esc(cmLabel(r.label)), fmt(r.mean, 2), ok(r.lo) ? `${fmt(r.lo, 2)}–${fmt(r.hi, 2)}` : "—", ok(r.mean) ? fmt(r.mean / 10, 3) : "—"]))
+      const n0 = rows.find(r => ok(r.mean));
+      x.innerHTML = fold("n", N_T, any ? `${fmt(n0.mean, 2)} g/kg at ${cmLabel(n0.label)}` : "no value here", `${any ? grid([th("Depth"), th("Total N", "g/kg"), th("90% range", "g/kg"), th("Total N", "%")], rows.map(r => [esc(cmLabel(r.label)), fmt(r.mean, 2), ok(r.lo) ? `${fmt(r.lo, 2)}–${fmt(r.hi, 2)}` : "—", ok(r.mean) ? fmt(r.mean / 10, 3) : "—"]))
           : `<p class="fine" style="margin-top:0">SoilGrids gives no value at this point: it leaves built-up land and water out, and has gaps elsewhere too. Pick a point nearby.</p>`}
-        <p class="fine">TOTAL nitrogen predicted by ISRIC SoilGrids 2.0 (Poggio et al. 2021, doi:10.5194/soil-7-217-2021, CC BY 4.0), a global model from soil profiles and covariates, with its 5–95% prediction range: mostly organic N, not nitrate or what a crop can take up this season. ${showBtn("n", "Show it on the map")}.</p></div>`;
+        <p class="fine">TOTAL nitrogen predicted by ISRIC SoilGrids 2.0 (Poggio et al. 2021, doi:10.5194/soil-7-217-2021, CC BY 4.0), a global model from soil profiles and covariates, with its 5–95% prediction range: mostly organic N, not nitrate or what a crop can take up this season.</p>
+        <p class="linkrow">${showBtn("n", "Show total N on the map")}</p>`, "SoilGrids, 250 m", any ? "n" : "");
     }, fail("smN", "SoilGrids' total nitrogen"));
 
     /* USGS DS-801: the three nearest sites, top 5 cm and A horizon, and both interpolated at the point */
     const pUsgs = Promise.all([usgsNear(lat, lon), chemLegend().catch(() => null)]).then(([sites, lg]) => {
       const x = at("smUsgs");
       if (!x) return;
-      if (!sites.length) { x.innerHTML = `<div class="card">${head("Nearest USGS soil geochemistry sites", "")}<p class="fine">No DS-801 site within about 160 km.</p></div>`; return; }
+      if (!sites.length) { x.innerHTML = fold("usgs", USGS_T, "no site near", `<p class="fine">No DS-801 site within about 160 km.</p>`); return; }
       const val = dsVal, unit = dsUnit, shows = dsShow;
       const depthOf = (s, hz) => (s.p[hz] && s.p[hz].depth_cm ? `${s.p[hz].depth_cm} cm` : "");
       const here = (el, hz = "top5cm") => dsHere(sites, hz, el);
@@ -676,16 +718,15 @@ WG.soilmaps = (function () {
       tables.usgs = { title: "USGS DS-801 soil geochemistry, nearest sites: TOTAL element (not plant-available)", header: ["Element", "Unit", "Here, interpolated top 5 cm (inverse distance squared, nearest sites)", `Here, interpolated A horizon${aCm ? ` (${aCm})` : ""} (inverse distance squared, nearest sites)`, ...sites.flatMap((s, i) => [`Site ${i + 1} (#${s.id}, ${r1(s.km)} km ${s.dir}, ${s.p.colldate || ""}) top 5 cm`, `Site ${i + 1} A horizon${depthOf(s, "ahorizon") ? ` (${depthOf(s, "ahorizon")})` : ""}`]), "US median top 5 cm"],
         rows: ELS.map(([el]) => [el, unit(el), hereVal(here(el)), hereVal(here(el, "ahorizon")), ...sites.flatMap(s => [val(s, "top5cm", el), val(s, "ahorizon", el)]), lg && lg.elements[el] ? lg.elements[el].Top5.median : null]) };
       const sLine = sites.map((s, i) => { const p = s.p; return `<b>${pinBtn(s.lat, s.lon, `USGS site ${i + 1} (#${s.id})`, [`soil geochemistry, sampled ${p.colldate || "2007–2010"}`, `${dist(s.km)} ${s.dir} of the point`], `Site ${i + 1}`)}</b> #${esc(s.id)}: ${dist(s.km)} ${esc(s.dir)}, sampled ${esc(p.colldate || "")}${p.landcover1 ? `, ${esc(p.landcover1)}${p.landcover2 ? ` (${esc(p.landcover2)})` : ""}` : ""}`; }).join("; ");
-      x.innerHTML = `<div class="card">${head("Nearest USGS soil geochemistry sites", "usgs", "TOTAL element")}
-        <p class="fine" style="margin-top:0">${sLine}.</p>${grid(cols, rows)}
-        <p class="fine"><b>Total element in the soil, not plant-available:</b> a near-total four-acid digest (ICP-AES/MS) that counts the element held in minerals; K, Ca, Mg, S, Fe and Na in % by weight (1% = 10,000 mg/kg), the others in mg/kg. A soil test (available P, K …) reads tens to hundreds of times lower and is not predicted by these. Compare a site with the US median: higher means richer in that element, not more available to the crop. "&lt;": below the detection limit. <b>Here, interpolated:</b> the point's own value, from these sites weighted by the inverse square of their distance (as the USGS maps are interpolated between sites; a value below the detection limit counts as half of it), an estimate, not a sample: for the top 5 cm, and for the A horizon; "&lt;" there when every site is below its detection limit. USGS took three samples at each site: the top 0–5 cm; the A horizon, the uppermost mineral soil, as one sample whatever its depth${aCm ? ` (${esc(aCm)}${/by site$/.test(aCm) ? "" : " at these sites"})` : ""}; and the C horizon deeper down or, where that starts below 1 m, the soil at about 1 m. There are no separate 5–10 or 10–20 cm samples, so those depths cannot be told apart: the A horizon value is the average over each site's own A horizon, which takes in the top 5 cm where it starts at the surface and goes below 5 cm${aOdd.length ? ` (${esc(aOdd.join("; "))})` : ""}. USGS Data Series 801 (Smith et al. 2013, doi:10.3133/ds801), public domain, one site per about 1,600 km², sampled 2007–2010. Click an element to map it, or a site to see where it is.</p></div>`;
+      x.innerHTML = fold("usgs", `${USGS_T}, ${sites.length} site${sites.length === 1 ? "" : "s"}`, `not what a crop can use · nearest ${dist(sites[0].km)}`, `<p class="fine" style="margin-top:0">${sLine}.</p>${grid(cols, rows)}
+        <p class="fine"><b>Total element in the soil, not plant-available:</b> a near-total four-acid digest (ICP-AES/MS) that counts the element held in minerals; K, Ca, Mg, S, Fe and Na in % by weight (1% = 10,000 mg/kg), the others in mg/kg. A soil test (available P, K …) reads tens to hundreds of times lower and is not predicted by these. Compare a site with the US median: higher means richer in that element, not more available to the crop. "&lt;": below the detection limit. <b>Here, interpolated:</b> the point's own value, from these sites weighted by the inverse square of their distance (as the USGS maps are interpolated between sites; a value below the detection limit counts as half of it), an estimate, not a sample: for the top 5 cm, and for the A horizon; "&lt;" there when every site is below its detection limit. USGS took three samples at each site: the top 0–5 cm; the A horizon, the uppermost mineral soil, as one sample whatever its depth${aCm ? ` (${esc(aCm)}${/by site$/.test(aCm) ? "" : " at these sites"})` : ""}; and the C horizon deeper down or, where that starts below 1 m, the soil at about 1 m. There are no separate 5–10 or 10–20 cm samples, so those depths cannot be told apart: the A horizon value is the average over each site's own A horizon, which takes in the top 5 cm where it starts at the surface and goes below 5 cm${aOdd.length ? ` (${esc(aOdd.join("; "))})` : ""}. USGS Data Series 801 (Smith et al. 2013, doi:10.3133/ds801), public domain, one site per about 1,600 km², sampled 2007–2010. Click an element to map it, or a site to see where it is.</p>`, "TOTAL element", "usgs");
     }, fail("smUsgs", "the USGS soil geochemistry sites"));
 
     /* NRCS KSSL pedons */
     const pKssl = kssl(lat, lon).then(rows => {
       const x = at("smKssl");
       if (!x) return;
-      if (!rows.length) { x.innerHTML = `<div class="card">${head("Lab-measured pedons nearby", "")}<p class="fine">No NRCS soil lab pedon with a surface sample within about 160 km.</p></div>`; return; }
+      if (!rows.length) { x.innerHTML = fold("kssl", KSSL_T, "none near", `<p class="fine">No NRCS soil lab pedon with a surface sample within about 160 km.</p>`); return; }
       const n = (r, k) => num(r[k]), f = (v, d) => fmt(v, d);
       const calc = r => (ok(n(r, "caco3")) && n(r, "caco3") >= 1) || (ok(n(r, "ph_h2o")) && n(r, "ph_h2o") >= 7.8);
       const cols = [th("Pedon"), th("Distance"), th("Year"), th("Layer", "cm"), th("pH", "water"), th("EC", "dS/m"), th("Total N", "%"), th("P Bray-1", "mg/kg"), th("P Olsen", "mg/kg"), th("P Mehlich-3", "mg/kg"),
@@ -696,8 +737,8 @@ WG.soilmaps = (function () {
         f(n(r, "ph_h2o"), 1), f(n(r, "ec"), 2), f(n(r, "n_pct"), 3), f(n(r, "p_bray1"), 1), f(n(r, "p_olsen"), 1), f(n(r, "p_m3"), 1), f(n(r, "k"), 2), `${f(n(r, "ca"), 1)}${ok(n(r, "ca")) && calc(r) ? "*" : ""}`, f(n(r, "mg"), 2), f(n(r, "na"), 2), f(n(r, "s_pct"), 3), f(n(r, "cec7"), 1), f(n(r, "caco3"), 0)]);
       tables.kssl = { title: "NRCS KSSL lab-measured pedons nearby, surface layer", header: ["Pedon key", "Lab sample number", "Soil (correlated name)", "Distance (km)", "Direction", "Sampled", "Layer top (cm)", "Layer bottom (cm)", "Horizon", "pH (1:1 water)", "pH (CaCl2)", "EC saturated paste (dS/m)", "Total N (%)", "P Bray-1 (mg/kg)", "P Olsen (mg/kg)", "P Mehlich-3 (mg/kg)", "K NH4OAc pH 7 (cmol(+)/kg)", "Ca NH4OAc pH 7 (cmol(+)/kg)", "Mg NH4OAc pH 7 (cmol(+)/kg)", "Na NH4OAc pH 7 (cmol(+)/kg)", "Total S (%)", "CEC NH4OAc pH 7 (cmol(+)/kg)", "CaCO3 equivalent (%)", "Latitude", "Longitude"],
         rows: rows.map(r => [r.pedon_key, r.pedlabsampnum, r.corr_name || r.samp_name || "", r1(r.km), r.dir, r.obsdate ? String(r.obsdate).split(" ")[0] : "", n(r, "hzn_top"), n(r, "hzn_bot"), r.hzn_desgn || "", ...["ph_h2o", "ph_cacl2", "ec", "n_pct", "p_bray1", "p_olsen", "p_m3", "k", "ca", "mg", "na", "s_pct", "cec7", "caco3"].map(k => n(r, k)), num(r.lat), num(r.lon)]) };
-      x.innerHTML = `<div class="card">${head("Lab-measured pedons nearby", "kssl", "NRCS soil lab")}${grid(cols, html)}
-        <p class="fine">Measured at the USDA-NRCS Kellogg Soil Survey Laboratory on each pedon's surface layer (public domain, through Soil Data Access): K, Ca, Mg and Na exchangeable by ammonium acetate at pH 7 (1 cmol(+)/kg K = 391 mg/kg; Ca 200; Mg 122), P by the Bray-1, Olsen or Mehlich-3 extraction where run, total N and S by combustion. <b>Caveats:</b> pedons are sparse and often old (the year is the sampling date), sampled to describe the soil series rather than a field's fertility; blank cells were not measured. Click a pedon's name to see where it is on the map. The P tests differ: Bray-1 suits acid soils and Olsen calcareous soils (pH 7.4 or more); read only the method that fits the pH. *Ammonium acetate dissolves carbonates, so Ca marked * reads high in calcareous soils (CaCO₃ 1% or more, or pH 7.8 or more).</p></div>`;
+      x.innerHTML = fold("kssl", `${KSSL_T} (${rows.length})`, `nearest ${dist(rows[0].km)}${rows[0].year ? `, sampled ${rows[0].year}` : ""}`, `${grid(cols, html)}
+        <p class="fine">Measured at the USDA-NRCS Kellogg Soil Survey Laboratory on each pedon's surface layer (public domain, through Soil Data Access): K, Ca, Mg and Na exchangeable by ammonium acetate at pH 7 (1 cmol(+)/kg K = 391 mg/kg; Ca 200; Mg 122), P by the Bray-1, Olsen or Mehlich-3 extraction where run, total N and S by combustion. <b>Caveats:</b> pedons are sparse and often old (the year is the sampling date), sampled to describe the soil series rather than a field's fertility; blank cells were not measured. Click a pedon's name to see where it is on the map. The P tests differ: Bray-1 suits acid soils and Olsen calcareous soils (pH 7.4 or more); read only the method that fits the pH. *Ammonium acetate dissolves carbonates, so Ca marked * reads high in calcareous soils (CaCO₃ 1% or more, or pH 7.8 or more).</p>`, "NRCS soil lab", "kssl");
     }, fail("smKssl", "the NRCS soil lab's pedons"));
 
     await Promise.allSettled([pSurvey, pUsfs, pN, pUsgs, pKssl, ...runParts(list, at, live, lat, lon)]);
@@ -708,8 +749,8 @@ WG.soilmaps = (function () {
     const { lat, lon } = WG.state.site, at = id => (live() ? el.querySelector(`#${id}`) : null);
     fresh();
     const list = partsOf("soilbasin");
-    el.innerHTML = `${mapCard("water", "Water on the map")}
-      ${list.map(p => `<div id="smPart-${p.key}">${Wx.wait(p.wait)}</div>`).join("") || `<div class="card"><p class="fine">No basin results in this page.</p></div>`}
+    el.innerHTML = `${list.map(p => `<div id="smPart-${p.key}">${Wx.wait(p.wait)}</div>`).join("") || `<div class="card"><p class="fine">No basin results in this page.</p></div>`}
+      ${mapCard("water")}
       ${allBtn("soilbasin", "all the basin tables")}`;
     await Promise.allSettled(runParts(list, at, live, lat, lon));
   };
@@ -784,7 +825,7 @@ WG.soilmaps = (function () {
     const body = GROUPS.map(([g, name, ico]) => { const list = tiles.filter(t => t[2] === g);
       return list.length ? `<tbody><tr class="so-gh"><th colspan="3" scope="rowgroup"><svg viewBox="0 0 24 24" aria-hidden="true">${ico}</svg>${esc(name)}${g === "wet" ? '<span class="so-gd" id="so-gd"></span>' : ""}</th></tr>${list.map(t => `${t[0] === EL0 ? `<tr class="so-gn"><td colspan="3" id="so-elnote">${esc(EL_NOTE)}</td></tr>` : ""}<tr class="so-gr" id="so-${t[0]}"></tr>`).join("")}</tbody>` : ""; }).join("");
     el.innerHTML = `<div class="risk-card so-head loading" id="soHead"></div>
-      <div class="card so-glcard">${head("At a glance", "", "")}<p class="fine so-glsub">Survey and model values for typical soil here, not a test of a field. Each row's → opens its card.</p>
+      <div class="card so-glcard">${head("At a glance", "", "")}
         <table class="so-gl"><colgroup><col class="so-gc1"><col><col class="so-gc3"></colgroup>${body}</table></div>
       <div class="card">${head("Select map layers", "", "")}${chips()}</div>
       ${WG.app && WG.app.detailsCard ? WG.app.detailsCard("soilmaps") : ""}`;
@@ -806,14 +847,14 @@ WG.soilmaps = (function () {
     const hzLink = cls => `<button class="link ${cls}" data-goto="soilmaps" data-so-go="#smHz">Horizons →</button>`;
     /* a row: v undefined while it is read (a skeleton), an Error (a dash and a reload button), or the value with its unit;
        side: its class chip or a plain note; tip: more about it, on hover. Written again only when it changes. */
-    const row = (id, v, side = "", tip = "") => {
+    const row = (id, v, side = "", tip = "", label = "") => { // label: the row's name when it stands for several (the minerals not read)
       const x = box(`so-${id}`), t = tiles.find(q => q[0] === id);
       if (!x || !t) return;
-      const g = GROUPS.find(q => q[0] === t[2]), h = `<th scope="row">${esc(id === "smm" && msDay !== null ? "That day (model)" : t[1])}</th><td><div class="so-gv">${v === undefined ? `<span class="skeleton"></span>`
+      const g = GROUPS.find(q => q[0] === t[2]), h = `<th scope="row">${esc(label || (id === "smm" && msDay !== null ? "That day (model)" : t[1]))}</th><td><div class="so-gv">${v === undefined ? `<span class="skeleton"></span>`
         : v instanceof Error ? `<span class="so-gval">—</span><span class="so-gerr">Could not read${RETRY}</span>` : `<span class="so-gval">${v}</span>${side}`}</div></td><td class="so-ggo">${v === undefined ? ""
         : `<button type="button" class="so-go" data-goto="${goTo(t)}" data-so-go="${t[4]}" title="Details" aria-label="${esc(`${g ? `${g[1]}, ` : ""}${t[1]}`)}: details"><span aria-hidden="true">→</span></button>`}</td>`;
       if (x.soHtml !== h) { x.soHtml = h; x.innerHTML = h; }
-      const tt = v instanceof Error ? `Could not read: ${v.message || String(v)}` : tip;
+      const tt = v instanceof Error ? `Could not read: ${WG.util.why(v)}` : tip;
       if (x.title !== tt) x.title = tt;
     };
     const u = (v, unit) => `${v}${unit ? ` <small>${esc(unit)}</small>` : ""}`;
@@ -823,7 +864,7 @@ WG.soilmaps = (function () {
       const top = S && !(S instanceof Error) && S.mu ? S.comps.filter(c => c.hz.length)[0] : null, l = top ? layerOf(top.hz, 0, 15) : null;
       const hd = box("soHead");
       if (hd) {
-        const g = l ? ph5(l.ph) : 0, why = S === undefined ? "Reading the soil survey (SSURGO)…" : S instanceof Error ? `The soil survey could not be read: ${S.message}. Pick the location again to retry.`
+        const g = l ? ph5(l.ph) : 0, why = S === undefined ? "Reading the soil survey (SSURGO)…" : S instanceof Error ? `The soil survey could not be read: ${WG.util.why(S)}. Pick the location again to retry.`
           : !S.mu ? "No soil survey map unit here (water, or an area not surveyed)." : !l ? "The survey gives no horizon data for this soil." : "";
         hd.className = `risk-card so-head${S === undefined ? " loading" : ""}${g ? ` ph${g}` : ""}`;
         hd.innerHTML = `<div class="eyebrow">Soil here · soil survey, 0–15 cm</div>
@@ -855,8 +896,10 @@ WG.soilmaps = (function () {
       if (nt && nt.textContent !== note) nt.textContent = note;
       MINERALS.forEach(([e, name]) => {
         const h = sites && site ? dsHere(sites, "top5cm", e) : null, id = `el${e}`, v = h ? h.v : null, c = lg && lg.elements && lg.elements[e] ? lg.elements[e].Top5 : null, k = v === null ? null : usClass(v, c);
+        const tr = box(`so-${id}`), down = G instanceof Error;
+        if (tr) tr.hidden = down && id !== EL0; // one row for the five when the sites cannot be read, not five reload buttons (2026-12-22)
         if (G === undefined) return row(id);
-        if (G instanceof Error) return row(id, G);
+        if (down) return id === EL0 ? row(id, G, "", "", `Minerals ${dep("top 5 cm")}`) : undefined;
         if (!site) return row(id, "—", aside(sites.length ? "Not sampled" : "No site near"));
         if (v === null) return row(id, "—", aside("Not measured"));
         const med = c && ok(num(c.median)) ? `${c.median}${dsUnit(e) === "%" ? "%" : ` ${dsUnit(e)}`}` : "";
@@ -966,6 +1009,7 @@ WG.soilmaps = (function () {
     setTimeout(() => {
       const x = b.dataset.soGo.split("|").map(s => tab.querySelector(s)).find(Boolean), card = x && (x.closest(".card") || x.querySelector(".card") || x);
       if (!card || tab.hidden) return;
+      for (let d = card.matches("details") ? card : card.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; // a fold: opened before it is measured
       pb.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top - pb.getBoundingClientRect().top + pb.scrollTop - 8), behavior: "smooth" });
       card.classList.remove("so-flash"); void card.offsetWidth; card.classList.add("so-flash");
       WG.util.focusHead(card); // keyboard focus to the card's heading, not left on the link in the tab just hidden
@@ -980,5 +1024,5 @@ WG.soilmaps = (function () {
   return { init(h) { hooks = h; WG.map.on("layeradd layerremove", chipSoon); }, pick, layers: LAYERS, legendOf, choose, tables: () => tables, chemLegend, addPart: p => PARTS.push(p), sda, km, head, grid, th, r1, showBtn, allBtn,
     on, chips, mapCard, syncChips, showOnMap, clearPin, landCover: (lower = true) => showLand(lower), // the Basin tab's link: the land cover on the map, a phone's results lowered
     // classes and the depth-weighting the tab uses, and each source at any point (plain async functions of lat, lon)
-    PH, CEC, OM, reaction, salinity, sodicity, over, layerOf, surveyAt, usfsSamples, sgNAt, usgsNearAt, ksslAt, DS_COL, DEPTHS, SGD, ELS };
+    PH, CEC, OM, reaction, salinity, sodicity, wetClass, chip, fold, over, layerOf, surveyAt, usfsSamples, sgNAt, usgsNearAt, ksslAt, DS_COL, DEPTHS, SGD, ELS };
 })();

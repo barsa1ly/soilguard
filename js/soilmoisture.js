@@ -653,12 +653,13 @@ WG.soilmoisture = (function () {
     const yearCtl = `<div class="form-grid"><label>Add a year<select data-smm-c="addyear" ${per.years.length >= YEAR_COLORS.length ? "disabled" : ""}><option value="">Choose…</option>${yOpts}</select></label>
         <label>Depth (ERA5-Land)<select data-smm-c="at">${OM_D.map(([a, b], k) => `<option value="${k}" ${k === per.at ? "selected" : ""}>${esc(D(a, b))}</option>`).join("")}</select></label></div>
       <div class="chips" id="smmYearChips"></div>`;
-    el.innerHTML = `${SM.mapCard ? SM.mapCard("wet", "Soil moisture on the map") : ""}<div class="card" id="smmToday">
+    el.innerHTML = `<div class="card" id="smmToday">
         <div class="card-h"><h3>Soil moisture by depth</h3><div class="card-tools"><span class="tag">today · model · station</span><button type="button" class="dl-btn" data-smm-reload hidden title="Read today's soil moisture again" aria-label="Read today's soil moisture again">${RELOAD}</button></div></div>
         <div id="smmNow"><p class="fine" style="margin-top:0"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading today's soil moisture here…</p></div>
         <p class="fine">Water in the soil at this point, in <b>m³/m³</b> (volume of water in a volume of soil: 0.25 = 25% by volume), from three kinds of source, each labelled: <b>models</b> (computed from weather and their own soil maps), <b>satellite</b> analyses (SMAP, merged into a model) and <b>station</b> measurements (sensors in the ground, the nearest may be tens of km away). Models and stations often differ by 0.1 or more: a model's soil is not the field's. Compare their changes more than their levels.</p></div>
+      ${SM.mapCard ? SM.mapCard("wet") : ""}
       ${periodCard(len, s, A)}
-      ${per.src.era5 || per.src.ifs ? figCard("smmDepth", `Models by depth, ${STEP_WORD[s][0].toLowerCase()} means`, tall(K.length * ((per.src.era5 ? 1 : 0) + (per.src.ifs && ifsDays ? 1 : 0))), { file: `soil_moisture_models_${s}`, x: xName, sub, bins: B }, { tag: "model", foot: `<p class="fine">All the chosen depths on one chart: ERA5-Land solid, ECMWF IFS dashed (the last ${ifsDays || 92} days and today, today partly forecast). Hover or tap for each step's values.</p>` }) : ""}
+      ${per.src.era5 || per.src.ifs ? figCard("smmDepth", `Models by depth, ${STEP_WORD[s][0].toLowerCase()} means`, tall(K.length * ((per.src.era5 ? 1 : 0) + (per.src.ifs && ifsDays ? 1 : 0))), { file: `soil_moisture_models_${s}`, x: xName, sub, bins: B }, { tag: "model", foot: `<p class="fine">${[per.src.era5 ? "Solid: ERA5-Land." : "", per.src.ifs && ifsDays ? `Dashed: ECMWF IFS, the last ${ifsDays} days and today (partly forecast).` : ""].filter(Boolean).join(" ")}</p>` }) : ""}
       <div id="smmModels">${per.src.era5 || per.src.ifs ? W8("the soil moisture models by depth (Open-Meteo: ERA5-Land, ECMWF IFS)") : ""}</div>
       ${figCard("smmYears", "Year against year", tall(per.years.length + (A.length ? 1 : 0)), { file: "soil_moisture_years", x: plan.months ? "Month" : "Day", sub: `${Wx.siteLine()} · ERA5-Land ${D(...OM_D[per.at])}` }, { tag: plan.months ? "months of each year" : plan.win, top: yearCtl,
         foot: `<p class="fine">ERA5-Land at ${esc(D(...OM_D[per.at]))}: ${plan.months ? "the monthly means of each chosen year" : `the period's calendar days (${esc(plan.win)}) in each chosen year, ${plan.step === "day" ? "daily" : "weekly"} means`}${A.length ? `, and their average over ${A[0]}–${A[A.length - 1]}` : ""}. The year in progress ends about a week before today, where ERA5-Land ends.</p>` })}
@@ -747,11 +748,13 @@ WG.soilmoisture = (function () {
           if (st instanceof Error) says.push(`Could not read the stations (${msg(st)}).`);
           else if (sOk && st.err) says.push(`Could not read ${st.errNearest ? "the nearest station" : "a nearer station"}${st.errName ? `, ${esc(st.errName)}` : ""} (${msg(st.err)}): the next one with a reading is shown.`);
         }
+        // the 0–7 cm value's class for this soil, as the Overview's row gives it (js/soilmaps.js wetClass), and the values with their unit (2026-12-22)
+        const w = mOk && SM.wetClass ? SM.wetClass(num(m.top)) : null, u3 = v => (ok(num(v)) ? `${v2(v)} <small>m³/m³</small>` : "—"), vol = v => (ok(num(v)) ? `${fmt(100 * num(v), 0)}% water by volume · ` : "");
         const few = st && st.none ? (st.n === 1 ? "the nearest station" : `the ${st.n || 3} nearest`) : "";
         const html = `<div class="wx-kv">
-          <div><span>${esc(D(0, 7))}, ${when}</span><b>${mOk ? v2(m.top) : "—"}</b><span>${mOk ? `m³/m³${pctW(num(m.top))} · ${esc(m.src)}, ${esc(m.date)}` : m instanceof Error ? "could not be read" : "no model value at this point"}</span></div>
-          <div><span>${esc(D(28, 100))}, ${when}</span><b>${mOk ? v2(m.root) : "—"}</b><span>${mOk ? `m³/m³${pctW(num(m.root))} · ${esc(m.src)}` : ""}</span></div>
-          <div><span>${sOk && st.err ? "Next station" : "Nearest station"}${sOk ? `, ${esc(st.depth)}` : ""}</span><b${sOk && ok(num(st.value)) ? ` title="m³/m³${pctW(num(st.value))}"` : ""}>${sOk ? v2(st.value) : "—"}</b><span>${sOk ? `${ptLink(st, stSub(st.net, st.id, st.km, st.dir))} (${esc(st.net)}), ${dist(st.km)} ${esc(st.dir)} · ${esc(st.time)}`
+          <div><span>${esc(D(0, 7))}, ${when}</span><b>${mOk ? u3(m.top) : "—"}${w ? ` ${SM.chip(w.name, w.color)}` : ""}</b><span>${mOk ? `${vol(m.top)}${esc(m.src)}, <span style="white-space:nowrap">${esc(m.date)}</span>` : m instanceof Error ? "could not be read" : "no model value at this point"}</span></div>
+          <div><span>${esc(D(28, 100))}, ${when}</span><b>${mOk ? u3(m.root) : "—"}</b><span>${mOk ? `${vol(m.root)}${esc(m.src)}` : ""}</span></div>
+          <div><span>${sOk && st.err ? "Next station" : "Nearest station"}${sOk ? `, ${esc(st.depth)}` : ""}</span><b${sOk && ok(num(st.value)) ? ` title="m³/m³${pctW(num(st.value))}"` : ""}>${sOk ? u3(st.value) : "—"}</b><span>${sOk ? `${ptLink(st, stSub(st.net, st.id, st.km, st.dir))} (${esc(st.net)}), ${dist(st.km)} ${esc(st.dir)} · ${esc(st.time)}`
             : st instanceof Error ? "could not be read" : st && st.none ? `no reading in the last 30 days at ${few}` : "none within 400 km"}</span></div></div>
           <p class="fine">For comparison, ${esc(soilRange())}.</p>
           ${old ? `<p class="fine">Reading today's values again…</p>` : ""}

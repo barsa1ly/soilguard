@@ -1084,6 +1084,25 @@ WG.practices = (function () {
     o.plan.innerHTML = planHTML(pf ? planState(st.landUse, answers, ctx) : plan(st.landUse, answers, ctx), ctx);
   }
 
+  /* the practices as a list one can read down (2026-12-22: 1,900 px of open bullets hid the plan): each its number, title,
+     code and timing, the rest one tap away; the first two open, and the ones a reader opens or shuts stay so when an answer
+     changes. All open for a print, then as they were. */
+  const openP = new Map(); // a practice's title -> open or shut, as the reader left it
+  const pracs$ = () => [...document.querySelectorAll("#tab-practices details[data-prac]")];
+  const allTxt = () => (pracs$().every(d => d.open) ? "Close all" : "Open all");
+  document.addEventListener("click", e => {
+    const s = e.target.closest && e.target.closest("summary"), d = s && s.parentElement;
+    if (d && d.matches("details[data-prac]")) { openP.set(d.dataset.prac, !d.open); setTimeout(() => { const b = document.querySelector("[data-prac-all]"); if (b) b.textContent = allTxt(); }, 0); return; }
+    const b = e.target.closest && e.target.closest("[data-prac-all]");
+    if (!b) return;
+    const on = pracs$().some(x => !x.open);
+    pracs$().forEach(x => { x.open = on; openP.set(x.dataset.prac, on); });
+    b.textContent = allTxt();
+  });
+  let printP = [];
+  addEventListener("beforeprint", () => { printP = pracs$().filter(d => !d.open); printP.forEach(d => { d.open = true; }); });
+  addEventListener("afterprint", () => { printP.forEach(d => { d.open = false; }); printP = []; });
+
   const LEVEL = ["", "Low", "Moderate", "High", "Very high", "Extreme"];
   function planHTML(p, ctx) {
     const refIdx = [];
@@ -1101,13 +1120,13 @@ WG.practices = (function () {
       ctx.eco ? `<span class="chip">${esc(ctx.eco)}</span>` : "",
       `<span class="chip">Barriers: ${esc(ctx.orient)}</span>`,
     ].join("");
-    const pracs = p.practices.map((x, i) => `<div class="prac pri-${x.pri}">
-      <div class="prac-h"><span class="prac-n">${i + 1}</span><div><b>${esc(x.title)}</b><span class="code">${esc(x.code)}</span></div></div>
-      <p>${esc(x.why)}</p>
+    const pOpen = (x, i) => (openP.has(x.title) ? openP.get(x.title) : i < 2);
+    const pracs = p.practices.map((x, i) => `<details class="prac pri-${x.pri}" data-prac="${esc(x.title)}"${pOpen(x, i) ? " open" : ""}>
+      <summary><span class="prac-n">${i + 1}</span><div><b>${esc(x.title)}</b><span class="code">${esc(x.code)}</span>${x.when ? `<div class="when">When: ${esc(x.when)}</div>` : ""}</div></summary><div class="prac-b">
+      ${x.why ? `<p>${esc(x.why)}</p>` : ""}
       <ul>${x.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
-      ${x.when ? `<div class="when">When: ${esc(x.when)}</div>` : ""}
       ${x.refs.length ? `<div class="cite">Sources ${cite(x.refs)}</div>` : ""}
-      ${x.more && x.more.length ? `<details class="more"><summary>More from ${esc(pf.name)}'s sources (${x.more.length})</summary><ul>${x.more.map(([t, rs]) => `<li>${esc(t)} ${cite(rs)}</li>`).join("")}</ul></details>` : ""}</div>`).join("");
+      ${x.more && x.more.length ? `<details class="more"><summary>More from ${esc(pf.name)}'s sources (${x.more.length})</summary><ul>${x.more.map(([t, rs]) => `<li>${esc(t)} ${cite(rs)}</li>`).join("")}</ul></details>` : ""}</div></details>`).join("");
 
     const rows = p.practices.filter(x => x.months);
     const cal = `<div class="calendar">
@@ -1118,13 +1137,22 @@ WG.practices = (function () {
     </div>
     <div class="chart-legend"><span><i class="sw red"></i>High wind risk</span><span><i class="sw amber"></i>Elevated</span><span><i class="sw" style="background:var(--risk-1)"></i>Cover / protection in place</span><span><i class="sw" style="background:var(--blue)"></i>Action window</span></div>`;
 
-    const resid = p.residueTable ? `<div class="card"><div class="card-h"><h3>How much residue is enough here?</h3></div>
+    /* the residue table as bars, each with its risk class (of the exact value, as UN.fmtCls writes it), and the answer in a
+       sentence (2026-12-22) */
+    const lb = v => `${nums("massArea", v, undefined, "lb/ac")} ${esc(UN.sym("massArea"))}`;
+    const bars = T => {
+      const top = Math.max(...T.map(r => r[1])) || 1, low = T.find(r => UN.cls("soilLoss", r[1]) === 0), cut = v => (/^[\d.,]+/.exec(UN.fmtCls("soilLoss", v, UN.conv("soilLoss", v) < 10 ? 1 : 0)) || [""])[0]; // the number alone: the unit is in the line above
+      return `<p class="fine">Loss a year from a wide field, ${esc(UN.sym("soilLoss"))}, by the residue lying flat on it:</p>
+      <div class="rs">${T.map(r => { const k = UN.cls("soilLoss", r[1]) + 1; return `<div><span>${lb(r[0])}</span><i style="width:${Math.max(1, (100 * r[1]) / top).toFixed(1)}%;--c:var(--risk-${k})"></i><b>${cut(r[1])} · ${LEVEL[k]}</b></div>`; }).join("")}</div>
+      <p>${!low ? "Residue alone does not reach the Low class here." : low[0] === 0 ? "This field is in the Low class even without residue." : `About ${lb(low[0])} of flat residue brings this field into the Low class.`}</p>`;
+    };
+    const resid = p.residueTable ? `<div class="card"><div class="card-h"><h3>How much residue is enough here?</h3></div>${bars(p.residueTable)}
       <div class="table-wrap"><table class="grid"><thead><tr><th>Flat small-grain-equivalent residue</th>${p.residueTable.map(r => `<th>${nums("massArea", r[0], undefined, "lb/ac")}<small>${esc(UN.sym("massArea"))}</small></th>`).join("")}</tr></thead>
       <tbody><tr><td>Est. annual loss, wide field (${esc(UN.sym("soilLoss"))})</td>${p.residueTable.map(r => `<td>${UN.num("soilLoss", r[1], UN.conv("soilLoss", r[1]) < 10 ? 1 : 0)}</td>`).join("")}</tr></tbody></table></div>
       <p class="fine">Scaled from the NRCS WEQ E-table (NAM Exhibit 502-1) to this site's bare-soil potential; approximate. Standing residue counts more: ${L("1,000 lb/ac")} of standing sorghum ≈ ${L("1,300 lb/ac")} flat equivalent, standing ${L("10-in")} wheat stubble ≈ ${L("3,500 lb/ac", null, { n: 1 })}, flat sorghum stalks ≈ ${L("350 lb/ac", null, { n: 1 })} (NebGuide G1537). ${cite(pf ? ["neb"] : ["fotg", "neb"])}</p></div>` : "";
     const cv = p.coverTable ? `<div class="card"><div class="card-h"><h3>Cover crop options</h3></div>
-      <div class="table-wrap"><table class="grid species"><thead><tr><th>Crop</th><th>Scientific name</th><th>Notes</th><th>${esc(UN.sym("massArea"))}${cvd("massArea", "lb/ac") ? "<small>(lb/ac)</small>" : ""}</th></tr></thead>
-      <tbody>${p.coverTable.map(r => `<tr><td>${esc(r[0])}</td><td class="l"><i>${esc(r[1])}</i></td><td class="l">${esc(r[2])}</td><td>${esc(typeof r[3] === "string" ? r[3] : rate(r[3]))}</td></tr>`).join("")}</tbody></table></div>
+      <div class="table-wrap"><table class="grid species"><thead><tr><th class="l">Crop</th><th>Seed<small>${esc(UN.sym("massArea"))}${cvd("massArea", "lb/ac") ? " (lb/ac)" : ""}</small></th><th class="l">Notes</th></tr></thead>
+      <tbody>${p.coverTable.map(r => `<tr><td class="l">${esc(r[0])}${r[1] && r[1] !== "—" ? `<small class="cls"><i>${esc(r[1])}</i></small>` : ""}</td><td>${esc(typeof r[3] === "string" ? r[3] : rate(r[3]))}</td><td class="l">${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>
       <p class="fine">${pf ? `Rates and notes as ${esc(pf.name)}'s sources give them; check the state's current 340 guidance and termination rules with your NRCS office. ${cite([...new Set(pf.cover.filter(c => inReg(c, ctx)).flatMap(c => c.refs))])}`
         : `Plant/terminate dates must follow the Texas Cover Crop Calculator (±10 days with justification); broadcast at 150% of the drilled rate. ${cite(["tx340", "tx340g", "delaune"])}`}</p></div>` : "";
     const mixU = p.mix && (!p.mix.unit || /^lbs?\.?( PLS)?\s*\/\s*(ac|acre)$/i.test(p.mix.unit.trim())); // a state mix in another unit is shown as written
@@ -1144,7 +1172,7 @@ WG.practices = (function () {
     const more = p.more && p.more.length ? `<div class="card"><div class="card-h"><h3>More from ${esc(pf.name)}</h3></div>
       <details class="more"><summary>${p.more.length} more notes from ${esc(pf.name)}'s sources</summary><ul>${p.more.map(([t, rs]) => `<li>${esc(t)} ${cite(rs)}</li>`).join("")}</ul></details></div>` : "";
     const body = `<div class="card"><div class="card-h"><h3>Timing calendar</h3></div>${cal}</div>
-      <div class="card"><div class="card-h"><h3>Recommended practices, in priority order</h3></div>${pracs}</div>
+      <div class="card"><div class="card-h"><h3>Recommended practices, in priority order</h3><button type="button" class="link" data-prac-all>${p.practices.every(pOpen) ? "Close all" : "Open all"}</button></div>${pracs}</div>
       ${resid}${cv}${mx}${sp}${notes}${more}`;
     return `<div class="tab" style="gap:12px">
       <div class="plan-head"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><div class="chips">${chips}</div>

@@ -13,11 +13,21 @@ WG.charts = (function () {
 
   if (window.Chart) {
     Chart.defaults.font.family = "Inter, system-ui, sans-serif";
-    Chart.defaults.font.size = 11;
+    Chart.defaults.font.size = 12;
     Chart.defaults.color = C.muted;
     Chart.defaults.borderColor = C.line;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.legend.labels.boxHeight = 10;
+    /* a legend's keys as the chart draws them (2026-12-22): a line for a line, with its dash, and a square for a bar; solid
+       and dashed lines had the same ragged square. An image saved from a chart (render, below) leaves out a series that is
+       hidden, which the page's chart strikes through so that a tap brings it back */
+    const LL = Chart.defaults.plugins.legend.labels, gen = LL.generateLabels;
+    LL.usePointStyle = true;
+    LL.pointStyleWidth = 22;
+    LL.generateLabels = ch => gen(ch).filter(i => !(i.hidden && ch.options.responsive === false)).map(i => {
+      const d = ch.data.datasets[i.datasetIndex] || {}, line = (d.type || ch.config.type) === "line";
+      return { ...i, pointStyle: line ? "line" : "rectRounded", lineWidth: line ? 2.5 : 0, strokeStyle: line ? d.borderColor : i.strokeStyle, lineDash: line ? d.borderDash || [] : [] };
+    });
     Chart.defaults.plugins.tooltip.backgroundColor = "rgba(28,36,32,.92)";
     Chart.defaults.plugins.tooltip.padding = 8;
     Chart.defaults.animation.duration = 350;
@@ -99,10 +109,11 @@ WG.charts = (function () {
       options: {
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { position: "bottom" } },
+        // a series with no value (gusts, in a source that gives none) is left out of the key and its axis off; the CSV keeps its column
+        plugins: { legend: { position: "bottom", labels: { filter: (it, data) => data.datasets[it.datasetIndex].data.some(v => v !== null && v !== undefined) } } },
         scales: {
           y: { beginAtZero: true, title: { display: true, text: W.sym("wind") } },
-          y1: { position: "right", beginAtZero: true, grid: { display: false }, title: { display: true, text: "gust days / month" } },
+          y1: { display: a.months.some(m => m.gustDays !== null), position: "right", beginAtZero: true, grid: { display: false }, title: { display: true, text: "gust days / month" } },
           x: { grid: { display: false } },
         },
       },
@@ -123,7 +134,7 @@ WG.charts = (function () {
       options: {
         maintainAspectRatio: false,
         plugins: { legend: { position: "bottom" } },
-        scales: { y: { beginAtZero: true, title: { display: true, text: `${u} / month` } }, x: { grid: { display: false }, ticks: { callback: i => MONTHS[i][0] } } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: `${u} / month` } }, x: { grid: { display: false }, ticks: { callback: i => MONTHS[i] } } },
       },
     }));
   }
@@ -174,7 +185,7 @@ WG.charts = (function () {
     for (let k = 1; k <= 4; k++) {
       const r = (R * k) / 4;
       s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e4e1d7" stroke-width="1"/>`;
-      s += `<text x="${cx + 3}" y="${cy - r + 10}" font-size="9" fill="#8a918b">${+(nice * k).toFixed(2)}%</text>`;
+      s += `<text x="${cx + 3}" y="${cy - r + 10}" font-size="9" fill="#5a625c">${+(nice * k).toFixed(2)}%</text>`;
     }
     for (let i = 0; i < 16; i++) {
       const ang = (i * 22.5 - 90) * Math.PI / 180;
@@ -277,8 +288,8 @@ WG.charts = (function () {
     const o = cfg.options = cfg.options || {};
     Object.assign(o, { responsive: false, maintainAspectRatio: false, animation: false, devicePixelRatio: ratio, events: [] });
     o.plugins = { ...(o.plugins || {}), tooltip: { enabled: false },
-      title: { display: !!title, text: title || "", color: C.ink, font: { size: Math.round((fontPx || 11) * 1.25), weight: "600" }, padding: { top: 2, bottom: subtitle ? 2 : 10 } },
-      subtitle: { display: !!subtitle, text: subtitle || "", color: C.muted, font: { size: Math.round((fontPx || 11) * 0.95) }, padding: { bottom: 10 } } };
+      title: { display: !!title, text: title || "", color: C.ink, font: { size: Math.round((fontPx || 12) * 1.25), weight: "600" }, padding: { top: 2, bottom: subtitle ? 2 : 10 } },
+      subtitle: { display: !!subtitle, text: subtitle || "", color: C.muted, font: { size: Math.round((fontPx || 12) * 0.95) }, padding: { bottom: 10 } } };
     cfg.plugins = [...(cfg.plugins || []), { id: "whiteBg", beforeDraw: c => { const x = c.ctx; x.save(); x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.restore(); } }];
     if (edit) edit(cfg);
     // a detached canvas: Chart.js takes its width/height as the display size and multiplies by the pixel ratio itself.

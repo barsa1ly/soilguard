@@ -372,12 +372,39 @@ WG.util = (function () {
     return { lat, lon };
   }
 
-  function toast(msg, ms = 3500) {
+  /* A message at the foot of the page. Since 2026-12-22 (the design round: messages of 20 words left after 3.5 s) it stays
+     as long as it takes to read, 60 ms a character and at least 3.5 s, or 8 s with a button, and while the mouse is on it or
+     the focus in it; it has a × and can carry one button that does what it says ({ label, fn }). The focus does not move
+     to it: its role=status reads it out. #toast keeps its id, as js/mapimage.js hides it by that. */
+  const TS = { timer: 0, ms: 0, hold: false, wired: false, from: null };
+  const toastGo = (ms = TS.ms) => { clearTimeout(TS.timer); if (!TS.hold) TS.timer = setTimeout(toastHide, ms); };
+  function toastHide() {
     const t = $("#toast");
-    t.textContent = msg;
+    clearTimeout(TS.timer);
+    TS.hold = false;
+    if (!t || t.hidden) return;
+    const back = t.contains(document.activeElement) ? TS.from : null; // closed with the keyboard: the focus goes back to where it was
+    t.hidden = true;
+    if (back && back.isConnected) back.focus({ preventScroll: true });
+  }
+  function toast(msg, ms = 3500, act = null) {
+    const t = $("#toast"), text = String(msg ?? "");
+    if (!TS.wired) {
+      TS.wired = true;
+      t.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { TS.hold = true; clearTimeout(TS.timer); } });
+      t.addEventListener("pointerleave", () => { if (!t.contains(document.activeElement)) { TS.hold = false; toastGo(Math.min(TS.ms, 3500)); } });
+      t.addEventListener("focusin", e => { if (!t.contains(e.relatedTarget)) TS.from = e.relatedTarget; TS.hold = true; clearTimeout(TS.timer); });
+      t.addEventListener("focusout", e => { if (!t.contains(e.relatedTarget)) { TS.hold = false; toastGo(Math.min(TS.ms, 3500)); } });
+    }
+    if (!t.contains(document.activeElement)) TS.from = document.activeElement;
+    const say = document.createElement("span");
+    say.textContent = text;
+    const bt = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) { b.className = cls; b.setAttribute("aria-label", "Close"); } b.addEventListener("click", fn); return b; };
+    t.replaceChildren(say, ...(act && act.label ? [bt(act.label, "", () => { toastHide(); act.fn(); })] : []), bt("×", "toast-x", toastHide));
     t.hidden = false;
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => { t.hidden = true; }, ms);
+    TS.hold = t.matches(":hover") && matchMedia("(hover: hover)").matches;
+    TS.ms = Math.max(ms || 3500, text.length * 60, act && act.label ? 8000 : 0);
+    toastGo();
   }
 
   function download(name, text, type = "text/plain") {
@@ -431,8 +458,33 @@ WG.util = (function () {
     return document.activeElement === h;
   }
 
+  /* The parts the cards share (2026-12-22, the design round), so that each keeps its answer in view and its details one
+     tap away. info: the Field plan's (i), its box closed on an outside click or Esc by js/fieldplan.js on every theme.
+     html is HTML; label, plain words, is the button's name. */
+  const info = (html, label = "More about this") => `<details class="fp-i"><summary title="${esc(label)}" aria-label="${esc(label)}">i</summary><div class="fp-i-box">${html}</div></details>`;
+  /* foldCard: a card that is itself a fold, its answer beside its title (HTML the caller has escaped). Closed at first; one
+     opened stays open for the visit when it is drawn again, by its id. Those of the tab on show open for a print and
+     shut after it. */
+  const FOLDS = new Set();
+  const foldCard = ({ id, title, answer = "", tools = "", body = "" }) => `<details class="card fold-card" data-fold="${esc(id)}"${FOLDS.has(id) ? " open" : ""}><summary><h3>${title}</h3>${answer ? `<span class="fold-a">${answer}</span>` : ""}</summary><div class="fold-b">${tools ? `<div class="card-tools">${tools}</div>` : ""}${body}</div></details>`;
+  let printed = []; // the folds a print opened
+  document.addEventListener("toggle", e => { // it does not bubble: caught on its way down
+    const d = e.target;
+    if (!d.matches || !d.matches("details.fold-card[data-fold]") || printed.includes(d)) return;
+    if (d.open) FOLDS.add(d.dataset.fold); else FOLDS.delete(d.dataset.fold);
+  }, true);
+  addEventListener("beforeprint", () => { printed = [...document.querySelectorAll(".tab:not([hidden]) details.fold-card:not([open])")]; printed.forEach(d => { d.open = true; }); });
+  addEventListener("afterprint", () => { const list = printed; list.forEach(d => { d.open = false; }); setTimeout(() => { printed = []; }, 0); });
+  /* why: plain words for a read that failed, for the cards; the error itself stays in the console */
+  function why(e) {
+    const m = String((e && e.message) || e || "");
+    if (/Failed to fetch|NetworkError|Load failed|the server may be down/i.test(m)) return "the server could not be reached"; // the browser's own words, or send()'s for them
+    if (/abort|timed? ?out|did not answer/i.test(m)) return "the server did not answer in time";
+    return m;
+  }
+
   return { MONTHS, MONTHS_LONG, COMPASS, $, $$, esc, num, fmt, clamp, msToMph, compass, fetchJSON, fetchText, fetchBlob, fetchQ, keptInfo, keepClear, stashGet, stashPut, pool, debounce, rested,
-    parseCoords, toast, download, linreg, cache, focusHead };
+    parseCoords, toast, toastHide, info, foldCard, why, download, linreg, cache, focusHead };
 })();
 
 /* Spoken status for screen readers, in the hidden polite live region #srSay (index.html): a place loading, the wind

@@ -14,13 +14,11 @@ WG.weather = (function () {
   };
   const THEMES = [
     { key: "erosion", name: "Wind erosion", short: "Erosion", title: "Wind erosion: bare-soil susceptibility, erodibility groups, wind climate and spring wind", icon: ICON.erosion,
-      hint: "to see wind-erosion risk, seasonal wind, soil profile and control practices. Shaded colors show statewide bare-soil susceptibility.",
       note: "Grids: 1 km images; spring wind 0.5° × 0.625°; climatic factor C by county or survey area." },
     /* Drought and the weather: the Drought Monitor, the drought indices and outlooks, and rain and temperature (radar, rain
        observed and forecast, forecast highs and lows, PRISM on a past date) in one theme. Its layers come in three groups
-       (head: the first of each); the Overview's last card opens History, Rain, Temperature and Forecast. */
+       (head: the first of each); the buttons under the Overview's headline open History, Rain, Temperature and Forecast. */
     { key: "drought", name: "Drought & weather", short: "Drought", title: "Drought and weather: the U.S. Drought Monitor, drought between years, rain, temperature and the forecast", icon: ICON.drought, layersTitle: "Drought, rain and temperature",
-      hint: "to see this week's drought, how drought has come and gone between years, rain and temperature against their normals, and the forecast.",
       note: "Grids: drought indices and PRISM 4 km; radar 1 km; rain observed about 4 km; forecast 2.5 km." },
   ];
   THEMES.forEach(t => { if (!t.layersNote) t.layersNote = ""; });
@@ -37,8 +35,20 @@ WG.weather = (function () {
   function wms(url, name, o = {}) {
     const l = L.tileLayer.wms(url, { layers: name, format: "image/png", transparent: true, pane: "thematic", maxZoom: 19, attribution: o.attribution, ...(o.params || {}) });
     if (o.refresh) setInterval(() => { if (l._map) l.setParams({ _t: Date.now() }); }, o.refresh * 60e3); // a fresh image while on the map
+    return watched(l);
+  }
+  /* A map whose server is down (2026-12-22): when every tile of a load failed and none of an earlier one is left, the
+     layer is marked (fgDown) and its legend says so, with a button that asks again (failNote); the first tile that comes
+     takes the mark and the words away. A few failed tiles say nothing. Before, the map was blank with no word. */
+  function watched(l) {
+    let bad = 0;
+    l.on("loading", () => { bad = 0; });
+    l.on("tileload", e => { if (e.tile) e.tile.fgIn = true; if (l.fgDown) { l.fgDown = ""; failNote(l); } });
+    l.on("tileerror", () => { bad++; });
+    l.on("load", () => { if (bad && !tilesIn(l) && !l.fgDown) { l.fgDown = "tiles"; failNote(l); } });
     return l;
   }
+  const tilesIn = l => Object.values(l._tiles || {}).some(t => t.el && t.el.fgIn && t.coords.z === l._tileZoom); // of the zoom on show: the last zoom's wait to be cleared
   const NWS_ATTR = "NOAA / National Weather Service";
   /* how each layer's classes are measured for the legend's % column (js/shares.js): the colours from the code's own
      tables (the Drought Monitor's classes), from the service's legend (ArcGIS legend JSON, GeoServer's JSON legend), or
@@ -64,7 +74,7 @@ WG.weather = (function () {
     if (!list.length) throw new Error("no colours in the radar's legend");
     return RADAR_BINS.map(([hi, label], k) => ({ label, colors: list.filter(([q]) => q < hi && q >= (k ? RADAR_BINS[k - 1][0] : -Infinity)).map(([, c]) => c) })).filter(b => b.colors.length);
   }).catch(e => { radarC = null; throw e; }));
-  // the Drought Monitor's classes, D0 first as its own legend
+  // the Drought Monitor's classes, D0 first as its own legend: the legend's rows too (its picture failed with its server, 2026-12-22)
   const dmClasses = () => DCLASS.slice().reverse().map(c => [c[3], `${c[0]} ${c[2]}`]);
   // the drawn frames of the past-date maps (js/timemap.js), images in Web Mercator rows
   const framesOf = l => () => l.getLayers().map(x => ({ url: x._url, bounds: x.getBounds() }));
@@ -103,9 +113,16 @@ WG.weather = (function () {
   const qpfSpan = id => () => restAt(`vector/rest/services/precip/wpc_qpf/MapServer/${id}`, "start_time,end_time", 60).then(a => timeLabel(utc(a.start_time), utc(a.end_time)));
   const ndfdDay = (fp, low) => () => restAt(`raster/rest/services/NDFD/NDFD_temp/MapServer/${fp}`, "idp_validtime", 30) // a high is valid at 00 UTC after its day, a low at 12 UTC after its night
     .then(a => (low ? `night of ${night(Math.floor(a.idp_validtime / 864e5))}` : Wd.dayLabel(Math.floor((a.idp_validtime - 432e5) / 864e5))));
+  // the day an outlook runs to: its target is a month ("Dec 2026": its last day) or a day with no year ("January 31"), the year from its issue date; "" when not given so
+  const droEnd = a => {
+    const mo = /^([A-Za-z]{3,}) (\d{4})$/.exec(a.target || ""), q = mo ? MONTHS.findIndex(x => mo[1].startsWith(x)) : -1;
+    if (q >= 0) return `to ${Wd.dayLabel(Date.UTC(+mo[2], q + 1, 0) / 864e5)}`;
+    const [m, , y] = String(a.fcst_date).split("/").map(Number), t = /^([A-Za-z]+) (\d{1,2})$/.exec(a.target || ""), k = t ? MONTHS.findIndex(x => t[1].startsWith(x)) : -1;
+    return k >= 0 && y ? `to ${Wd.dayLabel(Date.UTC(k < m - 1 ? y + 1 : y, k, +t[2]) / 864e5)}` : "";
+  };
   const droTo = id => () => restAt(`vector/rest/services/outlooks/cpc_drought_outlk/MapServer/${id}`, "fcst_date,target", 360).then(a => {
-    const [m, d, y] = String(a.fcst_date).split("/").map(Number), t = /^([A-Za-z]+) (\d{1,2})$/.exec(a.target || ""), k = t ? MONTHS.findIndex(x => t[1].startsWith(x)) : -1;
-    return `${k >= 0 ? `to ${Wd.dayLabel(Date.UTC(k < m - 1 ? y + 1 : y, k, +t[2]) / 864e5)}` : a.target}, issued ${Wd.dayLabel(Date.UTC(y, m - 1, d) / 864e5)}`; // the seasonal outlook runs to a day with no year ("January 31")
+    const [m, d, y] = String(a.fcst_date).split("/").map(Number);
+    return `${droEnd(a) || a.target}, issued ${Wd.dayLabel(Date.UTC(y, m - 1, d) / 864e5)}`;
   });
   const radarAt = () => fresh("radar", 5, () => WG.util.fetchText(`${NOWCOAST.replace(/ows$/, "")}weather_radar/conus_base_reflectivity_mosaic/ows?service=WMS&version=1.3.0&request=GetCapabilities`, 20000)
     .then(t => { const m = /<Dimension name="time" default="([^"]+)"/.exec(t); if (!m) throw new Error("no time in the radar's capabilities"); return timeLabel(Date.parse(m[1])); }));
@@ -125,8 +142,11 @@ WG.weather = (function () {
     shares: { id: `ndfd${layer}`, wms: { url: NDFD, layers: layer }, none: "No data", full: true }, // the scale cut at its ticks
     note: "National Weather Service forecast (NDFD, 2.5 km), updated every 30 minutes. Day 1 is the next daytime high or night-time low.",
     legend: { title: name, unit: () => UN.sym("temp"), scale: [], ticks: [] },
-    // ticks at 0, 20 ... 100 °F, each at its own place on the scale, shown in the chosen unit
-    prep: async it => { const s = await tempRamp(); it.legend.scale = s.map(x => x.c); it.legend.ticks = s.map((x, i) => [(i + 0.5) / s.length, x.f]).filter(([, f]) => f % 20 === 0 && f >= 0).map(([at, f]) => [at, fmt(UN.conv("temp", (f - 32) / 1.8), 0)]); } });
+    // ticks at 0, 20 ... 100 °F, each at its own place on the scale, written in the unit chosen when the legend is drawn
+    // (made once until 2026-12-22, so after a change of unit the title said °F over numbers in °C)
+    prep: async it => { const s = await tempRamp(), at = s.map((x, i) => [(i + 0.5) / s.length, x.f]).filter(([, f]) => f % 20 === 0 && f >= 0);
+      it.legend.scale = s.map(x => x.c);
+      Object.defineProperty(it.legend, "ticks", { configurable: true, enumerable: true, get: () => at.map(([p, f]) => [p, fmt(UN.conv("temp", (f - 32) / 1.8), 0)]) }); } });
   // the U.S. Drought Monitor: its week from the map's own title; a year ago and five years ago are the same week then
   let usdmWeek = null;
   const usdmDate = () => (usdmWeek = usdmWeek || WG.util.fetchText(`${USDM("usdm_current_wms")}&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities`, 20000).then(t => {
@@ -140,13 +160,14 @@ WG.weather = (function () {
     if (weeksBack) layer.on("add", () => usdmDate().then(d => { const w = ymdStr(d - weeksBack * 7); layer.setUrl(USDM(`usdm_${w}_wms`)); layer.setParams({ layers: `usdm${w}` }); }).catch(() => {}));
     return { key, name, def, layer, sub: weeksBack ? `the same week ${weeksBack === 52 ? "a year" : "five years"} before this week's map` : "this week's map, released Thursdays",
       note: `D0 abnormally dry, D1 moderate, D2 severe, D3 extreme, D4 exceptional drought. ${USDM_DATED} ${USDM_CREDIT}`,
-      legend: { title: name, img: legendImg(USDM("usdm_current_wms"), "usdm_current") },
+      legend: { title: name, get rows() { return dmClasses(); } }, // a getter: DCLASS is defined further down
+      down: "The Drought Monitor's map server is not answering.",
       dateOf: () => usdmDate().then(d => Wd.dayLabel(d - (weeksBack || 0) * 7)),
       // the week's own dated map (the same as usdm_current for this week; kept in the browser as a dated week)
       shares: { id: key, tag: () => usdmDate().then(d => d - (weeksBack || 0) * 7), url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } };
   };
   // the week chosen on the bar is in the past-week layer's name (usdm20261104); this week's until one is chosen
-  const usdmPast = TM.usdmLayer(), prismRain = TM.prismLayer("rain"), prismTemp = TM.prismLayer("temp");
+  const usdmPast = watched(TM.usdmLayer()), prismRain = TM.prismLayer("rain"), prismTemp = TM.prismLayer("temp");
   const pastWeek = () => { const m = /^usdm(\d{4})(\d\d)(\d\d)$/.exec(usdmPast.wmsParams.layers || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : usdmDate(); };
   const USDM_DATED = "The date is the Tuesday the map is valid for; it comes out two days later.";
   /* the Drought & weather theme's layers: drought first (its default, this week's Monitor), then rain, then temperature;
@@ -186,7 +207,7 @@ WG.weather = (function () {
       usdmLayer("usdm5", "Drought Monitor, five years ago", 261),
       { key: "usdmPast", name: "Drought Monitor, a past week", sub: "any week since January 2000: on the time slider at the map's foot", layer: usdmPast,
         note: `D0 abnormally dry, D1 moderate, D2 severe, D3 extreme, D4 exceptional drought. ${USDM_DATED} ${USDM_CREDIT}`,
-        legend: { title: "Drought Monitor, a past week", img: legendImg(USDM("usdm_current_wms"), "usdm_current") }, dateOf: () => TM.label("usdm").replace(/^Week of /, "") || null, // the week chosen on the time slider or the Drought tab's charts
+        legend: { title: "Drought Monitor, a past week", get rows() { return dmClasses(); } }, down: "The Drought Monitor's map server is not answering.", dateOf: () => TM.label("usdm").replace(/^Week of /, "") || null, // the week chosen on the time slider or the Drought tab's charts
         shares: { id: "usdmPast", tag: pastWeek, url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } },
       { key: "dro1", name: "Drought outlook, this month", sub: "NOAA Climate Prediction Center", layer: wms(DRO, "5", { attribution: "NOAA CPC" }), dateOf: droTo(1),
         note: "Where drought is expected to persist, improve, end or develop by the end of the month: NOAA Climate Prediction Center's monthly drought outlook, issued on the month's last day.",
@@ -206,6 +227,27 @@ WG.weather = (function () {
   // a date after a title, in brackets; a title that ends in its source's brackets takes it inside them: "(NWM, 12 Nov 2026, 2 pm CST)"
   const dated = (t, d) => (!d ? t : /\)$/.test(t) ? `${t.slice(0, -1)}, ${d})` : `${t} (${d})`);
   let dseq = 0, dateT = null; // the legend drawn last, and the timer that dates it again
+  let legNow = null; // the live legend on show: its box, its item, and what dates it again (failNote)
+  /* the words over a legend's note while its map's server is down (watched, above; GM_ITEM's when), and the button that
+     asks for the tiles again. Its own paragraph, without the note's id, so that js/app.js's foldNotes leaves it in view */
+  function failNote(l) {
+    if (!legNow || legNow.it.layer !== l || !legNow.el.isConnected) return;
+    const { el, it } = legNow, old = el.querySelector(":scope > .lnote.fail"), note = el.querySelector(":scope > .lnote-tg") || el.querySelector(":scope > .lnote:not(.fail)"); // over the note, and its button (js/app.js foldNotes)
+    if (!l.fgDown) { if (old) { old.remove(); legNow.redate(); } return; }
+    const says = l.fgDown !== "tiles" ? l.fgDown : it.down || `The map server of “${it.name}” is not answering.`;
+    if (old) { if (old.dataset.says !== says) { old.dataset.says = says; old.firstChild.textContent = `${says} `; } return; }
+    const p = document.createElement("p");
+    p.className = "lnote fail"; p.style.display = "block"; // also in a legend shut to its title, as a phone's is at first
+    p.setAttribute("role", "status"); p.dataset.says = says;
+    p.innerHTML = `<span>${esc(says)} </span><button type="button" class="link" data-lyr-again>Try again</button>`;
+    if (note) note.before(p); else el.append(p);
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("[data-lyr-again]") || !legNow) return;
+    e.preventDefault();
+    WG.say("Asking for the map again");
+    legNow.it.layer.redraw();
+  });
   function legend(el, it, min, toggle) {
     const g = it.legend || {}, my = ++dseq;
     clearInterval(dateT);
@@ -224,8 +266,11 @@ WG.weather = (function () {
       <button id="legendMin">${min ? "show" : "hide"}</button></h5>${body}<p class="lnote" id="legendNote">${esc(it.note || "")}</p>`;
     $("#legendMin").onclick = toggle;
     if (d0 && typeof d0 !== "string") put(d0);
+    legNow = { el, it, redate: () => { if (my === dseq) put(dateNow()); } };
+    if (it.layer && it.layer.fgDown) failNote(it.layer);
     // a layer that updates: its date read again at its own interval, and its % column (a new image is measured anew)
     if (it.dateOf && it.refresh) dateT = setInterval(() => { if (!it.on) { clearInterval(dateT); return; } put(dateNow()); if (WG.shares && my === dseq) WG.shares.attach(el, it); }, it.refresh * 60e3);
+    if (it.whenDown) it.whenDown().then(t => { const l = it.layer; if (t && my === dseq && !tilesIn(l)) { l.fgDown = t; failNote(l); } }).catch(() => {});
     if (it.when) it.when().then(t => { const n = $("#legendNote"); if (n && t && el.contains(n)) n.textContent = `${it.note || ""} ${t}`.trim(); }).catch(() => {});
     if (WG.shares) WG.shares.attach(el, it); // each class's % of the states or your boundary (js/shares.js)
   }
@@ -240,12 +285,35 @@ WG.weather = (function () {
     const f = { own: true, title, file: fig.file, x: fig.x, sub: fig.sub, table: fig.table };
     if (WG.downloads) WG.downloads.addFig(id, f); else document.addEventListener("DOMContentLoaded", () => WG.downloads.addFig(id, f), { once: true }); // a link with a location draws the tab before downloads.js has loaded
     return `<div class="card"><div class="card-h"><h3>${esc(title)}</h3><button class="dl-btn" data-fig="${id}" title="Download this figure or its data" aria-label="Download ${esc(title)}">${DL}</button></div>
-      <div class="chart-box" style="height:${height}px"><canvas id="${id}"></canvas></div>${fig.foot ? `<p class="fine">${fig.foot}</p>` : ""}</div>`;
+      <div class="chart-box" style="height:${height}px"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div>${[].concat(fig.foot || []).filter(Boolean).map(f => `<p class="fine">${f}</p>`).join("")}</div>`;
   }
+  /* after a chart is drawn (2026-12-22): until its own series (the first n datasets) has a value, its box says Reading…, or
+     No data read once the reads have ended, in place of empty axes that read as no rain; label: the result in words on the
+     canvas, for a screen reader, which found nothing in a chart; read: true when a chart with no bar is itself an answer (no
+     week in a drought class) */
+  const TABLE_TIP = "The download button gives the table.";
+  function chartSay(id, { n = Infinity, ended = false, read = false, label = "" } = {}) {
+    const cv = document.getElementById(id), box = cv && cv.closest(".chart-box"), ch = cv && window.Chart ? Chart.getChart(cv) : null;
+    if (!box) return;
+    const has = read || (!!ch && ch.data.datasets.slice(0, n).some(d => d.data.some(v => v !== null && v !== undefined)));
+    let p = box.querySelector(":scope > .chart-wait");
+    if (has && p) p.remove();
+    if (!has) { if (!p) { p = document.createElement("p"); p.className = "chart-wait"; p.style.margin = "0"; box.append(p); } p.textContent = ended ? "No data read" : "Reading…"; }
+    if (has && label) cv.setAttribute("aria-label", `${label} ${TABLE_TIP}`);
+  }
+  // °F or °C in one tap, on the heads of Highs and lows and The next seven days: the Units list's choice, so the whole app follows
+  const tempUnit = () => `<div class="seg wx-tu" role="group" aria-label="Temperature unit">${["°F", "°C"].map(u => `<button type="button" data-wx-tu="${u}" class="${UN.sym("temp") === u ? "on" : ""}" aria-pressed="${UN.sym("temp") === u}">${u}</button>`).join("")}</div>`;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-wx-tu]"), sec = b && b.closest("section.tab"), u = b && b.dataset.wxTu;
+    if (!b) return;
+    UN.set("temp", u); // js/app.js then draws the tab again: the focus goes back to the button pressed
+    setTimeout(() => { const x = sec && !sec.hidden && sec.querySelector(`[data-wx-tu="${u}"]`); if (x && !document.activeElement.closest("section.tab")) x.focus({ preventScroll: true }); }, 30);
+  });
   const siteLine = () => { const s = WG.state; return `${s.place ? `${s.place} · ` : ""}${s.site.lat.toFixed(4)}, ${s.site.lon.toFixed(4)}`; };
   const wait = what => `<div class="card"><p class="fine"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading ${esc(what)}…</p></div>`;
   const RETRY = `<button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>`;
-  const failed = (what, e) => `<div class="card"><p class="fine">Could not read ${esc(what)}: ${esc(e.message || String(e))}. ${RETRY}</p></div>`;
+  const why = e => WG.util.why(e); // plain words for the card (js/util.js); the error itself is in the console
+  const failed = (what, e) => `<div class="card"><p class="fine">Could not read ${esc(what)}: ${esc(why(e))}. ${RETRY}</p></div>`;
   /* Reload on a part that could not be read: its tab is drawn again for this location. What was read is kept (once() and
      the keep cache), so only the failed parts are asked again; the Soil maps tabs draw each other, so all four are redrawn. */
   document.addEventListener("click", e => {
@@ -313,7 +381,9 @@ WG.weather = (function () {
   const STEP_WORD = { day: ["Daily", "day"], week: ["Weekly", "week"], month: ["Monthly", "month"], year: ["Yearly", "year"] };
   const PRESETS = [["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last 12 months"], ["ytd", "Since 1 January"], ["lastyear", "Last calendar year"], ["5y", "Last 5 years"], ["20y", "Last 20 years"], ["custom", "Chosen dates"]];
   const YEAR_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]; // a validated categorical order, by slot
-  const per = { preset: "90", d0: null, d1: null, step: "auto", avg: "10", ay0: null, ay1: null, normal: true, years: null, slot: new Map(), cmp: "tmax", ver: 0,
+  const CHIPS = [["30", "30 days"], ["90", "90 days"], ["365", "12 months"], ["ytd", "Since 1 Jan"]]; // the usual periods, one tap each, over the answer (2026-12-22)
+  // avgLine: whether a daily chart shows its average line, a jagged one, left out at first (a tap on it in the chart's key)
+  const per = { preset: "90", avgLine: false, d0: null, d1: null, step: "auto", avg: "10", ay0: null, ay1: null, normal: true, years: null, slot: new Map(), cmp: "tmax", ver: 0,
     src: (() => { try { return localStorage.getItem("fg.wxsrc") === "gridmet" ? "gridmet" : "prism"; } catch (e) { return "prism"; } })() }; // the data source, kept on this device
   const lastFull = () => ymd(Wd.prismLast())[0] - 1; // the last whole year PRISM has
   function setPreset(p) {
@@ -351,6 +421,7 @@ WG.weather = (function () {
     return out;
   }
   const short = d => { const [, m, dd] = ymd(d); return `${dd} ${MONTHS[m]}`; };
+  const spanText = (a, b) => `${ymd(a)[0] === ymd(b)[0] ? short(a) : Wd.dayLabel(a)} to ${Wd.dayLabel(b)}`; // "21 Sep to 19 Dec 2026"
   function binLabel(bn, s, many) {
     const [y, m] = ymd(bn.a);
     return s === "year" ? `${y}` : s === "month" ? `${MONTHS[m]} ${y}` : `${short(bn.a)}${many ? ` ${y}` : ""}`;
@@ -399,12 +470,13 @@ WG.weather = (function () {
     return [...new Set(want)].filter(y => y >= 1981 && Wd.epochDay(y, 0, 1) <= L);
   };
 
+  /* the choices of the period, folded under the answer with what is chosen beside the title (2026-12-22: on a phone the
+     rain total was 701 px down, under seven controls) */
   function periodCard() {
     const L = Wd.prismLast(), len = per.d1 - per.d0 + 1, s = stepOf(), A = avgYears(), lf = lastFull();
     const yearOpts = sel => { let o = ""; for (let y = lf; y >= 1981; y--) o += `<option ${y === sel ? "selected" : ""}>${y}</option>`; return o; };
     const steps = [["auto", `Follow the period (${STEP_WORD[STEP_AUTO.find(([n]) => len <= n)[1]][0].toLowerCase()})`], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]].filter(([k]) => stepOk(k, len));
-    return `<div class="card"><div class="card-h"><h3>Period</h3><span class="tag">${STEP_WORD[s][0]} steps</span></div>
-      <div class="form-grid">
+    const body = `<div class="form-grid">
         <label>Data<select id="wxSrc">${Object.entries(SRC).map(([k, n]) => `<option value="${k}" ${k === per.src ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Show<select id="wxPreset">${PRESETS.map(([k, n]) => `<option value="${k}" ${k === per.preset ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>From<input type="date" id="wxFrom" min="${Wd.isoDay(DAY0)}" max="${Wd.isoDay(L)}" value="${Wd.isoDay(per.d0)}"></label>
@@ -414,10 +486,11 @@ WG.weather = (function () {
         ${per.avg === "custom" ? `<label>Average from<select id="wxAy0">${yearOpts(per.ay0)}</select></label><label>Average to<select id="wxAy1">${yearOpts(per.ay1)}</select></label>` : ""}
         <label class="check"><input type="checkbox" id="wxNorm" ${per.normal ? "checked" : ""}>${NORM[0]}–${NORM[1]} normal${per.src === "gridmet" ? " (PRISM's)" : ""}</label>
       </div>
-      <p class="fine">${len} days, ${Wd.dayLabel(per.d0)} to ${Wd.dayLabel(per.d1)}. ${A.length ? `Average: the same calendar days in ${A[0]}–${A[A.length - 1]} (${A.length} year${A.length > 1 ? "s" : ""}).` : per.avg === "0" ? "No average chosen." : "No whole years before this period in the record here (from 1981): choose the average's years."}
-        Steps follow the period unless chosen: daily up to 120 days, weekly to 2 years, monthly to 10 years, then yearly. <button class="link" id="wxMap">Show this period on the map</button>: the time slider at the map's foot then steps or plays through it.</p>
-      <p class="fine" id="wxProg"></p></div>`;
+      <p class="fine" id="wxErr" role="alert" hidden></p>
+      <p class="fine">${len} days, ${spanText(per.d0, per.d1)}. ${A.length ? `Average: ${avgSpan(A)}.` : per.avg === "0" ? "No average chosen." : "No whole years before this period in the record here (from 1981): choose the average's years."}</p>`;
+    return WG.util.foldCard({ id: "wx-period", title: "Period, data and average", answer: `${len} days, ${STEP_WORD[s][0].toLowerCase()} steps · ${SRC_SHORT[per.src]} · ${A.length ? `average ${avgSpan(A)}` : "no average"}`, body });
   }
+  const avgSpan = A => (A.length > 1 ? `${A[0]}–${A[A.length - 1]}` : `${A[0]}`);
   function cmpCard(kind) {
     const plan = cmpPlan(), L = Wd.prismLast();
     let opts = "";
@@ -445,25 +518,37 @@ WG.weather = (function () {
     const s = stepOf(), B = binsOf(per.d0, per.d1, s), many = ymd(per.d0)[0] !== ymd(per.d1)[0], xs = B.map(b => binLabel(b, s, many && s !== "month" && s !== "year"));
     const plan = cmpPlan(), rain = kind === "rain", u = UN.sym(rain ? "precip" : "temp"), sub = `${siteLine()} · ${per.src === "gridmet" ? "gridMET" : "PRISM through ACIS"}`;
     const P = rain ? "rain" : "temperature";
-    el.innerHTML = `${periodCard()}
-      <div class="card"><div class="card-h"><h3>${rain ? "Rain" : "Highs and lows"} in the period</h3><span class="tag">${Wd.dayLabel(per.d0)} – ${Wd.dayLabel(per.d1)}</span></div><div class="wx-kv" id="wxKv"><p class="fine"><span class="skeleton" style="width:60%"></span> Reading ${SRC_SHORT[per.src]}'s daily ${P}…</p></div></div>
-      ${card(`${kind}Steps`, rain ? `${STEP_WORD[s][0]} rain, against the average and normal` : `${STEP_WORD[s][0]} highs and lows, against the average and normal`, 240, { file: `${kind}_${s}`, x: "Date", sub, foot: `Click a ${STEP_WORD[s][1]} to see it on the map.` })}
+    const span = spanText(per.d0, per.d1);
+    el.innerHTML = `<div class="card" id="wxAns"><div class="card-h"><h3>${rain ? "Rain in the period" : "Highs and lows"} <small>${span}</small></h3><div class="card-tools">${rain ? "" : tempUnit()}<button type="button" class="btn small" id="wxMap" title="The time slider at the map's foot then steps or plays through the period">Show on the map</button></div></div>
+        <div class="seg wx-chips" role="group" aria-label="Period">${CHIPS.map(([k, n]) => `<button type="button" data-wx-preset="${k}" class="${per.preset === k ? "on" : ""}" aria-pressed="${per.preset === k}">${n}</button>`).join("")}</div>
+        <div class="wx-kv" id="wxKv"><p class="fine" style="grid-column:1/-1"><span class="skeleton" style="width:60%"></span> Reading ${SRC_SHORT[per.src]}'s daily ${P}…</p></div><p class="fine" id="wxProg"></p></div>
+      ${periodCard()}
+      ${card(`${kind}Steps`, rain ? `${STEP_WORD[s][0]} rain, against the average and normal` : `${STEP_WORD[s][0]} highs and lows, against the average and normal`, 240, { file: `${kind}_${s}`, x: "Date", sub, foot: `Click a ${STEP_WORD[s][1]} to see it on the map.${s === "day" && avgYears().length ? " Tap the average in the key to add its line." : ""}` })}
       ${rain ? card("rainCum", "Running total over the period", 220, { file: "rain_running_total", x: "Date", sub }) : ""}
       ${cmpCard(kind)}
       ${card(`${kind}Cmp`, rain ? (plan.months ? "Monthly rain, year against year" : "Running total, year against year") : plan.months ? "Monthly means, year against year" : "Year against year", 240, { file: `${kind}_years`, x: plan.months ? "Month" : "Day", sub })}
       ${plan.months ? "" : card(`${kind}Months`, rain ? "Monthly rain in the chosen years" : "Monthly means in the chosen years", 230, { file: `${kind}_months`, x: "Month", sub, foot: "Click a month to see it on the map." })}
-      <p class="fine">${esc(prismSource())} ${rain ? "The live map layers are NOAA's: see the legend and the Methods sheet." : ""}</p>`;
+      <div class="wx-src"><p class="fine">${per.src === "gridmet" ? "gridMET 4 km (University of Idaho); normals are PRISM's." : "PRISM 4 km, through ACIS. The last six months are provisional."}</p>
+        <details class="fp-more fp-fold"><summary>Source</summary><p class="fine">${esc(prismSource())} ${rain ? "The live map layers are NOAA's: see the legend and the Methods sheet." : ""}</p></details></div>`;
     TM.setPeriod(kind, per.d0, per.d1);
 
-    // the controls: any change draws the tab again from the years already read
-    const redo = () => { per.ver++; el.dataset.key = ""; show(kind, el); };
-    q("#wxSrc").onchange = e => { per.src = e.target.value === "gridmet" ? "gridmet" : "prism"; try { localStorage.setItem("fg.wxsrc", per.src); } catch (x) { /* storage off */ } Y.clear(); redo(); };
+    // the controls: any change draws the tab again from the years already read, the focus kept on the control used
+    const redo = () => {
+      const a = document.activeElement, sel = a && el.contains(a) ? (a.id ? `#${a.id}` : a.dataset.wxPreset ? `[data-wx-preset="${a.dataset.wxPreset}"]` : "") : "";
+      per.ver++; el.dataset.key = ""; show(kind, el);
+      const b = sel && el.querySelector(sel);
+      if (b && b.getClientRects().length) b.focus({ preventScroll: true });
+    };
+    const setSrc = k => { per.src = k === "gridmet" ? "gridmet" : "prism"; try { localStorage.setItem("fg.wxsrc", per.src); } catch (x) { /* storage off */ } Y.clear(); redo(); };
+    q("#wxSrc").onchange = e => setSrc(e.target.value);
+    q("#wxKv").onclick = e => { const b = e.target.closest("[data-wx-src]"); if (b) setSrc(b.dataset.wxSrc); };
+    el.querySelectorAll("[data-wx-preset]").forEach(b => { b.onclick = () => { setPreset(b.dataset.wxPreset); redo(); }; });
     q("#wxPreset").onchange = e => { setPreset(e.target.value); if (e.target.value !== "custom") redo(); };
     const dates = () => {
       const a = q("#wxFrom").value, b = q("#wxTo").value;
       if (!a || !b || !q("#wxFrom").validity.valid || !q("#wxTo").validity.valid) return; // a date still being typed (0002-…) waits
       const d0 = Math.max(Wd.parseDay(a), DAY0), d1 = Math.min(Wd.parseDay(b), Wd.prismLast());
-      if (d1 < d0) { q("#wxProg").textContent = "The first day must come before the last."; return; }
+      if (d1 < d0) { q("#wxErr").textContent = "The first day must come before the last."; q("#wxErr").hidden = false; return; }
       Object.assign(per, { preset: "custom", d0, d1 });
       redo();
     };
@@ -477,20 +562,31 @@ WG.weather = (function () {
     if (q("#wxCmpVar")) q("#wxCmpVar").onchange = e => { per.cmp = e.target.value; redo(); };
     el.querySelector("#wxYears").addEventListener("click", e => { const b = e.target.closest("[data-cmp-drop]"); if (b) { per.years = per.years.filter(y => y !== +b.dataset.cmpDrop); per.slot.delete(+b.dataset.cmpDrop); redo(); } });
 
-    let N = null, nErr = null, t = null;
-    const failed = [], need = yearsNeeded();
+    let N = null, nErr = null, t = null, ended = false; // ended: every year asked for has come or failed
+    const failed = [], need = yearsNeeded(), inPer = spanYears(per.d0, per.d1), down = () => failed.some(y => inPer.includes(y));
+    // a year of the period that did not come: said in the tiles' place, with the other source one tap away (2026-12-22: "Reading…" stood there for good)
+    const sayDown = () => { const o = per.src === "gridmet" ? "prism" : "gridmet"; q("#wxKv").innerHTML = `<p class="fine" style="grid-column:1/-1">${SRC_SHORT[per.src]} is not answering. ${RETRY} <button type="button" class="link" data-wx-src="${o}">Use ${SRC_SHORT[o]} instead</button></p>`; };
     const draw = () => { if (!mine()) return; try { (rain ? drawRain : drawTemp)(); } catch (e) { console.warn(kind, e); } };
     const later = () => { if (!t) t = setTimeout(() => { t = null; draw(); }, 120); };
     const pick = (els, f) => { if (els && els.length) f(els[0]); };
     const onStep = (e, els) => pick(els, x => { const bn = B[x.index]; TM.showRange(kind, bn.a, bn.b, rain ? null : per.cmp); });
     const plain = (title, extra = {}) => ({ maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" }, ...extra.plugins }, scales: { x: { ...xTime, ...(extra.x || {}) }, y: axis(title, extra.y || {}) }, ...(extra.onClick ? { onClick: extra.onClick } : {}) });
-    const line = (label, data, color, o = {}) => ({ type: "line", label, data, borderColor: color, backgroundColor: color, pointRadius: o.points ? 2.5 : 0, borderWidth: o.w || 2, spanGaps: false, ...(o.dash ? { borderDash: o.dash } : {}), order: 1 });
+    const line = (label, data, color, o = {}) => ({ type: "line", label, data, borderColor: color, backgroundColor: color, pointRadius: o.points ? 2.5 : 0, borderWidth: o.w || 2, spanGaps: false, ...(o.dash ? { borderDash: o.dash } : {}), ...(o.avg ? { avgLine: true, hidden: !per.avgLine } : {}), order: 1 });
+    // a tap on a daily chart's average in its key: the average's lines come or go together, and stay so when the chart is drawn or saved again
+    const keyTap = (e, item, lg) => {
+      const ch = lg.chart, d = ch.data.datasets[item.datasetIndex];
+      if (!d || !d.avgLine) { Chart.defaults.plugins.legend.onClick.call(lg, e, item, lg); return; }
+      per.avgLine = !per.avgLine;
+      ch.data.datasets.forEach((x, i) => { if (x.avgLine) ch.setDatasetVisibility(i, per.avgLine); });
+      ch.update();
+    };
     const conv = rain ? pv : tv, cv = a => a.map(v => (v === undefined ? null : conv(v)));
     const progress = () => {
       const got = need.filter(y => Y.has(y)).length, p = q("#wxProg");
       if (!p) return;
-      const left = need.length - got - failed.length;
-      p.textContent = `${left > 0 ? `Reading ${SRC_SHORT[per.src]}: ${got} of ${need.length} years in. ` : ""}${failed.length ? `${SRC_SHORT[per.src]} gave no answer for ${failed.join(", ")}; change the period or pick the location again to retry. ` : ""}${per.normal && nErr ? `The ${NORM[0]}–${NORM[1]} normal could not be read (${nErr.message || nErr}). ` : per.normal && !N ? "The normal is still loading (ACIS takes 10–20 s for its 30 years). " : ""}`;
+      const left = need.length - got - failed.length, bad = failed.length > 3 ? `${failed.length} of ${need.length} years` : failed.slice().sort((a, b) => a - b).join(", ");
+      p.innerHTML = esc(`${left > 0 ? `Reading ${SRC_SHORT[per.src]}: ${got} of ${need.length} years in. ` : ""}${failed.length ? `${SRC_SHORT[per.src]} gave no answer for ${bad}. ` : ""}${per.normal && nErr ? `The ${NORM[0]}–${NORM[1]} normal could not be read: ${why(nErr)}. ` : per.normal && !N ? "The normal is still loading (ACIS takes 10–20 s for its 30 years). " : ""}`)
+        + ((failed.length || (per.normal && nErr)) && !down() ? RETRY : ""); // the tiles' own reload button asks these again too
     };
     const aLabel = A => `Average ${A[0]}–${A[A.length - 1]}`;
     const stepTitle = (it, bins) => binText(bins[it[0].dataIndex], s);
@@ -518,20 +614,23 @@ WG.weather = (function () {
         q("#wxKv").innerHTML = `<div><span>Total</span><b>${UN.fmt("precip", tot, UN.dp("precip"))}</b>${miss ? `<span>${miss} day${miss > 1 ? "s" : ""} missing</span>` : ""}</div>
           <div><span>${A.length ? aLabel(A) : "Average"}</span><b>${aOk ? UN.fmt("precip", aT, UN.dp("precip")) : A.length ? "…" : "—"}</b>${pct(aT, "average")}</div>
           ${per.normal ? `<div><span>Normal ${NORM[0]}–${NORM[1]}</span><b>${nOk ? UN.fmt("precip", nT, UN.dp("precip")) : nErr ? "—" : "…"}</b>${pct(nT, "normal")}</div>` : ""}
-          <div><span>Days with 2.5 mm (0.1 in) or more</span><b>${wetDays}</b><span>of ${days.length}</span></div>
+          <div><span>Days with ${UN.sym("precip") === "in" ? "0.1 in" : "2.5 mm"} or more</span><b>${wetDays}</b><span>of ${days.length}</span></div>
           <div><span>Wettest day</span><b>${wi < 0 ? "—" : UN.fmt("precip", v[wi], UN.dp("precip"))}</b><span>${wi < 0 ? "" : Wd.dayLabel(days[wi])}</span></div>
           ${bi >= 0 ? `<div><span>Wettest ${STEP_WORD[s][1]}</span><b>${UN.fmt("precip", act[bi], UN.dp("precip"))}</b><span>${esc(binText(B[bi], s))}</span></div>` : ""}`;
-      }
+      } else if (down()) sayDown();
+      const res = have ? `${UN.fmt("precip", tot, UN.dp("precip"))}${ok(nT) && nT > 0 ? `, ${fmt((100 * tot) / nT, 0)}% of normal` : ok(aT) && aT > 0 ? `, ${fmt((100 * tot) / aT, 0)}% of average` : ""}` : "";
       Ch.draw("rainSteps", () => ({ data: { labels: xs, datasets: [
         { type: "bar", label: `Rain (${u})`, data: cv(act), backgroundColor: C.blue, borderRadius: 2, order: 2 },
-        ...(avg ? [line(aLabel(A), cv(avg), C.orange, { dash: [5, 4], points: s !== "day" })] : []),
+        ...(avg ? [line(aLabel(A), cv(avg), C.orange, { dash: [5, 4], points: s !== "day", avg: s === "day" })] : []),
         ...(nor ? [line(`Normal ${NORM[0]}–${NORM[1]}`, cv(nor), C.muted, { dash: [2, 3], points: s !== "day", w: 1.75 })] : [])] },
-        options: plain(`${u} a ${STEP_WORD[s][1]}`, { y: { beginAtZero: true }, onClick: onStep, plugins: { tooltip: { callbacks: { title: it => stepTitle(it, B) } } } }) }));
+        options: plain(`${u} a ${STEP_WORD[s][1]}`, { y: { beginAtZero: true }, onClick: onStep, plugins: { legend: { position: "bottom", onClick: keyTap }, tooltip: { callbacks: { title: it => stepTitle(it, B) } } } }) }));
+      chartSay("rainSteps", { n: 1, ended, label: res && `${STEP_WORD[s][0]} rain, ${span}: ${res}.` });
       Ch.draw("rainCum", () => ({ data: { labels: xs, datasets: [
         line(`Rain, running total (${u})`, cv(cumul(act)), C.blue, { w: 2.25 }),
         ...(avg ? [line(aLabel(A), cv(cumul(avg)), C.orange, { dash: [5, 4] })] : []),
         ...(nor ? [line(`Normal ${NORM[0]}–${NORM[1]}`, cv(cumul(nor)), C.muted, { dash: [2, 3], w: 1.75 })] : [])] },
         options: plain(`${u}, total`, { y: { beginAtZero: true }, plugins: { tooltip: { callbacks: { title: it => `To ${Wd.dayLabel(B[it[0].dataIndex].b)}` } } } }) }));
+      chartSay("rainCum", { n: 1, ended, label: res && `Rain, ${span}: ${res}.` });
       // year against year: running totals over the window (or monthly totals), the average and the normal the same way
       const ofYear = y => { const bs = plan.bins(y), L = Wd.prismLast(), r = bs.map(b => (b.a > L ? null : agg(d => val("prcp", d), { a: b.a, b: Math.min(b.b, L) }, "sum"))); return plan.months ? r : cumul(r).map((c, i) => (bs[i].a > L ? null : c)); };
       const base = f => (plan.months ? plan.base.map(b => agg(f, b, "sum")) : cumul(plan.base.map(b => agg(f, b, "sum"))));
@@ -541,7 +640,9 @@ WG.weather = (function () {
         ...(aC ? [line(aLabel(A), cv(aC), C.ink, { dash: [5, 4], points: plan.months })] : []),
         ...(nC ? [line(`Normal ${NORM[0]}–${NORM[1]}`, cv(nC), C.muted, { dash: [2, 3], points: plan.months, w: 1.75 })] : [])] },
         options: plain(plan.months ? `${u} a month` : `${u}, total`, { y: { beginAtZero: true }, ...(plan.months ? { onClick: onMonth } : {}) }) }));
-      yearChips(el, y => { const r = plan.bins(y), a = r[0].a, b = Math.min(r[r.length - 1].b, Wd.prismLast()); if (b < a) return ""; const t = agg(d => val("prcp", d), { a, b }, "sum"); return ok(t) ? UN.fmt("precip", t, UN.dp("precip")) + (b < r[r.length - 1].b ? " so far" : "") : ""; });
+      const stat = y => { const r = plan.bins(y), a = r[0].a, b = Math.min(r[r.length - 1].b, Wd.prismLast()); if (b < a) return ""; const t = agg(d => val("prcp", d), { a, b }, "sum"); return ok(t) ? UN.fmt("precip", t, UN.dp("precip")) + (b < r[r.length - 1].b ? " so far" : "") : ""; };
+      yearChips(el, stat);
+      chartSay("rainCmp", { n: per.years.length, ended, label: `Rain year against year${plan.months ? ", by month" : `, ${plan.win}`}: ${per.years.map(y => `${y} ${stat(y) || "not read"}`).join(", ")}.` });
       if (!plan.months) {
         const aM = aOk ? refMonths.map(b => agg(d => avgDay(A, "prcp", d), b, "sum")) : null, nM = nOk ? N.map(x => x.p) : null;
         Ch.draw("rainMonths", () => ({ data: { labels: MONTHS, datasets: [
@@ -549,6 +650,7 @@ WG.weather = (function () {
           ...(aM ? [line(aLabel(A), cv(aM), C.ink, { dash: [5, 4], points: true })] : []),
           ...(nM ? [line(`Normal ${NORM[0]}–${NORM[1]}`, cv(nM), C.muted, { dash: [2, 3], points: true, w: 1.75 })] : [])] },
           options: plain(`${u} a month`, { y: { beginAtZero: true }, onClick: onMonth, x: { ticks: { maxRotation: 0 } } }) }));
+        chartSay("rainMonths", { n: per.years.length, ended, label: `Rain by month in ${per.years.join(", ")}.` });
       }
       progress();
     }
@@ -560,6 +662,7 @@ WG.weather = (function () {
       const aS = k => (aOk ? B.map(b => agg(d => avgDay(A, k, d), b, "mean")) : null), nS = k => (nOk ? B.map(b => agg(d => normalTemp(N, d, k === "tmax" ? "tx" : "tn"), b, "mean")) : null);
       const days = []; for (let d = per.d0; d <= per.d1; d++) days.push(d);
       const tx = days.map(d => val("tmax", d)), tn = days.map(d => val("tmin", d));
+      let res = ""; // the result in words, for the charts' labels
       if (tx.every(x => x !== undefined)) {
         const I = days.map((_, i) => i).filter(i => ok(tx[i]) && ok(tn[i])), mh = mean(I.map(i => tx[i])), ml = mean(I.map(i => tn[i]));
         const dep = (x, ref, w) => (ok(x) && ok(ref) ? ` <span>${x - ref >= 0 ? "+" : "−"}${fmt(Math.abs(dT(x - ref)), 1)} ${u} vs ${w}</span>` : "");
@@ -571,14 +674,16 @@ WG.weather = (function () {
           <div><span>Hottest day</span><b>${hot < 0 ? "—" : UN.fmt("temp", tx[hot], 1)}</b><span>${hot < 0 ? "" : Wd.dayLabel(days[hot])}</span></div>
           <div><span>Coldest night</span><b>${cold < 0 ? "—" : UN.fmt("temp", tn[cold], 1)}</b><span>${cold < 0 ? "" : Wd.dayLabel(days[cold])}</span></div>
           <div><span>Days ≥ ${UN.fmt("temp", HOT, UN.sym("temp") === "°F" ? 0 : 1)} / nights ≤ ${UN.fmt("temp", FROST, 0)}</span><b>${tx.filter(v => ok(v) && v >= HOT).length} / ${tn.filter(v => ok(v) && v <= FROST).length}</b><span>of ${days.length} days</span></div>
-          ${!aOk && A.length ? `<div><span>${aLabel(A)}</span><b>…</b><span>loading</span></div>` : ""}`;
-      }
+          ${!aOk && A.length && !ended ? `<div><span>${aLabel(A)}</span><b>…</b><span>loading</span></div>` : ""}`;
+        res = `mean high ${UN.fmt("temp", mh, 1)}, mean low ${UN.fmt("temp", ml, 1)}${hot < 0 ? "" : `, hottest day ${UN.fmt("temp", tx[hot], 1)}`}${cold < 0 ? "" : `, coldest night ${UN.fmt("temp", tn[cold], 1)}`}`;
+      } else if (down()) sayDown();
       const ah = aS("tmax"), al = aS("tmin"), nh = nS("tmax"), nl = nS("tmin");
       Ch.draw("tempSteps", () => ({ data: { labels: xs, datasets: [
         line(`High (${u})`, cv(hi), C.red, { points: s !== "day" }), line(`Low (${u})`, cv(lo), C.blue, { points: s !== "day" }),
-        ...(ah ? [line(`High, ${aLabel(A).toLowerCase()}`, cv(ah), "#e8a39d", { dash: [5, 4] }), line(`Low, ${aLabel(A).toLowerCase()}`, cv(al), "#9cc0dc", { dash: [5, 4] })] : []),
+        ...(ah ? [line(`High, ${aLabel(A).toLowerCase()}`, cv(ah), "#e8a39d", { dash: [5, 4], avg: s === "day" }), line(`Low, ${aLabel(A).toLowerCase()}`, cv(al), "#9cc0dc", { dash: [5, 4], avg: s === "day" })] : []),
         ...(nh ? [line(`Normal high ${NORM[0]}–${NORM[1]}`, cv(nh), C.ink, { dash: [2, 3], w: 1.5 }), line(`Normal low ${NORM[0]}–${NORM[1]}`, cv(nl), C.muted, { dash: [2, 3], w: 1.5 })] : [])] },
-        options: plain(u, { onClick: onStep, plugins: { tooltip: { callbacks: { title: it => stepTitle(it, B) } } } }) }));
+        options: plain(u, { onClick: onStep, plugins: { legend: { position: "bottom", onClick: keyTap }, tooltip: { callbacks: { title: it => stepTitle(it, B) } } } }) }));
+      chartSay("tempSteps", { n: 2, ended, label: res && `${STEP_WORD[s][0]} highs and lows, ${span}: ${res}.` });
       const k = per.cmp, word = k === "tmax" ? "high" : "low";
       const ofYear = y => plan.bins(y).map(b => (b.a > Wd.prismLast() ? null : agg(d => val(k, d), { a: b.a, b: Math.min(b.b, Wd.prismLast()) }, "mean")));
       const aC = aOk ? plan.base.map(b => agg(d => avgDay(A, k, d), b, "mean")) : null, nC = nOk ? plan.base.map(b => agg(d => normalTemp(N, d, k === "tmax" ? "tx" : "tn"), b, "mean")) : null;
@@ -587,7 +692,9 @@ WG.weather = (function () {
         ...(aC ? [line(`${aLabel(A)} ${word}`, cv(aC), C.ink, { dash: [5, 4] })] : []),
         ...(nC ? [line(`Normal ${word} ${NORM[0]}–${NORM[1]}`, cv(nC), C.muted, { dash: [2, 3], w: 1.75 })] : [])] },
         options: plain(`mean ${word} (${u})`, plan.months ? { onClick: onMonth } : {}) }));
-      yearChips(el, y => { const r = plan.bins(y), a = r[0].a, b = Math.min(r[r.length - 1].b, Wd.prismLast()); if (b < a) return ""; const t = agg(d => val(k, d), { a, b }, "mean"); return ok(t) ? `${UN.fmt("temp", t, 1)} mean ${word}${b < r[r.length - 1].b ? " so far" : ""}` : ""; });
+      const stat = y => { const r = plan.bins(y), a = r[0].a, b = Math.min(r[r.length - 1].b, Wd.prismLast()); if (b < a) return ""; const t = agg(d => val(k, d), { a, b }, "mean"); return ok(t) ? `${UN.fmt("temp", t, 1)} mean ${word}${b < r[r.length - 1].b ? " so far" : ""}` : ""; };
+      yearChips(el, stat);
+      chartSay("tempCmp", { n: per.years.length, ended, label: `Year against year${plan.months ? ", by month" : `, ${plan.win}`}: ${per.years.map(y => `${y} ${stat(y) || "not read"}`).join(", ")}.` });
       if (!plan.months) {
         const aM = aOk ? refMonths.map(b => agg(d => avgDay(A, k, d), b, "mean")) : null, nM = nOk ? N.map(x => (k === "tmax" ? x.tx : x.tn)) : null;
         Ch.draw("tempMonths", () => ({ data: { labels: MONTHS, datasets: [
@@ -595,6 +702,7 @@ WG.weather = (function () {
           ...(aM ? [line(`${aLabel(A)} ${word}`, cv(aM), C.ink, { dash: [5, 4], points: true })] : []),
           ...(nM ? [line(`Normal ${word} ${NORM[0]}–${NORM[1]}`, cv(nM), C.muted, { dash: [2, 3], points: true, w: 1.75 })] : [])] },
           options: plain(`mean ${word} (${u})`, { onClick: onMonth, x: { ticks: { maxRotation: 0 } } }) }));
+        chartSay("tempMonths", { n: per.years.length, ended, label: `Mean ${word} by month in ${per.years.join(", ")}.` });
       }
       progress();
     }
@@ -605,6 +713,7 @@ WG.weather = (function () {
     const tok = WG.state.token;
     const src = per.src; // a year read for one source is not kept once the other is chosen
     await WG.util.pool(need, 4, y => (!mine() ? null : yearData(y, src).then(r => { if (WG.state.token === tok && per.src === src) Y.set(y, r); later(); }, e => { console.warn(src, y, e); failed.push(y); later(); })));
+    ended = true;
     if (mine()) draw();
   }
   RENDER.rain = (el, live) => periodTab("rain", el, live);
@@ -634,21 +743,46 @@ WG.weather = (function () {
   const outlook = (product, layer, lat, lon) => WG.util.fetchJSON(`${CPC}${product}/MapServer/${layer}/query?${new URLSearchParams({ geometry: `${lon},${lat}`, geometryType: "esriGeometryPoint", inSR: "4326", spatialRel: "esriSpatialRelIntersects", outFields: "*", returnGeometry: "false", f: "json" })}`, {}, 20000)
     .then(j => (j.features && j.features[0] ? j.features[0].attributes : null));
   const CAT = { Above: "above normal", Below: "below normal", Normal: "near normal", EC: "equal chances" };
-  const tercile = a => (a === undefined ? "could not be read" : !a ? "no outlook here" : a.cat === "EC" || !ok(+a.prob) ? "equal chances of below, near and above normal" : `at least ${fmt(+a.prob, 0)}% chance of ${CAT[a.cat] || a.cat}`);
+  const tercile = a => (a === undefined ? "could not be read" : !a ? "no outlook here" : a.cat === "EC" || !ok(+a.prob) ? "equal chances" : `${CAT[a.cat] || a.cat}, ${fmt(+a.prob, 0)}% chance or more`);
+  /* the forecast's 12-hour periods as one row a day, each day with the night after it (a forecast that starts at night: a
+     row with its low only), in the service's own words, with the chance of rain and the day's wind, which decides
+     spraying and blowing dust (2026-12-22: 14 rows for 7 days, and no wind though it is in the same answer) */
+  function dayRows(periods, toC) {
+    const rows = [];
+    periods.forEach(p => { const r = rows[rows.length - 1]; if (p.isDaytime) rows.push({ d: p, n: null }); else if (r && r.d && !r.n) r.n = p; else rows.push({ d: null, n: p }); });
+    const pop = p => (p && p.probabilityOfPrecipitation && ok(p.probabilityOfPrecipitation.value) ? p.probabilityOfPrecipitation.value : 0), T = p => UN.num("temp", toC(p.temperature, p.temperatureUnit), 0);
+    const words = p => String(p.shortForecast || "").toLowerCase(), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const wind = p => {
+      const m = /^(\d+)(?: to (\d+))? mph$/.exec(String(p.windSpeed || "").trim()), x = v => UN.num("wind", UN.fromUnit("wind", +v, "mph"), 0);
+      const s = m ? `${x(m[1])}${m[2] ? `–${x(m[2])}` : ""} ${UN.sym("wind")}` : String(p.windSpeed || "");
+      return s ? `${p.windDirection ? `${p.windDirection} ` : ""}${s}` : "";
+    };
+    return rows.map(({ d, n }) => {
+      const p = d || n, [y, m, dd] = String(p.startTime).slice(0, 10).split("-").map(Number); // the local day, as the service writes it
+      const day = d || !/^(tonight|overnight)$/i.test(n.name || "") ? `${new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${dd}` : n.name;
+      const pd = pop(d), pn = pop(n), both = `${d ? words(d) : ""} ${n ? words(n) : ""}`, snow = /snow|flurr/.test(both), wet = /rain|shower|drizzle|t-?storm|thunder/.test(both.replace(/snow showers?/g, "snow"));
+      const what = /sleet|freezing|wintry|\bice\b/.test(both) ? "precipitation" : !snow ? "rain" : wet ? "rain or snow" : "snow"; // the chance is of any of them
+      const w = [pd || pn ? `<b>${Math.max(pd, pn)}% ${what}</b>${d && pn > pd ? " at night" : ""}` : "", esc(wind(p))].filter(Boolean).join(" · ");
+      const text = d && n ? (words(d) === words(n) ? cap1(words(d)) : `${cap1(words(d))}; night: ${words(n)}`) : `${cap1(words(p))}`;
+      return `<div class="wx-day"><b>${esc(day)}</b><span>${esc(text)}${w ? `<span class="wx-w">${w}</span>` : ""}</span><b>${d && n ? `<span class="vh">high </span>${T(d)} / <span class="vh">low </span>${T(n)}` : d ? `high ${T(d)}` : `low ${T(n)}`} ${esc(UN.sym("temp"))}</b></div>`;
+    }).join("");
+  }
 
   RENDER.forecast = async (el, live) => {
     const { lat, lon } = WG.state.site;
-    // three parts, each drawn when its own answer comes: the daily chart (NWS grid), the seven days in words (NWS
-    // forecast) and CPC's outlooks, which need no NWS answer at all
+    // three parts, each drawn when its own answer comes: the seven days in words (NWS forecast), CPC's outlooks, which need
+    // no NWS answer at all, and the daily charts (NWS grid)
     const cardOf = (id, h, body) => `<div class="card" id="${id}"><div class="card-h"><h3>${h}</h3></div>${body}</div>`;
-    el.innerHTML = `<div id="fcChart">${cardOf("fcChartWait", "Forecast highs, lows and rain by day", wait("the National Weather Service's forecast grid"))}</div>
-      <div id="fcDays">${cardOf("fcDaysWait", "The next seven days", wait("the National Weather Service forecast"))}</div>
-      <div id="fcOutl">${cardOf("fcOutlWait", "Outlooks beyond a week", wait("NOAA CPC's outlooks"))}</div>`;
+    const reading = what => `<p class="fine"><span class="skeleton" style="width:60%"></span></p><p class="fine">Reading ${esc(what)}…</p>`; // no card in a card
+    el.innerHTML = `<div id="fcDays">${cardOf("fcDaysWait", "The next seven days", reading("the National Weather Service forecast"))}</div>
+      <div id="fcOutl">${cardOf("fcOutlWait", "Outlooks beyond a week", reading("NOAA CPC's outlooks"))}</div>
+      <div id="fcChart">${cardOf("fcChartWait", "Forecast highs, lows and rain by day", reading("the National Weather Service's forecast grid"))}</div>`;
     const put = (id, html) => { const x = el.querySelector(`#${id}`); if (x && live()) x.innerHTML = html; return !!x && live(); };
-    const no = (id, h, what, e) => put(id, cardOf(`${id}X`, h, `<p class="fine">Could not read ${esc(what)}: ${esc((e && e.message) || String(e))}. <button type="button" class="wx-retry" data-wx-retry title="Reload this part" aria-label="Reload this part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button></p>`));
+    const no = (id, h, what, e) => put(id, cardOf(`${id}X`, h, `<p class="fine">Could not read ${esc(what)}: ${esc(why(e))}. ${RETRY}</p>`));
     const u = UN.sym("temp"), up = UN.sym("precip"), fToC = (t, unit) => (unit === "F" ? (t - 32) / 1.8 : t);
-    const outl = (t, a, b) => `<div><span>${t}${a && a.start_date ? ` (${new Date(a.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}–${new Date(a.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })})` : ""}</span><b style="font-size:14px">${esc(tercile(a))}</b><span>temperature</span><b style="font-size:14px">${esc(tercile(b))}</b><span>precipitation</span></div>`;
-    const outlooks = once("cpcOutlooks", () => Promise.all([["cpc_6_10_day_outlk", 0], ["cpc_6_10_day_outlk", 1], ["cpc_8_14_day_outlk", 0], ["cpc_8_14_day_outlk", 1]].map(([p, l]) => outlook(p, l, lat, lon).catch(() => undefined))))
+    const outl = (t, a, b) => `<div><span>${t}${a && a.start_date ? ` (${new Date(a.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}–${new Date(a.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })})` : ""}</span><b class="txt">Temperature: ${esc(tercile(a))}</b><b class="txt">Rain and snow: ${esc(tercile(b))}</b>${a === undefined || b === undefined ? `<span>${RETRY}</span>` : ""}</div>`;
+    const outlooks = once("cpcOutlooks", () => Promise.all([["cpc_6_10_day_outlk", 0], ["cpc_6_10_day_outlk", 1], ["cpc_8_14_day_outlk", 0], ["cpc_8_14_day_outlk", 1]].map(([p, l]) => outlook(p, l, lat, lon).catch(e => { console.warn("CPC outlook", p, l, e); return undefined; }))))
+      .then(a => { if (live() && a.includes(undefined)) forget("cpcOutlooks"); return a; }) // one that did not come is asked again by its reload button (2026-12-22: it was kept as an answer)
       .then(([o610t, o610p, o814t, o814p]) => put("fcOutl", `<div class="card"><div class="card-h"><h3>Outlooks beyond a week</h3></div><div class="wx-kv">${outl("6–10 days", o610t, o610p)}${outl("8–14 days", o814t, o814p)}</div>
         <p class="fine">NOAA Climate Prediction Center: the most likely of the three categories (below, near or above normal) and its chance, at this point. “Equal chances” means none is favoured.</p></div>`));
     let P;
@@ -659,8 +793,8 @@ WG.weather = (function () {
     if (!live()) return;
     const tz = P.timeZone, H = { headers: { Accept: "application/geo+json" } };
     const days7 = once("nwsForecast", () => WG.util.fetchJSON(P.forecast, H, 20000)).then(fc => {
-      const rows = (fc.properties.periods || []).map(p => `<div class="wx-day"><b>${esc(p.name)}</b><span>${esc(p.shortForecast)}${ok(p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value) ? ` <small>· ${p.probabilityOfPrecipitation.value}% chance of rain</small>` : ""}</span><b>${UN.fmt("temp", fToC(p.temperature, p.temperatureUnit), 0)}</b></div>`).join("");
-      put("fcDays", `<div class="card"><div class="card-h"><h3>The next seven days</h3><span class="tag">${esc(P.relativeLocation ? `${P.relativeLocation.properties.city}, ${P.relativeLocation.properties.state}` : "")}</span></div><div class="wx-days">${rows}</div>
+      const rows = dayRows(fc.properties.periods || [], fToC);
+      put("fcDays", `<div class="card"><div class="card-h"><h3>The next seven days <small>high / low</small></h3><div class="card-tools"><span class="tag">${esc(P.relativeLocation ? `${P.relativeLocation.properties.city}, ${P.relativeLocation.properties.state}` : "")}</span>${tempUnit()}</div></div><div class="wx-days">${rows}</div>
         <p class="fine">National Weather Service forecast for its 2.5 km cell ${esc(`${P.gridId} ${P.gridX},${P.gridY}`)} (office ${esc(P.cwa)}), updated ${new Date(fc.properties.updateTime || fc.properties.updated).toLocaleString("en-US", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}.</p></div>`);
     }, e => no("fcDays", "The next seven days", "the National Weather Service forecast", e));
     // the daily chart: highs and lows on one chart, rain on its own below (two quantities, two scales, two charts)
@@ -668,19 +802,23 @@ WG.weather = (function () {
       const g = grid.properties, q = perDay(g.quantitativePrecipitation, tz, "sum"), hi = perDay(g.maxTemperature, tz, "max"), lo = perDay(g.minTemperature, tz, "min"), pop = perDay(g.probabilityOfPrecipitation, tz, "max");
       const days = [...new Set([...hi.keys(), ...lo.keys(), ...q.keys()])].sort().slice(0, 8);
       const labels = days.map(d => { const [y, m, dd] = d.split("-").map(Number); return `${new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${dd} ${MONTHS[m - 1]}`; });
+      const tick = { maxRotation: 0, callback: v => String(labels[v] ?? "").replace(/ [A-Za-z]+$/, "") }; // "Wed 23"; the CSV keeps the month
       const tip = { callbacks: { afterBody: it => { const d = days[it[0].dataIndex]; return pop.has(d) ? `Chance of rain: up to ${fmt(pop.get(d), 0)}%` : ""; } } };
       const temps = () => ({ type: "line", data: { labels, datasets: [
         { label: `High (${u})`, data: days.map(d => tv(hi.get(d) ?? null)), borderColor: C.red, backgroundColor: C.red, pointRadius: 3, borderWidth: 2 },
         { label: `Low (${u})`, data: days.map(d => tv(lo.get(d) ?? null)), borderColor: C.blue, backgroundColor: C.blue, pointRadius: 3, borderWidth: 2 }] },
-        options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: axis(u) } } });
+        options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" }, tooltip: tip }, scales: { x: { grid: { display: false }, ticks: tick }, y: axis(u) } } });
       const rainB = () => ({ type: "bar", data: { labels, datasets: [{ label: `Rain (${up})`, data: days.map(d => pv(q.get(d) ?? null)), backgroundColor: C.blue, borderRadius: 2 }] },
-        options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: axis(`${up} a day`, { beginAtZero: true }) } } });
+        options: { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false }, ticks: tick }, y: axis(`${up} a day`, { beginAtZero: true, suggestedMax: pv(12.7) }) } } }); // to 0.5 in at least, so that a trace does not stand as tall as a storm
       const sub = `${siteLine()} · NWS ${P.gridId} ${P.gridX},${P.gridY}`;
       if (!put("fcChart", `${card("wxFcst", "Forecast highs and lows by day", 210, { file: "forecast_temperature", x: "Day", sub })}
         ${card("wxFcstRain", "Forecast rain by day", 170, { file: "forecast_rain", x: "Day", sub,
           foot: `Rain is the forecast amount (QPF), each 6-hour amount spread over its hours and summed by local day; the last day may be part of a day. Issued ${new Date(g.updateTime).toLocaleString("en-US", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}.` })}`)) return;
       Ch.draw("wxFcst", temps);
       Ch.draw("wxFcstRain", rainB);
+      const span = labels.length ? `${labels[0]} to ${labels[labels.length - 1]}` : "", all = days.map(d => q.get(d)).filter(ok), hs = days.map(d => hi.get(d)).filter(ok), ls = days.map(d => lo.get(d)).filter(ok);
+      chartSay("wxFcst", { ended: true, label: hs.length && ls.length ? `Forecast highs and lows, ${span}: highs ${UN.fmt("temp", Math.min(...hs), 0)} to ${UN.fmt("temp", Math.max(...hs), 0)}, lows ${UN.fmt("temp", Math.min(...ls), 0)} to ${UN.fmt("temp", Math.max(...ls), 0)}.` : "" });
+      chartSay("wxFcstRain", { ended: true, label: `Forecast rain, ${span}: ${UN.fmt("precip", sum(all), UN.dp("precip"))} in all.` });
     }, e => { console.warn("NWS grid", e); no("fcChart", "Forecast highs, lows and rain by day", "the National Weather Service's forecast grid", e); });
     await Promise.all([outlooks, days7, chart]);
   };
@@ -870,7 +1008,7 @@ WG.weather = (function () {
       return cv;
     },
   });
-  const gmLayer = new GmTiles(gmUrl(gmKey), { format: "image/png", transparent: true, version: "1.3.0", pane: "thematic", maxZoom: 19, maxNativeZoom: 10, bounds: L.latLngBounds([24.5, -125.5], [50, -66.5]), attribution: "gridMET Drought (University of Idaho)", ...gmParams(gmKey) });
+  const gmLayer = watched(new GmTiles(gmUrl(gmKey), { format: "image/png", transparent: true, version: "1.3.0", pane: "thematic", maxZoom: 19, maxNativeZoom: 10, bounds: L.latLngBounds([24.5, -125.5], [50, -66.5]), attribution: "gridMET Drought (University of Idaho)", ...gmParams(gmKey) }));
   // the k-th date (from 0): day 5(k mod 73 + 1) of 1980 + k div 73, a leap year's last on 30 December
   const gmStep = k => Wd.epochDay(1980 + Math.floor(k / 73), 0, 5 * ((k % 73) + 1));
   const gmEnd = (ds = gmKey) => metHead(ds).then(([dds]) => { const n = +((dds.match(/day = (\d+)\]/) || [])[1]); if (!(n > 0)) throw new Error(`no time axis in ${ds}`); const d = gmStep(n - 1); if (ds === gmKey) gmLast = d; return d; });
@@ -894,12 +1032,14 @@ WG.weather = (function () {
     if (h) h.insertAdjacentHTML("afterend", `<div class="sm-ctl"><label>Index<select data-gm-idx>${GMI.map(([k, n]) => `<option value="${k}"${k === gmKey ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>`);
   }
   const gmRedraw = () => { if (gmLeg && gmLeg[1].on && gmLeg[0].isConnected) gmDrawLegend(...gmLeg); };
+  const GM_DOWN = "gridMET's map server (THREDDS, University of Idaho) is not answering now: the map stays empty until it is back. The Drought Monitor's maps do not need it.";
   const GM_ITEM = { key: "gridmet", name: "Drought index on a date (gridMET)", sub: "SPI, SPEI, EDDI or PDSI, 4 km: any 5-day step since 1980", layer: gmLayer, drawLegend: gmDrawLegend,
     legend: { title: "SPEI, 90 days (gridMET)", rows: [] }, note: "",
     dateOf: () => (gmDay !== null ? Wd.dayLabel(gmDay) : gmEnd().then(Wd.dayLabel)),
-    when: () => gmEnd().then(() => "", () => "gridMET's map server (THREDDS, University of Idaho) is not answering now: the map stays empty until it is back. The Drought Monitor's maps do not need it."),
+    down: GM_DOWN, whenDown: () => gmEnd().then(() => "", () => GM_DOWN), // its dates' read fails first, before the tiles have
     // the date's image of the box in the same grey bands; its classes are the bands' greys (and the red beyond them)
-    shares: { id: "gridmet", tag: () => (gmDay !== null ? `${gmKey}|${Wd.isoDay(gmDay)}` : gmEnd().then(d => `${gmKey}|${Wd.isoDay(d)}`)), none: DM_NONE,
+    // the id names the index: a legend drawn before the new index's date is read finds no other index's numbers (2026-12-22)
+    shares: { get id() { return `gridmet-${gmKey}`; }, tag: () => (gmDay !== null ? `${gmKey}|${Wd.isoDay(gmDay)}` : gmEnd().then(d => `${gmKey}|${Wd.isoDay(d)}`)), none: DM_NONE,
       url: (b, W, H, t) => { const [ds0, d] = String(t).split("|"), ds = ds0 || gmKey; return `${gmUrl(ds)}?service=WMS&version=1.3.0&request=GetMap&${new URLSearchParams(gmParams(ds))}&crs=CRS:84&bbox=${b.join(",")}&width=${W}&height=${H}&format=image/png&transparent=true${d ? `&time=${d}T00:00:00.000Z` : ""}`; },
       classes: (it, t) => { const ds = String(t || "").split("|")[0] || gmKey, { cls } = gmLut(ds); return gmRows(ds).map(([, label], j) => ({ label, colors: [...(j === 4 ? ["#ff0000"] : []), ...GM_GREY.filter((_, k) => cls[k] === 4 - j).map(g => `rgb(${g},${g},${g})`)] })); } } };
   gmLayer.on("add", () => { gmEnd().catch(() => {}); });
@@ -1120,9 +1260,10 @@ WG.weather = (function () {
 
   /* the tab in two parts, each drawn as its sources answer: this week (the Drought Monitor, the latest indices one by
      one, CPC's outlooks) and between years (the chosen index's whole series, from and to the chosen years) */
-  // This week's indices in three groups, the short term to the long term: [heading, [[index, its name here]]]
-  const DR_GROUPS = [["Short term", [["spi30d", "SPI, 30 days"]]], ["Season", [["spei90d", "SPEI, 90 days"]]], ["Long term", [["spei1y", "SPEI, 1 year"], ["pdsi", "Palmer index (PDSI)"]]]];
-  /* ---------- the drought map's date, which the Overview's first card follows ----------
+  // the Overview's four indices, the short term to the long term: [index, its row's name now, on a past date, the index, what it looks at]
+  const DR_IX = [["spi30d", "Last 30 days", "The 30 days before", "SPI", "rain"], ["spei90d", "Last 90 days", "The 90 days before", "SPEI", "rain less evaporation"],
+    ["spei1y", "Last 12 months", "The 12 months before", "SPEI", "rain less evaporation"], ["pdsi", "Long term", "Long term", "Palmer index", "soil water balance"]];
+  /* ---------- the drought map's date, which the Overview's headline and its indices follow ----------
      null for this week: the Drought Monitor's map of this week, an outlook, gridMET's latest step, or no drought map on.
      Else { day, kind }: the week of the Monitor's map a year or five years ago, or of a past week (the time slider, a
      click on the History charts), kind "usdm", its Tuesday; or the 5-day step of a gridMET index chosen on the slider,
@@ -1158,87 +1299,108 @@ WG.weather = (function () {
     }
     else if (WG.app && WG.app.setLive) WG.app.setLive("drought", "usdm");
   });
-  /* The Overview's last card: History, Rain, Temperature and Forecast, each a detail tab of the theme (index.html), opened
-     with the tabs brought out (js/app.js showTab); the map follows a Rain or Temperature tab to a layer of that group */
-  const MORE = `<div class="card cta dr-more"><div><h3>More for this place</h3><p class="fine">History: the Drought Monitor here week by week since 2000 and the drought indices year against year since 1980. Rain and Temperature: any period since 1981 against its average and the 1991–2020 normal (PRISM). Forecast: the National Weather Service's next 7 days.</p></div>
-      <div class="dr-btns">${[["droughthist", "History"], ["rain", "Rain"], ["temp", "Temperature"], ["forecast", "Forecast"]].map(([t, n]) => `<button type="button" class="btn" data-goto="${t}">${n}</button>`).join("")}</div></div>`;
+  /* Under the Overview's headline: History, Rain, Temperature and Forecast, each a detail tab of the theme (index.html),
+     opened with the tabs brought out (js/app.js showTab); the map follows a Rain or Temperature tab to a layer of that
+     group. How far back each goes stands on its button (2026-12-22: in place of a paragraph) */
+  const MORE = `<div class="card cta dr-more"><h3 class="vh">More for this place</h3>
+      <div class="dr-btns">${[["droughthist", "History", "since 1980"], ["rain", "Rain", "since 1981"], ["temp", "Temperature", "since 1981"], ["forecast", "Forecast", "7 days"]].map(([t, n, w]) => `<button type="button" class="btn" data-goto="${t}">${n}<small>${w}</small></button>`).join("")}</div></div>`;
+  // the headline's strip of classes, the one here marked: dm -1 none, 0 to 4 D0 to D4; null while it is read
+  const DM6 = [["None", "", "#cfd8cf"], ...DCLASS.slice().reverse().map((c, i) => [c[0], ["dry", "moderate", "severe", "extreme", "exceptional"][i], c[3]])];
+  const dmScale = dm => DM6.map(([k, w, c], i) => `<div role="listitem" class="${dm === i - 1 ? "on" : ""}"${dm === i - 1 ? ' aria-current="true"' : ""} style="--c:${c}"><b>${k}</b><span>${w || "&nbsp;"}</span></div>`).join("");
   RENDER.drought = async (el, live) => {
     const { lat, lon } = WG.state.site;
     watchMap();
     // the week-by-week and between-years parts: on the theme's History tab (a detail tab, index.html) when the page has one
     const hist = document.getElementById("tab-droughthist"), HIST = `<div id="drUsdm"></div><div id="drYears">${yearsWait()}</div>`;
-    el.innerHTML = `<div class="card"><div class="card-h"><h3 id="drTitle">This week</h3><span class="tag" id="drDate"></span></div>
+    /* 2026-12-22: the class here as a headline (the theme was the only one without: its largest text was a bare −1.28),
+       the ways on, the past year from the weekly record, then the indices behind it and CPC's outlooks */
+    el.innerHTML = `<div class="risk-card loading" id="drHead"><div class="eyebrow" id="drDate">Drought Monitor</div>
         <p class="dr-past" id="drPast" data-nofold hidden></p>
-        <div class="usdm-now dr-head" id="drNow" data-nofold></div>
-        <p class="dr-sum" id="drSum" data-nofold hidden></p>
-        <div class="dr-groups" id="drLatest" data-nofold>${DR_GROUPS.map(([h, ks]) => `<div class="dr-g"><h4>${esc(h)}</h4><div>${ks.map(([k]) => `<div class="dr-r" id="drL_${k}"></div>`).join("")}</div></div>`).join("")}</div>
+        <div class="risk-level" id="drNow">Reading the Drought Monitor…</div>
+        <div class="risk-legend"><div class="risk-scale six" id="drScale" role="list" aria-label="Drought Monitor classes">${dmScale(null)}</div></div>
+        <p class="risk-text" id="drSum"></p></div>
+      ${hist ? MORE : ""}
+      <div class="card" id="drYear" hidden></div>
+      <div class="card"><div class="card-h"><h3 id="drTitle">The indices behind it</h3><span class="tag" id="drIxDate"></span></div>
+        <div class="dr-ix" id="drLatest" data-nofold>${DR_IX.map(([k]) => `<div class="dr-r" id="drL_${k}"></div>`).join("")}</div>
         <div class="wx-kv" style="margin-top:8px" id="drOutl"></div>
         <p class="fine">Why they can differ: the Drought Monitor's map weighs many indicators and local reports, while each index looks at one window of time: SPI at the rain, SPEI at the rain less the evaporation and the Palmer index at a running soil water balance, so a wet month can lift the short term while the season or the year stays dry. Below 0 is drier than usual for the time of year; SPI and SPEI take the Monitor's ranges for them (D0 to D4) and the Palmer index Palmer's own classes. gridMET ranks each window against the years since 1980, so near the record's driest the values come in steps and two windows can show the same value. Sources: U.S. Drought Monitor; gridMET Drought (University of Idaho, 4 km)<span id="drLSrc"></span>; NOAA CPC outlooks. ${esc(USDM_CREDIT)}</p></div>
-      ${hist ? MORE : HIST}`;
+      ${hist ? "" : HIST}`;
     if (hist) hist.innerHTML = HIST;
     const at = id => (live() ? el.querySelector(`#${id}`) || (hist && hist.querySelector(`#${id}`)) : null);
     const srcs = new Set(), srcNote = () => { const x = at("drLSrc"); if (x) x.textContent = `, ${viaText(srcs)}`; };
-    // its value, its class in words (the Drought Monitor's ranges for SPI and SPEI, with their colour; Palmer's classes for PDSI) and its date; a failed read says so, with the reload icon
-    const latestRow = ([k, v, d, err]) => {
-      const c = DRI.find(x => x[0] === k), name = DR_GROUPS.flatMap(g => g[1]).find(x => x[0] === k)[1], cl = c[3] ? dclass(v) : null;
-      const word = cl ? `<i style="background:${cl[3]}"></i>${esc(cl[2].toLowerCase())} range (${cl[0]})` : !ok(v) ? "" : c[3] ? "normal or wetter" : esc(pclass(v));
-      return `<span class="dr-n">${esc(name)}</span><b>${ok(v) ? fmt(v, 2) : "—"}</b><span class="dr-c">${err ? `could not be read ${RETRY}` : [word, d ? Wd.dayLabel(d) : ""].filter(Boolean).join(" · ")}</span>`;
+    /* a row of an index: its class in words (the Drought Monitor's ranges for SPI and SPEI, Palmer's classes for the PDSI),
+       its value and what it looks at, where it stands from dry to wet, and its date when that is not the card's (head);
+       a failed read says so, with the reload icon */
+    const signed = v => fmt(v, 2).replace("-", "−");
+    const latestRow = ([k, v, d, err], head, past) => {
+      const x = DR_IX.find(q => q[0] === k), classed = k !== "pdsi", cl = classed ? dclass(v) : null, w = classed ? "" : pclass(v);
+      const word = !ok(v) ? "—" : cl ? `${esc(cl[2])} range, ${cl[0]}` : classed ? "Normal or wetter" : esc(w.charAt(0).toUpperCase() + w.slice(1)), at = classed ? (v + 2.5) / 5 : (v + 5) / 10;
+      return `<span class="dr-n">${past ? x[2] : x[1]}</span><b>${word}</b><span class="dr-c">${err ? `could not be read ${RETRY}` : ok(v) ? `${x[3]} ${signed(v)} · ${x[4]}${d && d !== head ? ` · to ${Wd.dayLabel(d)}` : ""}` : "no value here"}</span>`
+        + (ok(v) ? `<div class="dr-m" aria-hidden="true"><i style="left:${(100 * Math.min(1, Math.max(0, at))).toFixed(1)}%"></i></div>` : "");
     };
-    const outl = a => (a === undefined ? "could not be read" : !a ? "none issued here" : `${String(a.outlook || "—").replace(/_/g, " ")}${a.target ? ` (${a.target})` : ""}`); // CPC writes No_Drought
-    const KEYS = ["spi30d", "spei90d", "spei1y", "pdsi"], andList = a => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
-    /* The first card, for the date the drought map shows (mapDate): this week, or a past week or 5-day step. Each part is
-       drawn as its own answer comes; a new date starts the card again and the older one's answers are dropped. A past
-       date gives the Monitor's class that week (usdmOn) and each index on that date (metOn); the outlooks are issued for
-       now only. Under the headline, one plain line puts the Monitor's class and the indices together once the four
-       indices have answered (drawn again with the Monitor's class): the windows whose rain is normal or wetter, those
-       drier than usual, and the slower Palmer index. */
+    // CPC's word for the area (No_Drought, Improvement ...) as js/weather.js's legend says it: "Improvement" alone read as the drought's end
+    const outl = a => { const w = String((a && a.outlook) || "").replace(/_/g, " ").toLowerCase(), t = a ? droEnd(a) || (a.target ? `to ${a.target}` : "") : "";
+      return a === undefined ? "could not be read" : !a ? "none issued here" : esc(`${DRO_NAMES[w] || w || "—"}${t ? `, ${t}` : ""}`); };
+    const KEYS = DR_IX.map(x => x[0]), andList = a => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
+    /* The headline and the indices, for the date the drought map shows (mapDate): this week, or a past week or 5-day step.
+       Each part is drawn as its own answer comes; a new date starts them again and the older one's answers are dropped. A
+       past date gives the Monitor's class that week (usdmOn) and each index on that date (metOn); the outlooks are issued
+       for now only, so they are left out then. Under the headline, one plain line puts the Monitor's class and the indices
+       together once the four indices have answered (drawn again with the Monitor's class): the windows whose rain is
+       normal or wetter, those drier than usual, and the slower Palmer index. */
     let fillSeq = 0;
     function fill(when) {
       const my = ++fillSeq, cur = id => (my === fillSeq ? at(id) : null), put = (id, h) => { const x = cur(id); if (x) x.innerHTML = h; };
-      const past = !!when, seen = {}, dl = Wd.dayLabel;
+      const past = !!when, seen = {}, got = {}, dl = Wd.dayLabel; // got: each index's row as read
       drWhen = when;
       // the Monitor's week: the map's own, or the one that holds gridMET's date (its maps start in January 2000)
       const w = !past ? null : when.kind === "usdm" ? when.day : when.day >= USDM_DAY0 ? USDM_DAY0 + Math.floor((when.day - USDM_DAY0) / 7) * 7 : null;
-      const tl = cur("drTitle"), dt = cur("drDate"), pb = cur("drPast"), sm = cur("drSum");
-      if (tl) tl.textContent = !past ? "This week" : when.kind === "usdm" ? `Week of ${dl(when.day)}` : `On ${dl(when.day)}`;
-      if (dt) dt.textContent = past && w !== null ? `Drought Monitor of ${dl(w)}` : "";
+      const hd = cur("drHead"), dt = cur("drDate"), pb = cur("drPast"), sm = cur("drSum"), it = cur("drIxDate"), ob = cur("drOutl");
+      if (hd) hd.classList.add("loading");
+      if (dt) dt.textContent = past && w !== null ? `Drought Monitor · week of ${dl(w)}` : past ? `Drought on ${dl(when.day)}` : "Drought Monitor · this week";
+      if (it) it.textContent = "";
+      if (ob) ob.hidden = past;
       if (pb) { pb.hidden = !past; pb.innerHTML = past ? `<span>${esc(`A past ${when.kind === "usdm" ? "week" : "date"}, as on the map.`)}</span><button type="button" class="link" data-dr-now>Back to this week</button>` : ""; }
-      if (sm) { sm.hidden = true; sm.textContent = ""; }
-      put("drNow", "<span>Drought Monitor: loading…</span>");
-      DR_GROUPS.forEach(([, ks]) => ks.forEach(([k, n]) => put(`drL_${k}`, `<span class="dr-n">${esc(n)}</span><b>…</b><span class="dr-c">Loading…</span>`)));
-      put("drOutl", past ? `<div><span>Drought outlooks</span><b style="font-size:14px">Issued for now only, not for past dates</b></div>`
-        : `<div><span>Drought outlook, this month</span><b style="font-size:14px">Loading…</b></div><div><span>Drought outlook, this season</span><b style="font-size:14px">Loading…</b></div>`);
-      const WIN = past ? { spi30d: "the 30 days before", spei90d: "that season", spei1y: "that year" } : { spi30d: "the last 30 days", spei90d: "the season", spei1y: "the year" };
+      if (sm) sm.textContent = "";
+      put("drNow", "Reading the Drought Monitor…"); put("drScale", dmScale(null));
+      DR_IX.forEach(([k, n, n0]) => put(`drL_${k}`, `<span class="dr-n">${past ? n0 : n}</span><b>…</b><span class="dr-c">Reading…</span>`));
+      put("drOutl", past ? "" : ["this month", "this season"].map(t => `<div><span>Drought outlook, ${t}</span><b class="txt">Reading…</b></div>`).join(""));
+      // the windows as named in the sentence: "30 and 90 days", "30 days and 12 months", "30 days, 90 days and 12 months"
+      const wins = ks => { const two = ks.includes("spi30d") && ks.includes("spei90d"), yr = ks.includes("spei1y"); return two && !yr ? "30 and 90 days" : andList([ks.includes("spi30d") && "30 days", ks.includes("spei90d") && "90 days", yr && "12 months"].filter(Boolean)); };
       const summary = () => {
         const x = cur("drSum");
         if (!x || !KEYS.every(k => k in seen)) return;
-        const ks = Object.keys(WIN).filter(k => ok(seen[k])), pd = ok(seen.pdsi) ? seen.pdsi : null, is = past ? "was" : "is";
-        const wet = ks.filter(k => !dclass(seen[k])).map(k => WIN[k]), dry = ks.filter(k => dclass(seen[k])).map(k => WIN[k]);
-        const pdDry = pd !== null && pd <= -0.5, pw = pd === null ? "" : pclass(pd);
-        const wetPart = wet.length ? `rain over ${andList(wet)} ${is} normal or wetter${pd !== null && !pdDry ? `, as ${is} the Palmer index` : ""}`
-          : pd !== null && !pdDry ? `the Palmer index ${is} normal or wetter` : "";
-        const dryPart = andList([dry.length ? `${andList(dry)} ${past ? "had" : dry.length > 1 || dry[0] === WIN.spi30d ? "have" : "has"} been drier than usual` : "",
-          pdDry ? `the slower Palmer index ${wetPart ? "still " : ""}${past ? "showed" : "shows"} ${/^incipient/.test(pw) ? "an " : ""}${pw}` : ""].filter(Boolean));
-        const said = [wetPart, dryPart].filter(Boolean).join("; ");
+        const ks = ["spi30d", "spei90d", "spei1y"].filter(k => ok(seen[k])), pd = ok(seen.pdsi) ? seen.pdsi : null;
+        const wet = ks.filter(k => !dclass(seen[k])), dry = ks.filter(k => dclass(seen[k])), pdDry = pd !== null && pd <= -0.5;
+        const side = (a, w) => a.length ? `${past ? `The ${wins(a)} before` : `Last ${wins(a)}`}: ${w}.` : "", two = [side(wet, "normal or wetter"), side(dry, "drier than usual")];
+        const said = [...(dry.length && ks.indexOf(dry[0]) === 0 ? two.reverse() : two), pd === null ? "" : `Palmer index: ${pclass(pd)}.`].filter(Boolean).join(" "); // the shorter window first
         if (!said) return;
         const dryAny = dry.length > 0 || pdDry, dm = seen.dm;
         const tail = !ok(dm) ? "" : dm >= 0 && !dryAny ? ` The Monitor's weekly map is slower to change, so it ${past ? "could" : "can"} still show dryness after rain.`
           : dm < 0 && dryAny ? (past ? " The Monitor's map did not show a drought here that week." : " The Monitor's map does not show a drought here yet: one to watch.") : "";
-        x.textContent = `In short: ${said}.${tail}`;
-        x.hidden = false;
+        x.textContent = `${said}${tail}`;
       };
-      // the headline: the Monitor's class here, its colour as a chip
-      const headline = (dm, wk) => { const c = dm < 0 ? null : DCLASS.find(q => q[0] === `D${dm}`); return c ? `<i style="background:${c[3]}"></i><b>Drought Monitor: ${esc(c[2])} (${c[0]})${esc(wk)}</b>` : `<i style="background:#fff"></i><b>Drought Monitor: no drought${esc(wk)} (normal or wet)</b>`; };
-      const row = k => r => { put(`drL_${k}`, latestRow(r)); seen[k] = r[1]; summary(); };
+      // the headline: the Monitor's class here, marked on the strip of classes; or why there is none, with the reload button beside it
+      const AGAIN = `<span style="position:relative;display:inline-block;width:32px;height:30px;vertical-align:middle">${RETRY}</span>`;
+      const headline = (dm, no) => { const h = cur("drHead"), c = dm === null || dm < 0 ? null : DCLASS.find(q => q[0] === `D${dm}`); if (h) h.classList.remove("loading"); put("drNow", no || (c ? `${esc(c[2])} (${c[0]})` : "No drought (normal or wet)")); put("drScale", dmScale(dm)); };
+      // the rows, with the date most of them share once on the card's head
+      const row = k => r => {
+        got[k] = r; seen[k] = r[1];
+        const ds = Object.values(got).filter(x => ok(x[1])).map(x => x[2]), head = ds.slice().sort((a, b) => ds.filter(x => x === b).length - ds.filter(x => x === a).length || b - a)[0], x = cur("drIxDate");
+        if (x) x.textContent = head ? `to ${dl(head)}` : "";
+        Object.values(got).forEach(q => put(`drL_${q[0]}`, latestRow(q, head, past)));
+        summary();
+      };
       const failRow = k => e => [k, null, null, e || true];
       if (!past) return Promise.allSettled([
-        usdmDate().then(d => { const x = cur("drDate"); if (x) x.textContent = `Drought Monitor of ${dl(d)}`; }).catch(() => {}),
-        usdmHere(lat, lon).then(dm => { put("drNow", headline(dm, " this week")); seen.dm = dm; summary(); }, () => put("drNow", `<span>The Drought Monitor could not be read. ${RETRY}</span>`)),
-        once("drOutl", () => droughtOutlook(lat, lon)).then(([om, os]) => put("drOutl", `<div><span>Drought outlook, this month</span><b style="font-size:14px">${esc(outl(om))}</b></div><div><span>Drought outlook, this season</span><b style="font-size:14px">${esc(outl(os))}</b></div>`)),
+        usdmDate().then(d => { const x = cur("drDate"); if (x) x.textContent = `Drought Monitor · week of ${dl(d)}`; }).catch(() => {}),
+        usdmHere(lat, lon).then(dm => { headline(dm); seen.dm = dm; summary(); }, e => { console.warn("Drought Monitor here", e); headline(null, `Could not be read ${AGAIN}`); }),
+        once("drOutl", () => droughtOutlook(lat, lon)).then(a => { if (live() && a.includes(undefined)) forget("drOutl"); put("drOutl", a.map((x, i) => `<div><span>Drought outlook, ${i ? "this season" : "this month"}</span><b class="txt">${outl(x)}</b>${x === undefined ? `<span>${RETRY}</span>` : ""}</div>`).join("")); }), // one that did not come is asked again by its reload button
         ...KEYS.map(k => metLatest(k).then(x => { let n = x.vals.length - 1; while (n > 0 && !ok(x.vals[n])) n--; srcs.add(x.src); srcNote(); return [k, x.vals[n], x.days[n]]; }).catch(failRow(k)).then(row(k)))]);
       return Promise.allSettled([
-        w === null ? Promise.resolve(put("drNow", "<span>Drought Monitor: its maps start in January 2000.</span>"))
-          : usdmOn(lat, lon, w).then(dm => { put("drNow", headline(dm, when.kind === "usdm" ? " that week" : `, week of ${dl(w)}`)); seen.dm = dm; summary(); }, () => put("drNow", `<span>The Drought Monitor could not be read for that week. ${RETRY}</span>`)),
+        w === null ? Promise.resolve(headline(null, "No Drought Monitor map: its maps start in January 2000"))
+          : usdmOn(lat, lon, w).then(dm => { headline(dm); seen.dm = dm; summary(); }, e => { console.warn("Drought Monitor that week", e); headline(null, `Could not be read for that week ${AGAIN}`); }),
         ...KEYS.map(k => metOn(k, when.day, lat, lon).then(r => { if (r) { srcs.add(r.src); srcNote(); } return r ? [k, r.val, r.day] : [k, null, null]; }).catch(failRow(k)).then(row(k)))]);
     }
     // the map's date changed (mapDateSoon): the card follows it, and says so to a screen reader while it is on show
@@ -1251,7 +1413,7 @@ WG.weather = (function () {
     const first = fill(mapDate());
     const series = metSeries(driKey, () => { const x = at("drYears"); if (x && x.querySelector(".skeleton")) x.innerHTML = yearsWait(); });
     const jobs = [first,
-      series.then(S => { if (live()) drawYears(S); }, e => { const x = at("drYears"); if (x) x.innerHTML = failed("gridMET's drought index", e); }),
+      series.then(S => { if (live()) drawYears(S); }, e => { console.warn("drought index", e); const x = at("drYears"); if (x) x.innerHTML = failed("gridMET's drought index", e); }),
       usdmHistory(),
     ];
 
@@ -1269,14 +1431,15 @@ WG.weather = (function () {
       let R;
       try {
         R = await usdmWeeks(lat, lon, usdmSpan, alive, (n, t) => { const x = alive() && at("drUsdmNote"); if (x) x.textContent = `Loading the weekly history…${n && t ? ` ${n} of ${t} weeks` : ""}`; });
-      } catch (e) { if (alive() && (box = at("drUsdm"))) { box.innerHTML = top(`${esc(`Weekly history unavailable${e && e.message ? `: ${e.message}` : ""}.`)} ${RETRY}`); wire(); } return; }
+      } catch (e) { console.warn("Drought Monitor, week by week", e); if (alive() && (box = at("drUsdm"))) { box.innerHTML = top(`${esc(`Weekly history unavailable: ${why(e)}.`)} ${RETRY}`); wire(); } return; }
       if (!alive() || !(box = at("drUsdm"))) return;
+      drawYear(R);
       const { days, dm } = R, n = dm.filter(v => v !== null).length, dry = dm.filter(v => v !== null && v >= 1).length, d0 = dm.filter(v => v === 0).length;
       const cls = v => DCLASS.find(c => c[0] === `D${v}`), col = v => (v === null || v < 0 ? "rgba(0,0,0,0)" : cls(v)[3]);
       const yrs = [...new Set(days.map(d => ymd(d)[0]))], short = days.length <= 160;
       const sub = `${siteLine()} · U.S. Drought Monitor`;
       box.innerHTML = top(`${dry} of ${n} weeks in drought (D1 to D4) and ${d0} abnormally dry (D0), ${Wd.dayLabel(days[0])} to ${Wd.dayLabel(days[days.length - 1])}.${R.missing ? ` ${R.missing} week${R.missing > 1 ? "s" : ""} did not answer: reload to read ${R.missing > 1 ? "them" : "it"}. ${RETRY}` : ""}`)
-        + card("wxUsdmHist", "Drought Monitor class, week by week", 200, { file: "drought_monitor_weekly", x: "Week", sub, table: () => usdmTable(days, dm), foot: `${DCLASS.slice().reverse().map(c => `<span style="display:inline-block;width:10px;height:10px;background:${c[3]};border:1px solid #0002;margin-right:3px"></span>${c[0]}`).join(" &nbsp; ")} &nbsp; No bar: no drought class. The class of each week's map at this point (its record starts in January 2000), ${esc(usdmSrc(R.src))}. Click a week to see its map. ${esc(USDM_CREDIT)}` })
+        + card("wxUsdmHist", "Drought Monitor class, week by week", 200, { file: "drought_monitor_weekly", x: "Week", sub, table: () => usdmTable(days, dm), foot: [`${DCLASS.slice().reverse().map(c => `<span style="display:inline-block;width:10px;height:10px;background:${c[3]};border:1px solid #0002;margin-right:3px"></span>${c[0]}`).join(" &nbsp; ")} &nbsp; No bar: no drought class. Click a week to see its map.`, `The class of each week's map at this point (its record starts in January 2000), ${esc(usdmSrc(R.src))}. ${esc(USDM_CREDIT)}`] })
         + card("wxUsdmShare", "Share of each year in each class", 200, { file: "drought_monitor_by_year", x: "Year", sub, foot: `Weeks in D0 to D4 as a share of the weeks read in each year${yrs.length > 1 && days.length < 52 * yrs.length ? "; the first and last years may be partial" : ""}.` });
       wire();
       Ch.draw("wxUsdmHist", () => ({ type: "bar", data: { labels: days.map(d => Wd.isoDay(d)), datasets: [{ label: "Drought Monitor class", data: dm.map(v => (v === null || v < 0 ? null : v + 1)), backgroundColor: dm.map(col), barPercentage: 1, categoryPercentage: 1 }] },
@@ -1286,6 +1449,22 @@ WG.weather = (function () {
             y: { min: 0, max: 5, ticks: { stepSize: 1, callback: v => (v ? `D${v - 1}` : "") } } } } }));
       Ch.draw("wxUsdmShare", () => ({ type: "bar", data: { labels: yrs, datasets: DCLASS.slice().reverse().map(c => ({ label: `${c[0]} ${c[2].toLowerCase()}`, data: yrs.map(y => { const a = dm.filter((v, k) => v !== null && ymd(days[k])[0] === y); return a.length ? +((100 * a.filter(v => `D${v}` === c[0]).length) / a.length).toFixed(1) : null; }), backgroundColor: c[3], stack: "s" })) },
         options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom" } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } }, y: { stacked: true, beginAtZero: true, max: 100, title: { display: true, text: "% of the weeks" } } } } }));
+      const rec = `${spanText(days[0], days[days.length - 1])}: ${dry} of ${n} weeks in drought (D1 to D4), ${d0} abnormally dry (D0).`;
+      chartSay("wxUsdmHist", { read: true, label: `Drought Monitor class here, week by week, ${rec}` });
+      chartSay("wxUsdmShare", { read: true, label: `Share of each year in each Drought Monitor class, ${rec}` });
+    }
+    /* the Overview's past year: the last 52 weeks of the record read above (no request of its own), a cell a week in its
+       class's colour, a click its map; left out when the record cannot be read (2026-12-22) */
+    function drawYear({ days, dm }) {
+      const x = at("drYear"), k0 = Math.max(0, days.length - 52), D = days.slice(k0), V = dm.slice(k0), no = V.filter(v => v === null).length, dry = V.filter(v => v !== null && v >= 1).length;
+      if (!x || !D.length || no === D.length) { if (x) x.hidden = true; return; }
+      const said = no ? `${dry} of the ${D.length - no} weeks read in drought (D1 or worse); ${no} of the last ${D.length} not read.` : `${dry} of the last ${D.length} weeks in drought (D1 or worse).`, mon = d => `${MONTHS[ymd(d)[1]]} ${ymd(d)[0]}`;
+      x.innerHTML = `<div class="card-h"><h3>Past year</h3></div>
+        <div class="dr-52" role="img" aria-label="${esc(said)}">${D.map((d, i) => `<button type="button" tabindex="-1" data-dr-wk="${d}"${V[i] === null ? ' style="--c:#fff"' : V[i] < 0 ? "" : ` style="--c:${DM6[V[i] + 1][2]}"`} title="${Wd.dayLabel(d)}: ${V[i] === null ? "not read" : V[i] < 0 ? "no drought" : `D${V[i]}`}"></button>`).join("")}</div>
+        <div class="dr-52x"><span>${mon(D[0])}</span><span>${mon(D[D.length - 1])}</span></div>
+        <p class="fine">${esc(said)}${hist ? ` <button type="button" class="link" data-goto="droughthist">Week by week →</button>` : ""}</p>`;
+      x.hidden = false;
+      x.querySelector(".dr-52").onclick = e => { const b = e.target.closest("[data-dr-wk]"); if (b) TM.showWeek(+b.dataset.drWk); };
     }
 
     function drawYears(S) {
@@ -1306,7 +1485,11 @@ WG.weather = (function () {
       const toMap = (e, els) => { if (els && els.length) { const d = days[els[0].index]; if (d >= Wd.epochDay(2000, 0, 4)) TM.showWeek(d); else WG.util.toast("The Drought Monitor's maps start in January 2000."); } };
       const history = () => ({ type: "bar", data: { labels: days.map(d => Wd.isoDay(d)), datasets: [{ label, data: vals, backgroundColor: vals.map(colorOf), barPercentage: 1, categoryPercentage: 1 }] },
         options: { maintainAspectRatio: false, animation: false, onClick: toMap, plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: c => { const cl = classed ? dclass(c.parsed.y) : null; return cl ? `${cl[0]} ${cl[2]}` : classed ? "" : pclass(c.parsed.y); } } } },
-          scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 18, maxTicksLimit: 10, callback: (v, k) => days[k] && ymd(days[k])[1] === 0 && ymd(days[k])[2] <= 5 ? ymd(days[k])[0] : "" } }, y: axis(label) } } });
+          // the year at its first step (1 to 5 January), every 1, 2, 5 or 10 years as the chart is wide: skipped ticks left 1980 alone (2026-12-22)
+          scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, callback(v) {
+            const [y, m, d] = days[v] === undefined ? [0, 1, 0] : ymd(days[v]), n = years.length, base = n > 30 ? 5 : n > 12 ? 2 : 1;
+            return m === 0 && d <= 5 && y % ([1, 2, 5, 10].find(e => e >= base && (34 * n) / e <= this.chart.width - 50) || 10) === 0 ? y : "";
+          } } }, y: axis(label) } } });
       const doyLabels = Array.from({ length: 73 }, (_, k) => { const d = Date.UTC(2001, 0, 1) / 864e5 + k * 5; return `${ymd(d)[2]} ${MONTHS[ymd(d)[1]]}`; });
       const slotOf = new Map(driYears.map((y, k) => [y, k]));
       const yearLine = y => { const pts = new Array(73).fill(null); all.days.forEach((d, i) => { if (ymd(d)[0] === y && ok(all.vals[i])) { const doy = d - Date.UTC(y, 0, 1) / 864e5; pts[Math.min(72, Math.floor(doy / 5))] = all.vals[i]; } });
@@ -1334,6 +1517,10 @@ WG.weather = (function () {
       Ch.draw("wxDriHist", history);
       Ch.draw("wxDriYears", compare);
       Ch.draw("wxDriShare", share);
+      const lastV = all.vals.map(ok).lastIndexOf(true);
+      chartSay("wxDriHist", { ended: true, label: `${label}, ${driFrom}–${driTo}${lastV >= 0 ? `: ${signed(all.vals[lastV])} on ${Wd.dayLabel(all.days[lastV])}, the latest` : ""}${driest ? `; driest year ${driest}, wettest ${wettest}` : ""}.` });
+      chartSay("wxDriYears", { ended: true, label: `${label} in ${driYears.map(y => `${y}${byYear.get(y).length ? ` (mean ${signed(meanOf(y))})` : ""}`).join(", ")}.` });
+      chartSay("wxDriShare", { ended: true, label: `${classed ? `Share of each year in drought by ${label}` : `Mean ${label} by year`}, ${driFrom}–${driTo}.` });
       const redo = () => { driVer++; el.dataset.key = ""; show("drought", el); };
       $("#wxDri").onchange = e => { driKey = e.target.value; redo(); };
       $("#wxDriFrom").onchange = e => { driFrom = +e.target.value; if (driTo < driFrom) driTo = driFrom; drawYears(all); };

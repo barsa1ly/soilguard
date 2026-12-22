@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=167">
+  <link rel="stylesheet" href="css/app.css?v=169">
 </head>
 <body>
 <div id="app" class="app">
 
   <!-- ============ MAP ============ -->
   <section class="map-pane" aria-label="Map">
-    <div id="map"></div>
+    <div id="map" role="application" aria-label="Map. Arrow keys move it, plus and minus zoom."></div>
 
     <div class="topbar">
       <button type="button" class="brand" id="brandBtn" title="SoilGuard: back to the start view (Satellite with place names, no data layers)" aria-label="SoilGuard: back to the start view">
@@ -37,15 +37,15 @@
           <div class="rp-all"><label><input type="checkbox" id="regionAll">Whole US <small>(48 states + DC)</small></label><button type="button" id="regionNone" class="link">Clear all</button></div>
           <input id="regionFilter" type="search" placeholder="Filter states" aria-label="Filter states" autocomplete="off">
           <div id="regionList" class="rp-list"></div>
-          <p class="fine">Only the chosen states load. Each state comes with its statewide erosion maps (<i class="rp-dot"></i>): susceptibility, soil erodibility, climatic factor and spring wind, loaded as the map comes near the state. Alaska, Hawaii and Puerto Rico come later: several sources cover the 48 contiguous states only.</p>
+          <p class="fine" id="regionNote">Each state loads with its statewide erosion maps. Alaska, Hawaii and Puerto Rico come later.</p>
           <div class="rp-foot"><button type="button" id="regionCancel" class="btn">Cancel</button><button type="button" id="regionApply" class="btn primary">Show</button></div>
         </div>
       </div>
       <form id="searchForm" class="search" autocomplete="off" role="search">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="searchInput" type="search" inputmode="search" placeholder="Place, address, ZIP, or lat, lon" aria-label="Search a place or enter coordinates" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchResults">
-        <button type="button" id="coordBtn" class="icon-btn" title="Enter coordinates" aria-label="Enter coordinates">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        <button type="button" id="coordBtn" class="icon-btn" title="Type latitude and longitude" aria-label="Type latitude and longitude">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>
         </button>
         <div id="searchResults" class="search-results" role="listbox" aria-label="Places found" hidden></div>
         <span id="searchSay" class="vh" aria-live="polite"></span>
@@ -95,9 +95,10 @@
     <!-- the time slider: a dated map's frames since its first, played, stepped and saved as a GIF (js/timeslider.js) -->
     <div id="tsBar" class="ts-bar" role="group" aria-label="Time slider" hidden></div>
 
+    <!-- while no place is open: what a tap gives, by theme, and two ways to start (js/app.js drawHint, 2026-12-22) -->
     <div id="hint" class="hint">
-      <strong id="hintWhere">Tap anywhere in the chosen states</strong>
-      <span id="hintText">to see wind-erosion risk, seasonal wind, soil profile and control practices. Shaded colors show statewide bare-soil susceptibility.</span>
+      <strong id="hintWhere">Tap your field on the map</strong>
+      <div class="hint-go"><button type="button" data-hint="loc">Use my location</button><button type="button" data-hint="state">Another state</button></div>
     </div>
 
     <button id="mapToggle" class="map-toggle" hidden>
@@ -107,6 +108,8 @@
 
   <!-- ============ RESULTS PANEL ============ -->
   <aside id="panel" class="panel" aria-label="Location analysis">
+    <!-- wide screens: dragged to resize the map (js/app.js SIZE) -->
+    <div class="panel-split" id="panelSplit" role="separator" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56" aria-label="Map size: drag, or use the arrow keys" title="Drag to resize the map. Double-click for the usual size." tabindex="0"></div>
     <!-- phones: tap or swipe to lower the results to a bar at the foot, and to bring them back (js/app.js setLayout) -->
     <button type="button" class="panel-grip" id="panelGrip" aria-label="Lower the results to a bar and show the map" aria-expanded="true" aria-controls="panelBody"><i></i></button>
     <header class="panel-head">
@@ -115,11 +118,12 @@
         <div class="site-sub"><span id="siteCoords">—</span><span id="siteElev"></span></div>
       </div>
       <div class="head-actions">
-        <button id="dataBtn" class="icon-btn" title="Download data for models: soil and weather for crop and watershed models, tables and series" aria-label="Download data for models for this location">
-          <svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg>
+        <!-- the address already holds the place, the theme and the tab: a phone's own share sheet, else copied (js/app.js; 2026-12-22, in place of a second download button: the DOWNLOAD tab is right below) -->
+        <button id="shareBtn" class="icon-btn" title="Share: a link to this place and page (it holds the point's location)" aria-label="Share a link to this place and page">
+          <svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M7 11.5H5V20h14v-8.5h-2"/></svg>
         </button>
-        <button id="expandMapBtn" class="icon-btn" title="Bigger map" aria-label="Bigger map">
-          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <button id="expandMapBtn" class="icon-btn" title="Hide the results" aria-label="Hide the results">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14M7 9l3 3-3 3"/></svg>
         </button>
         <button id="closePanelBtn" class="icon-btn" title="Close" aria-label="Close panel">
           <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -184,7 +188,6 @@
              Soil maps Overview's table (js/soilmaps.js); the dominant soil is in the risk card above -->
         <div class="card so-glcard">
           <div class="card-h"><h3>At a glance</h3></div>
-          <p class="fine so-glsub">The wind over the period and the land at this point; a row's → opens its card.</p>
           <table class="so-gl" id="ovGlance"><colgroup><col class="so-gc1"><col><col class="so-gc3"></colgroup>
             <tbody><tr class="so-gh"><th colspan="3" scope="rowgroup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/></svg>Wind<span class="so-gd" id="ovWindSrc"></span></th></tr>
               <tr class="so-gr" id="ov-months"></tr><tr class="so-gr" id="ov-ero"></tr><tr class="so-gr" id="ov-dir"></tr><tr class="so-gr" id="ov-mean"></tr></tbody>
@@ -192,6 +195,9 @@
               <tr class="so-gr" id="ov-lu"></tr><tr class="so-gr" id="ov-tex"></tr><tr class="so-gr" id="ov-slope"></tr></tbody>
           </table>
         </div>
+
+        <!-- the four statewide maps as tiles, as on the Soil maps Overview (js/app.js drawErMaps, 2026-12-22): three of them were only in Layers -->
+        <div class="card" id="erMaps" hidden></div>
 
         <div class="card cta">
           <div>
@@ -235,8 +241,8 @@
               <option value="kn">kn</option>
             </select>
           </label>
-          <label class="grow">Erosive threshold <b id="thrVal">18 mph</b>
-            <input id="thrRange" type="range" min="5" max="12" step="0.5" value="8">
+          <label class="grow"><span>Erosive threshold <b id="thrVal">18 mph</b><span id="thrInfo"></span></span>
+            <input id="thrRange" type="range" min="5" max="12" step="0.5" value="8" aria-label="Erosive threshold">
           </label>
         </div>
         <div class="period-custom" id="periodCustom" hidden>
@@ -246,20 +252,15 @@
           <span class="fine" id="periodLimits"></span>
         </div>
 
-        <!-- the wind here at a glance and its months (js/app.js renderStats; the months are on the Overview too) -->
+        <!-- the wind here at a glance (js/app.js renderStats); its months are the next card's answer, over its chart -->
         <div class="card">
           <div class="card-h"><h3>At a glance</h3></div>
           <div class="facts" id="glance"></div>
         </div>
 
         <div class="card">
-          <div class="card-h"><h3>When is this location most wind-prone?</h3></div>
-          <div class="month-strip" id="monthStrip"></div>
-          <p class="fine" id="monthStripNote">Red: 10% or more of the year's erosive wind energy, in dry conditions.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-h"><h3>Seasonal erosive wind</h3><span class="card-tools"><span class="tag" id="windSrcTag">hourly</span><button class="dl-btn" data-fig="chSeason" title="Download this figure or its data" aria-label="Download seasonal erosive wind chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></span></div>
+          <div class="card-h"><h3>When is erosive wind worst?</h3><span class="card-tools"><span class="tag" id="windSrcTag">hourly</span><button class="dl-btn" data-fig="chSeason" title="Download this figure or its data" aria-label="Download seasonal erosive wind chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></span></div>
+          <p class="fine" id="monthNote" data-nofold></p>
           <div class="chart-box tall"><canvas id="chSeason"></canvas></div>
           <div class="chart-legend" id="seasonLegend">
             <span><i class="sw red"></i>High-risk month</span><span><i class="sw amber"></i>Elevated</span><span><i class="sw gray"></i>Lower</span><span><i class="sw line"></i>Mean wind speed</span>
@@ -276,7 +277,7 @@
           <div class="card">
             <div class="card-h"><h3>Erosive wind rose</h3><button class="dl-btn" data-fig="rose" title="Download this figure or its data" aria-label="Download wind rose"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
             <div id="roseBox" class="rose-box"></div>
-            <p class="fine" id="roseNote"></p>
+            <p class="fine" id="roseNote" data-nofold></p>
           </div>
           <div class="card">
             <div class="card-h"><h3>Moisture: precipitation vs ET₀</h3><span class="card-tools"><span class="tag" id="moistTag">gridMET</span><button class="dl-btn" data-fig="chWater" title="Download this figure or its data" aria-label="Download precipitation and ET0 chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></span></div>
@@ -288,22 +289,30 @@
         <div class="card">
           <div class="card-h"><h3>Year-to-year trend</h3><span class="card-tools"><span class="tag" id="trendTag"></span><button class="dl-btn" data-fig="chTrend" title="Download this figure or its data" aria-label="Download trend chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></span></div>
           <div class="chart-box"><canvas id="chTrend"></canvas></div>
+          <div class="chart-legend" id="trendLegend"><span><i class="sw red"></i>15% or more above average</span><span><i class="sw amber"></i>near average</span><span><i class="sw gray"></i>15% or more below</span><span data-trend-line><i class="sw line"></i>trend</span></div>
           <p class="fine" id="trendNote"></p>
         </div>
 
-        <div class="card" id="calCard" hidden>
-          <div class="card-h"><h3>Reanalysis vs measured wind</h3>
-            <span class="card-tools"><select id="stnSel" class="mini-select" aria-label="Calibration station"></select><button class="dl-btn" data-fig="chCal" title="Download this figure or its data" aria-label="Download calibration chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></span></div>
-          <div class="chart-box"><canvas id="chCal"></canvas></div>
-          <div class="card-h cal-sub"><h3>Station against the reanalysis</h3><button class="dl-btn" data-csv="calKv" title="Download this table as CSV" aria-label="Download the station and reanalysis comparison as CSV"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
-          <div class="kv" id="calKv"></div>
-          <p class="fine">Hourly reanalysis smooths wind over a 9–50 km cell and misses many gusty hours. Calibration maps its speeds, month by month, onto the distribution measured at the station (quantile mapping trained on the same hours at the station), and keeps the reanalysis timing and direction for this point.</p>
-        </div>
+        <!-- the two cards for researchers, each a fold with its answer in its summary (2026-12-22; js/util.js foldCard's markup); every
+             row stays in the page, as the tables' CSVs are read from them (js/downloads.js kvRows) -->
+        <details class="card fold-card" id="calCard" data-fold="windCal" hidden>
+          <summary><h3>Reanalysis vs measured wind</h3><span class="fold-a" id="calAns"></span></summary>
+          <div class="fold-b">
+            <div class="card-tools"><select id="stnSel" class="mini-select" aria-label="Calibration station"></select><button class="dl-btn" data-fig="chCal" title="Download this figure or its data" aria-label="Download calibration chart"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
+            <div class="chart-box"><canvas id="chCal"></canvas></div>
+            <div class="card-h cal-sub"><h3>Station against the reanalysis</h3><button class="dl-btn" data-csv="calKv" title="Download this table as CSV" aria-label="Download the station and reanalysis comparison as CSV"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
+            <div class="kv" id="calKv"></div>
+            <p class="fine">Hourly reanalysis smooths wind over a 9–50 km cell and misses many gusty hours. Calibration maps its speeds, month by month, onto the distribution measured at the station (quantile mapping trained on the same hours at the station), and keeps the reanalysis timing and direction for this point.</p>
+          </div>
+        </details>
 
-        <div class="card">
-          <div class="card-h"><h3>Wind-erosion climate indices</h3><button class="dl-btn" data-csv="windIdx" title="Download this table as CSV" aria-label="Download wind-erosion climate indices as CSV"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
-          <div class="kv" id="windIdx"></div>
-        </div>
+        <details class="card fold-card" id="idxCard" data-fold="windIdx">
+          <summary><h3>Wind-erosion climate indices</h3><span class="fold-a" id="idxAns"></span></summary>
+          <div class="fold-b">
+            <div class="card-tools"><button class="dl-btn" data-csv="windIdx" title="Download this table as CSV" aria-label="Download wind-erosion climate indices as CSV"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button></div>
+            <div class="kv" id="windIdx"></div>
+          </div>
+        </details>
         <p class="source" id="windSource"></p>
       </section>
 
@@ -393,30 +402,34 @@
   <div id="layerSheet" class="sheet" role="dialog" aria-label="Map layers" hidden>
     <div class="sheet-h"><h3>Map layers</h3><button class="icon-btn" id="sheetClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body">
-      <h4>Base map</h4>
-      <div class="base-grid" id="baseGrid"></div>
-      <h4>The map shows</h4>
-      <div class="seg theme-seg" id="themeSeg"></div>
-      <p class="fine" id="themeNote"></p>
-      <p class="fine"><button type="button" class="btn small ghost" id="orderReset">Default tab order</button></p>
+      <!-- the theme's own layers first (2026-12-22: they started 477 px down on a phone), the choice of theme last -->
       <div id="erosionBox"><h4>Wind erosion (statewide)</h4>
       <div class="toggles" id="themeToggles"></div></div>
       <div id="liveBox" hidden><h4 id="liveTitle"></h4>
       <div class="toggles" id="liveToggles"></div>
       <p class="fine" id="liveNote"></p></div>
       <label class="opacity">Overlay opacity <input type="range" id="opacityRange" min="0.2" max="1" step="0.05" value="0.6"></label>
+      <h4>Base map</h4>
+      <div class="base-grid" id="baseGrid"></div>
       <h4>Reference</h4>
       <div class="toggles" id="refToggles"></div>
       <h4>Soils and land cover</h4>
       <div class="toggles" id="soilToggles"></div>
-      <p class="fine">Soil map-unit lines: zoom 13+.</p>
+      <h4>The map shows</h4>
+      <div class="seg theme-seg" id="themeSeg"></div>
+      <p class="fine" id="themeNote"></p>
+      <p class="fine" id="orderBox" hidden><button type="button" class="btn small ghost" id="orderReset">Default tab order</button></p>
     </div>
   </div>
 
   <!-- ============ METHODS SHEET ============ -->
-  <div id="methodsSheet" class="sheet wide" role="dialog" aria-label="Methods, equations and data sources" hidden>
-    <div class="sheet-h"><h3>Methods, equations &amp; data sources</h3><button class="icon-btn" id="methodsClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <!-- one section at a time, all of them in the page, and a search over them (js/methods.js, 2026-12-22). The tablist takes
+       no box of its own, so the row's styles hold; Reviewer, not a section, stays beside it -->
+  <div id="methodsSheet" class="sheet wide" role="dialog" aria-modal="true" aria-label="Methods, equations and data sources" hidden>
+    <div class="sheet-h"><h3 id="methodsTitle" tabindex="-1">Methods, equations &amp; data sources</h3><button class="icon-btn" id="methodsClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="m-find"><input type="search" id="methodsFind" placeholder="Search methods and sources, e.g. WEG, Kc, soil test" aria-label="Search methods and sources" autocomplete="off"><p class="m-count" id="methodsCount" aria-live="polite"></p></div>
     <nav class="seg-nav" id="methodsNav" aria-label="Sections">
+      <div role="tablist" aria-label="Sections" style="display:contents">
       <button data-sec="m-site" class="on">This location</button>
       <button data-sec="m-scales">Classes &amp; scales</button>
       <button data-sec="m-sources">Data sources</button>
@@ -428,9 +441,11 @@
       <button data-sec="m-soilmaps">Soil maps</button>
       <button data-sec="m-fieldplan">Field plan</button>
       <button data-sec="m-files">Model files</button>
+      </div>
       <button type="button" data-m-review title="Review suggested revised values: approve or decline each value">Reviewer</button>
     </nav>
     <div class="sheet-body" id="methodsBody"></div>
+    <div class="sheet-body m-hits" id="methodsHits" hidden></div>
   </div>
 
   <!-- ============ UNITS SHEET ============ -->
@@ -439,7 +454,8 @@
     <nav class="seg-nav" id="unitPresets" aria-label="Unit systems"></nav>
     <div class="sheet-body">
       <div class="table-wrap"><table class="grid units-table" id="unitsTable"></table></div>
-      <p class="fine">Numbers on screen, the charts and the CSV downloads of charts and tables follow this table, and your choice is remembered on this device. Two CSV files keep fixed units, named in their columns: the soil profile from the Soil maps › Soil tab (cm, cm/h) and the area analysis (acres, t/ac/yr). Model files (DSSAT, SWAT+, EPIC, APEX, APSIM, AquaCrop) always use each model's own units. Erodibility I is an NRCS figure in tons per acre per year, and the risk classes are this app's own, set in the same unit. Practice specifications come from Texas NRCS standards and keep the original in brackets when converted.</p>
+      <p class="fine">Screens, charts and CSV tables follow this list, kept on this device. Model files always use each model's own units.</p>
+      <p class="linkrow"><button type="button" class="link" data-methods="m-scales">More about units</button></p>
     </div>
   </div>
 
@@ -483,12 +499,13 @@
   <div id="areaSheet" class="sheet area" role="dialog" aria-label="Field or area analysis" hidden>
     <div class="sheet-h"><h3>Field or area analysis</h3><button class="icon-btn" id="areaClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body">
-      <p class="fine">Draw a boundary on the map or upload one: a zipped shapefile, .shp with .dbf and .prj, .kml, .kmz or .geojson; any size, large ones are read in tiles and take longer). The app shows how much of the area falls in each Wind Erodibility Group and erosion-risk class.</p>
+      <p class="fine">Draw your field, or upload its boundary, to see how much of it falls in each Wind Erodibility Group and erosion-risk class.</p>
       <div class="area-actions">
         <button class="btn primary" id="areaDraw">Draw on map</button>
         <button class="btn" id="areaUpload">Upload boundary</button>
         <input type="file" id="areaFile" aria-label="Choose a boundary file for the area (zip, shapefile, KML or GeoJSON)" accept=".zip,.shp,.dbf,.prj,.shx,.cpg,.kml,.kmz,.geojson,.json" multiple hidden>
       </div>
+      <details class="fp-more"><summary>Files it reads</summary><p class="fine">A zipped shapefile, .shp with .dbf and .prj, .kml, .kmz or .geojson. Any size; a large one is read in tiles and takes longer.</p></details>
       <label class="toggle"><input type="checkbox" id="areaExclude" checked><span>Leave out buildings, roads and water<small>USA Structures, Census TIGER, USGS NHD</small></span></label>
       <label class="toggle"><input type="checkbox" id="areaSoils"><span>Show soil map units on the map<small>coloured by Wind Erodibility Group</small></span></label>
       <div id="areaResults"></div>
@@ -508,41 +525,41 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=167"></script>
-<script src="data/states.js?v=167"></script>
-<script src="js/util.js?v=167"></script>
-<script src="js/units.js?v=167"></script>
-<script src="js/export.js?v=167"></script>
-<script src="js/soil.js?v=167"></script>
-<script src="js/wind.js?v=167"></script>
-<script src="js/charts.js?v=167"></script>
-<script src="js/practices.js?v=167"></script>
-<script src="js/methods.js?v=167"></script>
-<script src="js/timemap.js?v=167"></script>
-<script src="js/h5range.js?v=167"></script>
-<script src="js/weather.js?v=167"></script>
-<script src="js/soilmaps.js?v=167"></script>
-<script src="js/soilmoisture.js?v=167"></script>
-<script src="js/basins.js?v=167"></script>
-<script src="js/fieldplan.js?v=167"></script>
-<script src="js/landcover.js?v=167"></script>
-<script src="js/shares.js?v=167"></script>
-<script src="js/timeslider.js?v=167"></script>
-<script src="js/places.js?v=167"></script>
-<script src="js/maplabels.js?v=167"></script>
-<script src="js/app.js?v=167"></script>
-<script src="js/fold.js?v=167"></script>
-<script src="js/downloads.js?v=167"></script>
-<script src="js/models.js?v=167"></script>
-<script src="js/writers.js?v=167"></script>
-<script src="js/century.js?v=167"></script>
-<script src="js/daycent.js?v=167"></script>
-<script src="js/preview.js?v=167"></script>
-<script src="js/templates.js?v=167"></script>
-<script src="js/datasheet.js?v=167"></script>
-<script src="js/area.js?v=167"></script>
-<script src="js/gridfiles.js?v=167"></script>
-<script src="js/grid.js?v=167"></script>
-<script src="js/stats.js?v=167"></script>
+<script src="js/config.js?v=169"></script>
+<script src="data/states.js?v=169"></script>
+<script src="js/util.js?v=169"></script>
+<script src="js/units.js?v=169"></script>
+<script src="js/export.js?v=169"></script>
+<script src="js/soil.js?v=169"></script>
+<script src="js/wind.js?v=169"></script>
+<script src="js/charts.js?v=169"></script>
+<script src="js/practices.js?v=169"></script>
+<script src="js/methods.js?v=169"></script>
+<script src="js/timemap.js?v=169"></script>
+<script src="js/h5range.js?v=169"></script>
+<script src="js/weather.js?v=169"></script>
+<script src="js/soilmaps.js?v=169"></script>
+<script src="js/soilmoisture.js?v=169"></script>
+<script src="js/basins.js?v=169"></script>
+<script src="js/fieldplan.js?v=169"></script>
+<script src="js/landcover.js?v=169"></script>
+<script src="js/shares.js?v=169"></script>
+<script src="js/timeslider.js?v=169"></script>
+<script src="js/places.js?v=169"></script>
+<script src="js/maplabels.js?v=169"></script>
+<script src="js/app.js?v=169"></script>
+<script src="js/fold.js?v=169"></script>
+<script src="js/downloads.js?v=169"></script>
+<script src="js/models.js?v=169"></script>
+<script src="js/writers.js?v=169"></script>
+<script src="js/century.js?v=169"></script>
+<script src="js/daycent.js?v=169"></script>
+<script src="js/preview.js?v=169"></script>
+<script src="js/templates.js?v=169"></script>
+<script src="js/datasheet.js?v=169"></script>
+<script src="js/area.js?v=169"></script>
+<script src="js/gridfiles.js?v=169"></script>
+<script src="js/grid.js?v=169"></script>
+<script src="js/stats.js?v=169"></script>
 </body>
 </html>
