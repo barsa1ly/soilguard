@@ -1576,9 +1576,9 @@ LIMITS = [
      "there is no water answer."),
     ("Fertigation: Texas's four crops, irrigated fields.", " Texas's file covers corn, sorghum, winter wheat and cotton; "
      "the tab shows only while Water is Irrigated. Another crop, or wheat grazed before grain, gets a line instead of a "
-     "split. With a system the guides write no split for (drip or subsurface drip, for one), the guide's first split, a "
-     "center-pivot one, is still shown, and a line under it says so, with the guides' own note. Check the crop's stage in "
-     "the field before each injection, and calibrate the injector."),
+     "split. With a system the guides write no split for (drip or subsurface drip, for one), no split is shown: a line "
+     "names the systems the guides' splits are for, with the guides' own lines for that system, the Texas rules and the "
+     "UAN figures. Check the crop's stage in the field before each injection, and calibrate the injector."),
     ("Revised values.", " Your own values stay in this browser and are not sent. A suggestion goes to the review service only "
      "with Suggest for everyone…, at most 20 a day from one address, 300 a day in all, and 500 waiting; it may hold no "
      "location, field name or email address. An approved value outside the range for everyone is not used. When GET /live "

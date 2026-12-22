@@ -1,5 +1,5 @@
 {
- "about": "Fertigation, N through the irrigation water, for the Field plan's Fertigation tab (js/fieldplan.js drawFertig), Texas. Typed in 2026-12-21 from Texas A&M AgriLife guides, the Texas rule 16 TAC 76.107 and NRCS Texas standard 590, through the research table's rows named in refs (row ids); the owner's decisions of 2026-12-21 (docs/METHODS.md) set the stages and the gallons. products: lbN, the pounds of N in a gallon of each solution, as its source gives it or worked out from it where its how says so; also: another source's figure, shown beside it. stages: the stages the guides name that the crop stage table (gdd_stages.json) does not have: gdd, GDD from planting in that table's method and unit (corn's stretched or shrunk with the hybrid's maturity, as its other stages are); after and days, a number of days after another stage (a range [lo, hi]); derived says how the app worked a value out. crops: for each crop one or more patterns, as the guides give them, each for the irrigation systems it names (systems: words; sysSrc: the sources that name them; sys: the app's own irrigation system keys it is chosen first for, only those the guides name); grazing: lines shown in place of the split when the Fertilizer tab's wheat is for grazing and grain (the guides' split is for grain-only wheat). preplant: the share of the season's N (the Fertilizer tab's, after its credits) put on before or at planting (most: at most; least: at least). steps: in order; via 'water' (through the irrigation system) or 'sidedress' (not through the water, shown for the split); amount: share (of the season's N), lb (an acre; about: about that many, as the guide words it) or rest (the season's N less the preplant and the other steps), with most or least as for preplant; when: stage (a stage id of gdd_stages.json or of stages here), stage with days (so many days after that stage), from and to (a window), by (a deadline), before (the window starts before that stage), or none (words: not dated); also: a point the guide names with the step (its stage dated under it); name: as the guide words it ('taken here as' or 'dated here by' where the app matches the guide's words to a stage of the table). last: the last stage the guide names for N through the water. notes: the guide's other lines. Stage words a step takes from a guide's figure rather than its text say so ('in the figure'). rules: Texas's chemigation equipment rule, the NRCS standard and the label (another state's rules never shown here). notFound: what the guides read do not give, or give only in part (crops: the crops it is shown for; sys: only with these irrigation systems chosen). refs: title, url, the pages used, the research rows (agree: rows of other sources that print the same) and state (a source not from Texas is marked 'another state's guide' where it is cited, 'partly another state's guide' when cited beside a Texas one). No season N rate is set here (the N is the Fertilizer tab's); the pounds shown are the guides' own (corn's about 50 lb reserve, the High Plains calculator's 30 lb doses, the 2023 wheat guide's lb a bushel for grazed wheat).",
+ "about": "Fertigation, N through the irrigation water, for the Field plan's Fertigation tab (js/fieldplan.js drawFertig), Texas. Typed in 2026-12-21 from Texas A&M AgriLife guides, the Texas rule 16 TAC 76.107 and NRCS Texas standard 590, through the research table's rows named in refs (row ids); the owner's decisions of 2026-12-21 (docs/METHODS.md) set the stages and the gallons. products: lbN, the pounds of N in a gallon of each solution, as its source gives it or worked out from it where its how says so; also: another source's figure, shown beside it. stages: the stages the guides name that the crop stage table (gdd_stages.json) does not have: gdd, GDD from planting in that table's method and unit (corn's stretched or shrunk with the hybrid's maturity, as its other stages are); after and days, a number of days after another stage (a range [lo, hi]); derived says how the app worked a value out. crops: for each crop one or more patterns, as the guides give them, each for the irrigation systems it names (systems: words; sysSrc: the sources that name them; sys: the app's own irrigation system keys it is chosen first for, only those the guides name); strict (on every crop since 2026-12-22): with an irrigation system none of a crop's patterns names, the card shows no split, only that and the notFound lines for that system; grazing: lines shown in place of the split when the Fertilizer tab's wheat is for grazing and grain (the guides' split is for grain-only wheat). preplant: the share of the season's N (the Fertilizer tab's, after its credits) put on before or at planting (most: at most; least: at least). steps: in order; via 'water' (through the irrigation system) or 'sidedress' (not through the water, shown for the split); amount: share (of the season's N), lb (an acre; about: about that many, as the guide words it) or rest (the season's N less the preplant and the other steps), with most or least as for preplant; when: stage (a stage id of gdd_stages.json or of stages here), stage with days (so many days after that stage), from and to (a window), by (a deadline), before (the window starts before that stage), or none (words: not dated); also: a point the guide names with the step (its stage dated under it); name: as the guide words it ('taken here as' or 'dated here by' where the app matches the guide's words to a stage of the table). last: the last stage the guide names for N through the water. notes: the guide's other lines. Stage words a step takes from a guide's figure rather than its text say so ('in the figure'). rules: Texas's chemigation equipment rule, the NRCS standard and the label (another state's rules never shown here). notFound: what the guides read do not give, or give only in part (crops: the crops it is shown for; sys: only with these irrigation systems chosen). refs: title, url, the pages used, the research rows (agree: rows of other sources that print the same) and state (a source not from Texas is marked 'another state's guide' where it is cited, 'partly another state's guide' when cited beside a Texas one). No season N rate is set here (the N is the Fertilizer tab's); the pounds shown are the guides' own (corn's about 50 lb reserve, the High Plains calculator's 30 lb doses, the 2023 wheat guide's lb a bushel for grazed wheat). Strict since 2026-12-22 (a crop whose guides give N through the water only with the systems they name is strict): corn, grain sorghum, wheat and cotton (the guides read give N through the water for center pivots, LEPA counted with them, and cotton's High Plains guide also for subsurface drip, without a split): with another system the card gives no split, only the line that none is written for that system and the guides' lines for it (one added for corn, sorghum and wheat and one for cotton); the corn split without a sidedress lists the pivots it is written for (it had none, so the card's line would have named center pivots twice).",
  "built": "2026-12-21",
  "state": "TX",
  "products": {
@@ -83,6 +83,7 @@
  "crops": {
   "corn": {
    "name": "Corn (grain)",
+   "strict": true,
    "patterns": [
     {
      "id": "sidedress",
@@ -158,7 +159,12 @@
      "sysSrc": [
       "amarilloCornN"
      ],
-     "sys": [],
+     "sys": [
+      "lepa",
+      "lesa",
+      "mesa",
+      "impact"
+     ],
      "preplant": {
       "share": 0.3333,
       "most": true,
@@ -207,6 +213,7 @@
   },
   "sorghum": {
    "name": "Grain sorghum",
+   "strict": true,
    "patterns": [
     {
      "id": "pivot",
@@ -283,6 +290,7 @@
   },
   "wheat": {
    "name": "Wheat (winter, for grain)",
+   "strict": true,
    "grazing": [
     {
      "text": "The guides' fertigation split here is for wheat grown for grain only (the soil lab's one third preplant is its note for grain-only wheat), so none is shown for grazing and grain (Wheat for, on the Fertilizer tab). For grazing and grain, the lab's note on its row is a topdress of more N after the cattle come off and before jointing.",
@@ -355,6 +363,7 @@
   },
   "cotton": {
    "name": "Cotton",
+   "strict": true,
    "patterns": [
     {
      "id": "pivot",
@@ -587,6 +596,27 @@
    ]
   },
   {
+   "text": "The Texas corn, grain sorghum and wheat guides read (the Amarillo corn guide, B-6048, the 2023 wheat guide) treat N through the water on center pivots only (searched 2026-12-20).",
+   "src": [
+    "amarilloCornN",
+    "b6048",
+    "wheat2023"
+   ],
+   "crops": [
+    "corn",
+    "sorghum",
+    "wheat"
+   ],
+   "sys": [
+    "linear",
+    "solid",
+    "gun",
+    "furrow",
+    "surge",
+    "border"
+   ]
+  },
+  {
    "text": "For subsurface drip, the High Plains cotton guide gives no split by stage: its N calculator gives an injection in lb N an acre for each day from mid-June to mid-August, and that number ÷ 3.5 is the gallons of UAN 32 an acre a day (the calculator is not checked outside the High Plains; the drip-irrigated cotton guide it names was not read).",
    "src": [
     "s16_05"
@@ -596,6 +626,24 @@
    ],
    "sys": [
     "drip"
+   ]
+  },
+  {
+   "text": "The Texas cotton guides read give N through the water for center pivots (SCS-2009-1's split; S16-6/05's doses of about 30 lb N an acre for center pivots), for LEPA (S16-6/05's High Plains model at Lamesa) and for subsurface drip (S16-6/05's daily injections from mid-June to mid-August).",
+   "src": [
+    "scs2009",
+    "s16_05"
+   ],
+   "crops": [
+    "cotton"
+   ],
+   "sys": [
+    "linear",
+    "solid",
+    "gun",
+    "furrow",
+    "surge",
+    "border"
    ]
   }
  ],
