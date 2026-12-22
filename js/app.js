@@ -74,16 +74,19 @@
   /* The panel's tab in the link (2026-12-15, the owner: use the lead's recommendations). The address names the tab on
      show when it is not the theme's first (&tab=irrigation, fertigation, rain, wind, soilmoist …), so a reloaded or shared link opens
      on it (the Field plan on Irrigation, not Fertilizer; a detail tab with the details out: setTheme), not on the theme's
-     first tab. DOWNLOAD is never named, as a link opens the analysis, not the download sheet: with DOWNLOAD on show the
+     first tab. Fertigation aside (2026-12-21): the address names it while it is on show, but it is hidden while the
+     water is dryland, as every page load starts, so its link opens Fertilizer and the address then names no tab (tabOf,
+     fgOff). DOWNLOAD is never named, as a link opens the analysis, not the download sheet: with DOWNLOAD on show the
      address keeps the tab shown before it (tabOn, written by showTab) while that tab is still in the row, and a tab of
      another theme is not named. A tab put away is not named either (a detail tab hidden: the details put away while
      DOWNLOAD is on show), and DOWNLOAD kept across a change of theme, or on a new place that opens Wind erosion on its
      Overview, keeps none (setTheme, selectSite: tabOn null), so the address never names a tab the reader's row does
      not show (2026-12-15, the review's fix). The address follows the reader's tab from the first paint on (showTab); a
      link's tab is read into startTab above and opened by the first setTheme, which ignores one that is not of the
-     link's theme, unknown, or DOWNLOAD. */
+     link's theme, unknown, or DOWNLOAD, and opens Fertilizer for a Fertigation tab still hidden (tabOf). */
   let tabOn = null; // the panel tab on show, DOWNLOAD aside (showTab)
   let linkKeep = null; // the tab the link opened (startTab), until the first place shown: that place keeps it while it is the tab on show, Wind erosion's detail tab too (selectSite)
+  let fgNote = false; // a link's &tab=fertigation opened Fertilizer: its note waits for the first plan drawn, given if the water is still dryland (fpWater, 2026-12-21)
   const tabOfTheme = (name, theme) => $(`.tabs button[data-tab="${name}"][data-for~="${theme}"]`); // index.html: each tab names its themes
   function linkTab() {
     const first = $(`.tabs button[data-tab][data-for~="${state.theme}"]`), b = tabOn && tabOn !== "download" && tabOfTheme(tabOn, state.theme);
@@ -515,12 +518,21 @@
      parts, so a switch between them is at once and draws nothing again. More tabs can share the panel the same way: a button in
      index.html, PANE and FP_VIEW here, the view's line in css/app.css's hide rule, and data-fp-for on its parts in
      js/fieldplan.js. pane(tab): the panel a tab shows, its "tab-" id and its drawing (wx); tabOf: the old single
-     Field plan tab's name ("fieldplan", a link or a call by it) opens the first of its tabs, Fertilizer. Defined here,
-     before the first showTab (setTheme at the start). */
+     Field plan tab's name ("fieldplan", a link or a call by it) opens the first of its tabs, Fertilizer, and so does
+     Fertigation while it is hidden (fgOff). Defined here, before the first showTab (setTheme at the start).
+     The Fertigation tab shows only while the plan's water is irrigated (the owner, 2026-12-21: "Ferigation option should
+     appear only if the user inputs that the planting system is irrigated in Fertilizer / water"); rice counts, as the
+     plan grows it flooded. While dryland, and before a place has a plan, it is hidden (fgOff: js/fieldplan.js
+     irrigated(); at a new place not drawn yet, the water its plan will start at), so nothing opens it then: a link's
+     &tab=fertigation opens Fertilizer, as the water starts at dryland on every page load, and the address then names
+     no tab. tabRow applies it, so a change of theme, Show or Hide details and the first paint keep it; js/fieldplan.js
+     calls fpWater (below) after each drawing of its choices, and a new place (selectSite) calls it at once, as its
+     water starts at dryland (rice aside). */
+  const fgOff = () => !(WG.fieldplan && WG.fieldplan.irrigated && WG.fieldplan.irrigated());
   const PANE = { fertilizer: "fieldplan", irrigation: "fieldplan", fertigation: "fieldplan" }, FP_VIEW = { fertilizer: "fert", irrigation: "water", fertigation: "fertig" };
-  const pane = name => PANE[name] || name, tabOf = name => (name === "fieldplan" ? "fertilizer" : name);
+  const pane = name => PANE[name] || name, tabOf = name => (name === "fieldplan" || (name === "fertigation" && fgOff()) ? "fertilizer" : name);
   function tabRow() {
-    $$(".tabs button[data-tab]").forEach(b => { b.hidden = !b.dataset.for.split(" ").includes(state.theme) || (!details && b.hasAttribute("data-detail")); });
+    $$(".tabs button[data-tab]").forEach(b => { b.hidden = !b.dataset.for.split(" ").includes(state.theme) || (!details && b.hasAttribute("data-detail")) || (b.dataset.tab === "fertigation" && fgOff()); });
     syncDetails();
   }
   /* The Details card: WG.app.detailsCard(theme) gives its HTML, "" for a theme without one. While the details are
@@ -583,7 +595,7 @@
     $("#hintText").textContent = T.hint;
     /* the panel's tabs: those of this theme. Another theme opens with its details put away, and a link to one of its
        detail tabs brings them out; the tab on show stays if it belongs, else the theme's first opens */
-    if (state.theme !== was) { details = false; tabOn = null; } // tabOn: DOWNLOAD kept on show names no tab of the theme left or of this one (linkTab)
+    if (state.theme !== was) { details = false; tabOn = null; fgNote = false; } // tabOn: DOWNLOAD kept on show names no tab of the theme left or of this one (linkTab); fgNote: a link's Fertigation note is not given once the reader has gone to another theme
     if (tab && isDetail(tab)) details = true;
     tabRow();
     const on = $(".tabs button.active"), to = tab && $(`.tabs button[data-tab="${tab}"]:not([hidden])`);
@@ -1009,11 +1021,15 @@
      other than DOWNLOAD (a link opens the analysis). A tab of another theme, an unknown one or DOWNLOAD is ignored: the
      theme's first tab opens. The old single Field plan tab (tab=fieldplan) is Fertilizer (tabOf). A tab opened so is
      kept by the first place shown while it is still on show (linkKeep, selectSite): the link's own, or the first chosen
-     when it has none. */
+     when it has none. Fertigation is hidden at first, as the water starts at dryland on every page load (fgOff,
+     2026-12-21): its link opens Fertilizer and says how to bring the tab once a place's plan is drawn with dryland
+     (fgNote, fpWater), not for rice, which is always irrigated. Said here, at the start, it was lost under the states'
+     loading note and was wrong for rice (the review's fixes, 2026-12-21). */
   {
     const t = startTab && tabOf(startTab), use = t && t !== "download" && tabOfTheme(t, state.theme) ? t : null;
     linkKeep = use;
     setTheme(state.theme, use);
+    fgNote = startTab === "fertigation" && t !== startTab && !!use;
   }
 
   /* ============ SEARCH / COORDINATES ============ */
@@ -1348,6 +1364,7 @@
     state.site = null;
     droughtBase(); // Drought & weather: the default map again when no area is left
     if (WG.timemap) WG.timemap.refresh(); // the past-date map's line no longer gives the closed pin's value
+    tabRow(); // no place, no plan: the Fertigation tab goes (fgOff, 2026-12-21), so the address below does not name it
     bareUrl(); // a reload or a shared link no longer opens the closed location
   });
   window.addEventListener("resize", U.debounce(() => { map.invalidateSize(); Ch.resizeAll(); }, 150));
@@ -1397,6 +1414,31 @@
       else bareUrl();
     } catch (e) { /* file:// */ }
   }
+  /* The Fertigation tab follows the plan's water (fgOff, above; the owner's request of 2026-12-21), called by
+     js/fieldplan.js after each drawing of its choices (a place's plan, a crop or the water chosen, the revised values)
+     and by selectSite for a new place. Irrigated: the tab is back in its place, after Irrigation, not opened, and that is
+     said. Dryland: it is hidden and that is said; while it was on show, Fertilizer opens in its place. keep, the list
+     just changed (the water or the crop), stays where it was on the screen with the focus, as showTab's scroll to the
+     top would lose the reader's place; y0 is its top before it was drawn again, as the drawing may shorten the page
+     (Fertigation's card down to its dryland line), which scrolls it up first (the review's fix, 2026-12-21). A focus on
+     the hidden tab goes to the tab on show. The row's length changed: its end fade is measured again (fitTabRow), and the
+     address is written again (urlNow: linkTab names no hidden tab). drawn: from js/fieldplan.js, with a plan drawn: a
+     link's &tab=fertigation note still waiting (fgNote) is given now if its water is dryland, and dropped if irrigated (rice) */
+  function fpWater(keep, y0, drawn) {
+    const fb = $('.tabs button[data-tab="fertigation"]');
+    if (!fb) return;
+    const was = !fb.hidden, on = was && fb.classList.contains("active"), focused = document.activeElement === fb;
+    tabRow();
+    if (drawn && fgNote) { fgNote = false; if (fgOff()) { const m = "The Fertigation tab shows once you choose Irrigated under 2. Water"; U.toast(m, 6000); WG.say(m); } }
+    if (was === !fb.hidden) return;
+    if (!fb.hidden) { fitTabRow(); urlNow(); WG.say("Irrigated: the Fertigation tab is shown, after Irrigation"); return; }
+    const k = keep && keep.isConnected && keep.getClientRects().length ? keep : null, y = k ? (typeof y0 === "number" ? y0 : k.getBoundingClientRect().top) : 0;
+    if (on) showTab("fertilizer"); else { fitTabRow(); urlNow(); }
+    if (k) { if (on) $("#panelBody").scrollTop += k.getBoundingClientRect().top - y; k.focus({ preventScroll: true }); }
+    else if (focused) { const b = $(".tabs button.active:not([hidden])"); if (b) b.focus({ preventScroll: true }); }
+    WG.say(on ? "Dryland: the Fertigation tab is hidden, and the Fertilizer tab is on show" : "Dryland: the Fertigation tab is hidden");
+  }
+  WG.app.fpWater = fpWater;
   /* A tab row wider than the panel (tablets; some themes on phones) scrolls under the sticky DOWNLOAD at its right end.
      The active tab is scrolled clear of it, so a link to another theme's tab lands on a tab that shows. DOWNLOAD's fade
      marks tabs hidden under it, so it goes ("at-end") once the row is scrolled to its end or fits, where it would only
@@ -1534,7 +1576,10 @@
        while it is the tab on show, Wind erosion's too (2026-12-15); a tab chosen since, or another theme's, follows the
        rule above, so a Wind erosion tab the link did not name opens the new place on its Overview (the final review's
        fix of 2026-12-15). With DOWNLOAD kept on show, a Wind erosion tab shown before it is not the new place's, so the
-       address names none (tabOn null; showTab writes the address), unless it is the link's own */
+       address names none (tabOn null; showTab writes the address), unless it is the link's own. The Field plan's water
+       starts at dryland at a new place (rice, and a crop chosen irrigated at that point before, aside), so its
+       Fertigation tab goes at once (fpWater, 2026-12-21): on show, Fertilizer opens in its place */
+    fpWater();
     const WE = ["overview", "wind", "soil", "practices"], on = $(".tabs button.active"), keep = on && !on.hidden && (on.dataset.tab === linkKeep || !WE.includes(on.dataset.tab));
     if (tabOn !== linkKeep && WE.includes(tabOn)) tabOn = null;
     linkKeep = null;
@@ -1831,7 +1876,7 @@
     if (!r.ok) throw r.e;
     // the Copernicus answer is shown at once; a 3DEP answer that comes later replaces it (later), so nothing waits on it
     const later = r.v.src.startsWith("Copernicus") ? usgs.then(x => (x.ok ? shape(x.v) : null)) : Promise.resolve(null);
-    if (r.v.src.startsWith("Copernicus")) console.warn("USGS 3DEP did not answer in time, using Copernicus DEM until it does");
+    if (r.v.src.startsWith("Copernicus")) console.warn(quick && !quick.ok ? "USGS 3DEP failed, using Copernicus DEM" : "USGS 3DEP did not answer in time, using Copernicus DEM until it does");
     ({ pts, src } = r.v);
     return { e: shape({ pts, src }), later };
   }

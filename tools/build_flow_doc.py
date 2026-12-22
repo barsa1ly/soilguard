@@ -172,7 +172,7 @@ def fig_overview():
 
     src = [
         ("soil", "USDA-NRCS SSURGO soil survey", ["Soil Data Access web service", "map unit, horizons, WEG, I, T, factor C"], False),
-        ("soil", "USGS 3DEP elevation", ["Elevation Point Query Service", "5 points → slope and aspect"], False),
+        ("soil", "USGS 3DEP elevation", ["3DEP elevation image service", "5 points in one request → slope, aspect"], False),
         ("soil", "Land cover", ["NLCD 2021 (MRLC); when blocked,", "Sentinel-2 10 m (Esri / Impact Obs.)"], False),
         ("wx", "gridMET daily weather", ["Univ. of Idaho THREDDS server, 4 km", "rain, grass reference ET₀, Tmax/Tmin"], False),
         ("wx", "NASA MERRA-2 hourly wind (default)", ["NASA POWER API, ~50 km cell", "10 m speed and direction"], False),
@@ -745,8 +745,12 @@ SOURCES = [
     ("Soil survey: map unit, components, horizons, WEG, I, T, climatic factor C, rainfall R, MLRA, yields, plants",
      "USDA-NRCS SSURGO", "Soil Data Access SQL web service (direct)", "survey polygons, mapped at 1:12,000–1:24,000",
      "the Soil tabs show the error; risk cannot be computed"),
-    ("Elevation, slope and aspect", "USGS 3DEP", "Elevation Point Query Service, 5 points (direct)",
-     "best available 3DEP: 1 m lidar where flown, else ~10 m", "Copernicus 90 m elevation via Open-Meteo (after 15 s)"),
+    # elevation as js/app.js fetchElevation reads it: the 5 points in one getSamples request, 3DEP waited for 4 s
+    # (ELEV_WAIT), its request limited to 15 s (review of 2026-12-21)
+    ("Elevation, slope and aspect", "USGS 3DEP", "The National Map's 3DEP elevation image service, getSamples: the 5 "
+     "points in one request (direct)", "best available 3DEP: 1 m lidar where flown, else 3 m (1/9″) or 10 m (1/3″)",
+     "Copernicus 90 m elevation via Open-Meteo, asked at the same time: used when 3DEP fails or has not answered within "
+     "4 s, and replaced by 3DEP's answer if that comes later (3DEP's limit is 15 s)"),
     ("Land cover", "MRLC NLCD 2021; Esri / Impact Observatory", "WMS GetFeatureInfo; ImageServer identify (direct)",
      "30 m; Sentinel-2 10 m", "Sentinel-2 when NLCD is blocked (currently always: MRLC refuses web-page requests)"),
     ("Daily rain, grass reference ET₀, Tmax, Tmin", "University of Idaho gridMET", "THREDDS OPeNDAP, one cell (direct)",
@@ -978,7 +982,7 @@ RESULTS = [
     ("Prevailing erosive direction", "sector with most erosive energy", "calibrated wind direction"),
     ("Wind Erodibility Group, C, land cover", "read as published (WEG recomputed if you edit)", "SSURGO; NLCD or Sentinel-2"),
     ("Soil profile, water properties", "Saxton & Rawls for edited layers", "SSURGO horizons"),
-    ("Slope", "finite differences", "USGS 3DEP"),
+    ("Slope", "finite differences", "USGS 3DEP (Copernicus via Open-Meteo as backup)"),
     ("Moisture chart", "monthly sums", "gridMET (or its fallbacks)"),
     ("Airport vs model card", "same-hour comparison", "NOAA GHCNh and the model at the station's cell"),
     ("Practice plan", "Texas rules in practices.js; every other state's profile (data/practices/XX.json)",
@@ -1054,8 +1058,10 @@ STEPS = [
      "bodies (USGS NHD). If it fails, the app says why and downloads nothing."),
     ("Soil.", " Soil Data Access finds the SSURGO map unit under the point, then runs 8 queries at once. The soil engine "
      "derives texture, WEG, I and water properties, and the risk card can show E as soon as the soil arrives."),
-    ("Elevation and land cover, at the same time.", " Five USGS 3DEP elevations give slope and aspect (15 s limit, then "
-     "Copernicus via Open-Meteo). Land cover comes from NLCD (8 s limit) or the Sentinel-2 10 m map."),
+    ("Elevation and land cover, at the same time.", " Five USGS 3DEP elevations, one request to The National Map's 3DEP "
+     "elevation image service, give slope and aspect; if they fail or have not come within 4 s, Copernicus elevations "
+     "via Open-Meteo, asked at the same time, are used instead, and replaced by 3DEP's if those come later. Land cover "
+     "comes from NLCD (8 s limit) or the Sentinel-2 10 m map."),
     ("Gridded wind and moisture, at the same time.", " Hourly wind for the chosen period comes straight from NASA "
      "(MERRA-2 through NASA POWER, usually 1–3 s). If NASA errors or has not answered within 20 s, the app switches to "
      "ECMWF through Open-Meteo. Daily rain and ET₀ come from gridMET, else NASA POWER, else Open-Meteo. The Wind tab "
@@ -1083,7 +1089,8 @@ LIMITS = [
     ("Open-Meteo is a backup.", " Every default source is direct, except the soil moisture models by depth (ERA5-Land, "
      "ECMWF IFS), which only Open-Meteo's copy serves without a personal key. Otherwise Open-Meteo steps in for wind when NASA POWER "
      "errors or has not answered within 20 s, for daily weather when gridMET and NASA POWER both fail, for elevation when "
-     "USGS fails, and when you choose ECMWF (Copernicus's own store needs each user's key and a queued job). After "
+     "USGS 3DEP fails or has not answered within 4 s, and when you choose ECMWF (Copernicus's own store needs each "
+     "user's key and a queued job). After "
      "calibration both models give 1,291–1,295 erosive h/yr at Lubbock."),
     ("NLCD is blocked.", " MRLC's server refuses requests from web pages, so land cover currently always comes from the "
      "Sentinel-2 10 m map."),

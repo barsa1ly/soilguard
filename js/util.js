@@ -161,22 +161,32 @@ WG.util = (function () {
     if (trial && trial === B && B.trial) { B.trial = null; B.end(); }
   }
 
-  /* Asked again, at most twice, when the server is busy or failing (HTTP 429, 502, 503, 504) or the request did not get
-     through (fetch's TypeError: the network dropped, or an error page came without a CORS header): after about 1 s,
-     then 3 s, each times a random 0.5 to 1.5 so that pages turned away at the same moment do not all come back at once,
+  /* Asked again, at most twice, when the server is busy or failing (HTTP 429, 502, 503, 504): after about 1 s, then
+     3 s, each times a random 0.5 to 1.5 so that pages turned away at the same moment do not all come back at once,
      or after the server's Retry-After (seconds or a date, where the server lets pages read it), at least 0.5 s (a
      Retry-After of 0 or a past date would send the page straight back to a server that said it is busy) and at most
-     20 s. The place in line is let go while it waits. A 502, a 504 or a request that did not get through is asked
-     again only when it failed within 8 s: one that came later is most likely a gateway that has already waited its own
-     limit for the server behind it (an NHDPlus HR query failed after 10 s on 12 Nov 2026), and two more tries would
-     triple the wait for an error. Never on another 4xx (the same question gets the same answer), on the caller's stop,
-     or on this module's own time limit (a 45 s wait should not become 135 s). POST is asked again too: the app's POSTs
-     are read-only queries (Soil Data Access, ACIS, The National Map's query by POST), so a second ask changes nothing
-     on the server. A caller with another server to turn to asks one time only (opts.once: js/basins.js and the area
-     tool's USGS NHD, whose copies are read at once after a 502); three tries would also count three failures, enough
-     to leave the whole server alone (above). */
+     20 s. The place in line is let go while it waits. A request that did not get through (fetch's TypeError) is asked
+     again once only, and not at all when it was sent while its server was "cut off": 2 such failures in a row from
+     that server in this visit, with no answer between (any answer from it, of any status, ends that). The browser
+     gives the same TypeError, with nothing more said, for a dropped connection, which a second try mends, and for an
+     answer without a CORS header, which no try mends: the University of Idaho's file server
+     (www.northwestknowledge.net/metdata/data) sends none for any file since mid-November 2026, and The National Map's
+     3DEP getSamples has failed that way too. With two more tries each such request was 3 requests and 3 console
+     errors; now the first to a server are 2 each and the rest 1, and a dropped connection still gets its second try.
+     The app's own files (same origin) cannot be refused that way and keep both tries. A 502, a 504 or a request that
+     did not get through is asked again only when it failed within 8 s: one that came later is most likely a gateway
+     that has already waited its own limit for the server behind it (an NHDPlus HR query failed after 10 s on 12 Nov
+     2026), and two more tries would triple the wait for an error. Never on another 4xx (the same question gets the
+     same answer), on the caller's stop, or on this module's own time limit (a 45 s wait should not become 135 s). POST
+     is asked again too: the app's POSTs are read-only queries (Soil Data Access, ACIS, The National Map's query by
+     POST), so a second ask changes nothing on the server. A caller with another server to turn to asks one time only
+     (opts.once: js/basins.js, the area tool's USGS NHD, whose copies are read at once after a 502, and the check of
+     gridMET's file server in js/wind.js); three tries would also count three failures, enough to leave the whole
+     server alone (above). */
   const BUSY = new Set([429, 503]), GATE = new Set([502, 504]), SLOW_MS = 8000, BACK = [1000, 3000], BACK_MAX = 20000;
-  const again = (r, err, ms) => (err ? err instanceof TypeError && ms < SLOW_MS : BUSY.has(r.status) || (GATE.has(r.status) && ms < SLOW_MS));
+  const CUT_N = 2, cut = new Map(); // host -> requests to it in a row that did not get through (fetch's TypeError), no answer between
+  // more: a TypeError may be asked again (this request's first, to a server not cut off when it was sent; the app's own files: always)
+  const again = (r, err, ms, more) => (err ? err instanceof TypeError && more && ms < SLOW_MS : BUSY.has(r.status) || (GATE.has(r.status) && ms < SLOW_MS));
   function backoff(r, k) {
     const h = r ? (r.headers.get("Retry-After") || "").trim() : "", ms = !h ? NaN : /^\d+$/.test(h) ? h * 1000 : Date.parse(h) - Date.now();
     return Math.min(BACK_MAX, Number.isFinite(ms) ? Math.max(500, ms) : BACK[k] * (0.5 + Math.random()));
@@ -200,18 +210,22 @@ WG.util = (function () {
     const late = () => { over = true; if (o.plain) ctrl.abort(); else ctrl.abort(new Error(`${host} did not answer in time`)); };
     if (sig) { if (sig.aborted) stop(); else sig.addEventListener("abort", stop, { once: true }); }
     try {
-      for (let k = 0; ; k++) {
+      for (let k = 0, nt = 0; ; k++) { // nt: this request's tries that did not get through
         if (!own) await slot(host, ctrl.signal);
-        let r = null, err = null, t0 = 0, B = null;
+        let r = null, err = null, t0 = 0, B = null, open = true;
         try {
           if (!own) B = await pass(host);
           if (o.timeoutMs) timer = setTimeout(late, o.timeoutMs);
           if (o.headerMs) hdr = setTimeout(late, o.headerMs);
+          open = own || (cut.get(host) || 0) < CUT_N; // the server not cut off as this try is sent
           t0 = Date.now();
           r = await fetch(url, { ...opts, signal: ctrl.signal });
         } catch (e) { err = e; } finally { clearTimeout(hdr); if (!own) free(host); }
         if (!own && !(err && err.busy)) mark(host, err ? (ctrl.signal.aborted || over ? null : true) : r.status >= 500 || r.status === 429, B);
-        if (k < BACK.length && !opts.once && !ctrl.signal.aborted && again(r, err, Date.now() - t0)) {
+        const blocked = err instanceof TypeError && !ctrl.signal.aborted;
+        if (blocked) nt++;
+        if (!own) { if (r) cut.delete(host); else if (blocked) cut.set(host, (cut.get(host) || 0) + 1); }
+        if (k < BACK.length && !opts.once && !ctrl.signal.aborted && again(r, err, Date.now() - t0, own || (open && nt === 1))) {
           clearTimeout(timer);
           const ms = backoff(r, k);
           if (r && r.body) r.body.cancel().catch(() => {});
@@ -220,8 +234,11 @@ WG.util = (function () {
         }
         /* the browser's own words for a request that did not get through ("Failed to fetch", "NetworkError when
            attempting to fetch resource", "Load failed"), said plainly with the server's name; still a TypeError, which
-           callers test for */
-        if (err) throw err instanceof TypeError ? Object.assign(new TypeError(`${host} did not answer: the server may be down, or the connection dropped`), { cause: err }) : err;
+           callers test for. The browser gives the same TypeError for an answer without a CORS header, which it hides
+           from the page (gridMET's file server), so the words say that too (owner, 2026-12-21: "do all"), but not for the
+           app's own files, which no CORS header can refuse (review of 2026-12-21); both keep "did not answer", which
+           js/wind.js and js/soilmaps.js look for */
+        if (err) throw err instanceof TypeError ? Object.assign(new TypeError(`${host} did not answer${own ? "" : ", or does not let web pages read its answer"}: the server may be down, or the connection dropped`), { cause: err }) : err;
         if (!o.read) { lent = true; return r; }
         return await o.read(r);
       }
