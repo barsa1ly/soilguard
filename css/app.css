@@ -764,11 +764,11 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .brand span { display: none; }
   .map-tools { top: calc(max(10px, env(safe-area-inset-top)) + 54px); right: 10px; }
   .app.has-site .map-tools { gap: 6px; }
-  /* the legend at the foot of the map, at most a quarter of the screen, scrolling inside: shown while the map has the
+  /* the legend at the foot of the map, at most a third of the screen (a quarter until 2026-12-23: the Drought Monitor's now fits whole), scrolling inside: shown while the map has the
      screen (no location, or the results lowered to their bar), hidden while the results take most of it */
   .app.has-site:not(.map-big) .legend { display: none; }
   .legend { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 16px); left: 10px; max-width: min(320px, calc(100% - 66px)); /* clear of the reset button */
-    max-height: 26vh; max-height: 26dvh; overflow: auto; overscroll-behavior: contain; }
+    max-height: 34vh; max-height: 34dvh; overflow: auto; overscroll-behavior: contain; }
   .legend > h5:first-child { position: sticky; top: -10px; z-index: 1; margin: -10px -12px 6px; padding: 10px 12px 2px; background: rgba(255, 255, 255, .97); }
   .legend > h5:first-child button { padding: 2px 0 2px 8px; }
   .app.has-site.map-big .legend, .app.has-site.map-big .time-bar { bottom: 28px; } /* the bar's top is 16 px into the map */
@@ -2318,7 +2318,70 @@ table.grid td small.cls { display: block; font-size: 11px; line-height: 1.25; co
   #fpAns, .fp-revfoot, .wx-chips, .wx-tu, .hint, .linkrow, .risk-links, .so-go, .fp-act, .fp-revise, [data-prac-all] { display: none !important; }
   .card p.fine, .card .fp-list li, .risk-text, .fp-note p { max-width: none; }
   /* what is drawn with a background colour (scales, bars, swatches) is printed with it: a browser leaves backgrounds out */
-  :is(.risk-scale div, .month-strip i, .calendar .cell, .sw, .so-c, .prac-n, .rs i, .dr-m, .dr-m i, .dr-52 button, .pf-bar i, .pf-stop, .pf-key i, .fp-bar, .fp-bar *, .fp-leg i, .fp-leg b, .fp-cr, .fp-cbar i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :is(.risk-scale div, .month-strip i, .calendar .cell, .sw, .so-c, .prac-n, .rs i, .dr-m, .dr-m i, .dr-52 button, .dr-30 i, .pf-bar i, .pf-stop, .pf-key i, .fp-bar, .fp-bar *, .fp-leg i, .fp-leg b, .fp-cr, .fp-cbar i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .fold-card > summary::before, .prac > summary::after { display: none; }
   .sheet, .pin { animation: none !important; }
 }
+
+/* ---------- Drought & weather's Overview: rain and the week ahead (2026-12-23) ----------
+   Two halves in one card, one under the other in the panel's usual width and side by side in a wide one. */
+.dr-wk2 { display: grid; gap: 12px; }
+.dr-wk2 > div { min-width: 0; }
+#drRain:has(> .dr-wait) { min-height: 172px; } #drNext:has(> .dr-wait) { min-height: 200px; } /* each half's room kept while it is read, so that the cards below do not move */
+.dr-wk2 > div + div { padding-top: 12px; border-top: 1px solid var(--line); }
+@container (min-width: 640px) {
+  .dr-wk2 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; } /* the seven columns need the room */
+  .dr-wk2 > div + div { padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--line); }
+}
+.dr-wk h4 { margin: 0 0 4px; font-size: 13.5px; font-weight: 650; }
+.dr-wk h4 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.dr-tot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; font-size: 14px; color: var(--ink-2); }
+.dr-tot > b { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dr-tot small { color: var(--muted); }
+.dr-30 { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; align-items: end; height: 46px; margin: 8px 0 3px; border-bottom: 1px solid var(--muted); }
+.dr-30 i { height: var(--h); border-radius: 1.5px 1.5px 0 0; background: var(--blue); }
+.dr-30 i.no { height: 100%; background: repeating-linear-gradient(135deg, #b9b5a8 0 1.5px, transparent 1.5px 5px); } /* no value yet: not a dry day */
+.dr-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 6px 0 8px; }
+.dr-7 > div { position: relative; display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 7px 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); font-size: 12px; line-height: 1.3; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dr-7 b { font-size: 16px; font-weight: 650; color: var(--ink); }
+.dr-7 .lo { font-size: 14px; }
+.dr-7 .po { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; color: #1f5f8a; }
+.dr-7 .po svg { flex: none; width: 9px; height: 9px; fill: currentColor; }
+/* a narrow column holds 100% too: a phone's, and the two halves' side by side */
+@container (max-width: 400px) { .dr-7 .po { gap: 1px; font-size: 11px; } .dr-7 .po svg { width: 8px; height: 8px; } }
+@container (min-width: 640px) and (max-width: 819px) { .dr-7 .po { gap: 1px; font-size: 11px; } .dr-7 .po svg { width: 8px; height: 8px; } }
+.dr-qpf { margin: 0; font-size: 13.5px; }
+
+/* ---------- Soil moisture charts: the (i) of the water a crop can use (js/soilmoisture.js, 2026-12-23) ----------
+   Beside the title, in a card's head that also has its tag and download button; no room taken where it is empty. */
+.card-h > .smm-i { flex: none; margin: 0 auto 0 -10px; }
+.smm-i:empty { display: none; }
+
+/* ---------- the map legend: one class alone (js/shares.js, 2026-12-23) ----------
+   A class's row is a button as tall as the row was; the chosen one is tinted, the others go pale, their words still
+   readable (5:1). The line under the rows is always there, one line high and at the foot of a legend that scrolls (a
+   phone's): it is seen at once, and no row moves under the finger. */
+.legend .row.lone { width: calc(100% + 12px); margin: 0 -6px; padding: 1.5px 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+.legend .lc-key .row.lone { width: calc(100% + 6px); margin: 0 -3px; padding: 2px 3px; border-radius: 4px; }
+.legend .row.lone:hover { background: rgba(28, 36, 32, .06); }
+.legend .row.lone[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.legend .row.lone:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.lone-on > .rows > .row:not([aria-pressed="true"]), .lone-on > .rows > .row:not([aria-pressed="true"]) > .lpct { color: #69716a; }
+.lone-on > .rows > .row:not([aria-pressed="true"]) > .sw, .lone-on > .rows > .lscale { opacity: .3; }
+.legend .lone-l { position: sticky; bottom: -10px; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 4px -12px -4px; padding: 0 12px 4px; background: rgba(255, 255, 255, .97); font-size: 11px; line-height: 16px; color: var(--muted); }
+.legend .lone-l > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.legend .lone-l > .link { flex: none; min-height: 0; margin: -6px -8px; padding: 6px 8px; font-size: 11.5px; line-height: 16px; }
+.legend .lone-m { display: none; } /* the map's name, for the phone's small box below, where the legend's title is hidden */
+.legend.min .lone-l { display: none; }
+.legend.min .lone-on > .lone-l, .legend.min.lone-on > .lone-l { display: flex; } /* a shut legend still says that the map shows one class */
+@media (any-pointer: coarse) { .legend .row.lone, .legend .lc-key .row.lone { padding-top: 5px; padding-bottom: 5px; } }
+@media (max-width: 767px) { /* a phone's results hide the legend: its line stays over the map, which still shows one class */
+  .app.has-site:not(.map-big) .map-pane .legend:is(.lone-on, :has(> .lone-on)) { display: block; top: auto; bottom: 28px; max-height: none; padding: 6px 12px; overflow: hidden; }
+  .app.has-site:not(.map-big) .map-pane.ts-on .legend:is(.lone-on, :has(> .lone-on)) { bottom: calc(var(--ts-h, 0px) + 36px); max-width: calc(100% - 76px); }
+  .app.has-site:not(.map-big) .legend > :not(.lone-l, .lc.lone-on), .app.has-site:not(.map-big) .legend > .lc > :not(.lone-l), .app.has-site:not(.map-big) .legend:not(.lone-on) > .lone-l { display: none; }
+  .app.has-site:not(.map-big) .legend > .lc.lone-on { margin: 0; padding: 0; border: 0; }
+  .app.has-site:not(.map-big) .legend .lone-m { display: inline; }
+  .app.has-site:not(.map-big) .legend .lone-l > span { white-space: normal; } /* the name and the class in full, on two lines if need be */
+}
+.mi-lay .mi-only { margin-top: 4px; } /* the saved image's line: "Only this class is shown." */
+.fg-one, .fg-one img { image-rendering: pixelated; } /* no blended colours between two classes, for the filter to take for a third */

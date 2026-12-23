@@ -134,12 +134,16 @@ WG.weather = (function () {
   const tempRamp = () => (ramp = ramp || legendJSON().catch(() => new Promise(r => setTimeout(r, 2000)).then(legendJSON)).then(async j => { // about 1.9 MB, once; a second try if the first fails
     const lg = j.layers.find(l => l.legend.length > 100).legend, cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
     const color = e => new Promise(res => { const im = new Image(); im.onload = () => { cv.width = im.width; cv.height = im.height; cx.drawImage(im, 0, 0); const p = cx.getImageData(im.width >> 1, im.height >> 1, 1, 1).data; res(`rgb(${p[0]},${p[1]},${p[2]})`); }; im.onerror = () => res(null); im.src = `data:${e.contentType};base64,${e.imageData}`; });
-    const steps = [];
-    for (const e of lg) { const hi = +String(e.label).split(" - ").pop(); if (hi % 5 === 0 && hi >= -10 && hi <= 110) steps.push({ f: hi, c: await color(e) }); }
-    return steps.filter(s => s.c);
+    const all = [];
+    for (const e of lg) all.push({ f: +String(e.label).split(" - ").pop(), c: await color(e) }); // f: the step's upper end
+    const has = all.filter(s => s.c), steps = has.filter(s => s.f % 5 === 0 && s.f >= -10 && s.f <= 110);
+    return Object.assign(steps, { all: has });
   }).catch(e => { ramp = null; throw e; })); // asked again next time
   const temp = (key, name, sub, layer, fp, def) => ({ key, name, sub, def, layer: wms(NDFD, layer, { attribution: NWS_ATTR, refresh: 30 }), refresh: 30, dateOf: ndfdDay(fp, key[0] === "l"),
-    shares: { id: `ndfd${layer}`, wms: { url: NDFD, layers: layer }, none: "No data", full: true }, // the scale cut at its ticks
+    // the classes: every 1 °F colour of the service's scale, cut at the legend's ticks (2026-12-23: cut from every fifth colour, as
+    // the short scale is drawn, a class began about 2 °F too low, which a class shown alone on the map would show)
+    shares: { id: `ndfd${layer}`, wms: { url: NDFD, layers: layer }, none: "No data", full: true,
+      classes: it => tempRamp().then(({ all }) => WG.shares.bins({ scale: all.map(x => x.c), ticks: it.legend.ticks.map(([, t], i) => [all.findIndex(x => x.f > 20 * i) / all.length, t]) })) },
     note: "National Weather Service forecast (NDFD, 2.5 km), updated every 30 minutes. Day 1 is the next daytime high or night-time low.",
     legend: { title: name, unit: () => UN.sym("temp"), scale: [], ticks: [] },
     // ticks at 0, 20 ... 100 °F, each at its own place on the scale, written in the unit chosen when the legend is drawn
@@ -163,8 +167,9 @@ WG.weather = (function () {
       legend: { title: name, get rows() { return dmClasses(); } }, // a getter: DCLASS is defined further down
       down: "The Drought Monitor's map server is not answering.",
       dateOf: () => usdmDate().then(d => Wd.dayLabel(d - (weeksBack || 0) * 7)),
-      // the week's own dated map (the same as usdm_current for this week; kept in the browser as a dated week)
-      shares: { id: key, tag: () => usdmDate().then(d => d - (weeksBack || 0) * 7), url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } };
+      // the week's own dated map (the same as usdm_current for this week; kept in the browser as a dated week);
+      // kin: one map whatever the week, so a class shown alone (js/shares.js) stays from week to week (2026-12-23)
+      shares: { id: key, kin: "usdm", tag: () => usdmDate().then(d => d - (weeksBack || 0) * 7), url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } };
   };
   // the week chosen on the bar is in the past-week layer's name (usdm20261104); this week's until one is chosen
   const usdmPast = watched(TM.usdmLayer()), prismRain = TM.prismLayer("rain"), prismTemp = TM.prismLayer("temp");
@@ -208,7 +213,7 @@ WG.weather = (function () {
       { key: "usdmPast", name: "Drought Monitor, a past week", sub: "any week since January 2000: on the time slider at the map's foot", layer: usdmPast,
         note: `D0 abnormally dry, D1 moderate, D2 severe, D3 extreme, D4 exceptional drought. ${USDM_DATED} ${USDM_CREDIT}`,
         legend: { title: "Drought Monitor, a past week", get rows() { return dmClasses(); } }, down: "The Drought Monitor's map server is not answering.", dateOf: () => TM.label("usdm").replace(/^Week of /, "") || null, // the week chosen on the time slider or the Drought tab's charts
-        shares: { id: "usdmPast", tag: pastWeek, url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } },
+        shares: { id: "usdmPast", kin: "usdm", tag: pastWeek, url: (b, W, H, t) => usdmMapUrl(+t, b, W, H), classes: dmClasses, none: DM_NONE } },
       { key: "dro1", name: "Drought outlook, this month", sub: "NOAA Climate Prediction Center", layer: wms(DRO, "5", { attribution: "NOAA CPC" }), dateOf: droTo(1),
         note: "Where drought is expected to persist, improve, end or develop by the end of the month: NOAA Climate Prediction Center's monthly drought outlook, issued on the month's last day.",
         legend: { title: "Monthly drought outlook", img: legendImg(DRO, "5") }, shares: droShares("5", 1) },
@@ -539,7 +544,7 @@ WG.weather = (function () {
       const b = sel && el.querySelector(sel);
       if (b && b.getClientRects().length) b.focus({ preventScroll: true });
     };
-    const setSrc = k => { per.src = k === "gridmet" ? "gridmet" : "prism"; try { localStorage.setItem("fg.wxsrc", per.src); } catch (x) { /* storage off */ } Y.clear(); redo(); };
+    const setSrc = k => { per.src = k === "gridmet" ? "gridmet" : "prism"; try { localStorage.setItem("fg.wxsrc", per.src); } catch (x) { /* storage off */ } Y.clear(); redo(); if (drRain) drRain(); }; // the Overview's 30 days follow the source
     q("#wxSrc").onchange = e => setSrc(e.target.value);
     q("#wxKv").onclick = e => { const b = e.target.closest("[data-wx-src]"); if (b) setSrc(b.dataset.wxSrc); };
     el.querySelectorAll("[data-wx-preset]").forEach(b => { b.onclick = () => { setPreset(b.dataset.wxPreset); redo(); }; });
@@ -725,16 +730,24 @@ WG.weather = (function () {
      intervals ("start/PT6H"). An interval's amount is spread evenly over its hours and each hour put on the local day it
      starts in (the cell's own time zone). CPC's 6-10 and 8-14 day outlooks give the most likely tercile and its chance. */
   const NWS = "https://api.weather.gov", CPC = "https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/";
-  const nwsPoint = (lat, lon) => once("nwsPoint", () => WG.util.fetchJSON(`${NWS}/points/${lat.toFixed(4)},${lon.toFixed(4)}`, { headers: { Accept: "application/geo+json" } }, 20000));
+  const NWS_H = { headers: { Accept: "application/geo+json" } };
+  const nwsPoint = (lat, lon) => once("nwsPoint", () => WG.util.fetchJSON(`${NWS}/points/${lat.toFixed(4)},${lon.toFixed(4)}`, NWS_H, 20000));
+  // the cell's two answers (P: the point's properties), read once for the Forecast tab and the Overview's week ahead (2026-12-23);
+  // kept under the cell's own address, so that an answer asked for late is never taken for another place's
+  const nwsRead = url => once(`nws:${url}`, () => WG.util.fetchJSON(url, NWS_H, 20000)), nwsForecast = P => nwsRead(P.forecast), nwsGrid = P => nwsRead(P.forecastGridData);
   const hours = dur => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?/.exec(dur) || []; return (+m[1] || 0) * 24 + (+m[2] || 0); };
-  // an interval series (values over "start/duration") as values per local day: sum (amounts), max or min
-  function perDay(series, tz, how) {
-    const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }), out = new Map();
+  /* an interval series (values over "start/duration") as values per local day: sum (amounts), max or min. from (ms), for
+     an amount: only what is still to come counts. The grid keeps the hours since midnight, so rain that had already
+     fallen was given as forecast (2026-12-23); today stays in the answer, at 0 when all its hours are over */
+  function perDay(series, tz, how, from = -Infinity) {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }), out = new Map(), today = from > 0 ? day.format(new Date(from)) : "";
     (series && series.values || []).forEach(({ validTime, value }) => {
       if (!ok(value)) return;
       const [s, dur] = validTime.split("/"), t0 = Date.parse(s), h = Math.max(1, hours(dur));
       for (let k = 0; k < h; k++) {
-        const d = day.format(new Date(t0 + k * 3600e3)), v = how === "sum" ? value / h : value, was = out.get(d);
+        const t = t0 + k * 3600e3, d = day.format(new Date(t)), over = t + 3600e3 <= from;
+        if (over && d !== today) continue;
+        const v = over ? 0 : how === "sum" ? value / h : value, was = out.get(d);
         out.set(d, was === undefined ? v : how === "sum" ? was + v : how === "max" ? Math.max(was, v) : Math.min(was, v));
       }
     });
@@ -744,24 +757,34 @@ WG.weather = (function () {
     .then(j => (j.features && j.features[0] ? j.features[0].attributes : null));
   const CAT = { Above: "above normal", Below: "below normal", Normal: "near normal", EC: "equal chances" };
   const tercile = a => (a === undefined ? "could not be read" : !a ? "no outlook here" : a.cat === "EC" || !ok(+a.prob) ? "equal chances" : `${CAT[a.cat] || a.cat}, ${fmt(+a.prob, 0)}% chance or more`);
-  /* the forecast's 12-hour periods as one row a day, each day with the night after it (a forecast that starts at night: a
-     row with its low only), in the service's own words, with the chance of rain and the day's wind, which decides
-     spraying and blowing dust (2026-12-22: 14 rows for 7 days, and no wind though it is in the same answer) */
-  function dayRows(periods, toC) {
-    const rows = [];
+  const fcWords = p => String(p.shortForecast || "").toLowerCase();
+  const fcTemp = p => UN.num("temp", p.temperatureUnit === "F" ? (p.temperature - 32) / 1.8 : p.temperature, 0);
+  /* the forecast's 12-hour periods as days, for the Forecast tab's rows and the Overview's seven columns, so that both say
+     the same (2026-12-23): d the day's period and n the night's after it (either may be null), the day's date and name, the
+     chance of rain by day (pd) and by night (pn), null where the service gives none, and what the chance is of (what) */
+  function fcDays(periods) {
+    const rows = [], pop = p => (p && p.probabilityOfPrecipitation && ok(p.probabilityOfPrecipitation.value) ? p.probabilityOfPrecipitation.value : null);
     periods.forEach(p => { const r = rows[rows.length - 1]; if (p.isDaytime) rows.push({ d: p, n: null }); else if (r && r.d && !r.n) r.n = p; else rows.push({ d: null, n: p }); });
-    const pop = p => (p && p.probabilityOfPrecipitation && ok(p.probabilityOfPrecipitation.value) ? p.probabilityOfPrecipitation.value : 0), T = p => UN.num("temp", toC(p.temperature, p.temperatureUnit), 0);
-    const words = p => String(p.shortForecast || "").toLowerCase(), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+    return rows.map(({ d, n }) => {
+      const date = String((d || n).startTime).slice(0, 10), [y, m, dd] = date.split("-").map(Number); // the local day, as the service writes it
+      const wd = long => new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { weekday: long ? "long" : "short", timeZone: "UTC" });
+      const both = `${d ? fcWords(d) : ""} ${n ? fcWords(n) : ""}`, snow = /snow|flurr/.test(both), wet = /rain|shower|drizzle|t-?storm|thunder/.test(both.replace(/snow showers?/g, "snow"));
+      return { d, n, date, dd, wd, tonight: !d && /^(tonight|overnight)$/i.test(n.name || ""), pd: pop(d), pn: pop(n),
+        what: /sleet|freezing|wintry|\bice\b/.test(both) ? "precipitation" : !snow ? "rain" : wet ? "rain or snow" : "snow" }; // the chance is of any of them
+    });
+  }
+  /* the periods as one row a day, each day with the night after it (a forecast that starts at night: a row with its low
+     only), in the service's own words, with the chance of rain and the day's wind, which decides spraying and blowing dust
+     (2026-12-22: 14 rows for 7 days, and no wind though it is in the same answer) */
+  function dayRows(periods) {
+    const words = fcWords, T = fcTemp, cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
     const wind = p => {
       const m = /^(\d+)(?: to (\d+))? mph$/.exec(String(p.windSpeed || "").trim()), x = v => UN.num("wind", UN.fromUnit("wind", +v, "mph"), 0);
       const s = m ? `${x(m[1])}${m[2] ? `–${x(m[2])}` : ""} ${UN.sym("wind")}` : String(p.windSpeed || "");
       return s ? `${p.windDirection ? `${p.windDirection} ` : ""}${s}` : "";
     };
-    return rows.map(({ d, n }) => {
-      const p = d || n, [y, m, dd] = String(p.startTime).slice(0, 10).split("-").map(Number); // the local day, as the service writes it
-      const day = d || !/^(tonight|overnight)$/i.test(n.name || "") ? `${new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${dd}` : n.name;
-      const pd = pop(d), pn = pop(n), both = `${d ? words(d) : ""} ${n ? words(n) : ""}`, snow = /snow|flurr/.test(both), wet = /rain|shower|drizzle|t-?storm|thunder/.test(both.replace(/snow showers?/g, "snow"));
-      const what = /sleet|freezing|wintry|\bice\b/.test(both) ? "precipitation" : !snow ? "rain" : wet ? "rain or snow" : "snow"; // the chance is of any of them
+    return fcDays(periods).map(({ d, n, dd, wd, tonight, pd, pn, what }) => {
+      const p = d || n, day = tonight ? n.name : `${wd()} ${dd}`;
       const w = [pd || pn ? `<b>${Math.max(pd, pn)}% ${what}</b>${d && pn > pd ? " at night" : ""}` : "", esc(wind(p))].filter(Boolean).join(" · ");
       const text = d && n ? (words(d) === words(n) ? cap1(words(d)) : `${cap1(words(d))}; night: ${words(n)}`) : `${cap1(words(p))}`;
       return `<div class="wx-day"><b>${esc(day)}</b><span>${esc(text)}${w ? `<span class="wx-w">${w}</span>` : ""}</span><b>${d && n ? `<span class="vh">high </span>${T(d)} / <span class="vh">low </span>${T(n)}` : d ? `high ${T(d)}` : `low ${T(n)}`} ${esc(UN.sym("temp"))}</b></div>`;
@@ -779,7 +802,7 @@ WG.weather = (function () {
       <div id="fcChart">${cardOf("fcChartWait", "Forecast highs, lows and rain by day", reading("the National Weather Service's forecast grid"))}</div>`;
     const put = (id, html) => { const x = el.querySelector(`#${id}`); if (x && live()) x.innerHTML = html; return !!x && live(); };
     const no = (id, h, what, e) => put(id, cardOf(`${id}X`, h, `<p class="fine">Could not read ${esc(what)}: ${esc(why(e))}. ${RETRY}</p>`));
-    const u = UN.sym("temp"), up = UN.sym("precip"), fToC = (t, unit) => (unit === "F" ? (t - 32) / 1.8 : t);
+    const u = UN.sym("temp"), up = UN.sym("precip");
     const outl = (t, a, b) => `<div><span>${t}${a && a.start_date ? ` (${new Date(a.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}–${new Date(a.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })})` : ""}</span><b class="txt">Temperature: ${esc(tercile(a))}</b><b class="txt">Rain and snow: ${esc(tercile(b))}</b>${a === undefined || b === undefined ? `<span>${RETRY}</span>` : ""}</div>`;
     const outlooks = once("cpcOutlooks", () => Promise.all([["cpc_6_10_day_outlk", 0], ["cpc_6_10_day_outlk", 1], ["cpc_8_14_day_outlk", 0], ["cpc_8_14_day_outlk", 1]].map(([p, l]) => outlook(p, l, lat, lon).catch(e => { console.warn("CPC outlook", p, l, e); return undefined; }))))
       .then(a => { if (live() && a.includes(undefined)) forget("cpcOutlooks"); return a; }) // one that did not come is asked again by its reload button (2026-12-22: it was kept as an answer)
@@ -791,15 +814,15 @@ WG.weather = (function () {
       await outlooks; return;
     }
     if (!live()) return;
-    const tz = P.timeZone, H = { headers: { Accept: "application/geo+json" } };
-    const days7 = once("nwsForecast", () => WG.util.fetchJSON(P.forecast, H, 20000)).then(fc => {
-      const rows = dayRows(fc.properties.periods || [], fToC);
+    const tz = P.timeZone;
+    const days7 = nwsForecast(P).then(fc => {
+      const rows = dayRows(fc.properties.periods || []);
       put("fcDays", `<div class="card"><div class="card-h"><h3>The next seven days <small>high / low</small></h3><div class="card-tools"><span class="tag">${esc(P.relativeLocation ? `${P.relativeLocation.properties.city}, ${P.relativeLocation.properties.state}` : "")}</span>${tempUnit()}</div></div><div class="wx-days">${rows}</div>
         <p class="fine">National Weather Service forecast for its 2.5 km cell ${esc(`${P.gridId} ${P.gridX},${P.gridY}`)} (office ${esc(P.cwa)}), updated ${new Date(fc.properties.updateTime || fc.properties.updated).toLocaleString("en-US", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}.</p></div>`);
     }, e => no("fcDays", "The next seven days", "the National Weather Service forecast", e));
     // the daily chart: highs and lows on one chart, rain on its own below (two quantities, two scales, two charts)
-    const chart = once("nwsGrid", () => WG.util.fetchJSON(P.forecastGridData, H, 20000)).then(grid => {
-      const g = grid.properties, q = perDay(g.quantitativePrecipitation, tz, "sum"), hi = perDay(g.maxTemperature, tz, "max"), lo = perDay(g.minTemperature, tz, "min"), pop = perDay(g.probabilityOfPrecipitation, tz, "max");
+    const chart = nwsGrid(P).then(grid => {
+      const g = grid.properties, q = perDay(g.quantitativePrecipitation, tz, "sum", Date.now()), hi = perDay(g.maxTemperature, tz, "max"), lo = perDay(g.minTemperature, tz, "min"), pop = perDay(g.probabilityOfPrecipitation, tz, "max");
       const days = [...new Set([...hi.keys(), ...lo.keys(), ...q.keys()])].sort().slice(0, 8);
       const labels = days.map(d => { const [y, m, dd] = d.split("-").map(Number); return `${new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${dd} ${MONTHS[m - 1]}`; });
       const tick = { maxRotation: 0, callback: v => String(labels[v] ?? "").replace(/ [A-Za-z]+$/, "") }; // "Wed 23"; the CSV keeps the month
@@ -813,7 +836,7 @@ WG.weather = (function () {
       const sub = `${siteLine()} · NWS ${P.gridId} ${P.gridX},${P.gridY}`;
       if (!put("fcChart", `${card("wxFcst", "Forecast highs and lows by day", 210, { file: "forecast_temperature", x: "Day", sub })}
         ${card("wxFcstRain", "Forecast rain by day", 170, { file: "forecast_rain", x: "Day", sub,
-          foot: `Rain is the forecast amount (QPF), each 6-hour amount spread over its hours and summed by local day; the last day may be part of a day. Issued ${new Date(g.updateTime).toLocaleString("en-US", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}.` })}`)) return;
+          foot: `Rain is the forecast amount (QPF), each 6-hour amount spread over its hours and summed by local day; today's is what is still to come, and the last day may be part of a day. Issued ${new Date(g.updateTime).toLocaleString("en-US", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}.` })}`)) return;
       Ch.draw("wxFcst", temps);
       Ch.draw("wxFcstRain", rainB);
       const span = labels.length ? `${labels[0]} to ${labels[labels.length - 1]}` : "", all = days.map(d => q.get(d)).filter(ok), hs = days.map(d => hi.get(d)).filter(ok), ls = days.map(d => lo.get(d)).filter(ok);
@@ -1279,6 +1302,7 @@ WG.weather = (function () {
     return onMap("usdmPast") && Number.isFinite(w) && w < top ? { day: w, kind: "usdm" } : null;
   }
   let drFill = null, drWhen = null, watching = false; // the card's filler for the location on show, and the date it shows
+  let drRain = null; // draws the Overview's last 30 days again, when the Rain tab's source changes (setSrc)
   const sameWhen = (a, b) => (!a && !b) || (!!a && !!b && a.day === b.day && a.kind === b.kind);
   const mapDateSoon = WG.util.rested(() => { const w = mapDate(); if (drFill && !sameWhen(w, drWhen)) drFill(w); });
   document.addEventListener("wg-mapdate", mapDateSoon);
@@ -1307,6 +1331,13 @@ WG.weather = (function () {
   // the headline's strip of classes, the one here marked: dm -1 none, 0 to 4 D0 to D4; null while it is read
   const DM6 = [["None", "", "#cfd8cf"], ...DCLASS.slice().reverse().map((c, i) => [c[0], ["dry", "moderate", "severe", "extreme", "exceptional"][i], c[3]])];
   const dmScale = dm => DM6.map(([k, w, c], i) => `<div role="listitem" class="${dm === i - 1 ? "on" : ""}"${dm === i - 1 ? ' aria-current="true"' : ""} style="--c:${c}"><b>${k}</b><span>${w || "&nbsp;"}</span></div>`).join("");
+  /* Rain and the week ahead (2026-12-23, the owner's choice): the last 30 days' rain and the next seven days on the Overview,
+     after the ways on, in two halves (weekAfter, rain30 and next7 below); how and from where waits in its (i) */
+  const WEEK_INFO = `<p>Rain: the Rain tab's “Last 30 days”, from the source chosen there (PRISM or gridMET), with snow as melted water. A striped bar is a day with no value yet, not a dry day. The share is against PRISM's ${NORM[0]}–${NORM[1]} normal for the days read, each month's spread evenly over its days.</p>
+    <p>Next seven days: the National Weather Service's forecast for its 2.5 km cell, as on the Forecast tab: the day's high over the low of the night after it, the larger of the day's and the night's chance of rain or snow (the drop), and the amount still to come over these days, with snow as melted water.</p>`;
+  const WEEK = `<div class="card dr-wk" id="drWeek" hidden><div class="card-h"><h3>Rain and the week ahead</h3>${WG.util.info(WEEK_INFO, "Where these numbers come from")}</div>
+      <div class="dr-wk2"><div id="drRain"></div><div id="drNext"></div></div></div>`;
+  const DROP = `<svg viewBox="0 0 24 24"><path d="M12 3c4 5 6.5 8.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 11.2 8 8 12 3z"/></svg>`;
   RENDER.drought = async (el, live) => {
     const { lat, lon } = WG.state.site;
     watchMap();
@@ -1320,6 +1351,7 @@ WG.weather = (function () {
         <div class="risk-legend"><div class="risk-scale six" id="drScale" role="list" aria-label="Drought Monitor classes">${dmScale(null)}</div></div>
         <p class="risk-text" id="drSum"></p></div>
       ${hist ? MORE : ""}
+      ${WEEK}
       <div class="card" id="drYear" hidden></div>
       <div class="card"><div class="card-h"><h3 id="drTitle">The indices behind it</h3><span class="tag" id="drIxDate"></span></div>
         <div class="dr-ix" id="drLatest" data-nofold>${DR_IX.map(([k]) => `<div class="dr-r" id="drL_${k}"></div>`).join("")}</div>
@@ -1361,6 +1393,7 @@ WG.weather = (function () {
       if (dt) dt.textContent = past && w !== null ? `Drought Monitor · week of ${dl(w)}` : past ? `Drought on ${dl(when.day)}` : "Drought Monitor · this week";
       if (it) it.textContent = "";
       if (ob) ob.hidden = past;
+      const wk = cur("drWeek"); if (wk) wk.hidden = past; // the last 30 days and the week ahead belong to now, as the outlooks do
       if (pb) { pb.hidden = !past; pb.innerHTML = past ? `<span>${esc(`A past ${when.kind === "usdm" ? "week" : "date"}, as on the map.`)}</span><button type="button" class="link" data-dr-now>Back to this week</button>` : ""; }
       if (sm) sm.textContent = "";
       put("drNow", "Reading the Drought Monitor…"); put("drScale", dmScale(null));
@@ -1393,16 +1426,100 @@ WG.weather = (function () {
         summary();
       };
       const failRow = k => e => [k, null, null, e || true];
-      if (!past) return Promise.allSettled([
+      if (!past) return weekAfter(Promise.allSettled([
         usdmDate().then(d => { const x = cur("drDate"); if (x) x.textContent = `Drought Monitor · week of ${dl(d)}`; }).catch(() => {}),
         usdmHere(lat, lon).then(dm => { headline(dm); seen.dm = dm; summary(); }, e => { console.warn("Drought Monitor here", e); headline(null, `Could not be read ${AGAIN}`); }),
         once("drOutl", () => droughtOutlook(lat, lon)).then(a => { if (live() && a.includes(undefined)) forget("drOutl"); put("drOutl", a.map((x, i) => `<div><span>Drought outlook, ${i ? "this season" : "this month"}</span><b class="txt">${outl(x)}</b>${x === undefined ? `<span>${RETRY}</span>` : ""}</div>`).join("")); }), // one that did not come is asked again by its reload button
-        ...KEYS.map(k => metLatest(k).then(x => { let n = x.vals.length - 1; while (n > 0 && !ok(x.vals[n])) n--; srcs.add(x.src); srcNote(); return [k, x.vals[n], x.days[n]]; }).catch(failRow(k)).then(row(k)))]);
+        ...KEYS.map(k => metLatest(k).then(x => { let n = x.vals.length - 1; while (n > 0 && !ok(x.vals[n])) n--; srcs.add(x.src); srcNote(); return [k, x.vals[n], x.days[n]]; }).catch(failRow(k)).then(row(k)))]));
       return Promise.allSettled([
         w === null ? Promise.resolve(headline(null, "No Drought Monitor map: its maps start in January 2000"))
           : usdmOn(lat, lon, w).then(dm => { headline(dm); seen.dm = dm; summary(); }, e => { console.warn("Drought Monitor that week", e); headline(null, `Could not be read for that week ${AGAIN}`); }),
         ...KEYS.map(k => metOn(k, when.day, lat, lon).then(r => { if (r) { srcs.add(r.src); srcNote(); } return r ? [k, r.val, r.day] : [k, null, null]; }).catch(failRow(k)).then(row(k)))]);
     }
+    /* Rain and the week ahead (2026-12-23). Its reads begin once the headline and the indices have answered, or 6 s after
+       they were asked, so that they do not slow them and a drought server that is down does not hold them back; the first
+       time the map shows now. They are the Rain and Forecast tabs' own reads (once()), so nothing is asked twice in a
+       visit. Each half is drawn on its own: one that failed says so in a line, with its reload button. */
+    let weekOn = false, weekDone = null;
+    function weekAfter(headline) {
+      if (!weekOn) {
+        weekOn = true;
+        put30(`<p class="fine dr-wait">Reading…</p>`); putNext(`<p class="fine dr-wait">Reading…</p>`);
+        weekDone = Promise.race([headline, new Promise(r => setTimeout(r, 6000))]).then(() => {
+          if (!live()) return null;
+          if (drWhen) { weekOn = false; return null; } // the map has gone to a past date since: read when it is back to now
+          return Promise.allSettled([rain30(), next7()]);
+        });
+      }
+      return headline;
+    }
+    // a half that failed, in one short line: a server that does not answer, else what was wrong (a point it does not cover)
+    const wkNo = (who, e) => { const w = why(e); return esc(/no answer|not answer|not be reached|busy|^\d{3}\b/i.test(w) ? `${who} is not answering.` : `${w.startsWith(who) ? "" : `${who}: `}${w}.`); };
+    const wkHead = (t, small) => `<h4>${t}${small ? ` <small>${small}</small>` : ""}</h4>`, wkMore = (tab, t, x = "") => `<p class="linkrow"><button type="button" class="link" data-goto="${tab}"${x}>${t} →</button></p>`;
+    function put30(h) { const x = at("drRain"); if (x) x.innerHTML = `${wkHead("Rain, last 30 days", `${SRC_SHORT[per.src]}, to ${Wd.dayLabel(Wd.prismLast())}`)}${h}${wkMore("rain", "Rain in detail", " data-dr-30")}`; }
+    function putNext(h) { const x = at("drNext"); if (x) x.innerHTML = `${wkHead("Next seven days", `high over low, ${esc(UN.sym("temp"))}`)}${h}${wkMore("forecast", "Forecast in detail")}`; }
+    /* the Rain tab's "Last 30 days": the same days (to PRISM's last sure day, 3 days ago), source and sum. In early January
+       they are the end of one year's read and the start of the next one's; a new year whose first days are not out yet
+       leaves them missing, not the whole half unread. A missing day is no zero: its bar is striped, it is counted in
+       words, and the share is taken against the normal of the days read (none when over a tenth of them are missing). */
+    async function rain30() {
+      const src = per.src, L = Wd.prismLast(), a = L - 29, mine = () => per.src === src && !!at("drRain");
+      put30(`<p class="fine dr-wait">Reading ${SRC_SHORT[src]}'s daily rain…</p>`);
+      const nor = normals(lat, lon).catch(e => { console.warn("normals", e); return null; });
+      const yrs = spanYears(a, L), got = await Promise.allSettled(yrs.map(y => yearData(y, src)));
+      if (!mine()) return;
+      const days = Array.from({ length: 30 }, (_, i) => a + i), v = days.map(d => { const g = got[yrs.indexOf(ymd(d)[0])], x = g.value && g.value.prcp[d - g.value.a]; return ok(x) ? x : null; });
+      const read = days.filter((d, i) => v[i] !== null), miss = 30 - read.length, err = got.find(g => g.status === "rejected");
+      if (!read.length || (err && miss > 3)) {
+        if (err) console.warn("rain, last 30 days", err.reason);
+        put30(`<p class="fine">${wkNo(SRC_SHORT[src], err ? err.reason : "no values on these days at this point")} ${RETRY}</p>`);
+        return;
+      }
+      const P = x => UN.fmt("precip", x, UN.dp("precip")), tot = sum(v.filter(ok)), wi = v.reduce((m, x, i) => (x > 0 && (m < 0 || x > v[m]) ? i : m), -1), wet = v.filter(x => ok(x) && x >= 2.5).length;
+      const top = Math.max(12.7, wi < 0 ? 0 : v[wi]); // to 0.5 in at least, as the forecast's chart, so that a trace does not stand as tall as a storm
+      const last = read[read.length - 1], gap = !miss ? "" : `${miss} day${miss > 1 ? "s" : ""} missing${last < L ? `; read to ${short(last)}` : ""}`;
+      const said = `Rain by day, ${spanText(a, L)}: ${P(tot)} in all, ${wet} day${wet === 1 ? "" : "s"} with ${UN.sym("precip") === "in" ? "0.1 in" : "2.5 mm"} or more${wi < 0 ? "" : `, the wettest ${short(days[wi])} with ${P(v[wi])}`}${gap ? `; ${gap}` : ""}.`;
+      put30(`<p class="dr-tot"><b>${P(tot)}</b><span id="drRainN">Reading the normal…</span></p>
+        <div class="dr-30" role="img" aria-label="${esc(said)}">${days.map((d, i) => `<i${v[i] === null ? ' class="no"' : ` style="--h:${((100 * v[i]) / top).toFixed(1)}%"`} title="${Wd.dayLabel(d)}: ${v[i] === null ? "no value yet" : P(v[i])}"></i>`).join("")}</div>
+        <div class="dr-52x"><span>${short(a)}</span><span>${short(L)}</span></div>${gap ? `<p class="fine">${gap}.${err ? ` ${RETRY}` : ""}</p>` : ""}`);
+      const N = await nor, x = mine() && at("drRainN"), nT = N ? sum(read.map(d => normalRain(N, d))) : null;
+      if (!x) return;
+      x.innerHTML = !N ? `The normal could not be read ${RETRY}` : miss > 3 ? "" : nT > 0 ? `${fmt((100 * tot) / nT, 0)}% of normal <small>(${P(nT)}, ${NORM[0]}–${NORM[1]})</small>` : `normal ${P(nT)} <small>(${NORM[0]}–${NORM[1]})</small>`;
+    }
+    /* the Forecast tab's rows as a column a day (fcDays), and the amount of rain still to come over the same days from the
+       forecast's grid (the bars of its rain chart), to the last of them it covers; the grid's failure leaves the columns.
+       An amount of 0 with a chance of 10% or more is "Little or no rain": the forecast does not say that there will be none.
+       live() after each wait: the reads are kept for the place on show (once()), so a point that answers after another place
+       was tapped must not ask for its forecast then. */
+    async function next7() {
+      putNext(`<p class="fine dr-wait">Reading the National Weather Service forecast…</p>`);
+      let P, D;
+      try {
+        P = (await nwsPoint(lat, lon)).properties;
+        if (!live()) return;
+        nwsGrid(P).catch(() => {});
+        D = fcDays((await nwsForecast(P)).properties.periods || []).slice(0, 7);
+        if (!D.length) throw new Error("it gave no days");
+      } catch (e) { if (!live()) return; console.warn("the week ahead", e); putNext(`<p class="fine">${wkNo("The National Weather Service", e)} ${RETRY}</p>`); return; }
+      if (!live()) return;
+      const u = UN.sym("temp"), T = p => (p ? `${fcTemp(p)}°` : "–"), chance = x => (x.pd === null && x.pn === null ? null : Math.max(x.pd, x.pn));
+      const say = x => [x.d ? `high ${fcTemp(x.d)}` : "", x.n ? `low ${fcTemp(x.n)}` : ""].filter(Boolean).join(", ");
+      putNext(`<div class="dr-7" role="list" aria-label="The next seven days">${D.map(x => { const c = chance(x); return `<div role="listitem"><span class="vh">${esc(x.tonight ? x.n.name : x.wd(true))}: ${say(x)} ${esc(u)}${c === null ? "" : `, ${c}% chance of ${x.what}${x.d && x.pn > x.pd ? " at night" : ""}`}.</span><span aria-hidden="true">${x.tonight ? "Tonight" : x.wd()}</span><b aria-hidden="true">${T(x.d)}</b><span class="lo" aria-hidden="true">${T(x.n)}</span><span class="po" aria-hidden="true">${c === null ? "–" : `${DROP}${c}%`}</span></div>`; }).join("")}</div>
+        <p class="dr-qpf" id="drQpf">Reading the rain amount…</p>`);
+      let h;
+      try {
+        const q = perDay((await nwsGrid(P)).properties.quantitativePrecipitation, P.timeZone, "sum", Date.now()), ds = [...new Set(D.map(x => x.date))].filter(d => ok(q.get(d)));
+        const all = sum(ds.map(d => q.get(d))), what = D.some(x => chance(x) > 0 && x.what !== "rain") ? "rain and melted snow" : "rain", least = UN.sym("precip") === "in" ? 0.127 : 0.5; // mm: the least that does not round to nothing
+        const to = ds.length ? ds[ds.length - 1].split("-").map(Number) : null, by = to ? ` to ${new Date(Date.UTC(to[0], to[1] - 1, to[2])).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${to[2]} ${MONTHS[to[1] - 1]}` : "";
+        h = !to ? "The forecast gives no rain amount here." : !all ? `<b>${D.some(x => chance(x) >= 10) ? "Little or no" : "No"} rain</b>${what === "rain" ? "" : " or snow"} forecast${by}.` : `<b>${all < least ? `Under ${UN.fmt("precip", UN.sym("precip") === "in" ? 0.254 : 1, UN.dp("precip"))}` : UN.fmt("precip", all, UN.dp("precip"))}</b> of ${what} forecast${by}.`;
+      } catch (e) { console.warn("NWS grid", e); h = `The rain amount could not be read. ${RETRY}`; }
+      const x = at("drQpf");
+      if (x) x.innerHTML = h;
+    }
+    drRain = () => { if (live() && at("drRain") && weekOn) rain30(); };
+    // the rain's link opens the Rain tab on the same 30 days, so that the total is found there; the Rain button above keeps the period chosen
+    const wkBox = at("drWeek");
+    if (wkBox) wkBox.addEventListener("click", e => { if (e.target.closest("[data-dr-30]") && (per.preset !== "30" || per.d1 !== Wd.prismLast())) { setPreset("30"); per.ver++; } });
     // the map's date changed (mapDateSoon): the card follows it, and says so to a screen reader while it is on show
     drFill = w => {
       if (!live() || !WG.state.site) return;
@@ -1412,7 +1529,7 @@ WG.weather = (function () {
     // the first card's values asked first (js/h5range.js also puts them first), then Between years' whole series
     const first = fill(mapDate());
     const series = metSeries(driKey, () => { const x = at("drYears"); if (x && x.querySelector(".skeleton")) x.innerHTML = yearsWait(); });
-    const jobs = [first,
+    const jobs = [first, weekDone,
       series.then(S => { if (live()) drawYears(S); }, e => { console.warn("drought index", e); const x = at("drYears"); if (x) x.innerHTML = failed("gridMET's drought index", e); }),
       usdmHistory(),
     ];

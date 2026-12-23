@@ -91,6 +91,7 @@ WG.soilmaps = (function () {
       const my = ++this._seq, img = L.imageOverlay(this._url(`${a.x.toFixed(1)},${a.y.toFixed(1)},${z.x.toFixed(1)},${z.y.toFixed(1)}`, w, h), b, { pane: "thematic", opacity: 0, interactive: false });
       img.once("load", () => { if (my !== this._seq) { m.removeLayer(img); return; } if (this._img) m.removeLayer(this._img); this._img = img; img.setOpacity(this._op); });
       img.once("error", () => { m.removeLayer(img); if (my !== this._seq) return; if (again !== true) { this._t2 = setTimeout(() => { if (this._map && my === this._seq) this._go(true); }, 1500); return; } if (Date.now() - (this._warned || 0) > 60e3) { this._warned = Date.now(); WG.util.toast(`${this._o.name} could not be drawn: the Forest Service's map server did not answer. Move the map to try again.`, 5000); } });
+      this._next = img; // the image still loading, so that a class shown alone (js/shares.js) is alone on it too (2026-12-23)
       img.addTo(m);
     },
   });
@@ -172,11 +173,12 @@ WG.soilmaps = (function () {
   const item = (key, name, sub, layer, o = {}) => ({ key, name, sub, layer, drawLegend, legend: { title: name }, note: "", opacity: 1.2, ...o });
   /* how each map's classes are measured for the legend's % column (js/shares.js): the 30 m maps as one Forest Service
      image of the box in EPSG:4326 at the depth chosen; salinity and sodicity from their statewide images; the USGS
-     elements and SoilGrids N from their WMS, the element's classes once its limits are read, N's scale cut at its ticks */
+     elements and SoilGrids N from their WMS, the element's classes once its limits are read, N's scale cut at its ticks.
+     kin: another element is another map, another layer of the soil is not, for a class shown alone (2026-12-23) */
   const NO_SURVEY = "No data (water, built-up or not surveyed)";
   const usfsShares = k => ({ id: `usfs-${k}`, url: (b, w, h) => usfsUrl(k, 4326)(b.join(","), w, h), tag: () => String(pick.depth), none: NO_SURVEY });
   const SHARES = { ph: usfsShares("ph"), cec: usfsShares("cec"), om: usfsShares("om"), ec: { id: "soil_ec", png: "soil_ec", none: NO_SURVEY }, sar: { id: "soil_sar", png: "soil_sar", none: NO_SURVEY },
-    chem: { id: "usgs-chem", wms: { url: USGS_WMS, layers: () => `${pick.hz}_${pick.el}` }, tag: () => `${pick.hz}_${pick.el}`, classes: it => chemLegend().then(() => legendOf(it).rows), none: "No data", full: true },
+    chem: { id: "usgs-chem", get kin() { return `usgs-chem-${pick.el}`; }, wms: { url: USGS_WMS, layers: () => `${pick.hz}_${pick.el}` }, tag: () => `${pick.hz}_${pick.el}`, classes: it => chemLegend().then(() => legendOf(it).rows), none: "No data", full: true },
     // SoilGrids' server fails an image of 1,200 px: 800
     n: { id: "isric-n", wms: { url: ISRIC, layers: () => `nitrogen_${pick.nd}_mean` }, side: 800, tag: () => pick.nd, none: "No data (water, built-up)" } };
   const LAYERS = [

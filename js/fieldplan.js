@@ -2239,8 +2239,8 @@ WG.fieldplan = (function () {
   function stagesCard(v, G, C, o) {
     const crop = S.crop, hay = HAY.has(crop), M = C.method, Cs = citer(G.refs || {});
     // GDD in °F, the guides' and seed bags' unit, as the rest of the Field plan writes temperatures, unless you chose °C
-    // yourself (All metric, or °C in your own units): the default units' °C is the soil survey's and the downloads'
-    const F = UN.sym("temp") === "°F" || UN.preset === "default", gU = F ? "°F" : "°C", gv = x => (F ? x : (x * 5) / 9), gTxt = x => fmt(Math.round(gv(x)), 0);
+    // yourself (All metric, or °C in your own units); the default units chosen before 2026-12-23, with °C, keep °F here (js/units.js)
+    const F = UN.gddF, gU = F ? "°F" : "°C", gv = x => (F ? x : (x * 5) / 9), gTxt = x => fmt(Math.round(gv(x)), 0);
     const tTxt = f => (F ? `${nTxt(f)} °F` : `${nTxt(+((f - 32) / 1.8).toFixed(1))} °C`);
     const word = hay ? "green-up" : "planting", p0 = o.p0;
     const dl = d => (yearOf(d) === yearOf(p0) ? md(d) : Wd.dayLabel(d));
@@ -2974,7 +2974,7 @@ WG.fieldplan = (function () {
        split dated by days after planting took the season chosen for another crop and had no list to see or change it);
        "normals only" only where the dates are worked out from them */
     const seasons = [["now", `${word} ${Wd.dayLabel(o.sd.now)}${o.sd.now < Wd.today() - 1 ? ": this season" : ""}`], ["next", `${word} ${Wd.dayLabel(o.sd.next)}: next season${useD ? ", normals only" : ""}`]];
-    const gU2 = UN.sym("temp") === "°F" || UN.preset === "default" ? "°F" : "°C", gTxt = x => fmt(Math.round(gU2 === "°F" ? x : (x * 5) / 9), 0);
+    const gU2 = UN.gddF ? "°F" : "°C", gTxt = x => fmt(Math.round(gU2 === "°F" ? x : (x * 5) / 9), 0);
     const crm = g => (ch && ch.crm ? ` (about ${Math.round((g - ch.crm[1]) / ch.crm[0])} CRM)` : "");
     const choices = [pats.length > 1 ? sel('data-fp-fg="pat"', "The guide's split", pats.map(p => [p.id, p.name]), P.id) : "",
       useD || fgCal(P) || fgPlant(P) ? sel('data-fp-g="season"', "Season (target planting date above)", seasons, S.gSeason === "next" ? "next" : "now") : "",

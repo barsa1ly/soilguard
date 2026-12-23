@@ -86,7 +86,7 @@ WG.basins = (function () {
       legend: { title: "Watershed boundaries", unit: "hydrologic units", rows: HUS.map(h => [h[1], h[3]]) },
       note: "Hydrologic units of the Watershed Boundary Dataset (USGS and USDA-NRCS, public domain), drawn by The National Map's server, one level at a time: HU8 at zoom 6–9, HU10 at zoom 10, HU12 from zoom 11 in, with its 12-digit code. Each HU12 drains to the one named in its 'to HUC'. The tab works on the HU12 that holds the point." },
     { key: "flow", name: "Streams: NHDPlus HR flowlines", sub: "USGS, 1:24,000 network, from zoom 12", layer: flowLayer, opacity: 2,
-      legend: { title: "Streams (NHDPlus HR)", unit: "Strahler stream order", rows: ORD.map(o => [o[1], o[3]]) },
+      legend: { title: "Streams (NHDPlus HR)", unit: "Strahler stream order", rows: ORD.map(o => [o[1], o[3]]) }, alone: true, // a stream order can be shown alone (js/shares.js); not so a watershed level above: only one is drawn at a zoom
       note: `Network flowlines of ${HR_CREDIT}. Drawn from zoom 12 in; zoom in if the map is empty. Lines follow the 1:24,000 hydrography, including intermittent and ephemeral channels.` });
 
   /* ---------- small geometry ---------- */

@@ -27,7 +27,8 @@
    keep box (WG.util.stashPut, 15 days) under the layer, its tag, its classes, the states or the boundary and the page's
    version, so a layer shown again has its numbers at once. They are worked out one at a time, the newest asked first,
    after the legend is drawn, the requests through each server's line (WG.util.fetchBlob); the pixel loop gives the
-   page back every few milliseconds, so the map never waits. Loaded after landcover.js, before app.js. */
+   page back every few milliseconds, so the map never waits. A class's row is also a button that shows only that class
+   on the map ("one class alone", below). Loaded after landcover.js, before app.js. */
 WG.shares = (function () {
   const U = WG.util, { esc } = U;
   const V = ((document.querySelector('script[src*="data/states.js"]') || {}).src || "").split("v=")[1] || "1"; // the page's version: a new release measures again
@@ -309,10 +310,223 @@ WG.shares = (function () {
     return key && done.has(key) ? done.get(key) : null;
   }
 
+  /* ---------- one class alone ----------
+     A tap on a class in a map's legend shows only that class (2026-12-23, the owner's choice): the row is a button, the
+     others go pale, and Show all, the same row or Esc in the legend brings the map back. One class at a time in each
+     legend (the theme's, and the land cover's under it); kept while the same layer's date, depth or week changes (kinOf)
+     and while the map moves, and not beyond the layer or the visit. Nothing is asked of a server: an SVG filter on the
+     layer's own element (its tiles' container, its image) keeps the pixels near the class's colours and clears the rest,
+     so it works for every kind of picture, on servers without CORS too, and new tiles come out right by themselves.
+     How near: a ball round each colour, its size the sum of the three channels' differences, at most FLAT and never past
+     halfway to another class's colour; a scale's class (temperature, SMAP, radar) is a row of balls along its stretch of
+     the scale (balls). The difference is taken from a flood of the colour itself (feFlood, feBlend), not looked up in
+     tables of channel values: a browser draws the page in the screen's own colour space, and on a wide-gamut screen a
+     table's sRGB values are no longer the colours in the picture (tried: one of two test classes vanished under a Display
+     P3 profile). A smoothed edge between two classes is near neither and is cleared, not taken for a class between them;
+     the layer is drawn unsmoothed meanwhile (css .fg-one), so an enlarged tile makes no such edges of its own.
+     An item is offered it when it has its layer and more than one class told apart by colour; alone: true for one with no
+     shares (the streams). The saved image and the GIF use the same balls on their own pixels (mask). */
+  const ALIKE = 6, FLAT = 24, RAMP = 64, MOST = 16, SVGNS = "http://www.w3.org/2000/svg";
+  const one = new Map(), clsOf = new WeakMap(); // "map" or "lc" -> the class alone in that legend; a row's button -> its class
+  let nf = 0, hooked = false;
+  const slotOf = el => (el.classList.contains("lc") ? "lc" : "map");
+  const boxOf = slot => document.querySelector(slot === "lc" ? "#legend > .lc" : "#legend");
+  // the same map: its id, or the kin its item gives (the Drought Monitor's weeks, the land cover's years; an element or index is another map)
+  const kinOf = it => (it.shares && it.shares.kin) || idOf(it);
+  const l1 = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  /* a map's name and its unit in short, for the line that says which class is shown ("m³/m³" of "m³/m³: 0.25 = 25% water by
+     volume"): on a phone that line is all that is left of the legend over the results */
+  const titleOf = it => String((it.legend && it.legend.title) || it.name || "").replace(/\s*\([^()]*\)$/, "");
+  const unitOf = it => { const u = it.legend && it.legend.unit, s = String((typeof u === "function" ? u() : u) || "").split(/: | = | \(/)[0]; return /^(ratio|1:1 water)$/.test(s) ? "" : s; };
+  // a class's name, with the unit when it is bare numbers: "20–40 °F", "2–5 percentile (D3)"
+  const named = (l, u) => (!u || /[a-z]/i.test(l.replace(/\(.*\)| to /g, "")) ? l : l.replace(/^([^(]*?)(\s*\(.*)?$/, (_, a, b) => `${a}${u[0] === "%" ? "" : " "}${u}${b || ""}`));
+  const unitsNow = () => (WG.units ? JSON.stringify(WG.units.all()) : "");
+  // the same class again, or one the map draws in the same colour (the Cropland Data Layer's developed classes): they show together
+  const same = (a, b) => a.color === b.color || (a.rgbs.length === 1 && b.rgbs.length === 1 && l1(a.rgbs[0], b.rgbs[0]) <= ALIKE);
+  // a class's colours, and those between them on a scale, a step of about 4
+  const along = c => c.flatMap((b, i) => { const a = c[i - 1], n = a ? Math.max(1, Math.ceil(l1(a, b) / 4)) : 1; return Array.from({ length: n }, (_, j) => (a ? b.map((v, k) => Math.round(a[k] + ((v - a[k]) * (j + 1)) / n)) : b)); });
+  /* the balls [r, g, b, radius] that hold the class's colours (own) and none of the other classes' (rest: a list each): for
+     a scale also the way from its ends to the next class's colour, up to halfway, where the next class's own begin. A
+     ball's size is half of how much nearer its middle is to the class than to any other; the largest first, MOST at most
+     (a phone draws the filter for every frame of a pan; only the radar's rainbow would take more, of a colour or two each) */
+  function balls(own, rest) {
+    const other = rest.filter(c => !(own.length === 1 && c.length === 1 && l1(own[0], c[0]) <= ALIKE)).flatMap(along), scale = own.length > 1, pts = along(own);
+    const near = p => other.reduce((m, q) => { const d = l1(p, q); return d < m[0] ? [d, q] : m; }, [Infinity, null]);
+    const past = new Map(); // a point on the way to the next class -> how far it is from this one
+    if (scale) [own[0], own[own.length - 1]].forEach(e => { const [d, q] = near(e); if (q && d < 2 * RAMP) along([e, q]).forEach(p => { const a = l1(p, e); if (a > 0 && a < d / 2) { pts.push(p); past.set(p, a); } }); });
+    const all = pts.map(p => [...p, Math.max(0, Math.min(scale ? RAMP : FLAT, Math.floor((near(p)[0] - (past.get(p) || 0) - 1) / 2)))]), left = new Set(pts), out = [];
+    const isIn = (p, b) => l1(p, b) <= Math.max(0, b[3] - 2); // 2 to spare: the colours between two points are held too
+    const holds = b => { let n = 0; left.forEach(p => { if (isIn(p, b)) n++; }); return n; };
+    while (left.size && out.length < MOST) {
+      const b = all.map(x => [holds(x), x]).reduce((m, x) => (x[0] > m[0] || (x[0] === m[0] && x[1][3] > m[1][3]) ? x : m))[1];
+      left.forEach(p => { if (isIn(p, b)) left.delete(p); });
+      out.push(b);
+    }
+    return out;
+  }
+  // the filter of a class: alpha 1 where a pixel at least half opaque (OPAQUE) lies in one of the balls, and the layer's own colours there
+  function makeFilter(B) {
+    const id = `fgOne${++nf}`, svg = document.createElementNS(SVGNS, "svg"), F = document.createElementNS(SVGNS, "filter");
+    const add = (tag, a, to = F) => { const e = document.createElementNS(SVGNS, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); return to.appendChild(e); };
+    svg.setAttribute("width", 0); svg.setAttribute("height", 0); svg.setAttribute("aria-hidden", "true"); svg.style.position = "absolute";
+    // a tile layer's container has no size of its own: the filter's area is given in pixels, wider than any image of a state at the last zoom
+    Object.entries({ id, filterUnits: "userSpaceOnUse", x: -1e7, y: -1e7, width: 2e7, height: 2e7, "color-interpolation-filters": "sRGB" }).forEach(([k, v]) => F.setAttribute(k, v));
+    add("feColorMatrix", { in: "SourceGraphic", type: "matrix", values: `1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 ${1 - OPAQUE}`, result: "s" });
+    B.forEach(([r, g, b, q], i) => {
+      add("feFlood", { "flood-color": `rgb(${r},${g},${b})`, result: `c${i}` });
+      add("feBlend", { in: "s", in2: `c${i}`, mode: "difference", result: `d${i}` });
+      add("feColorMatrix", { in: `d${i}`, type: "matrix", values: `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -255 -255 -255 0 ${q + 1}`, result: `m${i}` });
+    });
+    const m = add("feMerge", { result: "m" });
+    B.forEach((_, i) => add("feMergeNode", { in: `m${i}` }, m));
+    add("feComposite", { in: "SourceGraphic", in2: "m", operator: "in" });
+    svg.appendChild(F); document.body.appendChild(svg);
+    return { id, svg };
+  }
+  // the elements a layer draws in: a tile layer's container, an image's own, a group's each, and a view image still loading (js/soilmaps.js ViewImage: _img, _next)
+  function elsOf(layer) {
+    const out = [], go = x => { if (!x) return; if (x._tiles && x._container) out.push(x._container); else if (x._image) out.push(x._image); go(x._img); go(x._next); if (x.eachLayer) x.eachLayer(go); };
+    go(layer);
+    return out;
+  }
+  function put(o) {
+    const now = new Set(elsOf(o.layer));
+    o.els.forEach(e => { if (!now.has(e)) bare(e); });
+    now.forEach(e => { if (!o.els.has(e)) { e.style.filter = `url("#${o.f.id}")`; e.classList.add("fg-one"); } });
+    o.els = now;
+  }
+  const bare = e => { e.style.filter = ""; e.classList.remove("fg-one"); };
+  function drop(slot) {
+    const o = one.get(slot);
+    if (!o) return;
+    one.delete(slot);
+    o.els.forEach(bare);
+    o.f.svg.remove();
+  }
+  // images that come later (a state near the view, a frame drawn, another depth) take the filter as they are added; a layer taken off the map ends its choice
+  function hook() {
+    if (hooked || !WG.map) return;
+    hooked = true;
+    WG.map.on("layeradd", () => one.forEach(put));
+    WG.map.on("layerremove", () => setTimeout(() => one.forEach((o, slot) => { if (!WG.map.hasLayer(o.layer)) { drop(slot); const el = boxOf(slot); if (el) look(el); } }), 0)); // after the switch: another week's layer has taken the choice over (carry)
+  }
+  // what the map shows, in words: "Only Corn and 5 more in its colour"
+  const words = o => `Only ${o.shown.map(x => named(x.label, o.unit)).join(", ")}${o.more.length ? ` and ${o.more.length} more in ${o.shown.length > 1 ? "this" : "its"} colour` : ""}`;
+  // the legend as the choice is: its rows pressed or not, and the line under them (always there, so that the rows do not move under the finger)
+  function look(el) {
+    const on = one.get(slotOf(el)), rows = [...el.querySelectorAll(":scope > .rows > .row.lone")];
+    let line = el.querySelector(":scope > .lone-l");
+    const lit = rows.filter(r => { const y = !!on && same(on, clsOf.get(r).c); r.setAttribute("aria-pressed", String(y)); return y; });
+    if (on && lit.length) {
+      on.shown = lit.map(r => ({ label: clsOf.get(r).c.label, color: clsOf.get(r).c.color }));
+      on.more = clsOf.get(lit[0]).all.filter(c => same(on, c) && !on.shown.some(x => x.label === c.label)).map(c => c.label); // drawn in its colour and not listed: corn's double crops
+    }
+    el.classList.toggle("lone-on", !!on);
+    if (!on && !rows.length) { if (line) line.remove(); return; }
+    if (!line) { line = document.createElement("div"); line.className = "lone-l"; }
+    const last = [...el.querySelectorAll(":scope > .rows")].pop(), at = el.querySelector(":scope > .lnote-tg, :scope > .lnote, :scope > .lc");
+    if (last) last.after(line); else el.insertBefore(line, at);
+    line.innerHTML = on ? `<span title="${esc([...on.shown.map(x => named(x.label, on.unit)), ...on.more].join(", "))}">${on.name ? `<span class="lone-m">${esc(on.name)}: </span>` : ""}${esc(words(on))}</span><button type="button" class="link" data-lone-all>Show all</button>` : "Tap a class to see it alone";
+  }
+  // no class to show alone: the uncoloured area, no data, or a white swatch for what the service leaves clear (the rain forecast's 0–0.01 in)
+  const bareCls = c => c.none || !c.rgbs.length || /^(no|missing) data/i.test(c.label) || c.rgbs.every(x => l1(x, [255, 255, 255]) <= ALIKE);
+  // the rows made buttons: rows [[row, class]], all every class of the map (some not listed: the crop map's), each as norm gives it
+  function buttons(el, it, rows, all) {
+    const can = rows.filter(([, c]) => c && !bareCls(c));
+    if (!it.layer || !(it.shares || it.alone) || can.length < 2) return false;
+    can.forEach(([r, c]) => {
+      let b = r;
+      if (!r.matches("button")) { b = document.createElement("button"); b.type = "button"; b.className = `${r.className} lone`; b.append(...r.childNodes); r.replaceWith(b); }
+      clsOf.set(b, { c, it, all });
+    });
+    el.querySelectorAll(":scope > .rows").forEach(x => { if (x.querySelector(":scope > .lone")) { x.setAttribute("role", "group"); x.setAttribute("aria-label", "Classes: press one to show only it on the map"); } }); // not :has(): an older browser takes it for an error
+    const on = one.get(slotOf(el));
+    if (on && !(follow(on, all, it) && can.some(([, c]) => same(on, c)))) drop(slotOf(el)); // the class is not in this legend any more (other limits, another boundary's crops)
+    look(el);
+    return true;
+  }
+  // a choice set on a class c of all of a map's: its name and colours, and its filter
+  function aim(o, c, all) {
+    const B = balls(c.rgbs, all.filter(x => x !== c && !x.none && x.rgbs.length).map(x => x.rgbs));
+    if (o.f) { o.els.forEach(bare); o.els = new Set(); o.f.svg.remove(); }
+    Object.assign(o, { color: c.color, rgbs: c.rgbs, balls: B, f: makeFilter(B) });
+    if (o.layer) put(o);
+  }
+  /* the class chosen, in the same map's legend drawn again: the one of its name, for a longer period's rain gives the same
+     colours other limits (2026-12-23: carried by its colour, 0.1–0.25 in became 0.25–0.5); the one of its colour when the
+     units changed, as every name is then written anew. false when the legend has it no more: all classes come back */
+  function follow(o, all, it) {
+    const units = unitsNow(), unit = unitOf(it);
+    if (all.some(x => x.label === o.label && same(o, x))) { if (unit === o.unit) o.units = units; return true; } // the class as it was (in another unit already: its map is still being drawn again, and the new names come then)
+    const c = units === o.units ? all.find(x => x.label === o.label) : all.find(x => !x.none && same(o, x));
+    if (!c || bareCls(c)) return false;
+    if (c.label !== o.label) { o.shown = [{ label: c.label, color: c.color }]; o.more = []; }
+    Object.assign(o, { units, unit, label: c.label });
+    if (c.color !== o.color) { aim(o, c, all); o.shown = [{ label: c.label, color: c.color }]; o.more = []; }
+    return true;
+  }
+  // a legend drawn: the class alone goes with the same map (another week's layer too), and ends with another one
+  function carry(el, it) {
+    const slot = slotOf(el), o = one.get(slot), own = it && ownRows(el, it), C = own && own.src.map(norm);
+    if (o && (!it || !it.layer || kinOf(it) !== o.kin)) drop(slot);
+    else if (o) {
+      o.layer = it.layer; o.name = titleOf(it); put(o);
+      // a colour scale's classes come as rows once they are measured, which takes a while: the choice is set on the new ones before
+      if (!own) tagOf(it).then(t => classesOf(it, t)).then(all => { if (!all || one.get(slot) !== o || !el.isConnected) return; if (!follow(o, all, it)) drop(slot); look(el); }).catch(() => {}); // a legend that cannot be read now: fill's rows say
+    }
+    if (!own || !buttons(el, it, own.rows.map((r, k) => [r, C[k]]), C)) look(el);
+  }
+  function tap(r) {
+    const el = r.closest(".lc") || r.closest(".legend"), x = clsOf.get(r);
+    if (!el || !x) return;
+    const slot = slotOf(el), o = one.get(slot);
+    if (o && same(o, x.c)) return showAll(slot);
+    drop(slot); hook();
+    const n = { kin: kinOf(x.it), layer: x.it.layer, name: titleOf(x.it), label: x.c.label, unit: unitOf(x.it), units: unitsNow(), shown: [{ label: x.c.label, color: x.c.color }], more: [], els: new Set() };
+    one.set(slot, n);
+    aim(n, x.c, x.all); look(el);
+    WG.say(`${words(n)} on the map`);
+  }
+  function showAll(slot, focus) {
+    const el = boxOf(slot), r = focus && el && el.querySelector(':scope > .rows > .row.lone[aria-pressed="true"]');
+    drop(slot);
+    if (el) look(el);
+    if (focus) { const to = r && r.getClientRects().length ? r : document.getElementById("legendMin") || (el && el.querySelector("button")); if (to) to.focus({ preventScroll: true }); }
+    WG.say("All classes on the map");
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".legend .row.lone, .legend [data-lone-all]");
+    if (!b) return;
+    if (b.matches("[data-lone-all]")) showAll(b.closest(".lc") ? "lc" : "map", true); else tap(b);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !one.size || !e.target.closest || !e.target.closest("#legend")) return;
+    const mine = e.target.closest(".lc") ? "lc" : "map";
+    e.preventDefault(); e.stopPropagation();
+    showAll(one.has(mine) ? mine : [...one.keys()][0], !!e.target.closest("[data-lone-all]"));
+  }, true);
+  /* for a picture of the map (js/mapimage.js, js/timeslider.js): the classes alone now, [{ lc, says (for its legend), shown: [{ label, color }] }];
+     and the same choice on a canvas an element was drawn on, by the same balls, or null when the element shows all its classes */
+  const alone = () => [...one].map(([slot, o]) => ({ lc: slot === "lc", says: o.more.length ? `${words(o)} are shown.` : `Only ${o.shown.length > 1 ? "these classes are" : "this class is"} shown.`, shown: o.shown }));
+  function mask(el) {
+    const o = [...one.values()].find(x => x.els.has(el));
+    return o ? cv => {
+      const g = cv.getContext("2d"), memo = new Map(), W = cv.width, H = cv.height, S = 256; // a strip at a time: a large image's pixels at once are more than a phone may hold
+      const holds = (r, gr, b) => { const k = (r << 16) | (gr << 8) | b; let y = memo.get(k); if (y === undefined) { y = o.balls.some(q => Math.abs(q[0] - r) + Math.abs(q[1] - gr) + Math.abs(q[2] - b) <= q[3]); memo.set(k, y); } return y; };
+      for (let y = 0; y < H; y += S) {
+        const D = g.getImageData(0, y, W, Math.min(S, H - y)), p = D.data;
+        for (let i = 0; i < p.length; i += 4) if (p[i + 3] && (p[i + 3] < OPAQUE || !holds(p[i], p[i + 1], p[i + 2]))) p[i + 3] = 0;
+        g.putImageData(D, 0, y);
+      }
+    } : null;
+  }
+
   /* ---------- the live legend's column ---------- */
   const fmtPct = v => (v === null || v === undefined || !Number.isFinite(v) ? "–" : v === 0 ? "0%" : v < 0.05 ? "<0.1%" : `${v.toFixed(1)}%`);
   const shown = new Map(); // a legend box -> the item its column is for, so a new boundary or other states count again
   function undo(el) {
+    const at = el.querySelector(":scope > .lpct-list > .lone:focus");
+    if (at) el._loneAt = clsOf.get(at).c.color;
     el.querySelectorAll(":scope > h5 > .lpct-h, :scope > .rows > .row > .lpct, :scope > .rows > .lpct-none, :scope > .lpct-list").forEach(x => x.remove());
     el.querySelectorAll(":scope > .rows[data-lpct-hid]").forEach(x => { x.hidden = false; x.removeAttribute("data-lpct-hid"); });
     delete el.dataset.shares;
@@ -330,7 +544,7 @@ WG.shares = (function () {
     const own = ownRows(el, it), cls = own ? own.src.filter(r => !isNone(r[0])).length : -1;
     if (own && cls === ans.rows.length) {
       let j = 0;
-      own.rows.forEach((r, k) => { r.querySelectorAll(":scope > .lpct").forEach(x => x.remove()); r.insertAdjacentHTML("beforeend", cell(isNone(own.src[k][0]) ? ans.none && ans.none.pct : ans.rows[j++].pct)); });
+      own.rows.forEach((r, k) => { const v = isNone(own.src[k][0]) ? ans.none && ans.none.pct : ans.rows[j++].pct; r.querySelectorAll(":scope > .lpct").forEach(x => x.remove()); r.insertAdjacentHTML("beforeend", cell(v)); });
       own.box.querySelectorAll(":scope > .lpct-none").forEach(x => x.remove());
       if (ans.none && !own.src.some(r => isNone(r[0]))) own.box.insertAdjacentHTML("beforeend", noneRow(ans.none));
       return;
@@ -341,6 +555,16 @@ WG.shares = (function () {
     const list = `<div class="rows lpct-list">${ans.rows.map(r => `<div class="row"><i class="sw" style="background:${esc(r.color)}"></i><span class="lpct-l">${esc(r.label)}</span>${cell(r.pct)}</div>`).join("")}${ans.none ? noneRow(ans.none) : ""}</div>`;
     if (box) { box.insertAdjacentHTML("afterend", list); if (box.querySelector(":scope > img")) { box.hidden = true; box.setAttribute("data-lpct-hid", ""); } }
     else el.insertAdjacentHTML("beforeend", list);
+    // these rows' buttons, once every class's colours are at hand (a kept answer holds only the listed ones)
+    const L = el.querySelector(":scope > .lpct-list"), was = el._loneAt;
+    el._loneAt = null;
+    tagOf(it).then(t => classesOf(it, t)).then(C => {
+      if (!L.isConnected || !C) return;
+      const rows = [...L.children].slice(0, ans.rows.length).map((r, k) => [r, C.find(c => c.color === ans.rows[k].color && c.label === ans.rows[k].label) || C.find(c => c.color === ans.rows[k].color)]);
+      if (!buttons(el, it, rows, C) || !was) return;
+      const b = [...L.querySelectorAll(":scope > .lone")].find(r => clsOf.get(r).c.color === was); // the keyboard's place, when this list takes the place of the one it was in
+      if (b && document.activeElement === document.body) b.focus({ preventScroll: true });
+    }).catch(e => console.warn("legend classes", idOf(it), e));
   }
   function wait(el, it) {
     const own = ownRows(el, it);
@@ -360,6 +584,7 @@ WG.shares = (function () {
     const my = (el._shareSeq = (el._shareSeq || 0) + 1); // the column asked for last on this box: an earlier one's answer, or queued measuring, no longer wanted
     undo(el);
     shown.delete(el);
+    carry(el, it);
     const g = (it && it.legend) || {};
     if (!it || !it.shares || (g.scale && !g.scale.length)) return; // no way to measure it, or its colour scale is still being read
     const A = areaNow();
@@ -386,5 +611,5 @@ WG.shares = (function () {
   ["wg-boundary", "wg-states"].forEach(ev => document.addEventListener(ev, again));
   // the items whose column is on show now (the map's legend first, then the land cover's), for the saved image's legend
   const current = () => [...shown].filter(onShow).map(([el, item]) => ({ el, item }));
-  return { forLegend, ready, attach, current, areaNow, arcClasses };
+  return { forLegend, ready, attach, current, areaNow, arcClasses, bins, alone, mask };
 })();

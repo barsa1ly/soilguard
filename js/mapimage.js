@@ -80,23 +80,36 @@
     g.setTransform(k, 0, 0, k, 0, 0);
     return g;
   }
-  // a layer of the same size and placing, for a faded or filtered group
-  const layer = g => { const c = document.createElement("canvas"); c.width = g.canvas.width; c.height = g.canvas.height; const x = c.getContext("2d"); x.setTransform(g.getTransform()); return x; };
+  // a layer of the same size and placing, for a faded or filtered group (read: its pixels are read back)
+  const layer = (g, read) => { const c = document.createElement("canvas"); c.width = g.canvas.width; c.height = g.canvas.height; const x = c.getContext("2d", { willReadFrequently: !!read }); x.setTransform(g.getTransform()); return x; };
   const svgImg = s => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("svg")); i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}`; });
   // painting order: z-index below 0, then 0 and auto in the page's order, then above 0
   const zOf = n => (n.nodeType === 1 ? parseInt(getComputedStyle(n).zIndex, 10) || 0 : 0);
   const ordered = el => [...el.childNodes].filter(n => n.nodeType === 1 || n.nodeType === 3).map((n, i) => [zOf(n), i, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   const SKIP_TAGS = new Set(["script", "style", "template", "select", "input", "button", "textarea", "video", "iframe", "noscript"]);
 
-  /* E: { ox, oy: the page position of the drawing's top left; W, H: its size; k: pixels per CSS pixel; copy, miss, nameOf, skip } */
+  // the classes shown alone by a tap in a legend (js/shares.js), for the picture and its legend
+  const aloneNow = () => (WG.shares && WG.shares.alone ? WG.shares.alone() : []);
+
+  /* E: { ox, oy: the page position of the drawing's top left; W, H: its size; k: pixels per CSS pixel; copy, miss, nameOf, skip;
+     whole: every class drawn, also of a layer that shows one alone } */
   async function paint(g, el, a, E) {
     if (E.skip && E.skip.has(el)) return;
     const cs = getComputedStyle(el), tag = el.localName;
     if (cs.display === "none" || SKIP_TAGS.has(tag)) return;
     // a tile still fading in is drawn as it will be in a moment (a page in the background never runs the fade)
     const op = tag === "img" && el.classList.contains("leaflet-tile-loaded") ? 1 : +cs.opacity;
-    const filt = cs.filter && cs.filter !== "none" ? cs.filter : "", vis = cs.visibility === "visible";
+    // the filter of a class shown alone (js/shares.js) is not the canvas's to draw (Safari has none): its twin on pixels below
+    const filt = cs.filter && cs.filter !== "none" && !/^url\(/.test(cs.filter) ? cs.filter : "", vis = cs.visibility === "visible";
     if (!(op > 0.004)) return;
+    const only = !E.whole && WG.shares && WG.shares.mask ? WG.shares.mask(el) : null;
+    if (only) { // drawn on a layer of its own, the other classes cleared there, then laid on as faded as it is (2026-12-23)
+      const c = layer(g, true);
+      if (tag === "img") { if (vis) await drawImg(c, el, cs, 1, "", E); } else if (tag === "canvas") { if (vis) drawCanvas(c, el, 1, "", E); } else for (const n of ordered(el)) if (n.nodeType === 1) await paint(c, n, 1, E);
+      only(c.canvas);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a * op; g.drawImage(c.canvas, 0, 0); g.restore(); c.canvas.width = 0;
+      return;
+    }
     if (tag === "img") return vis && drawImg(g, el, cs, a * op, filt, E);
     if (tag === "canvas") return vis && drawCanvas(g, el, a * op, filt, E);
     if (tag === "svg") return vis && drawSvg(g, el, cs, a * op, filt, E);
@@ -344,7 +357,7 @@
   /* The layout (.mi-lay, the map's size on the screen, W × H, and the band under it): the band (.mi-foot) lays out the
      legend, and beside it or under it the title, scale and credits, as the footer always was; an item moved in the dialog
      is pinned (.mi-pin) at its place on the image instead. The north arrow starts pinned at the map's top right. */
-  function footer(map, W, H, info, miss, noImg) {
+  function footer(map, W, H, info, miss, noImg, only) {
     const host = document.createElement("div"), lay = document.createElement("div"), f = document.createElement("div"), lg = document.getElementById("legend");
     const item = (k, html) => { const d = document.createElement("div"); d.className = "mi-it"; d.dataset.it = k; if (typeof html === "string") d.innerHTML = html; else d.appendChild(html); return d; };
     host.className = "mi-host"; host.style.width = `${W}px`;
@@ -368,6 +381,19 @@
       // the live legend's % column (js/shares.js) left out, its picture put back: the image's own is built (addPct)
       c.querySelectorAll(".lpct-h, .lpct, .lpct-none, .lpct-list").forEach(x => x.remove());
       c.querySelectorAll("[data-lpct-hid]").forEach(x => { x.hidden = false; x.removeAttribute("data-lpct-hid"); });
+      // a class's row is a button there (js/shares.js), a plain row here; one shown alone is its legend's only row, and a line says so (2026-12-23)
+      c.querySelectorAll(".row.lone").forEach(b => { const d = document.createElement("div"); d.className = b.className.replace(" lone", ""); d.append(...b.childNodes); b.replaceWith(d); });
+      c.querySelectorAll(".lone-l").forEach(x => x.remove());
+      [c, c.querySelector(":scope > .lc")].forEach((b, lc) => {
+        const o = b && only.find(x => x.lc === !!lc);
+        if (b) b.classList.remove("lone-on");
+        if (!o) return;
+        const old = b.querySelectorAll(":scope > .rows"), box = document.createElement("div"), p = document.createElement("p"), at = old.length ? old[0] : b.querySelector(":scope > .lnote, :scope > .lc");
+        box.className = lc ? "rows lc-key" : "rows"; p.className = "mi-fine mi-only"; p.textContent = o.says;
+        box.innerHTML = o.shown.map(x => `<div class="row"><i class="sw" style="background:${esc(x.color)}"></i><span>${esc(x.label)}</span></div>`).join("");
+        b.insertBefore(box, at); box.after(p);
+        old.forEach(x => x.remove());
+      });
       c.querySelectorAll("button, script, [hidden]").forEach(b => b.remove());
       c.querySelectorAll("label").forEach(l => { if (!l.textContent.trim()) l.remove(); });
       c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
@@ -426,16 +452,20 @@
     // every picture asked for at once, before the drawing waits on each in turn
     mp.querySelectorAll("img").forEach(i => { if (i.complete && i.naturalWidth && ![...skip].some(p => p.contains(i)) && inView(i)) copy(i); });
     // the map at k pixels per CSS pixel, from where it is on the page now (a phone's panel may have moved it)
+    let only = aloneNow();
     const drawMap = async k => {
       const b = el.getBoundingClientRect(), g = surface(W, H, k);
       g.fillStyle = getComputedStyle(el).backgroundColor || "#ffffff";
       g.fillRect(0, 0, W, H);
-      await paint(g, mp, 1, { ox: b.left, oy: b.top, W, H, k, copy, miss, nameOf, skip });
+      await paint(g, mp, 1, { ox: b.left, oy: b.top, W, H, k, copy, miss, nameOf, skip, whole: !only.length });
       return g.canvas;
     };
-    const pv = await drawMap(kp), c0 = map.getCenter(), z0 = map.getZoom();
+    // a class shown alone that this browser cannot cut out (its pixels too many to read back): the map whole, with its whole legend
+    const pv = await drawMap(kp).catch(e => { if (!only.length) throw e; console.warn("one class alone", e); only = []; return drawMap(kp); }), c0 = map.getCenter(), z0 = map.getZoom(), only0 = JSON.stringify(only);
+    // of an answer's classes, those the picture shows
+    const cut = x => { const o = only.find(q => q.lc === !!x.lc); return o && x.A ? { ...x, A: { ...x.A, rows: x.A.rows.filter(r => o.shown.some(s => s.label === r.label && s.color === r.color)), none: null } } : x; };
     // the map as it was drawn for the preview: not when the page moved or resized it since (a panel opening as it loads)
-    const same = () => { const b = el.getBoundingClientRect(); return Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1 && map.getZoom() === z0 && map.getCenter().equals(c0); };
+    const same = () => { const b = el.getBoundingClientRect(); return Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1 && map.getZoom() === z0 && map.getCenter().equals(c0) && (!only.length || JSON.stringify(aloneNow()) === only0); };
     let moved = false;
 
     // the footer's facts
@@ -453,14 +483,14 @@
       if (!i.naturalWidth) noImg.set(i.src, KEY_GONE);
       else if (!(await copy(i))) { noImg.set(i.src, KEY_HELD); miss.add("the legend's colour key"); }
     }
-    const host = footer(map, W, H, { app, where, made, credits }, [...miss], noImg);
+    const host = footer(map, W, H, { app, where, made, credits }, [...miss], noImg, only);
     /* each class's share of the area (js/shares.js), for the legend's % column: at once when known, else measured now; a
        few seconds are waited for here, and shares that come later are added to the dialog's legend then (shares.wait).
        got: [{ lc, A }] the answers in the legend */
     const asks = host.querySelector('[data-it="legend"]') ? shareAsks(o, lg) : [], shares = { got: [], wait: null, none: !asks.length };
     if (asks.length) {
       const all = Promise.all(asks.map(shareOf)), r = await Promise.race([all, nap(2500).then(() => PEND)]);
-      if (r === PEND) shares.wait = all; else shares.got = r.filter(x => x.A && addPct(x.A, host, x.lc));
+      if (r === PEND) shares.wait = all.then(l => l.map(cut)); else shares.got = r.map(cut).filter(x => x.A && addPct(x.A, host, x.lc));
       shares.none = !shares.wait && !shares.got.length;
     }
     document.body.appendChild(host);
@@ -480,7 +510,7 @@
        and the band's), laid out off the screen at the map's width and drawn the same way, each item where it is */
     async function compose(k, lay) {
       moved = !same();
-      const m = Math.abs(k - kp) < 1e-3 || moved ? pv : await drawMap(k), h = document.createElement("div");
+      const m = Math.abs(k - kp) < 1e-3 || moved ? pv : await drawMap(k).catch(e => { if (!only.length) throw e; console.warn("one class alone", e); return pv; }), h = document.createElement("div");
       h.className = "mi-host"; h.style.width = `${W}px`;
       h.appendChild(lay);
       document.body.appendChild(h);
@@ -537,17 +567,24 @@
 
   /* the map alone at o.k pixels per CSS pixel (1 by default), drawn as for the file: a frame of the time slider's GIF
      (js/timeslider.js). o.copy: one copier for all the frames, so a picture already copied, or a server that refuses its
-     pictures, is not asked again. Resolves to { canvas, W, H (the map's CSS size), miss (layers left out) } */
+     pictures, is not asked again. Resolves to { canvas, W, H (the map's CSS size), miss (layers left out), only (the
+     classes it shows alone: js/shares.js alone()) } */
   async function still(o = {}) {
     const map = WG.map, el = map.getContainer();
     await settle(map);
     const b = el.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height), miss = new Set();
     if (W < 20 || H < 20) throw new Error("the map is not on the screen");
-    const g = surface(W, H, o.k || 1), skip = new Set([map.getPane("tooltipPane"), map.getPane("popupPane")].filter(Boolean));
-    g.fillStyle = getComputedStyle(el).backgroundColor || "#ffffff";
-    g.fillRect(0, 0, W, H);
-    await paint(g, map.getPane("mapPane"), 1, { ox: b.left, oy: b.top, W, H, k: o.k || 1, copy: o.copy || copier(), miss, nameOf: namer(map, []), skip });
-    return { canvas: g.canvas, W, H, miss: [...miss] };
+    const skip = new Set([map.getPane("tooltipPane"), map.getPane("popupPane")].filter(Boolean)), copy = o.copy || copier();
+    const draw = async whole => {
+      const g = surface(W, H, o.k || 1);
+      g.fillStyle = getComputedStyle(el).backgroundColor || "#ffffff";
+      g.fillRect(0, 0, W, H);
+      await paint(g, map.getPane("mapPane"), 1, { ox: b.left, oy: b.top, W, H, k: o.k || 1, copy, miss, nameOf: namer(map, []), skip, whole });
+      return g.canvas;
+    };
+    let only = aloneNow();
+    const canvas = await draw(!only.length).catch(e => { if (!only.length) throw e; console.warn("one class alone", e); only = []; return draw(true); }); // as prepare(): whole, when a class cannot be cut out
+    return { canvas, W, H, miss: [...miss], only };
   }
 
   WG.mapimage = { save, make, prepare, still, copier };

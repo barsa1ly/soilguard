@@ -363,7 +363,7 @@ WG.timeslider = (function () {
         if (ans) last = ans;
         const shot = await WG.mapimage.still({ k: sc, copy });
         if (gone()) throw new Error("cancelled");
-        const c = compose(shot.canvas, W, H, a, d, ans || (last && { ...last, stale: true }));
+        const c = compose(shot.canvas, W, H, a, d, ans || (last && { ...last, stale: true }), (shot.only || []).find(x => x.lc === (a.key === "nlcd"))); // the class shown alone in this map's legend, if one is
         shot.canvas.width = 0;
         // each frame its own palette of up to 256 colours (the classes' colours, the base and the text's edges)
         const px = c.getContext("2d").getImageData(0, 0, W, H).data, pal = enc.quantize(px, 256);
@@ -387,7 +387,8 @@ WG.timeslider = (function () {
     }
   }
   /* one frame: the map, its date at the top left, a compact legend (each class's %, of the states or the boundary, when
-     measured) at the bottom left and the data's credit along the foot */
+     measured) at the bottom left and the data's credit along the foot. only: the class the map shows alone (js/shares.js
+     alone()): the legend then holds its row and says so (2026-12-23) */
   const FONT = (w, s) => `${w} ${s}px Inter, "Segoe UI", Roboto, system-ui, sans-serif`;
   const solid = c => { const s = String(c || ""); return /gradient/.test(s) ? (s.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/i) || ["#cccccc"])[0] : !s || s === "transparent" ? "#ffffff" : s; };
   const pctTxt = v => (!Number.isFinite(v) ? "–" : v === 0 ? "0%" : v < 0.05 ? "<0.1%" : `${v.toFixed(1)}%`); // as the live legend writes them (js/shares.js)
@@ -397,7 +398,7 @@ WG.timeslider = (function () {
     g.beginPath(); if (g.roundRect) g.roundRect(x + 0.5, y + 0.5, w, h, 6); else g.rect(x + 0.5, y + 0.5, w, h);
     g.fill(); g.stroke(); g.restore();
   }
-  function compose(shot, W, H, a, d, ans) {
+  function compose(shot, W, H, a, d, ans, only) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d", { willReadFrequently: true }), f = Math.max(10, Math.min(14, Math.round(W / 46)));
@@ -413,12 +414,13 @@ WG.timeslider = (function () {
     const cr = strip(a.item && a.item.layer && a.item.layer.getAttribution && a.item.layer.getAttribution()), fs = f - 2;
     let foot = 0;
     if (cr) { foot = fs + 7; g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(0, H - foot, W, foot); g.fillStyle = "#5b635d"; g.font = FONT(400, fs); g.fillText(`Data: ${cr}`, 6, H - 5, W - 12); }
-    legend(g, W, H - foot, f, a, ans);
+    legend(g, W, H - foot, f, a, ans, only);
     return c;
   }
-  function legend(g, W, B, f, a, ans) {
+  function legend(g, W, B, f, a, ans, only) {
     const lg = (a.item && a.item.legend) || {}, fs = f - 1, rh = fs + 5, pad = 7;
-    const rows = ans ? ans.rows.map(r => [r.color, r.label, ans.stale ? null : r.pct]).concat(ans.none ? [["#ffffff", ans.none.label, ans.stale ? null : ans.none.pct]] : [])
+    const pctOf = x => { const r = ans && !ans.stale && ans.rows.find(q => q.label === x.label && q.color === x.color); return r ? r.pct : null; };
+    const rows = only ? only.shown.map(x => [x.color, x.label, pctOf(x)]) : ans ? ans.rows.map(r => [r.color, r.label, ans.stale ? null : r.pct]).concat(ans.none ? [["#ffffff", ans.none.label, ans.stale ? null : ans.none.pct]] : [])
       : (lg.rows || []).map(([c, l]) => [c, l, undefined]);
     g.font = FONT(400, fs);
     if (!rows.length) { // a colour scale and its ticks
@@ -433,7 +435,7 @@ WG.timeslider = (function () {
     }
     const head = ans ? (ans.stale ? "% not measured for this frame" : `% of ${ans.of}`) : "", pw = ans ? g.measureText("100.0%").width + 8 : 0;
     const lw = Math.min(W * 0.45, Math.max(...rows.map(r => g.measureText(String(r[1])).width)));
-    const bw = Math.max(pad * 2 + 18 + lw + pw, head ? g.measureText(head).width + 2 * pad : 0), bh = pad * 2 + (rows.length + (head ? 1 : 0)) * rh - 4, x = 8, y = Math.max(2 * f + 30, B - 8 - bh);
+    const bw = Math.max(pad * 2 + 18 + lw + pw, head ? g.measureText(head).width + 2 * pad : 0, only ? g.measureText(only.says).width + 2 * pad : 0), bh = pad * 2 + (rows.length + (head ? 1 : 0) + (only ? 1 : 0)) * rh - 4, x = 8, y = Math.max(2 * f + 30, B - 8 - bh);
     plate(g, x, y, bw, bh);
     let yy = y + pad + fs - 1;
     if (head) { g.fillStyle = "#5b635d"; g.fillText(head, x + pad, yy, bw - 2 * pad); yy += rh; }
@@ -444,6 +446,7 @@ WG.timeslider = (function () {
       if (pw) { g.textAlign = "right"; g.fillText(pctTxt(v), x + bw - pad, yy); g.textAlign = "left"; }
       yy += rh;
     });
+    if (only) { g.fillStyle = "#5b635d"; g.fillText(only.says, x + pad, yy, bw - 2 * pad); }
   }
 
   /* ---------- start ---------- */

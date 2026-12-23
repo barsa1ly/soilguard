@@ -103,11 +103,35 @@ WG.soilmoisture = (function () {
   /* ---------- the layers and their legends ---------- */
   const M3 = "m³/m³ = volume of water in a volume of soil: 0.25 is 25% water by volume.";
   const SMAP_NOTE = (depth, more) => `NASA SMAP Level-4 analysis (NASA GMAO, product SPL4SMAU): the SMAP satellite's microwave readings merged into a land surface model, 9 km, the day's 12:00 UTC value; ${depth}. ${more} ${M3} Daily since 31 March 2015, about 3 days behind, with a few gaps. Through NASA GIBS (NASA open data). A model-and-satellite estimate, not a measurement at a field.`;
+  /* the water a crop can use in this soil at a cm to b cm: { ll, dul }, m³/m³, wilting point (15 bar) to field capacity
+     (1/3 bar), from the same survey horizons (2026-12-23, for the shading on the charts). 0-7 cm is the surface horizon as
+     it is, the values its class is told by (js/soilmaps.js wetClass), so that the chart and the class never disagree; any
+     other depth is the mean of the horizons over exactly that depth, weighted by their thickness in it. null where the
+     survey has no values (water, urban land, rock, an organic layer without them) or has them for less than half of the
+     depth: a mean of the little it has would not be that depth's. Below the survey's first layer that stops roots (caliche,
+     rock) nothing counts, as in the Field plan's water: { stop } its depth, cm, where that leaves less than half. */
+  function soilLimits(a, b) {
+    let H = [], stop = Infinity;
+    try {
+      const d = WG.state.soil && !WG.state.soil.error ? WG.state.soil.dominant : null, r = d && (d.restrictions || []).find(x => ok(num(x.resdept_r)));
+      H = d ? WG.soil.profileLayers(d) : [];
+      if (r) stop = num(r.resdept_r);
+    } catch (e) { H = []; }
+    const has = h => !!h && ok(h.ll) && ok(h.dul) && h.dul > h.ll;
+    if (a === 0 && b === 7) return has(H[0]) ? { ll: H[0].ll, dul: H[0].dul } : null;
+    let t = 0, ll = 0, dul = 0, all = 0; // all: the thickness with values, roots or not
+    H.forEach(h => {
+      if (!has(h) || !ok(h.top) || !ok(h.bot)) return;
+      const from = Math.max(a, h.top), to = Math.min(b, h.bot), w = Math.min(to, stop) - from;
+      all += Math.max(0, to - from);
+      if (w > 0) { t += w; ll += w * h.ll; dul += w * h.dul; }
+    });
+    return t >= (b - a) / 2 ? { ll: ll / t, dul: dul / t } : all >= (b - a) / 2 ? { stop } : null;
+  }
   /* what a m³/m³ value means for this soil: the dominant soil's surface horizon, wilting point (15 bar, LL) and field capacity
      (1/3 bar, DUL), from the survey already read for the wind erosion (no request); else typical values */
   const soilRange = () => {
-    let r = null;
-    try { const d = WG.state.soil && !WG.state.soil.error ? WG.state.soil.dominant : null, l = d ? WG.soil.profileLayers(d)[0] : null; r = l && ok(l.ll) && ok(l.dul) ? l : null; } catch (e) { r = null; }
+    const r = soilLimits(0, 7);
     return r ? `this soil: wilting point about ${fmt(r.ll, 2)}, field capacity about ${fmt(r.dul, 2)}` : "roughly: under 0.10 dry, 0.20–0.35 moist, 0.40–0.50 near saturation; clays hold more";
   };
   const pctW = v => (ok(v) ? ` = ${fmt(100 * v, 0)}% water by volume` : "");
@@ -490,7 +514,7 @@ WG.soilmoisture = (function () {
   function figCard(id, title, h, fig, o = {}) {
     const f = { own: true, title, file: fig.file, x: fig.x, sub: fig.sub, ...(fig.bins ? { table: isoTable(id, fig.bins) } : {}) };
     if (WG.downloads) WG.downloads.addFig(id, f); else document.addEventListener("DOMContentLoaded", () => WG.downloads.addFig(id, f), { once: true });
-    return `<div class="card"><div class="card-h"><h3>${esc(title)}</h3><div class="card-tools">${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}<button class="dl-btn" data-fig="${id}" title="Download this figure or its data" aria-label="Download ${esc(title)}">${DL}</button></div></div>
+    return `<div class="card"><div class="card-h"><h3>${esc(title)}</h3><span class="smm-i" id="${id}I">${o.info || ""}</span><div class="card-tools">${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ""}<button class="dl-btn" data-fig="${id}" title="Download this figure or its data" aria-label="Download ${esc(title)}">${DL}</button></div></div>
       ${o.top || ""}<div class="chart-box" style="height:${h}px"><canvas id="${id}"></canvas></div>${o.foot || ""}</div>`;
   }
   const xAx = { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 14, maxTicksLimit: 8 } };
@@ -498,6 +522,57 @@ WG.soilmoisture = (function () {
     plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { ...(title ? { title } : {}), label: it => `${it.dataset.label}: ${ok(it.parsed.y) ? it.parsed.y.toFixed(3) : "—"} m³/m³` } } },
     scales: { x: xAx, y: { title: { display: true, text: "m³/m³" }, ticks: { callback: v => (+v).toFixed(2) } } } });
   const line = (label, data, color, o = {}) => ({ type: "line", label, data: data.map(r3), borderColor: color, backgroundColor: color, pointRadius: o.points ? 2.5 : 0, pointHoverRadius: 3.5, borderWidth: o.w || 2, spanGaps: false, ...(o.dash ? { borderDash: o.dash } : {}) });
+  /* the water a crop can use in this soil, on the charts (2026-12-23): behind the lines of a chart of one
+     depth a soft band from the wilting point to field capacity, the two as thin lines. A chart of several depths gets a
+     bar for each at its right end instead, in the colour of the depth's lines: at Lubbock the wilting point is 0.12 at the
+     top and 0.19 below a metre, so one band of their mean would show a surface that its card calls fairly dry as below
+     the wilting point. Drawn by a plugin in the chart's own configuration, not as series: the saved image has it, the CSV
+     keeps its columns, and its key hides it as a line's does. deps: [[top, bottom, colour]], cm; lines: the values drawn,
+     an array a line. -> null where the survey gives none of the depths, or no line has a value (yet): no shading, no key,
+     no (i). */
+  const BAND = { fill: "rgba(84, 110, 96, .17)", edge: "rgba(58, 82, 69, .75)" };
+  function usable(deps, lines) {
+    if (!lines.some(v => v.some(ok))) return null;
+    const all = deps.map(([a, b, color]) => ({ a, b, color, ...soilLimits(a, b) })), list = all.filter(x => ok(x.ll));
+    return list.length ? { all, list, bars: all.length > 1 } : null;
+  }
+  function shaded(cfg, U) {
+    if (!U) return cfg;
+    const o = cfg.options, w = ch => (ch.width < 380 ? 5 : 7), key = Chart.defaults.plugins.legend; // key: the lines' own, js/charts.js
+    const text = `${U.bars ? "Bars: water" : "Water"} a crop can use in this soil`;
+    // the axis holds the whole of each range, with a little air, while it is shown
+    const lo = Math.max(0, Math.min(...U.list.map(x => x.ll)) - 0.005), hi = Math.max(...U.list.map(x => x.dul)) + 0.005;
+    o.scales = { ...o.scales, y: { ...o.scales.y, suggestedMin: ({ chart }) => (chart.smmOff ? undefined : lo), suggestedMax: ({ chart }) => (chart.smmOff ? undefined : hi) } };
+    if (U.bars) o.layout = { padding: { right: ({ chart }) => (chart.smmOff ? 0 : 4 + U.list.length * (w(chart) + 3)) } };
+    o.plugins.legend = { ...o.plugins.legend, labels: { generateLabels: ch => { const L = key.labels.generateLabels(ch); return [...L, { index: "band", text, hidden: !!ch.smmOff, pointStyle: "rect", fillStyle: BAND.fill, strokeStyle: BAND.edge, lineWidth: 1, fontColor: (L[0] || {}).fontColor || C.muted }]; } },
+      onClick(e, it, lg) { if (it.index !== "band") return key.onClick.call(this, e, it, lg); lg.chart.smmOff = !lg.chart.smmOff; lg.chart.update(); } };
+    const plugin = { id: "smmUsable", beforeDatasetsDraw(ch) {
+      if (ch.smmOff) return;
+      const x = ch.ctx, A = ch.chartArea, py = v => ch.scales.y.getPixelForValue(v), bw = w(ch);
+      x.save();
+      U.list.forEach((u, i) => {
+        const x0 = U.bars ? A.right + 5 + i * (bw + 3) : A.left, x1 = U.bars ? x0 + bw : A.right, top = py(u.dul), low = py(u.ll);
+        x.globalAlpha = U.bars ? 0.3 : 1;
+        x.fillStyle = U.bars ? u.color : BAND.fill;
+        x.fillRect(x0, top, x1 - x0, low - top);
+        x.globalAlpha = 1;
+        x.strokeStyle = U.bars ? u.color : BAND.edge;
+        x.lineWidth = U.bars ? 2 : 1;
+        x.beginPath();
+        [top, low].forEach(y => { x.moveTo(x0, y); x.lineTo(x1, y); });
+        x.stroke();
+      });
+      x.restore();
+    } };
+    return { ...cfg, plugins: [...(cfg.plugins || []), plugin] };
+  }
+  // its (i): what it is, that the lines are of other soils (who: in the words of that chart), and the numbers
+  function usableInfo(U, who) {
+    if (!U) return "";
+    const d = WG.state.soil.dominant, name = d && d.compname ? ` (${esc(d.compname)})` : "", nums = u => `${esc(D(u.a, u.b))}: ${ok(u.ll) ? `<b>${v2(u.ll)}–${v2(u.dul)}</b>` : ok(u.stop) ? `none, the roots stop at ${esc(Dp(u.stop))}` : "no values"}`;
+    return WG.util.info(`<p>${U.bars ? `Each bar, in its depth's colour, is` : `The shaded band is`} the water a crop can use in this soil${name}, from the wilting point to field capacity (soil survey). ${who}, so a line can sit outside it.</p>
+      <p>In m³/m³, ${U.all.map(nums).join(" · ")}</p>`, "About the water a crop can use in this soil");
+  }
 
   /* today at the point, for the Overview's two rows and the Soil moisture tab's Soil moisture by depth card: the models'
      0-7 and 28-100 cm today (ECMWF IFS; ERA5-Land's latest day when IFS gives none) and the nearest station's latest
@@ -646,7 +721,8 @@ WG.soilmoisture = (function () {
     const ifsDays = per.d0 >= t1 - 31 ? 31 : per.d1 >= t1 - 92 ? 92 : 0; // IFS's past days to read: the default's 31, or 92 for a period that reaches into them
     const smA = Math.max(per.d0, SMAP_D0, per.d1 - SMAP_MAX + 1), smB = Math.min(per.d1, t1), stA = Math.max(per.d0, per.d1 - ST_MAX + 1), stB = Math.min(per.d1, t1);
     // a chart's height: its key takes a row for every line or few (about 150 px each), so the plot keeps its height on a phone
-    const tall = n => { const w = el.clientWidth > 200 ? el.clientWidth : Math.min(innerWidth, 560) - 40; return 220 + Math.ceil(n / Math.max(2, Math.floor(w / 150))) * 18; };
+    // and 20 more for the row that names the water a crop can use here, also before the soil survey is in, so nothing moves then
+    const tall = n => { const w = el.clientWidth > 200 ? el.clientWidth : Math.min(innerWidth, 560) - 40; return 240 + Math.ceil(n / Math.max(2, Math.floor(w / 150))) * 18; };
     const sub = `${Wx.siteLine()} · ${STEP_WORD[s][0].toLowerCase()} means`, xName = s === "month" ? "Month" : s === "week" ? "Week from" : "Date";
     let yOpts = "";
     for (let y = ymd(t1)[0]; y >= 1950; y--) if (!per.years.includes(y)) yOpts += `<option>${y}</option>`;
@@ -773,7 +849,9 @@ WG.soilmoisture = (function () {
           if (per.src.era5) { const v = B.map(bn => agg(d => e5v(k, d), bn)); ds.push(line(`ERA5-Land ${D(a, b)}`, v, COLS[k], { points: s !== "day" })); shown.push([`ERA5-Land ${a}-${b} cm (m3/m3)`, v]); }
           if (per.src.ifs && Fm) { const v = B.map(bn => agg(inMap(Fm[k]), bn)); if (v.some(ok)) { ds.push(line(`IFS ${D(a, b)}`, v, COLS[k], { dash: [5, 4], points: s !== "day" })); shown.push([`ECMWF IFS ${a}-${b} cm (m3/m3)`, v]); } }
         });
-        Ch.draw("smmDepth", () => ({ data: { labels: xs, datasets: ds }, options: opts(it => binText(B[it[0].dataIndex])) }));
+        const U = usable(K.map(k => [...OM_D[k], COLS[k]]), ds.map(x => x.data));
+        Ch.draw("smmDepth", () => shaded({ data: { labels: xs, datasets: ds }, options: opts(it => binText(B[it[0].dataIndex])) }, U));
+        put(q("#smmDepthI"), usableInfo(U, "The models use their own soils"));
         const mb = q("#smmModels"), eIn = yP.every(y => E5.has(y) || E5X.has(y));
         if (mb && (eIn || !per.src.era5) && (F || Ferr || !ifsDays || !per.src.ifs)) {
           const Fn = Fnow || F, fT = lastOf(Fn), days = [];
@@ -801,9 +879,11 @@ WG.soilmoisture = (function () {
       const ofYear = y => (yearIn(y) ? plan.bins(y).map(bn => agg(d => (d > utcDay() ? null : e5v(k0, d)), bn)) : plan.x.map(() => undefined));
       const aIn = A.length && A.every(y => E5.has(y) || E5X.has(y)), aC = aIn ? plan.base.map(bn => agg(d => avgDay(A, k0, d), bn)) : null, aL = A.length ? `Average ${A[0]}–${A[A.length - 1]}` : "";
       const yv = per.years.map(y => [y, ofYear(y)]);
-      Ch.draw("smmYears", () => ({ data: { labels: plan.x, datasets: [
+      const Uy = usable([OM_D[k0]], [...yv.map(x => x[1]), aC || []]);
+      Ch.draw("smmYears", () => shaded({ data: { labels: plan.x, datasets: [
         ...yv.map(([y, v]) => line(`${y}`, v, YEAR_COLORS[per.slot.get(y)], { points: plan.months || plan.step === "week", w: y === ymd(per.d1)[0] ? 2.5 : 2 })),
-        ...(aC ? [line(aL, aC, C.ink, { dash: [5, 4], points: plan.months })] : [])] }, options: opts() }));
+        ...(aC ? [line(aL, aC, C.ink, { dash: [5, 4], points: plan.months })] : [])] }, options: opts() }, Uy));
+      put(q("#smmYearsI"), usableInfo(Uy, "The model uses its own soils"));
       const chips = q("#smmYearChips");
       if (chips) put(chips, per.years.map(y => { const v = yv.find(x => x[0] === y)[1], st = stats(v); return `<span class="chip"><i class="yr-sw" style="background:${YEAR_COLORS[per.slot.get(y)]}"></i>${y}${st ? ` · ${v2(st.mean)}` : yearIn(y) ? "" : " · …"} <button class="link" data-smm-drop="${y}" title="Take ${y} off the chart" aria-label="Take ${y} off the chart">✕</button></span>`; }).join("")
         + (A.length ? `<span class="chip"><i class="yr-sw" style="background:${C.ink}"></i>${esc(aL)}${aC && stats(aC) ? ` · ${v2(stats(aC).mean)}` : " · …"}</span>` : ""));
@@ -836,9 +916,10 @@ WG.soilmoisture = (function () {
         const foot = `<p class="fine">${nw ? `National Water Model read ${esc(utcLabel(nw.valid))} (${fmt(nw.bytes / 1e6, 1)} MB).` : `<button class="link" data-smm-nwm data-lat="${lat}" data-lon="${lon}">Read the National Water Model here</button> (its four layers at the 1 km cell, the latest hour: about 2.5 MB from NOAA's files on AWS, which can take half a minute).`}
           ${csv.length ? `<button class="link" data-sm-csv="moisture_smap">This table, every day (CSV)</button>` : ""}</p>
           <p class="fine"><b>SMAP L4</b> (NASA GMAO, SPL4SMAU): the SMAP satellite's L-band readings of the top 5 cm assimilated into the Catchment land model, 9 km, about 3 days behind; the root zone (0–100 cm) is the model's, steered by the surface. Daily averages of its 3-hourly analyses at this 9 km cell from USDA NASS Crop-CASMA (George Mason University). <b>National Water Model</b> (NOAA Office of Water Prediction, version 3.0, Noah-MP, 1 km, hourly analysis): volumetric water in four layers (0–10, 10–40, 40–100, 100–200 cm) and the top 40 cm's fraction of saturation (what the NWM map shows). Public domain.</p>`;
-        put(xS, has ? figCard("smmSat", "Satellite (SMAP L4) and the National Water Model", 220, { file: `soil_moisture_smap_${s}`, x: xName, sub: `${Wx.siteLine()} · SMAP L4, ${STEP_WORD[s][0].toLowerCase()} means`, bins: B }, { tag: "satellite · model", top: body, foot })
+        const Us = usable([...(top.length ? [[0, 5, COLS[0]]] : []), ...(subL.length ? [[0, 100, COLS[2]]] : [])], [vT, vS]);
+        put(xS, has ? figCard("smmSat", "Satellite (SMAP L4) and the National Water Model", 240, { file: `soil_moisture_smap_${s}`, x: xName, sub: `${Wx.siteLine()} · SMAP L4, ${STEP_WORD[s][0].toLowerCase()} means`, bins: B }, { tag: "satellite · model", top: body, foot, info: usableInfo(Us, "The satellite's model uses its own soils") })
           : `<div class="card">${head("Satellite (SMAP L4) and the National Water Model", "", "satellite · model")}${body}${foot}</div>`);
-        if (has) Ch.draw("smmSat", () => ({ data: { labels: xs, datasets: [line(`SMAP ${D(0, 5)}`, vT, COLS[0], { points: s !== "day" }), line(`SMAP ${D(0, 100)}`, vS, COLS[2], { points: s !== "day" })] }, options: opts(it => binText(B[it[0].dataIndex])) }));
+        if (has) Ch.draw("smmSat", () => shaded({ data: { labels: xs, datasets: [line(`SMAP ${D(0, 5)}`, vT, COLS[0], { points: s !== "day" }), line(`SMAP ${D(0, 100)}`, vS, COLS[2], { points: s !== "day" })] }, options: opts(it => binText(B[it[0].dataIndex])) }, Us));
       }
 
       /* the nearest stations over the period (their newest two years at most), at their own sensor depths */
@@ -865,7 +946,7 @@ WG.soilmoisture = (function () {
           const top = `<p class="fine" style="margin-top:0">${ptLink(st, stSub(net[0], id, st.km, st.dir))} · ${where}.</p>${deps.length ? grid([th("Sensor depth"), th(now ? "Latest" : "Last in the period", "m³/m³"), th("Time"), th("Period mean", "daily means"), th("Period range", "daily means")], rows) : `<p class="fine">No sensor depth chosen.</p>`}`;
           if (!series.length) return `<div class="card">${head(st.name, "", "station")}${top}<p class="fine">No daily means in this period${st.since ? ` (its record begins in ${esc(st.since)})` : ""}.</p></div>`;
           charts.push([`smmSt${n}`, series]);
-          return figCard(`smmSt${n}`, st.name, tall(series.length) - 20, { file: `soil_moisture_station_${n + 1}_${s}`, x: xName, sub: `${st.name} (${net[0]} ${id}) · ${STEP_WORD[s][0].toLowerCase()} means of the daily means`, bins: B }, { tag: "station", top });
+          return figCard(`smmSt${n}`, st.name, tall(series.length) - 40, { file: `soil_moisture_station_${n + 1}_${s}`, x: xName, sub: `${st.name} (${net[0]} ${id}) · ${STEP_WORD[s][0].toLowerCase()} means of the daily means`, bins: B }, { tag: "station", top });
         });
         putTable(mine, "moisture_stations", { title: "Soil moisture at the nearest stations (station measurements)", header: ["Station", "Network", "ID", "Distance (km)", "Sensor depth", "Sensor depth (cm)", "Date or time", "Soil moisture (m3/m3)", "Soil moisture (% by volume)", "Kind"], rows: csv });
         put(xT, `<div class="card">${head("Nearest soil moisture stations", csv.length ? "moisture_stations" : "", "station")}${ctl}

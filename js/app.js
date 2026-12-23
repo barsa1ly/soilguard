@@ -975,6 +975,7 @@
   let legendMin = window.matchMedia("(max-width: 767px)").matches;
   /* with the NLCD overlay on, its colour key (js/landcover.js) is added under whatever legend the theme has */
   const lcKey = () => { if (soilLayers.nlcd.on && WG.landcover) WG.landcover.legend($("#legend"), legendMin, () => { legendMin = !legendMin; renderLegend(); }); };
+  if (WG.landcover) WG.landcover.ITEM.layer = soilLayers.nlcd.layer; // for a class shown alone (js/shares.js, 2026-12-23)
   /* the land cover by year on the time bar (js/timeslider.js): Annual NLCD, a frame a year from 1985 (js/landcover.js);
      NLCD 2021 stays on the map until a year is chosen, and comes back with reset */
   {
@@ -1064,7 +1065,7 @@
       <div class="rows">${m.legend.map((l, i) => `<div class="row"><i class="sw" style="background:${l.color}"></i>${esc(L.labels[i])}</div>`).join("")}</div>
       <p class="lnote" data-fold>${esc(L.note)}${key === "climate" || key === "susceptibility" ? estNote() : ""}${noMaps()}</p>`;
     $("#legendMin").onclick = () => { legendMin = !legendMin; renderLegend(); };
-    if (WG.shares) WG.shares.attach(el, { key, name: m.title, legend: { rows: m.legend.map((l, i) => [l.color, L.labels[i]]) }, shares: themes[key].shares });
+    if (WG.shares) WG.shares.attach(el, { key, name: m.title, layer: themes[key].layer, legend: { unit: L.unit, rows: m.legend.map((l, i) => [l.color, L.labels[i]]) }, shares: themes[key].shares });
   }
   // the chosen states whose statewide maps are not built yet: said in the legend, so a blank state doesn't read as no risk
   function noMaps() {

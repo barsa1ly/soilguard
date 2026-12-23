@@ -1,7 +1,7 @@
 /* Units: one table of quantities, each kept internally in a base unit and converted only for display and table
    exports. Model files (DSSAT, SWAT+, EPIC/APEX ...) never use these: they write each model's own units.
-   Presets: "default" (US field units with the soil-laboratory table in SI, as the app has always shown),
-   "metric" (SI) and "us" (US customary). Changing one row makes the choice "custom". */
+   Presets: "default" (US field units with the soil-laboratory table in SI; its temperature is °F since 2026-12-23, °C
+   before), "metric" (SI) and "us" (US customary). Changing one row makes the choice "custom". */
 WG.units = (function () {
   const { cache, fmt: fmtNum, esc } = WG.util;
   const F = (k, d) => ({ f: v => v * k, b: v => v / k, d });
@@ -12,8 +12,8 @@ WG.units = (function () {
       units: { "m/s": F(1, 1), "km/h": F(3.6, 0), mph: F(2.23694, 1), kn: F(1.94384, 1) }, default: "mph", metric: "m/s", us: "mph" },
     precip: { label: "Precipitation and ET₀", use: "rain, reference evapotranspiration, irrigation", base: "mm",
       units: { mm: F(1, 0), in: F(1 / 25.4, 2) }, default: "in", metric: "mm", us: "in" },
-    temp: { label: "Temperature", use: "air temperature (soil survey, weather downloads)", base: "°C",
-      units: { "°C": { f: v => v, b: v => v, d: 1 }, "°F": { f: v => v * 1.8 + 32, b: v => (v - 32) / 1.8, d: 1 } }, default: "°C", metric: "°C", us: "°F" },
+    temp: { label: "Temperature", use: "air temperature: weather, forecast, soil survey, downloads", base: "°C",
+      units: { "°C": { f: v => v, b: v => v, d: 1 }, "°F": { f: v => v * 1.8 + 32, b: v => (v - 32) / 1.8, d: 1 } }, default: "°F", metric: "°C", us: "°F" },
     elev: { label: "Elevation", use: "site and model-cell elevation", base: "m",
       units: { m: F(1, 0), ft: F(3.28084, 0) }, default: "ft", metric: "m", us: "ft" },
     depth: { label: "Soil depth", use: "horizon depths, soil and restrictive-layer depth", base: "cm",
@@ -44,19 +44,29 @@ WG.units = (function () {
     solar: { label: "Solar radiation", use: "weather downloads", base: "MJ/m²/d",
       units: { "MJ/m²/d": F(1, 1), "kWh/m²/d": F(1 / 3.6, 2), "langley/d": F(23.9006, 0) }, default: "MJ/m²/d", metric: "MJ/m²/d", us: "MJ/m²/d" },
   };
-  const PRESETS = { default: "US units; soil and temperature metric", metric: "All metric", us: "All US units" };
+  const PRESETS = { default: "US units; soil metric", metric: "All metric", us: "All US units" };
   // names from the address, storage or the page are looked up as own keys only ("constructor" is not a preset)
   const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
 
   const saved = cache.get("units") || {};
   const fromUrl = new URLSearchParams(location.search).get("units");
-  let preset = own(PRESETS, fromUrl) ? fromUrl : own(PRESETS, saved.preset) || saved.preset === "custom" ? saved.preset : "default";
+  const nameOf = () => Object.keys(PRESETS).find(p => Object.keys(Q).every(k => cur[k] === Q[k][p])) || "custom";
+  /* The default's temperature turned from °C to °F on 2026-12-23 (the owner's word, for readers who have not chosen
+     units). A choice stored before then keeps what it showed: "default" (°F tapped and then °C again, or that preset
+     pressed) is read as a custom choice with °C, and so is a custom one that names no temperature. The first of them had
+     the Field plan's growing degree days in °F, as the guides give them: they stay so until a unit is changed (gddF).
+     Records written since carry v: 2, so whoever chooses the new default later keeps °F. A link's preset goes before both. */
+  const REV = 2, old = saved.v !== REV;
+  const kept = !own(PRESETS, fromUrl) && (saved.preset === "custom" || (old && saved.preset === "default"));
+  let oldDefault = kept && saved.preset === "default"; // the default as it was: °C, growing degree days in °F
+  let preset = own(PRESETS, fromUrl) ? fromUrl : own(PRESETS, saved.preset) ? saved.preset : "default";
   const cur = {};
-  for (const k in Q) cur[k] = preset === "custom" && saved.units && own(Q[k].units, saved.units[k]) ? saved.units[k] : Q[k][preset === "custom" ? "default" : preset];
+  for (const k in Q) cur[k] = !kept ? Q[k][preset] : saved.units && own(Q[k].units, saved.units[k]) ? saved.units[k] : old && k === "temp" ? "°C" : Q[k].default;
+  if (kept) preset = nameOf(); // named by its units: a stored custom choice whose only change was °F is the default now
   const listeners = [];
 
-  function persist() { cache.set("units", { preset, units: preset === "custom" ? { ...cur } : undefined }); }
-  function changed() { persist(); listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
+  function persist() { cache.set("units", { v: REV, preset, units: preset === "custom" ? { ...cur } : undefined }); }
+  function changed() { oldDefault = false; persist(); listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
 
   function usePreset(name) {
     if (!own(PRESETS, name)) return;
@@ -67,7 +77,7 @@ WG.units = (function () {
   function set(q, sym) {
     if (!own(Q, q) || !own(Q[q].units, sym) || cur[q] === sym) return;
     cur[q] = sym;
-    preset = Object.keys(PRESETS).find(p => Object.keys(Q).every(k => cur[k] === Q[k][p])) || "custom";
+    preset = nameOf();
     changed();
   }
 
@@ -114,7 +124,7 @@ WG.units = (function () {
   }
 
   return {
-    Q, PRESETS, get preset() { return preset; }, get: q => cur[q], all: () => ({ ...cur }),
+    Q, PRESETS, get preset() { return preset; }, get gddF() { return cur.temp === "°F" || oldDefault; }, get: q => cur[q], all: () => ({ ...cur }),
     conv, back, sym, fmt, num, html, range, both, as, spec: spec2, fromUnit, dp, baseD, cls, fmtCls, edge,
     set, usePreset, on: fn => listeners.push(fn),
     query: () => (preset === "metric" || preset === "us" ? `&units=${preset}` : ""),

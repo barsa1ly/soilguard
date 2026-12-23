@@ -168,8 +168,9 @@ WG.landcover = (function () {
     if (!f) throw new Error("Annual NLCD gave no answer for this point");
     return CLASSES.some(c => c[0] === v) ? v : null;
   }
-  const SH21 = { id: "nlcd", exact, none: null };
-  const SHY = { id: "nlcd-annual", tag: () => String(year), none: "No data",
+  // kin: one map whatever the year, so a class shown alone (js/shares.js) stays as the time bar moves (2026-12-23)
+  const SH21 = { id: "nlcd", kin: "nlcd", exact, none: null };
+  const SHY = { id: "nlcd-annual", kin: "nlcd", tag: () => String(year), none: "No data",
     url: (b, W, H, t) => `${ANNUAL}?service=WMS&version=1.3.0&request=GetMap&layers=${ANNUAL_LAYER}&styles=&crs=EPSG:4326&bbox=${b[1]},${b[0]},${b[3]},${b[2]}&width=${W}&height=${H}&format=image/png&transparent=true&time=${t}-01-01` };
   const tagOf = () => (year === null ? "NLCD 2021" : `Annual NLCD ${year}`);
   const ITEM = { key: "nlcd", get name() { return `Land cover (${tagOf()})`; }, legend: { rows: CLASSES.map(c => [c[2], c[1]]) }, get shares() { return year === null ? SH21 : SHY; } };
