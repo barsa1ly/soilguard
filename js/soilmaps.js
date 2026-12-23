@@ -1026,5 +1026,7 @@ WG.soilmaps = (function () {
   return { init(h) { hooks = h; WG.map.on("layeradd layerremove", chipSoon); }, pick, layers: LAYERS, legendOf, choose, tables: () => tables, chemLegend, addPart: p => PARTS.push(p), sda, km, head, grid, th, r1, showBtn, allBtn,
     on, chips, mapCard, syncChips, showOnMap, clearPin, landCover: (lower = true) => showLand(lower), // the Basin tab's link: the land cover on the map, a phone's results lowered
     // classes and the depth-weighting the tab uses, and each source at any point (plain async functions of lat, lon)
-    PH, CEC, OM, reaction, salinity, sodicity, wetClass, chip, fold, over, layerOf, surveyAt, usfsSamples, sgNAt, usgsNearAt, ksslAt, DS_COL, DEPTHS, SGD, ELS };
+    PH, CEC, OM, reaction, salinity, sodicity, wetClass, chip, fold, over, layerOf, surveyAt, usfsSamples, sgNAt, usgsNearAt, ksslAt, DS_COL, DEPTHS, SGD, ELS,
+    // js/ask_place.js: the same reads kept for the place, and the minerals at the point with their class
+    survey, sgN, usgsNear, dsHere, dsHereShow, dsUnit, usClass, nClass };
 })();

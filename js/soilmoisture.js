@@ -643,6 +643,7 @@ WG.soilmoisture = (function () {
       setTimeout(() => document.dispatchEvent(new Event("wg-smm")), 0);
       return r;
     });
+    Object.assign(p, { model, station }); // each part by itself, for a reader who need not wait for the other (js/ask_place.js)
     SUM.set(k, p);
     return p;
   }

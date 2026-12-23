@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=170">
+  <link rel="stylesheet" href="css/app.css?v=171">
 </head>
 <body>
 <div id="app" class="app">
@@ -43,7 +43,7 @@
       </div>
       <form id="searchForm" class="search" autocomplete="off" role="search">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" inputmode="search" placeholder="Place, address, ZIP, or lat, lon" aria-label="Search a place or enter coordinates" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchResults">
+        <input id="searchInput" type="search" inputmode="search" placeholder="Place, address or a question" aria-label="Search a place, enter coordinates or ask a question" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchResults">
         <button type="button" id="coordBtn" class="icon-btn" title="Type latitude and longitude" aria-label="Type latitude and longitude">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>
         </button>
@@ -56,6 +56,11 @@
           <p class="fine">Decimal degrees (west is negative) or DMS, e.g. 32°44′9″N 101°57′18″W</p>
         </div>
       </form>
+      <!-- questions in plain language, answered from the app's own cards (js/ask.js, loaded on first use by js/app.js) -->
+      <button type="button" id="askBtn" class="ask-btn" aria-haspopup="dialog" aria-expanded="false" title="Ask a question about your field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-7.2L7 20.7V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/><path d="M7.5 9h9M7.5 12.5h5.5"/></svg>
+        <span>Ask</span>
+      </button>
     </div>
 
     <!-- the map tools: each with a word on the dark of the brand and the theme bar, and its full text (the aria-label, which
@@ -95,10 +100,10 @@
     <!-- the time slider: a dated map's frames since its first, played, stepped and saved as a GIF (js/timeslider.js) -->
     <div id="tsBar" class="ts-bar" role="group" aria-label="Time slider" hidden></div>
 
-    <!-- while no place is open: what a tap gives, by theme, and two ways to start (js/app.js drawHint, 2026-12-22) -->
+    <!-- while no place is open: what a tap gives, by theme, and three ways to start (js/app.js drawHint, 2026-12-22) -->
     <div id="hint" class="hint">
       <strong id="hintWhere">Tap your field on the map</strong>
-      <div class="hint-go"><button type="button" data-hint="loc">Use my location</button><button type="button" data-hint="state">Another state</button></div>
+      <div class="hint-go"><button type="button" data-hint="loc">Use my location</button><button type="button" data-hint="state">Another state</button><button type="button" data-hint="ask">Ask a question</button></div>
     </div>
 
     <button id="mapToggle" class="map-toggle" hidden>
@@ -441,6 +446,7 @@
       <button data-sec="m-soilmaps">Soil maps</button>
       <button data-sec="m-fieldplan">Field plan</button>
       <button data-sec="m-files">Model files</button>
+      <button data-sec="m-ask">Ask box</button>
       </div>
       <button type="button" data-m-review title="Review suggested revised values: approve or decline each value">Reviewer</button>
     </nav>
@@ -525,41 +531,41 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=170"></script>
-<script src="data/states.js?v=170"></script>
-<script src="js/util.js?v=170"></script>
-<script src="js/units.js?v=170"></script>
-<script src="js/export.js?v=170"></script>
-<script src="js/soil.js?v=170"></script>
-<script src="js/wind.js?v=170"></script>
-<script src="js/charts.js?v=170"></script>
-<script src="js/practices.js?v=170"></script>
-<script src="js/methods.js?v=170"></script>
-<script src="js/timemap.js?v=170"></script>
-<script src="js/h5range.js?v=170"></script>
-<script src="js/weather.js?v=170"></script>
-<script src="js/soilmaps.js?v=170"></script>
-<script src="js/soilmoisture.js?v=170"></script>
-<script src="js/basins.js?v=170"></script>
-<script src="js/fieldplan.js?v=170"></script>
-<script src="js/landcover.js?v=170"></script>
-<script src="js/shares.js?v=170"></script>
-<script src="js/timeslider.js?v=170"></script>
-<script src="js/places.js?v=170"></script>
-<script src="js/maplabels.js?v=170"></script>
-<script src="js/app.js?v=170"></script>
-<script src="js/fold.js?v=170"></script>
-<script src="js/downloads.js?v=170"></script>
-<script src="js/models.js?v=170"></script>
-<script src="js/writers.js?v=170"></script>
-<script src="js/century.js?v=170"></script>
-<script src="js/daycent.js?v=170"></script>
-<script src="js/preview.js?v=170"></script>
-<script src="js/templates.js?v=170"></script>
-<script src="js/datasheet.js?v=170"></script>
-<script src="js/area.js?v=170"></script>
-<script src="js/gridfiles.js?v=170"></script>
-<script src="js/grid.js?v=170"></script>
-<script src="js/stats.js?v=170"></script>
+<script src="js/config.js?v=171"></script>
+<script src="data/states.js?v=171"></script>
+<script src="js/util.js?v=171"></script>
+<script src="js/units.js?v=171"></script>
+<script src="js/export.js?v=171"></script>
+<script src="js/soil.js?v=171"></script>
+<script src="js/wind.js?v=171"></script>
+<script src="js/charts.js?v=171"></script>
+<script src="js/practices.js?v=171"></script>
+<script src="js/methods.js?v=171"></script>
+<script src="js/timemap.js?v=171"></script>
+<script src="js/h5range.js?v=171"></script>
+<script src="js/weather.js?v=171"></script>
+<script src="js/soilmaps.js?v=171"></script>
+<script src="js/soilmoisture.js?v=171"></script>
+<script src="js/basins.js?v=171"></script>
+<script src="js/fieldplan.js?v=171"></script>
+<script src="js/landcover.js?v=171"></script>
+<script src="js/shares.js?v=171"></script>
+<script src="js/timeslider.js?v=171"></script>
+<script src="js/places.js?v=171"></script>
+<script src="js/maplabels.js?v=171"></script>
+<script src="js/app.js?v=171"></script>
+<script src="js/fold.js?v=171"></script>
+<script src="js/downloads.js?v=171"></script>
+<script src="js/models.js?v=171"></script>
+<script src="js/writers.js?v=171"></script>
+<script src="js/century.js?v=171"></script>
+<script src="js/daycent.js?v=171"></script>
+<script src="js/preview.js?v=171"></script>
+<script src="js/templates.js?v=171"></script>
+<script src="js/datasheet.js?v=171"></script>
+<script src="js/area.js?v=171"></script>
+<script src="js/gridfiles.js?v=171"></script>
+<script src="js/grid.js?v=171"></script>
+<script src="js/stats.js?v=171"></script>
 </body>
 </html>

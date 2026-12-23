@@ -806,6 +806,7 @@ table.weg-table .here { display: inline-block; margin-left: 4px; padding: 0 7px;
   .plan-head, .risk-card { background: #fff !important; color: #000; }
   .plan-head h3, .plan-head p, .plan-head .chip, .risk-card .eyebrow, .risk-text, .risk-unit { color: #000 !important; }
   .plan-head .chip { border-color: #bbb; }
+  .risk-gauge line.needle { stroke: #222; } .risk-gauge circle.needle { fill: #222; } /* white on the screen's dark card */
   .risk-legend { padding: 0; }
   .risk-scale div.on { background: #fff; color: #000; outline: 2px solid #000; }
   .risk-scale div.on span { color: #000; }
@@ -1932,7 +1933,6 @@ p.fp-hint { margin: 0 0 8px; }
 .risk-level { text-wrap: balance; } /* a headline of two lines: no lone number on the second */
 /* a headline card's rows: the ones under More stand in the same columns as those above them */
 @container (min-width: 421px) { .risk-legend .facts { grid-template-columns: minmax(0, 11.4em) minmax(6.8em, max-content) minmax(0, 1fr); } }
-#riskMore .facts { margin-inline: 0; }
 .wx-kv div > b ~ span { display: block; } /* against the average, against the normal: a line each */
 .derived div { align-content: start; } /* a value right under its name, beside a name of two lines too */
 .fp-dtiles, .fp-test-in { margin-top: 10px; }
@@ -2107,6 +2107,7 @@ p.fp-hint { margin: 0 0 8px; }
 .hint-go button { min-height: 30px; padding: 4px 11px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; font-weight: 600; }
 .hint-go button:hover { background: rgba(255, 255, 255, .24); }
 @media (max-width: 767px) { .hint-go button { min-height: 40px; } }
+@media (max-width: 459px) { .hint-go [data-hint="state"]:not([hidden]) ~ [data-hint="ask"] { display: none; } } /* no row for three there: the Ask button stands at the top */
 
 /* a message with a button, and its cross */
 .toast { display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(640px, calc(100% - 32px)); } /* its words' width: half of a phone's screen before */
@@ -2385,3 +2386,134 @@ table.grid td small.cls { display: block; font-size: 11px; line-height: 1.25; co
 }
 .mi-lay .mi-only { margin-top: 4px; } /* the saved image's line: "Only this class is shown." */
 .fg-one, .fg-one img { image-rendering: pixelated; } /* no blended colours between two classes, for the filter to take for a third */
+
+/* ---------- the Ask box (js/ask.js; its button and frame: js/app.js, 2026-12-23) ----------
+   The button closes the search box's right end on every width, in the app's orange; the globe gives way on a phone or a
+   narrow map (.tight), where coordinates are typed in the box as they are. */
+.ask-btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 72px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 0 12px 12px 0; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); }
+.ask-btn svg { width: 18px; height: 18px; }
+.ask-btn svg, .ask-h > svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ask-btn:hover, .ask-btn[aria-expanded="true"] { background: var(--accent-2); }
+.ask-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topbar > .search { border-radius: 12px 0 0 12px; }
+.topbar .search-results, .topbar .coord-form { right: -72px; } /* as wide as the box was before the button */
+.search.tight #coordBtn { display: none; }
+.search.tight input { padding-right: 4px; }
+.search-results .ask-row b { color: var(--accent-ink); }
+@media (min-width: 768px) and (min-height: 501px) {
+  .topbar { width: min(640px, calc(100% - var(--tools))); }
+  @container map (min-width: 694px) { .topbar { width: min(640px, calc(100% - var(--tools) - 20px)); } } /* clear of the tools' words */
+}
+@container map (max-width: 600px) { .brand { width: 44px; padding: 0; justify-content: center; } .brand span { display: none; } }
+@container map (max-width: 480px) { .ask-btn { width: 64px; margin-left: -6px; } .topbar .search-results, .topbar .coord-form { right: 0; } } /* these lists take the whole row there */
+@media (max-width: 767px) { .ask-btn { width: 64px; } .topbar .search-results, .topbar .coord-form { right: 10px; } }
+
+/* its window: over the map at the left, under the theme bar, clear of the map tools and of the time slider; the card it answers from stands beside it */
+.ask { position: absolute; z-index: 1000; left: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 100px); width: min(400px, max(50% - 30px, min(324px, 100% - var(--tools)))); max-height: calc(100% - 140px);
+  display: flex; flex-direction: column; border-radius: 14px; background: var(--bg); box-shadow: var(--shadow-lg); overflow: hidden; }
+.ask:focus, .ask-b:focus { outline: 0; } /* focused by the script only, so that they are read: a frame there looks like an error */
+.map-pane.ts-on .ask { max-height: calc(100% - 148px - var(--ts-h, 0px)); }
+.map-pane:has(> .ask:not([hidden])) .hint { display: none; }
+@media (min-width: 768px) and (min-height: 700px) { /* a past date's bar stands under the theme bar: the window under it */
+  .map-pane:has(> .time-bar:not([hidden])) .ask { top: 268px; max-height: calc(100% - 296px); }
+  .map-pane.ts-on:has(> .time-bar:not([hidden])) .ask { top: 244px; max-height: calc(100% - 280px - var(--ts-h, 0px)); }
+}
+@media (min-width: 768px) and (max-height: 500px) { /* a phone on its side: the whole height, beside the tools */
+  .map-pane .ask, .map-pane.ts-on .ask { z-index: 1003; top: 8px; width: min(400px, calc(100% - 136px)); max-height: calc(100% - 16px); }
+}
+.ask-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ask-h > svg { width: 18px; height: 18px; color: var(--accent); }
+.ask-h h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.ask-hx { margin-left: auto; }
+.ask-b { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; position: relative; }
+.ask-f { flex: none; display: flex; gap: 8px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--line); }
+.ask-f input, .ask-i { min-width: 0; height: 40px; border: 1px solid var(--field-line); border-radius: 10px; padding: 0 12px; background: var(--surface); color: var(--ink); font-size: 15px; }
+.ask-f input { flex: 1; }
+.ask-f .btn { height: 40px; }
+:is(.ask-f input, .ask-i):focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.ask :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-lead { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
+
+/* the questions to try: rows of one card */
+.ask-ex { border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.ask-ex button { display: block; width: 100%; min-height: 40px; padding: 9px 14px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 14px; color: var(--accent-ink); font-weight: 500; }
+.ask-ex button:first-child { border-top: 0; }
+.ask-ex button:hover { background: var(--surface-2); }
+.ask-ex button:focus-visible { outline-offset: -2px; }
+
+/* a question, and its answer in a card like the panel's */
+.ask-t + .ask-t { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ask-q { margin: 0 0 8px 2px; font-size: 15px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.ask-card { margin: 0; padding: 12px 14px 8px; }
+.ask-card + .ask-card { margin-top: 10px; }
+.ask-a { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.ask-card > .ask-a:first-child { margin-top: 0; }
+.ask-a b { font-size: 16.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ask-n { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.ask-t > .ask-n { margin: 8px 2px 0; }
+.ask-src { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ask-act { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin: 6px 0 0; }
+.ask-back { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 8px 0 0; padding: 5px 10px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; }
+.ask-back .link { min-height: 28px; }
+.ask-wait { display: flex; align-items: center; gap: 9px; margin: 6px 0 6px; font-size: 13.5px; color: var(--ink-2); }
+.ask-card > .ask-wait:first-child { margin-top: 2px; }
+.ask-wait i { flex: none; width: 13px; height: 13px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ask-wait i { animation: none; } }
+
+/* what was read, as chips: filled as the question said it, outlined where it is the plan's own */
+.ask-cs, .ask-os { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.ask-c, .ask-o { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 30px; padding: 3px 11px; border: 1px solid var(--field-line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; line-height: 1.25; text-align: left; }
+.ask-c { padding-right: 6px; }
+.ask-c span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-c svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.ask-c.on, .ask-o.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+.ask-c[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent); }
+:is(.ask-c, .ask-o):hover { border-color: var(--accent); }
+.ask-o:disabled { opacity: .7; cursor: default; }
+.ask-p, .ask-x { margin: 8px 0 0; padding: 4px 10px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.ask-ct { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ask-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13.5px; }
+.ask-r .ask-i { height: 36px; font-size: 14px; padding: 0 10px; }
+.ask-r input.ask-i { flex: 1 1 64px; width: 64px; max-width: 160px; }
+.ask-r .btn { height: 36px; }
+.ask-i[aria-invalid="true"] { border-color: var(--risk-5); }
+.ask-w > .ask-i { width: 100%; margin: 8px 0 0; }
+.ask-w > .ask-o { margin: 8px 0 4px; }
+.ask-w > .ask-lead { margin: 0; }
+.ask-hits:not(:empty) { margin: 6px 0 0; }
+.ask-hits button { display: block; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 13.5px; }
+.ask-hits button:first-child { border-top: 0; }
+.ask-hits button:hover { background: var(--accent-soft); }
+.ask-hits b { font-weight: 600; }
+.ask-hits small { display: block; font-size: 12px; color: var(--muted); }
+.ask-k { margin: 10px 0 0; }
+.ask-k .ask-n { margin: 2px 0 0; }
+.ask-lt { margin: 0; font-size: 15px; font-weight: 650; }
+.ask-lt:focus { outline: 0; }
+.ask-l { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+.ask-l li { margin: 4px 0; overflow-wrap: anywhere; }
+
+/* a phone: a sheet from the foot, over the results; the box typed in stands on the keyboard (--kb and --vh: js/ask.js) */
+@media (max-width: 767px) {
+  .ask { position: fixed; z-index: 1500; left: 0; right: 0; top: auto; bottom: var(--kb, 0px); width: 100%; border-radius: 18px 18px 0 0; }
+  .map-pane .ask, .map-pane.ts-on .ask { max-height: min(82%, calc(var(--vh, 100vh) - 8px)); }
+  .ask-h { padding: 6px 6px 6px 16px; }
+  .ask-h .icon-btn, .ask-f input, .ask-f .btn { height: 44px; }
+  .ask-h .icon-btn { width: 44px; }
+  .ask-f { padding: 8px 10px max(8px, env(safe-area-inset-bottom)); }
+  .ask-f input, .ask-i, .ask-r .ask-i { font-size: 16px; } /* under 16 px iOS zooms the page in */
+  .ask-r :is(.ask-i, .btn), .ask-w > .ask-i { height: 44px; }
+  .ask-cs, .ask-os { gap: 10px 8px; margin-top: 9px; }
+  .ask-c, .ask-o { min-height: 34px; }
+  :is(.ask-c, .ask-o)::after { content: ""; position: absolute; inset: -5px -3px; } /* 44 px to tap */
+  .ask-ex button, .ask-hits button, .ask-act .link, .ask-back .link, .ask-h .link { min-height: 44px; }
+  .ask-k > .link, .ask .ask-b .ask-n > .link[data-ask] { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 767px), (max-height: 500px) { body.ask-open .toast { top: 62px; bottom: auto; } } /* the app's messages clear of the answer */
+@media (max-width: 767px) and (max-height: 500px) { .map-pane .ask, .map-pane.ts-on .ask { max-height: calc(var(--vh, 100vh) - 8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ask:not([hidden]) { animation: in-fade .15s ease-out; }
+  .ask :is(.ask-o, .ask-c):active, .ask-btn:active { transform: scale(.97); }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) { .ask:not([hidden]) { animation: in-up .2s ease-out; } }
+@media print { .ask, .ask-btn { display: none !important; } }

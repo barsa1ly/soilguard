@@ -251,8 +251,8 @@ WG.charts = (function () {
     }
     if (level) {
       const t = Math.PI + ((Math.min(Math.max(level, 0.5), 5.5) - 0.5) / 5) * Math.PI;
-      s += `<line x1="${cx}" y1="${cy}" x2="${cx + (r - 4) * Math.cos(t)}" y2="${cy + (r - 4) * Math.sin(t)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
-      s += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#fff"/>`;
+      s += `<line class="needle" x1="${cx}" y1="${cy}" x2="${cx + (r - 4) * Math.cos(t)}" y2="${cy + (r - 4) * Math.sin(t)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+      s += `<circle class="needle" cx="${cx}" cy="${cy}" r="4.5" fill="#fff"/>`;
     }
     return s + `</svg>`;
   }

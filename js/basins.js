@@ -774,6 +774,8 @@ WG.basins = (function () {
     if (ok(M.nldiKm2)) rows.push(["Whole upstream basin (NHDPlus V2)", t2(M.nldiKm2), "km2", `USGS NLDI basin of COMID ${M.nldiComid}, not split at the point`]);
     T().basin = { title: `Basin: runoff and soil loss, HU12 ${hu.huc12} ${hu.name}`, header: ["Quantity", "Value", "Unit", "Source"], rows };
   }
+  // the part's results so far for the place on show, in base units, and what failed; null while it reads the watershed (js/ask_place.js)
+  const now = () => (M && M.live() && M.tok === WG.state.token ? { hu: M.hu, net: M.net, a14: M.a14, P: M.P, storm: storm(), point: pointCn(), hu12: M.cn || null, ea: M.ea, rusle: M.rusle || null, err: M.err } : null);
   /* how the reads behind the Overview's three basin rows ended, told to js/soilmaps.js (say) as each read ends: yearly
      runoff needs the network; design-storm runoff the point's own reads (its land cover cell, the survey's soil at the
      point, the Atlas 14 depths), as the row gives the point's runoff, the Basin card's first value; the HU12's soils and
@@ -920,5 +922,5 @@ WG.basins = (function () {
 
   SM.addPart({ key: "basin", wait: "the watershed (HU12) at the point", render, tab: "soilbasin" });
   return { hu12At, hrIn, v2In, netIn, network, soilsIn, comidAt, rAt, rNear, rFile, a14At, ls, scsQ, CN, CN_AS, C_OF, RUN, A14, pContour, pStrip, P_TERR,
-    eaAt };
+    eaAt, now };
 })();

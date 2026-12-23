@@ -1123,6 +1123,9 @@ SOURCES = [
     ("Field plan map: crops grown in 2025 and 2024", "USDA NASS Cropland Data Layer", "CropScape WMS (direct), off until "
      "turned on in Layers; the legend's shares built in (data/fieldplan/cdl/TX.json, tools/build_cdl_stats.py)",
      "field by field; shares for Texas and each county", "the map stays empty"),
+    ("Ask box: the AI helper", "the model Gemma 4 on Cloudflare Workers AI", "the app's own Cloudflare Worker (askApi in "
+     "js/config.js), POST of the typed question, only after the reader agrees and when the page's script is not sure; 9 s",
+     "a topic of the app's list, choices and words of the question; no number", "the box asks “Did you mean”"),
     ("Visitor counts", "Cloudflare Web Analytics", "js/stats.js loads Cloudflare's beacon on the published site only; the "
      "page views shown come from the review service, which reads them from Cloudflare", "—", "no number shown"),
 ]
@@ -1442,6 +1445,8 @@ CODE = [
     ("js/soilmoisture.js", "soil moisture in the Soil maps theme, Soil moisture tab: SMAP, NWM, SPoRT and GRACE layers, stations, "
      "models by depth, SMAP at the cell, NWM on request, nearest stations, charts, CSV"),
     ("js/daycent.js", "DayCent weather and site files"),
+    ("js/askparse.js, js/ask_plan.js, js/ask_place.js, js/ask.js", "the Ask box, loaded on its first use: what a question "
+     "asks, the Field plan's answers, the soil, wind, weather and help answers, and the window with the AI helper's offer"),
     ("js/stats.js", "visitor counting (Cloudflare Web Analytics), only on the published site; the page views shown come "
      "from the Field plan's review service"),
     ("js/practices.js", "practice planner: the Texas rules, questions, specifications, species tables"),
@@ -1589,13 +1594,15 @@ LIMITS = [
     ("Checks.", " tools/fieldplan_files.py --check fails when data/fieldplan/files.json and the folders disagree. Every day "
      "the data-services workflow runs tools/check_services.py, which asks each service the pages use a small question at a "
      "Texas point."),
-    ("One server of the app's own.", " GitHub Pages delivers the files, and your browser sends the point's coordinates (and "
+    ("Two servers of the app's own.", " GitHub Pages delivers the files, and your browser sends the point's coordinates (and "
      "any place name you search for) straight to each data service listed above; the review service is sent no location, "
      "and Cloudflare's visitor count logs no query string, so not the point in the page's address. The map, chart and "
      "file libraries come from cdnjs and jsDelivr, and the font from Google Fonts. The Field plan's review service, a "
-     "Cloudflare Worker with a D1 database that the app's owner runs, is the app's only server: it keeps the suggested "
-     "revised values and the moderators' decisions, serves the approved values and gives the page-view count. Its code is "
-     "kept outside this repository. No server keeps the point; your choices and your own values stay in your browser."),
+     "Cloudflare Worker with a D1 database that the app's owner runs, keeps the suggested revised values and the "
+     "moderators' decisions, serves the approved values and gives the page-view count. The Ask box's AI helper, another "
+     "Worker, gets a typed question only after the reader agrees, gives back a topic, and keeps a count and no question. "
+     "Their code is kept outside this repository. No server keeps the point; your choices and your own values stay in "
+     "your browser."),
 ]
 
 

@@ -350,6 +350,7 @@ WG.weather = (function () {
      totals and means at the same 4 km cell, averaged (a WMO-style 30-year normal of the same series). ACIS reads PRISM's
      days as PRISM labels them; the daily series here, as in the model files, puts PRISM's date D+1 on calendar day D. */
   const ACIS = "https://data.rcc-acis.org/GridData", NORM = [1991, 2020], DAY0 = Wd.PRISM_DAY0;
+  const HOT = (100 - 32) / 1.8, FROST = 0; // °C: the Temperature card's 100 °F days and freezing nights
   const normals = (lat, lon) => once("normals", async () => {
     const el = (name, reduce, units) => ({ name, interval: "mly", duration: "mly", reduce, units, prec: 2 });
     const body = { loc: `${lon.toFixed(5)},${lat.toFixed(5)}`, sdate: `${NORM[0]}-01`, edate: `${NORM[1]}-12`, grid: "21", elems: [el("pcpn", "sum", "mm"), el("maxt", "mean", "degreeC"), el("mint", "mean", "degreeC")] };
@@ -660,7 +661,6 @@ WG.weather = (function () {
       progress();
     }
 
-    const HOT = (100 - 32) / 1.8, FROST = 0; // °C: 100 °F days and freezing nights
     function drawTemp() {
       const A = avgYears(), aOk = A.length && A.every(y => Y.has(y)), nOk = per.normal && N;
       const ser = k => B.map(b => agg(d => val(k, d), b, "mean")), hi = ser("tmax"), lo = ser("tmin");
@@ -757,6 +757,8 @@ WG.weather = (function () {
     .then(j => (j.features && j.features[0] ? j.features[0].attributes : null));
   const CAT = { Above: "above normal", Below: "below normal", Normal: "near normal", EC: "equal chances" };
   const tercile = a => (a === undefined ? "could not be read" : !a ? "no outlook here" : a.cat === "EC" || !ok(+a.prob) ? "equal chances" : `${CAT[a.cat] || a.cat}, ${fmt(+a.prob, 0)}% chance or more`);
+  // the four outlooks at the point: 6-10 days' temperature and rain, 8-14 days' the same; undefined where one could not be read
+  const cpcHere = (lat, lon) => once("cpcOutlooks", () => Promise.all([["cpc_6_10_day_outlk", 0], ["cpc_6_10_day_outlk", 1], ["cpc_8_14_day_outlk", 0], ["cpc_8_14_day_outlk", 1]].map(([p, l]) => outlook(p, l, lat, lon).catch(e => { console.warn("CPC outlook", p, l, e); return undefined; }))));
   const fcWords = p => String(p.shortForecast || "").toLowerCase();
   const fcTemp = p => UN.num("temp", p.temperatureUnit === "F" ? (p.temperature - 32) / 1.8 : p.temperature, 0);
   /* the forecast's 12-hour periods as days, for the Forecast tab's rows and the Overview's seven columns, so that both say
@@ -772,6 +774,16 @@ WG.weather = (function () {
       return { d, n, date, dd, wd, tonight: !d && /^(tonight|overnight)$/i.test(n.name || ""), pd: pop(d), pn: pop(n),
         what: /sleet|freezing|wintry|\bice\b/.test(both) ? "precipitation" : !snow ? "rain" : wet ? "rain or snow" : "snow" }; // the chance is of any of them
     });
+  }
+  /* the amount of rain still to come over the days D of fcDays, to the last of them the grid's series q (perDay) covers:
+     { to: its day or "" when the grid gives none, amt: "0.45 in", "Under 0.01 in", or "" for none, what: rain, or rain and
+     melted snow, maybe: nothing forecast, yet a day with a chance of 10% or more, which is not "no rain" } */
+  function fcAmount(D, q) {
+    const chance = x => Math.max(x.pd, x.pn), ds = [...new Set(D.map(x => x.date))].filter(d => ok(q.get(d)));
+    const all = sum(ds.map(d => q.get(d))), what = D.some(x => chance(x) > 0 && x.what !== "rain") ? "rain and melted snow" : "rain", least = UN.sym("precip") === "in" ? 0.127 : 0.5; // mm: the least that does not round to nothing
+    const to = ds.length ? ds[ds.length - 1].split("-").map(Number) : null;
+    return { to: to ? `${new Date(Date.UTC(to[0], to[1] - 1, to[2])).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${to[2]} ${MONTHS[to[1] - 1]}` : "", what, maybe: D.some(x => chance(x) >= 10),
+      amt: !all ? "" : all < least ? `Under ${UN.fmt("precip", UN.sym("precip") === "in" ? 0.254 : 1, UN.dp("precip"))}` : UN.fmt("precip", all, UN.dp("precip")) };
   }
   /* the periods as one row a day, each day with the night after it (a forecast that starts at night: a row with its low
      only), in the service's own words, with the chance of rain and the day's wind, which decides spraying and blowing dust
@@ -804,7 +816,7 @@ WG.weather = (function () {
     const no = (id, h, what, e) => put(id, cardOf(`${id}X`, h, `<p class="fine">Could not read ${esc(what)}: ${esc(why(e))}. ${RETRY}</p>`));
     const u = UN.sym("temp"), up = UN.sym("precip");
     const outl = (t, a, b) => `<div><span>${t}${a && a.start_date ? ` (${new Date(a.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}–${new Date(a.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })})` : ""}</span><b class="txt">Temperature: ${esc(tercile(a))}</b><b class="txt">Rain and snow: ${esc(tercile(b))}</b>${a === undefined || b === undefined ? `<span>${RETRY}</span>` : ""}</div>`;
-    const outlooks = once("cpcOutlooks", () => Promise.all([["cpc_6_10_day_outlk", 0], ["cpc_6_10_day_outlk", 1], ["cpc_8_14_day_outlk", 0], ["cpc_8_14_day_outlk", 1]].map(([p, l]) => outlook(p, l, lat, lon).catch(e => { console.warn("CPC outlook", p, l, e); return undefined; }))))
+    const outlooks = cpcHere(lat, lon)
       .then(a => { if (live() && a.includes(undefined)) forget("cpcOutlooks"); return a; }) // one that did not come is asked again by its reload button (2026-12-22: it was kept as an answer)
       .then(([o610t, o610p, o814t, o814p]) => put("fcOutl", `<div class="card"><div class="card-h"><h3>Outlooks beyond a week</h3></div><div class="wx-kv">${outl("6–10 days", o610t, o610p)}${outl("8–14 days", o814t, o814p)}</div>
         <p class="fine">NOAA Climate Prediction Center: the most likely of the three categories (below, near or above normal) and its chance, at this point. “Equal chances” means none is favoured.</p></div>`));
@@ -1259,8 +1271,16 @@ WG.weather = (function () {
     const part = s.slice(k0, k1 + 1);
     return { days: part.map((c, i) => USDM_DAY0 + (k0 + i) * 7), dm: part.map(c => (c === "n" ? -1 : /[0-4]/.test(c) ? +c : null)), missing: part.filter(c => !/[n0-4]/.test(c)).length, src: [...src] };
   }
-  // the weeks from the span's start (years; 0 = since 2000) to this week's map
-  const usdmWeeks = async (lat, lon, span, alive, tick) => { const last = await usdmLast(); return usdmRange(lat, lon, span ? last - span * 364 : USDM_DAY0, last, alive, tick); };
+  // a span of whole calendar years, "2011" or "2011-2015": not on the History tab's list, only when asked for (js/ask_place.js)
+  const usdmYears = span => { const m = /^(\d{4})(?:-(\d{4}))?$/.exec(String(span)); return m ? [+m[1], +(m[2] || m[1])] : null; };
+  const usdmSpanName = span => usdmYears(span).filter((y, i, a) => !i || y !== a[0]).join(" to ");
+  // the record's counts: the weeks read, those in drought (D1 or worse), those abnormally dry (D0), and each class's, D0 to D4
+  function usdmCount(dm) {
+    const v = dm.filter(x => x !== null), by = [0, 1, 2, 3, 4].map(k => v.filter(x => x === k).length);
+    return { n: v.length, dry: v.filter(x => x >= 1).length, d0: by[0], by };
+  }
+  // the weeks from the span's start (years; 0 = since 2000) to this week's map, or the maps dated in its calendar years
+  const usdmWeeks = async (lat, lon, span, alive, tick) => { const y = usdmYears(span); if (y) return usdmRange(lat, lon, Wd.epochDay(y[0], 0, 7), Wd.epochDay(y[1], 11, 31), alive, tick); const last = await usdmLast(); return usdmRange(lat, lon, span ? last - span * 364 : USDM_DAY0, last, alive, tick); };
   // where the weeks came from, for a credit line
   const usdmSrc = src => (src.includes("la") && src.includes("ndmc") ? `read from the ${LA_CREDIT}, and the weeks it lacks from NDMC's own weekly maps` : src.includes("la") ? `read from the ${LA_CREDIT}` : src.includes("ndmc") ? "read from NDMC's own weekly maps" : `read from the ${LA_CREDIT}, or from NDMC's own weekly maps`)
     + (src.includes("kept") ? " (the weeks read before at this point come from this browser)" : "");
@@ -1275,7 +1295,18 @@ WG.weather = (function () {
   // a week's map (d its date, a Tuesday) as a PNG of the box [west, south, east, north], width × height pixels in EPSG:4326
   const usdmMapUrl = (d, b, width, height) => { const w = ymdStr(d); return `${USDM(`usdm_${w}_wms`)}&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=usdm${w}&STYLES=&CRS=EPSG:4326&BBOX=${b[1]},${b[0]},${b[3]},${b[2]}&WIDTH=${width}&HEIGHT=${height}&FORMAT=image/png&TRANSPARENT=true`; };
   const droughtOutlook = (lat, lon) => Promise.all([1, 4].map(l => outlook("cpc_drought_outlk", l, lat, lon).catch(() => undefined)));
+  // CPC's word for the area (No_Drought, Improvement ...) as its legend says it: "Improvement" alone read as the drought's end
+  const droSay = a => { const w = String((a && a.outlook) || "").replace(/_/g, " ").toLowerCase(), t = a ? droEnd(a) || (a.target ? `to ${a.target}` : "") : "";
+    return a === undefined ? "could not be read" : !a ? "none issued here" : `${DRO_NAMES[w] || w || "—"}${t ? `, ${t}` : ""}`; };
   let driKey = "spei90d", driYears = null, driFrom = null, driTo = null, driVer = 0;
+  /* a series' years: the values of each, the years with 70 or more of the about 73, and the driest and the wettest of those
+     by their mean */
+  function dryYears(all) {
+    const byYear = new Map([...new Set(all.days.map(d => ymd(d)[0]))].map(y => [y, []]));
+    all.days.forEach((d, k) => { if (ok(all.vals[k])) byYear.get(ymd(d)[0]).push(all.vals[k]); });
+    const meanOf = y => mean(byYear.get(y)), rank = [...byYear.keys()].filter(y => byYear.get(y).length >= 70).sort((a, b) => meanOf(a) - meanOf(b));
+    return { byYear, meanOf, driest: rank[0], wettest: rank.slice().sort((a, b) => meanOf(b) - meanOf(a))[0] };
+  }
   // Between years, while waiting (the file server sends some 7 MB for a series, 20 MB for PDSI's)
   const yearsWait = () => wait(`gridMET's drought index since 1980${Wd.gridmetServer() === "files" ? `, about ${driKey === "pdsi" ? "20" : "7"} MB from its file server` : ""}`);
   // the server a part was read from, in a few words
@@ -1303,6 +1334,7 @@ WG.weather = (function () {
   }
   let drFill = null, drWhen = null, watching = false; // the card's filler for the location on show, and the date it shows
   let drRain = null; // draws the Overview's last 30 days again, when the Rain tab's source changes (setSrc)
+  let drWeeks = null; // draws the History tab's weeks again, when a year is asked for from outside it (setWeeks)
   const sameWhen = (a, b) => (!a && !b) || (!!a && !!b && a.day === b.day && a.kind === b.kind);
   const mapDateSoon = WG.util.rested(() => { const w = mapDate(); if (drFill && !sameWhen(w, drWhen)) drFill(w); });
   document.addEventListener("wg-mapdate", mapDateSoon);
@@ -1371,9 +1403,7 @@ WG.weather = (function () {
       return `<span class="dr-n">${past ? x[2] : x[1]}</span><b>${word}</b><span class="dr-c">${err ? `could not be read ${RETRY}` : ok(v) ? `${x[3]} ${signed(v)} · ${x[4]}${d && d !== head ? ` · to ${Wd.dayLabel(d)}` : ""}` : "no value here"}</span>`
         + (ok(v) ? `<div class="dr-m" aria-hidden="true"><i style="left:${(100 * Math.min(1, Math.max(0, at))).toFixed(1)}%"></i></div>` : "");
     };
-    // CPC's word for the area (No_Drought, Improvement ...) as js/weather.js's legend says it: "Improvement" alone read as the drought's end
-    const outl = a => { const w = String((a && a.outlook) || "").replace(/_/g, " ").toLowerCase(), t = a ? droEnd(a) || (a.target ? `to ${a.target}` : "") : "";
-      return a === undefined ? "could not be read" : !a ? "none issued here" : esc(`${DRO_NAMES[w] || w || "—"}${t ? `, ${t}` : ""}`); };
+    const outl = a => esc(droSay(a));
     const KEYS = DR_IX.map(x => x[0]), andList = a => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
     /* The headline and the indices, for the date the drought map shows (mapDate): this week, or a past week or 5-day step.
        Each part is drawn as its own answer comes; a new date starts them again and the older one's answers are dropped. A
@@ -1508,10 +1538,8 @@ WG.weather = (function () {
         <p class="dr-qpf" id="drQpf">Reading the rain amount…</p>`);
       let h;
       try {
-        const q = perDay((await nwsGrid(P)).properties.quantitativePrecipitation, P.timeZone, "sum", Date.now()), ds = [...new Set(D.map(x => x.date))].filter(d => ok(q.get(d)));
-        const all = sum(ds.map(d => q.get(d))), what = D.some(x => chance(x) > 0 && x.what !== "rain") ? "rain and melted snow" : "rain", least = UN.sym("precip") === "in" ? 0.127 : 0.5; // mm: the least that does not round to nothing
-        const to = ds.length ? ds[ds.length - 1].split("-").map(Number) : null, by = to ? ` to ${new Date(Date.UTC(to[0], to[1] - 1, to[2])).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })} ${to[2]} ${MONTHS[to[1] - 1]}` : "";
-        h = !to ? "The forecast gives no rain amount here." : !all ? `<b>${D.some(x => chance(x) >= 10) ? "Little or no" : "No"} rain</b>${what === "rain" ? "" : " or snow"} forecast${by}.` : `<b>${all < least ? `Under ${UN.fmt("precip", UN.sym("precip") === "in" ? 0.254 : 1, UN.dp("precip"))}` : UN.fmt("precip", all, UN.dp("precip"))}</b> of ${what} forecast${by}.`;
+        const A = fcAmount(D, perDay((await nwsGrid(P)).properties.quantitativePrecipitation, P.timeZone, "sum", Date.now()));
+        h = !A.to ? "The forecast gives no rain amount here." : !A.amt ? `<b>${A.maybe ? "Little or no" : "No"} rain</b>${A.what === "rain" ? "" : " or snow"} forecast to ${A.to}.` : `<b>${A.amt}</b> of ${A.what} forecast to ${A.to}.`;
       } catch (e) { console.warn("NWS grid", e); h = `The rain amount could not be read. ${RETRY}`; }
       const x = at("drQpf");
       if (x) x.innerHTML = h;
@@ -1536,11 +1564,12 @@ WG.weather = (function () {
 
     /* the Drought Monitor here, week by week: a record of its own, drawn whatever gridMET's servers do; a new span stops
        the older read and starts again, the weeks already read coming from the browser */
+    drWeeks = () => { if (live()) usdmHistory(); };
     async function usdmHistory() {
-      const my = ++usdmVer, alive = () => live() && my === usdmVer;
-      const sel = `<div class="form-grid"><label>Weeks<select id="wxUsdmSpan">${USDM_SPANS.map(([y, n]) => `<option value="${y}" ${y === usdmSpan ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>`;
+      const my = ++usdmVer, alive = () => live() && my === usdmVer, own = usdmYears(usdmSpan); // own: the calendar years asked for
+      const sel = `<div class="form-grid"><label>Weeks<select id="wxUsdmSpan">${[...USDM_SPANS, ...(own ? [[usdmSpan, usdmSpanName(usdmSpan)]] : [])].map(([y, n]) => `<option value="${y}" ${y === usdmSpan ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>`;
       const top = note => `<div class="card"><div class="card-h"><h3>Drought Monitor here, week by week</h3></div>${sel}<p class="fine" id="drUsdmNote">${note}</p></div>`;
-      const wire = () => { const x = $("#wxUsdmSpan"); if (x) x.onchange = e => { usdmSpan = +e.target.value; usdmHistory(); }; };
+      const wire = () => { const x = $("#wxUsdmSpan"); if (x) x.onchange = e => { usdmSpan = usdmYears(e.target.value) ? e.target.value : +e.target.value; usdmHistory(); }; };
       let box = at("drUsdm");
       if (!box) return;
       box.innerHTML = top("Loading the weekly history…");
@@ -1550,12 +1579,13 @@ WG.weather = (function () {
         R = await usdmWeeks(lat, lon, usdmSpan, alive, (n, t) => { const x = alive() && at("drUsdmNote"); if (x) x.textContent = `Loading the weekly history…${n && t ? ` ${n} of ${t} weeks` : ""}`; });
       } catch (e) { console.warn("Drought Monitor, week by week", e); if (alive() && (box = at("drUsdm"))) { box.innerHTML = top(`${esc(`Weekly history unavailable: ${why(e)}.`)} ${RETRY}`); wire(); } return; }
       if (!alive() || !(box = at("drUsdm"))) return;
-      drawYear(R);
-      const { days, dm } = R, n = dm.filter(v => v !== null).length, dry = dm.filter(v => v !== null && v >= 1).length, d0 = dm.filter(v => v === 0).length;
+      if (!own) drawYear(R); else usdmWeeks(lat, lon, 1, alive, () => {}).then(r => { if (alive()) drawYear(r); }, () => {}); // the Overview's past year is the last 52 weeks, whatever years stand here
+      const { days, dm } = R, { n, dry, d0, by } = usdmCount(dm);
+      if (own && !n) { box.innerHTML = top(`No weekly map could be read for ${usdmSpanName(usdmSpan)}. ${RETRY}`); wire(); return; }
       const cls = v => DCLASS.find(c => c[0] === `D${v}`), col = v => (v === null || v < 0 ? "rgba(0,0,0,0)" : cls(v)[3]);
       const yrs = [...new Set(days.map(d => ymd(d)[0]))], short = days.length <= 160;
       const sub = `${siteLine()} · U.S. Drought Monitor`;
-      box.innerHTML = top(`${dry} of ${n} weeks in drought (D1 to D4) and ${d0} abnormally dry (D0), ${Wd.dayLabel(days[0])} to ${Wd.dayLabel(days[days.length - 1])}.${R.missing ? ` ${R.missing} week${R.missing > 1 ? "s" : ""} did not answer: reload to read ${R.missing > 1 ? "them" : "it"}. ${RETRY}` : ""}`)
+      box.innerHTML = top(`${dry} of ${n} weeks in drought (D1 to D4) and ${d0} abnormally dry (D0), ${Wd.dayLabel(days[0])} to ${Wd.dayLabel(days[days.length - 1])}.${own ? ` By class, in weeks: ${by.map((k, i) => `D${i} ${k}`).slice(1).join(", ")}.` : ""}${R.missing ? ` ${R.missing} week${R.missing > 1 ? "s" : ""} did not answer: reload to read ${R.missing > 1 ? "them" : "it"}. ${RETRY}` : ""}`)
         + card("wxUsdmHist", "Drought Monitor class, week by week", 200, { file: "drought_monitor_weekly", x: "Week", sub, table: () => usdmTable(days, dm), foot: [`${DCLASS.slice().reverse().map(c => `<span style="display:inline-block;width:10px;height:10px;background:${c[3]};border:1px solid #0002;margin-right:3px"></span>${c[0]}`).join(" &nbsp; ")} &nbsp; No bar: no drought class. Click a week to see its map.`, `The class of each week's map at this point (its record starts in January 2000), ${esc(usdmSrc(R.src))}. ${esc(USDM_CREDIT)}`] })
         + card("wxUsdmShare", "Share of each year in each class", 200, { file: "drought_monitor_by_year", x: "Year", sub, foot: `Weeks in D0 to D4 as a share of the weeks read in each year${yrs.length > 1 && days.length < 52 * yrs.length ? "; the first and last years may be partial" : ""}.` });
       wire();
@@ -1592,10 +1622,7 @@ WG.weather = (function () {
       // the chosen years only: the history, the year lines to choose from, and each year's share
       const keep = all.days.map((d, k) => k).filter(k => { const y = ymd(all.days[k])[0]; return y >= driFrom && y <= driTo; });
       const days = keep.map(k => all.days[k]), vals = keep.map(k => all.vals[k]), years = yrs.filter(y => y >= driFrom && y <= driTo);
-      const byYear = new Map(yrs.map(y => [y, []]));
-      all.days.forEach((d, k) => { if (ok(all.vals[k])) byYear.get(ymd(d)[0]).push(all.vals[k]); });
-      const full = years.filter(y => byYear.get(y).length >= 70), meanOf = y => mean(byYear.get(y)), fullAll = yrs.filter(y => byYear.get(y).length >= 70);
-      const driest = fullAll.slice().sort((a, b) => meanOf(a) - meanOf(b))[0], wettest = fullAll.slice().sort((a, b) => meanOf(b) - meanOf(a))[0];
+      const { byYear, meanOf, driest, wettest } = dryYears(all), full = years.filter(y => byYear.get(y).length >= 70);
       if (!driYears || !driYears.every(y => yrs.includes(y))) driYears = [...new Set([y1, y1 - 1, driest].filter(y => yrs.includes(y)))];
       const colorOf = v => (!ok(v) ? "rgba(0,0,0,0)" : classed ? (dclass(v) ? dclass(v)[3] : v >= 0 ? "#7fb0d6" : "#d8d6cc") : v < 0 ? C.orange : "#7fb0d6");
       // a click on a date shows the Drought Monitor's map of that week (its record starts in 2000)
@@ -1671,6 +1698,51 @@ WG.weather = (function () {
     if (live()) sayDone(tab, el);
   }
 
+  /* ---------- for the Ask box (js/ask_place.js) ----------
+     The tabs' own reads and sums, given the tabs' way (the same words, units and rounding), so an answer and the card it
+     opens say the same; and the two choices it may set for the card to show it: the Rain and Temperature tabs' period
+     and the History tab's weeks. Like the reader's own, they last for the visit. */
+  // the days d0 to d1 from the source chosen on the Rain tab, with the normals (null when they are not there in ms more)
+  async function daysHere(d0, d1, ms) {
+    const tok = WG.state.token, { lat, lon } = WG.state.site, src = per.src, got = new Map(), nor = normals(lat, lon).catch(e => { console.warn("normals", e); return null; });
+    let err = null;
+    await WG.util.pool(spanYears(d0, d1), 4, async y => { if (WG.state.token !== tok) return; try { got.set(y, await yearData(y, src)); } catch (e) { err = e; } });
+    if (WG.state.token !== tok) throw new Error("the place changed");
+    if (!got.size) throw err || new Error("no answer");
+    const N = await Promise.race([nor, new Promise(r => setTimeout(() => r(null), ms))]);
+    const days = Array.from({ length: d1 - d0 + 1 }, (_, i) => d0 + i), of = k => days.map(d => { const g = got.get(ymd(d)[0]), v = g ? g[k][d - g.a] : null; return ok(v) ? v : null; });
+    return { N, days, of, src: SRC_SHORT[src], span: spanText(d0, d1) };
+  }
+  async function rainOver(d0, d1, ms = 12000) { // as drawRain's tiles: the share is of the normal over all the days
+    const { N, days, of, src, span } = await daysHere(d0, d1, ms), v = of("prcp"), read = v.filter(ok), tot = sum(read), P = x => UN.fmt("precip", x, UN.dp("precip"));
+    const nT = N ? sum(days.map(d => normalRain(N, d))) : null, wi = v.reduce((m, x, i) => (ok(x) && (m < 0 || x > v[m]) ? i : m), -1);
+    return { src, span, n: days.length, miss: days.length - read.length, tot: P(tot), dry: !tot, normal: ok(nT) ? P(nT) : "", pct: ok(nT) && nT > 0 ? fmt((100 * tot) / nT, 0) : "", wet: wi >= 0 && v[wi] > 0 ? [P(v[wi]), Wd.dayLabel(days[wi])] : null };
+  }
+  async function tempOver(d0, d1, ms = 12000) { // as drawTemp's tiles
+    const { N, days, of, src, span } = await daysHere(d0, d1, ms), tx = of("tmax"), tn = of("tmin"), I = days.map((_, i) => i).filter(i => ok(tx[i]) && ok(tn[i])), T = v => UN.fmt("temp", v, 1);
+    if (!I.length) return { src, span, n: days.length, miss: days.length };
+    const mh = mean(I.map(i => tx[i])), ml = mean(I.map(i => tn[i])), off = (x, k) => (N ? x - mean(I.map(i => normalTemp(N, days[i], k))) : null);
+    const vs = x => (ok(x) ? { d: `${fmt(Math.abs(dT(x)), 1)} ${UN.sym("temp")}`, up: x >= 0 } : null), hot = I.reduce((m, i) => (m < 0 || tx[i] > tx[m] ? i : m), -1), cold = I.reduce((m, i) => (m < 0 || tn[i] < tn[m] ? i : m), -1);
+    return { src, span, n: days.length, miss: days.length - I.length, high: T(mh), low: T(ml), highOff: vs(off(mh, "tx")), lowOff: vs(off(ml, "tn")),
+      nHot: tx.filter(v => ok(v) && v >= HOT).length, nCold: tn.filter(v => ok(v) && v <= FROST).length, atHot: UN.fmt("temp", HOT, UN.sym("temp") === "°F" ? 0 : 1), atCold: UN.fmt("temp", FROST, 0), hot: [T(tx[hot]), Wd.dayLabel(days[hot])], cold: [T(tn[cold]), Wd.dayLabel(days[cold])] };
+  }
+  // the Rain and Temperature tabs put on a period: a preset's key, or first and last day; years: those compared with it
+  function setPeriod({ preset, d0, d1, years }) {
+    const was = JSON.stringify([per.d0, per.d1, per.normal, per.years]);
+    if (preset) setPreset(preset); else Object.assign(per, { preset: "custom", d0: Math.max(d0, DAY0), d1: Math.min(d1, Wd.prismLast()) });
+    per.normal = true;
+    if (years) { per.years = []; per.slot.clear(); years.forEach(addYear); }
+    if (JSON.stringify([per.d0, per.d1, per.normal, per.years]) === was) return;
+    per.ver++;
+    ["rain", "temp"].forEach(k => { const el = document.getElementById(`tab-${k}`); if (el && !el.hidden && WG.state.site) show(k, el); }); // the one on show; the other when it is opened
+  }
+  // the History tab's weeks: "2011", "2011-2015", or a span of its list
+  function setWeeks(span) { if (span === usdmSpan) return; usdmSpan = span; if (drWeeks) drWeeks(); }
+  const ask = { rainOver, tempOver, setPeriod, setWeeks, usdmWeeks, usdmCount, series: () => metSeries("spei90d"), dryYears, cpc: cpcHere, tercile, amount: fcAmount, temp: fcTemp,
+    drought: (lat, lon) => once("drOutl", () => droughtOutlook(lat, lon)), droSay, day0: DAY0 };
+
   // normals and normalTemp: the Field plan's Crop stages part takes the same 1991-2020 normal highs and lows (PRISM) after this season's last day
-  return { THEMES, layers, legend, fresh, timeLabel, show, RENDER, card, once, forget, siteLine, wait, failed, ok, usdmDate, usdmLast, usdmAt, usdmHere, usdmRange, usdmTable, usdmSrc, usdmMapUrl, DCLASS, USDM_CREDIT, USDM_DAY0, LA_CREDIT, normals, normalTemp, NORM };
+  return { THEMES, layers, legend, fresh, timeLabel, show, RENDER, card, once, forget, siteLine, wait, failed, ok, usdmDate, usdmLast, usdmAt, usdmHere, usdmRange, usdmTable, usdmSrc, usdmMapUrl, DCLASS, USDM_CREDIT, USDM_DAY0, LA_CREDIT, normals, normalTemp, NORM,
+    // js/ask_place.js: the forecast's own reads, kept for the place, and the above
+    fcst: { point: nwsPoint, words: nwsForecast, grid: nwsGrid, days: fcDays, perDay }, ask };
 })();

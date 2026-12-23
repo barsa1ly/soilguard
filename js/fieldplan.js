@@ -171,7 +171,8 @@ WG.fieldplan = (function () {
   const mem = (() => { try { return JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) { return {}; } })();
   delete mem.irr; // the water is not kept (until 2026-12-14 the last choice was): a value saved then is dropped at the next save
   delete mem.kc; // nor the crop water curve: FAO-56's always starts (the owner, 2026-12-15; until then TexasET's, once chosen, was kept)
-  const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch (e) { /* storage off */ } };
+  const held = {}; // the system and the products a question in the Ask box chose are used, not kept: here is what is kept in their stead
+  const keepMem = () => { try { localStorage.setItem(MEM, JSON.stringify({ ...mem, ...held })); } catch (e) { /* storage off */ } };
 
   /* ---------- the theme and its map ---------- */
   const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5Z"/><path d="M12 14.5c0-3.2-2.4-5.2-5.6-5.2 0 3.2 2.4 5.2 5.6 5.2Z"/><path d="M5 21h14"/></svg>`;
@@ -1761,6 +1762,8 @@ WG.fieldplan = (function () {
   function fertHero(name, items, sub, tested) {
     const big = items.filter(([, x]) => ok(x)).map(([t, x, up]) => `${t} ${x > 0 ? `${up ? "up to " : ""}${UN.num("massArea", x, 0)}` : "none"}`).join(" · ");
     view.ans.fert = big ? `${big} ${UN.sym("massArea")}` : null; // the same line at the top of the panel (drawAns)
+    view.rates = items.map(([t, x, up]) => ({ t, lb: ok(x) ? x : null, up: !!up })); // the same as numbers, lb an acre (plan(), for the Ask box); up: the most the crop could need
+    view.tested = !!tested;
     return `<div class="risk-card fp-hero f${tested ? 1 : 2}"><div class="eyebrow">Fertilizer for ${esc(name.toLowerCase())}</div>${big ? `<div class="risk-level">${big} <small>${esc(UN.sym("massArea"))}</small></div>` : ""}<p class="risk-text" data-nofold>${sub}</p></div>`;
   }
   // a NASS yield unit as a short one ("BU / ACRE" -> "bu/ac")
@@ -1977,7 +1980,7 @@ WG.fieldplan = (function () {
        behind (the cuttings then are the crop table's, CUTS0, as before the weather is read; the review's fix of
        2026-12-15). v.irrFew: the seasons counted when too few for this planting date, so the fertilizer card says the
        credit is not counted, not that it waits (2026-12-15, the owner: use the lead's recommendations) */
-    v.irrIn = null; v.irrFew = null; v.cuts = null; v.ans.water = null; v.waterEnd = null;
+    v.irrIn = null; v.irrFew = null; v.cuts = null; v.ans.water = null; v.waterEnd = null; v.water = null;
     const { P, soil, cn, all } = compute(), rice = S.crop === "rice", irrd = S.irr || rice, name = cropShort(S.crop);
     const sys = rice ? { ea: 1, range: [1, 1], name: "a flooded field (the flood's own losses not included)" } : SYS[S.sys];
     if (all.length < 10) { v.irrFew = all.length; el.innerHTML = `<div class="card"><p class="fine">Too few whole seasons in the weather record for this planting date (${all.length}). ${RETRY}</p></div>`; return; }
@@ -2048,6 +2051,7 @@ WG.fieldplan = (function () {
       rng ? ["Peak use", `the highest ${PV.peakDays === 7 ? "week's" : `${nTxt(PV.peakDays)} days'`} mean in a typical season; the gpm an acre is the well or canal flow this system needs for it`] : null,
       P.cut ? null : ["Season's end", `${md(dOf(n - 1))}, ${P.curve ? "the length of TexasET's crop curve" : ok(P.anchored) ? "the crop table's harvest date" : "FAO-56's stage lengths"}; a maturity date under Crop stages by heat units comes from the guide's growing degree days instead`]].filter(Boolean);
     // the last day of the water's season, for the maturity line under Crop stages by heat units (stagesCard)
+    v.water = { etc, rain: avgRain, met, net, net80, pump: irrd ? net / sys.ea : null, pump80: irrd ? net80 / sys.ea : null, share: shareT, share20, peak, gpm, y0, y1, n: all.length, from: plantDay, to: dOf(n - 1), crit: crit.map(x => ({ name: x.name, rank: x.rank, from: dOf(x.from), to: dOf(x.to), why: x.why || "" })) }; // mm, %, days (plan(), for the Ask box)
     v.waterEnd = { crop: S.crop, n, by: P.curve ? "TexasET's crop curve" : ok(P.anchored) ? "the crop table's harvest date" : "FAO-56's stage lengths" };
     el.innerHTML = `<div class="risk-card fp-hero w${wc}"><div class="eyebrow">Water for ${esc(name.toLowerCase())} · ${y0}–${y1}, ${all.length} seasons</div>
         <div class="risk-level">${head}</div><p class="risk-text" data-nofold>${sentence}</p></div>
@@ -2411,7 +2415,7 @@ WG.fieldplan = (function () {
      through the water whose amount the guide does not give (none) named so in the lead, and a missing file read as one
      that could not be read. Since v=167, a preplant share of the N before one of the Fertilizer tab's N credits, that
      credit taken off the row at planting (nCredit: Arkansas corn's deep nitrate test). Nothing is stored. */
-  let fgTok = 0;
+  let fgTok = 0, fgDrawn = 0; // fgDrawn: the last draw finished (a draw is under way while it is not fgTok)
   /* the guide's split chosen for a crop on this visit (data-fp-fg="pat"), by state and crop ("NE|corn"); it gives way when a
      Fertilizer tab choice that one of the crop's splits names is changed (the data-fp-f change handler below), and when the
      irrigation system is changed to one it is not written for and another of the crop's splits is (the data-fp change
@@ -2467,7 +2471,7 @@ WG.fieldplan = (function () {
        "revised" (v.fgRevN, set by fertigCard): the bar is drawn again when that changes (drawRevBar keeps v.fgRevBar) */
     v.fgRevN = false;
     v.ans.fertig = null; // the line at the top of the panel (drawAns): set by fertigCard with its headline
-    const put = h => { el.innerHTML = h; if (!!v.fgRevN !== !!v.fgRevBar) drawRevBar(); drawAns(); };
+    const put = h => { fgDrawn = fgTok; el.innerHTML = h; if (!!v.fgRevN !== !!v.fgRevBar) drawRevBar(); drawAns(); };
     const my = ++fgTok, crop = S.crop, FG = v.here.fg, stName = esc(v.here.stName || v.here.st || "this state");
     // (2026-12-21: "where the state's guides give one": a card with no split, as for every crop in Oklahoma, says what they give instead)
     const head = `<div class="card-h"><h3>N through the water</h3>${info(`<p>Fertigation puts part of the crop's nitrogen through the irrigation system, in step with the crop's uptake: a part before or at planting, the rest at the crop stages the state's guide names. The season's N is the Fertilizer tab's; where the state's guides give a split for the crop, this card splits it, dates each stage at this field and planting date by heat units (as the Irrigation tab's crop stages), and gives the gallons of UAN solution; where they give none, it says so, with what they do give and the state's rules.</p>`)}</div>`;
@@ -4091,7 +4095,7 @@ WG.fieldplan = (function () {
     const v = view, el = v && v.el.querySelector("#fpFert");
     if (!el || !v.live()) return;
     const FT = v.here.fert, NG = v.here.ng || {}, crop = S.crop, name = cropShort(crop);
-    v.limeAt = null; v.fertOut = null; v.nSeason = null; v.ans.fert = null;
+    v.limeAt = null; v.fertOut = null; v.nSeason = null; v.ans.fert = null; v.rates = null; v.tested = false;
     if (!FT) { if (v.here.recipe) drawFertRecipe(v, el); else { el.innerHTML = ""; drawBuy(null); } return; }
     const ci = v.el.querySelector('#fpTest [data-fp-f="cuts"]');
     if (ci && !ci.value) ci.placeholder = String(cutsNow());
@@ -5419,5 +5423,66 @@ WG.fieldplan = (function () {
     return { st, stName: rec ? rec.name : null, nation: N.length, state: T.length, shared: V.length, list: st ? [...N.filter(r => r.scope === "nation" || r.state === st), ...T, ...V.filter(r => r.state === st)].map(desc) : [] };
   }
 
-  return { get SYSTEMS() { return SYSTEMS; }, runSeason, seasons, soilModel, freezes, quant, fertilize, checkRecipe, KINDS, applyRevisions, checkRow, fieldPoint, approved, openRev, openReviewer, irrigated };
+  /* ---------- for the Ask box (js/ask_plan.js) ----------
+     plan(): the plan on show, read only: what the cards have worked out, nothing new; null while there is none for the place
+     on show. goalIn(): a yield in the reader's unit in the goal box's own unit (null: not this crop's). buyOf(): the amounts
+     of named products as "Fertilizer to buy" gives them, none ticked. keepPlan() and putBack(): the choices as they are, and
+     the plan put back to them (this place only), with what of them is kept on this device: the crop, the water, the system,
+     the date, the season, the goals and the products ticked. Soil test values, prices and a field size typed since stay.
+     hold(): "sys" or "sel" (the products) is about to be set by a question: used, not kept on this device; yours(): the
+     reader has changed it by hand, so it is kept again. unset(): what an earlier question set, back to what it was. */
+  function plan() {
+    const v = view, s = WG.state.site;
+    if (!v || !s || !v.live() || !v.P.crops[S.crop]) return null;
+    const h = v.here, crop = S.crop, soil = soilModel(), L = cropList(v.P, h, soil), wet = !!S.irr || crop === "rice", W = windows(crop, h), a = mainWin(W, wet), r = mainRma(W, wet);
+    const R = h.fert ? null : h.recipe, c = R && R.crops ? R.crops[crop] : null, box = !!goalUnitOf(crop, h) && (h.fert ? true : !!c && goalRead(R, crop, v)), dg = box ? goalDefault(crop, h, soil) : null, typed = fv(`goal:${crop}`);
+    const forCrop = x => !x.crops || x.crops.includes(crop), ac = k => L.cc[k] || {}, sh = irrShare(crop, h);
+    return {
+      tok: v.tok, st: h.st, stName: h.stName, county: h.county ? h.county.name : null, failed: h.failed,
+      crop, name: cropShort(crop), water: crop === "rice" ? "flooded" : S.irr ? "irrigated" : "dryland", sys: wet && crop !== "rice" ? { ...SYS[S.sys] } : null, start: (START.find(x => x[0] === S.start) || [])[1],
+      plant: { ...S.plant, text: mdText(mdStr(S.plant)) }, season: S.gSeason, hay: HAY.has(crop),
+      ready: { soil: !!WG.state.soil, soilError: !!(WG.state.soil && WG.state.soil.error), weather: !!v.w, weatherError: !!v.wErr, stages: stTok > 0 && stDrawn === stTok, fertig: fgTok > 0 && fgDrawn === fgTok },
+      crops: { grown: L.grown.map(k => ({ k, name: cropShort(k), acres: ac(k).acres ?? null, withheld: !!(ac(k).d || ac(k).dPart), src: ac(k).src || null, yrs: ac(k).yrs || null })), rated: L.surveyed, other: L.other },
+      irrigatedShare: sh, yields: yieldsHere(crop, h, soil).map(([who, dry, irr, all, unit, yrs]) => ({ who, dry, irr, all, unit: yUnit(unit), yrs })),
+      goal: box ? { value: ok(typed) ? typed : dg ? dg.g : null, unit: goalUnitOf(crop, h), typed: ok(typed), from: ok(typed) ? "you" : dg ? dg.from : null, allFields: !ok(typed) && !!(dg && dg.all), word: goalWord(c) } : null,
+      rule: h.fert ? "tx" : c ? "recipe" : "none", guide: h.fert ? "Texas A&M AgriLife soil lab" : c ? cropGuide(R, c) : null, org: h.fert ? "Texas A&M AgriLife Extension" : R ? R.org || null : null,
+      hasTest: F.has, tested: !!v.tested, rates: v.rates ? v.rates.map(x => ({ ...x, up: x.up || (x.t === "N" && !!c && /\bup to\b/i.test(((c.outputs.N || {}).label || "") + ((c.outputs.Nfall || {}).label || ""))) })) : null, // some guides give their N as "up to" (WV, NC potatoes)
+      inputs: c ? (R.inputs || []).filter(forCrop).map(i => ({ key: i.key, label: labelFor(i, crop), unit: i.unit || null, optional: !!i.optional, test: i.test !== false, value: rInput(i.key) })) : null,
+      choices: c ? (R.choices || []).filter(forCrop).map(ch => { const on = rChoice(R, ch); return { key: ch.key, label: labelFor(ch, crop), on: on.id, onLabel: on.label, yours: F.v[`c:${ch.key}`] !== undefined, reads: Object.keys(c.outputs || {}).filter(k => readsOf(R, crop, k).has(ch.key)), options: ch.options.map(o => ({ id: o.id, label: o.label })) }; }) : null,
+      window: a ? { from: a.from || null, best: a.optimum || null, latest: a.latest || a.to || null, soilTemp: a.soilTemp || null, otherState: !!a.nonState, org: winOrg(h, a) } : null, windowOtherWater: !a && W.agrilife.some(x => !lateOf(x, W.refs) && fitsWater(x, wet) === false),
+      insurance: r ? { early: r.early || null, final: r.final, late: r.late || null, part: !!r.sub, year: (h.rma.source || {}).year || null } : null,
+      freeze: typicalFreeze(), waterPlan: v.water ? { ...v.water } : null, ans: { ...v.ans } };
+  }
+  const goalIn = (v, unit) => (view && view.live() ? toGoal(S.crop, v, unit, goalUnitOf(S.crop, view.here)) : null);
+  function buyOf(ids) {
+    if (!buyNeed) return null;
+    const sel = offered(buyNeed).filter(q => ids.includes(q[0])), { amt } = allocate(buyNeed, sel);
+    return sel.map(q => { const x = amt.get(q[0]), w = x > 0 ? lbOf(q, x) : null; return { id: q[0], name: pname(q), grade: grade(q), lb: w, text: x > 0 ? (w !== null ? (w < 1 ? smallTxt(w) : mass(w)) : volTxt(galOf(q, x))) : "none", vol: x > 0 && volOK(q) ? volTxt(galOf(q, x)) : "", up: { P: !!buyNeed.upP, K: !!buyNeed.upK } }; });
+  }
+  const keepPlan = () => (view && view.live() ? { tok: view.tok, held: { ...held }, S: { ...S, plant: S.plant && { ...S.plant }, irrMine: { ...S.irrMine } }, F: { ...F, v: { ...F.v } }, pat: { ...FG_PAT }, mem: JSON.stringify(mem) } : null);
+  const ofGoal = x => x.startsWith("goal:") || x === "cuts" || x === "c:cuts"; // a yield goal typed, or the hay cuttings that share it
+  function putBack(k) {
+    if (!k || !view || !view.live() || k.tok !== view.tok) return false;
+    Object.assign(S, k.S, { plant: k.S.plant && { ...k.S.plant }, irrMine: { ...k.S.irrMine }, orig: S.orig });
+    const goals = o => Object.keys(o).filter(ofGoal), was = JSON.parse(k.mem);
+    goals(F.v).forEach(x => delete F.v[x]); goals(k.F.v).forEach(x => { F.v[x] = k.F.v[x]; });
+    Object.keys(FG_PAT).forEach(x => delete FG_PAT[x]); Object.assign(FG_PAT, k.pat);
+    ["crop", "sys", "start", "sel"].forEach(x => { if (was[x] === undefined) delete mem[x]; else mem[x] = was[x]; });
+    Object.keys(held).forEach(yours); Object.assign(held, k.held); keepMem();
+    drawTest(true); redraw(true); tellWater();
+    return true;
+  }
+  const hold = k => { if (!(k in held)) held[k] = mem[k]; }, yours = k => { delete held[k]; };
+  // o: { "goal:corn", "cuts": the text typed before, sys, sel, date: { m, d } }; undefined: nothing typed, the plan's own
+  function unset(o) {
+    if (!view || !view.live()) return;
+    Object.keys(o).filter(ofGoal).forEach(x => { if (o[x] === undefined) delete F.v[x]; else F.v[x] = o[x]; });
+    ["sys", "sel"].filter(x => x in o).forEach(x => { if (o[x] === undefined) delete mem[x]; else mem[x] = o[x]; yours(x); });
+    if ("sys" in o) S.sys = mem.sys || "lepa";
+    if ("date" in o) { S.plant = o.date ? { ...o.date, why: "you" } : defaultPlant(S.crop, view.P, windows(S.crop, view.here), S.irr); S.plantFor = `${view.tok}|${S.crop}|${S.irr}`; }
+    keepMem();
+    drawTest(true); redraw(true);
+  }
+
+  return { plan, goalIn, buyOf, keepPlan, putBack, hold, yours, unset, get SYSTEMS() { return SYSTEMS; }, runSeason, seasons, soilModel, freezes, quant, fertilize, checkRecipe, KINDS, applyRevisions, checkRow, fieldPoint, approved, openRev, openReviewer, irrigated };
 })();

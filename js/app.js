@@ -400,6 +400,7 @@
     erosion: w => `Tap anywhere in ${w} for its wind-erosion risk`, drought: w => `Tap anywhere in ${w} for its drought, rain and forecast` };
   const drawHint = () => { $("#hintWhere").textContent = (HINT[state.theme] || (w => `Tap anywhere in ${w}`))(regionName()); };
   $('#hint [data-hint="loc"]').addEventListener("click", () => $("#locateBtn").click());
+  $('#hint [data-hint="ask"]').addEventListener("click", () => openAsk());
   if (LIVE) $('#hint [data-hint="state"]').hidden = true;
   else $('#hint [data-hint="state"]').addEventListener("click", () => setTimeout(() => openPicker(true), 0)); // after this click, which would close it (the listener below)
   // a place outside the states on show: its state is added; the state's record, or null with the reason shown
@@ -1130,6 +1131,57 @@
 
   /* ============ SEARCH / COORDINATES ============ */
   const input = $("#searchInput"), results = $("#searchResults");
+  /* the box's hint in full where it fits, shorter on a phone or a narrow map; and with under 110 px left for typing, the
+     globe button gives way ("tight"): coordinates can be typed in the box as they are */
+  const HINTS = ["Place, address or a question", "Place or a question", "Place or question", "Place, question", "Search"], hintPen = document.createElement("canvas").getContext("2d");
+  function fitSearch() {
+    const f = $("#searchForm"), cs = getComputedStyle(input);
+    if (!f.clientWidth) return;
+    if (!f.matches(":focus-within")) f.classList.toggle("tight", f.clientWidth < 196); // not while typing: a tap on the globe would move it away
+    hintPen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const room = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    input.placeholder = HINTS.find(h => hintPen.measureText(h).width <= room) || ""; // no room for a word: the lens says it
+  }
+  new ResizeObserver(fitSearch).observe($("#searchForm"));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSearch);
+  /* Words that read as a question for the Ask box: a cheap test as one types, with nothing loaded for it (js/askparse.js,
+     read when the box is first used, does the understanding). 2: they start or end as a question; 1: they name something
+     the app answers ("cotton nitrogen rate"); 0: neither. The place list wins over both (isQuestion): Why, AZ, What Cheer, IA
+     and Frost, TX are found as before. A question is sent to no street or address server. */
+  const Q_START = /^[¿¡]|^(?:how|what|what['’]?s|when|which|where|why|who|(?:is|are|was|were|am|do|does|did|can|could|should|would)\s+(?:i|we|you|they|he|she|it|the|an?|my|our|your|their|this|that|these|those|there|any\w*|all|some|most|farmers|crops?|corn|cotton|sorghum|milo|wheat|soybeans?|peanuts?|rice|sunflowers?|potatoes|alfalfa|bermuda\w*|hay|soils?|\S+(?:\s+\S+)*\s+(?:an?|the|in|on|for|too|to|have|get|need|grow))(?=\s)|tell me|show me|explain|define|cu[aá]nt[oa]s?|cu[aá]ndo|cu[aá]l(?:es)?|qu[eé]|cómo|como (?:se|est\S+|va|van|es|son|puedo|puede|hago|hacer|cuando|le|lo|la|los|me|mido|calculo|saber|sé|funciona|controlo|evito|aplico|riego|siembro|\S+ (?:el|la|los|las|mi|mis|un|una))|d[oó]nde)\s+\S|^will\s+(?:an?|i|it|my|our|the|there|this|we)\b/i;
+  // a street by its last word ("How Rd", "Can Do Lane", "Como Ave, St Paul"), not a question that ends in "the road"
+  const Q_STREET = /^(?!.*[?¿¡])(?!.*\b(?:the|an?|my|our|this|that|which|to|on|in)\s+(?:\S+\s+)?(?:street|road|avenue|lane|highway)\b)(?:\S+\s+){1,4}(?:st|street|rd|road|ave?|avenue|blvd|boulevard|dr|ln|lane|ct|cir|pkwy|hwy|highway|fwy)\.?(?:\s*,.*)?$/i;
+  /* words that name a topic, and as likely a business or a landmark ("Plains Fertilizer", "Harlingen Irrigation District",
+     "Do Drop Inn"): looked for as a place too, and Enter looks for the place first */
+  const Q_KIND = /\b(?:inn|motel|hotel|park|district|mines?(?!\s+(?:is|are|was|has|looks?)\b)|battlefield|lake|lakes|reservoir|bureau|co-?op|cooperative|gin|elevator|company|inc|llc|store|museum|school|church|cemetery|airport|farms|dairy|feed ?yard|feeders|supply|association|authority|center(?! pivot)|office|agency|library|station|bridge|dam|island|creek|river|canyon|mountain|trail|campground|club|nursery|mill|plaza|mall|stadium|arena|hospital|clinic|university|college|cafe|grill|diner|ranch)\b/i;
+  const Q_FIRM = /^(?!(?:the|farm|mine|crops?|corn|cotton|sorghum|milo|wheat|soybeans?|peanuts?|rice|sunflowers?|potato(?:es)?|alfalfa|hay|pasture|hail|drip|pivot|furrow|center|sprinkler|starter|liquid|dry|nitrogen|phosph\w+|potash|best|cheap|organic|dryland|irrigated|winter|spring|summer|fall|soil|water|severe|extreme|current|recent|past|last|next|no|foliar|preplant|total|supplemental)\b)\S+(?:\s+\S+)?\s+(?:fertili[sz]ers?|insurance|irrigation|chemicals?)\b(?:,?\s+\S+(?:\s+\S+)?)?$/i;
+  const Q_ASKED = /[?¿¡]|\b(?:my|we|you|your|how|what|when|which|why|much|many|enough|rates?|prices|yields?|dryland|should|need|needs|for|on|at|the|here|under|average|last|this|next)\b|\bi\b(?![\s-]*\d)/i;
+  const named = t => t.split(/\s+/).length < 7 && !Q_START.test(t) && !Q_ASKED.test(t) && !/\b(?:drought|rain\w*|forecast|weather|nitrogen|phosph\w+|potash|salinity|erosion|moisture|soils?|texture|depth|dates?|ph)$/i.test(t) && (Q_KIND.test(t) || Q_FIRM.test(t));
+  const Q_WORDS = /\b(?:nitrogen|nitr[oó]geno|phosph\w+|potash|potassium|fertili[sz]\w+|fertigat\w+|irrigat\w+|rainfall|drought|sequ[ií]a|forecast|salinity|soils? (?:ph|types?|textures?|moisture|tests?|temp\w*|salt\w*|salin\w*|organic|depth)|wind erosion|(?:last|first|average) (?:freeze|frost)|(?:freeze|frost|planting|plant) dates?|growing degree|heat units|yield goals?|(?:n|p|k) (?:rates?|rec\w*)|water (?:need|use|holding)\w*|bales?|bushels?|crop insurance|rain (?:last|this|next|so far|today|tomorrow)|chance of rain|gusts?|(?:planting|plant|seeding|sowing|drilling) (?:window|date\w*|corn|cotton|sorghum|milo|wheat|soybeans?|peanuts|rice|sunflowers?|potatoes|alfalfa)|(?:corn|cotton|sorghum|milo|wheat|soybean|peanut|rice|sunflower|potato|alfalfa) (?:sowing|planting|seeding|yields?|water|numbers)|sulfur rate|p2o5|k2o|organic matter|mehlich\S*)\b/i;
+  const Q_UNIT = /^\d+(?:\.\d+)?\s*(?:bales?|bu|bushels?|lbs?|ppm|acres?|days?)\b/i;
+  // words that only talk has ("my wheat", "rate for corn", "weeds in cotton", "will insurance"); "I 27" is a road
+  const Q_CROP = "crops?|corn|cotton|sorghum|milo|wheat|soybeans?|peanuts?|rice|sunflowers?|potato(?:es)?|alfalfa|bermuda|hay|pasture";
+  const Q_SAY = new RegExp(`\\b(?:my|(?:of|for|on|in|is|than|like|to)\\s+mine|mine(?=\\s+(?:is|are|was|has|looks?)\\b)|we|you|your|is|are|was|were|am|do|does|did|can|could|should|would|how|what|what['’]?s|when|which|why|much|many|enough|rates?|prices|insurance|yields?|dryland)\\b|\\bi\\b(?![\\s-]*\\d)|^will\\s+(?:rain|drought|${Q_CROP})\\b|\\s(?:for|in|on|of|to)\\s+(?:the\\s+|irrigated\\s+)?(?:${Q_CROP})\\b`, "i");
+  const Q_TALK = /\b(?:i|my|we|our(?! lady)|you|it|is|are|was|were|do|does|did|can|should|will|what|what['’]?s|when|how|which|where)\b/i; // in six words or more: talk, not a name
+  function reads(q) {
+    const t = String(q).trim();
+    if (!/\S\s+\S/.test(t) || Q_STREET.test(t)) return 0;
+    if (Q_START.test(t)) return 2;
+    if (/^\d/.test(t) ? !Q_UNIT.test(t) : WG.places.looksAddress(t)) return 0;
+    return /\?\s*$/.test(t) ? 2 : Q_WORDS.test(t) || Q_SAY.test(t) || (t.split(/\s+/).length > 5 && Q_TALK.test(t)) ? 1 : 0;
+  }
+  // the last word still being typed, on its way to one of a question's ("will insu", "cotton nitr", "weeds in cot"): no server is asked yet
+  const Q_NEXT = "nitrogen phosphorus potash potassium fertilizer irrigation irrigated rainfall drought forecast salinity insurance prices moisture erosion".split(" "), Q_GROWS = "crops corn cotton sorghum milo wheat soybeans peanuts rice sunflowers potatoes alfalfa bermuda hay pasture".split(" ");
+  function halfAsked(t) {
+    const m = /^(.*\S)\s+(\S+)$/.exec(t.toLowerCase());
+    if (!m) return false;
+    const on = L => L.some(w => w.startsWith(m[2]));
+    return /^(?:for|in|on|of)$/.test(m[2]) || (/(?:^will|\s(?:for|in|on|of|to))$/.test(m[1]) ? on(Q_GROWS) || on(Q_NEXT) : m[2].length > 2 && on(Q_NEXT));
+  }
+  // coordinates in the US stay coordinates beside words that only name a topic
+  const coordsIn = (q, r) => { const c = U.parseCoords(q); return c && (!r || (r === 1 && c.lat > 24 && c.lat < 50 && c.lon > -125 && c.lon < -66)) ? c : null; };
+  const isQuestion = async q => { if (!reads(q)) return false; await WG.places.load(ASSET_V).catch(() => {}); return !findPlaces(q, 1).length; };
+  const askRows = t => [{ ask: t, title: `Ask: ${t}`, sub: "Answered from this app's own numbers" }, { find: t, title: "Look for a place with this name", sub: "OpenStreetMap" }];
   // the box as a combobox for screen readers: whether its list is open (and, in showResults, how many places it holds)
   new MutationObserver(() => input.setAttribute("aria-expanded", String(!results.hidden))).observe(results, { attributes: true, attributeFilter: ["hidden"] });
   let searchSeq = 0;
@@ -1170,11 +1222,11 @@
      picked. wait: the last line (the note, or the hint under the items) turns while the streets are looked up. */
   function showResults(items, note, hint, wait) {
     const say = $("#searchSay");
-    if (say) say.textContent = items.length ? `${items.length} ${items.length === 1 ? "place" : "places"} found` : note || "No matches";
+    if (say) say.textContent = items.length && items[0].ask ? "Press Enter to ask this question" : items.length ? `${items.length} ${items.length === 1 ? "place" : "places"} found` : note || "No matches";
     const tail = hint ? `<button type="button" class="enter-hint${wait ? " sr-wait" : ""}" disabled>${esc(hint)}</button>` : "";
     if (!items.length) { results.innerHTML = `<button type="button"${wait ? ' class="enter-hint sr-wait"' : ""} disabled>${esc(note || "No matches in the 48 contiguous states")}</button>${tail}`; results.hidden = false; return; }
     results.innerHTML = items.map((r, i) =>
-      `<button type="button" data-i="${i}" role="option"><b>${esc(r.title)}</b><small>${esc(r.sub)}${r.adds ? ` · adds ${esc(r.adds)} to the map` : ""}${r.later ? " · comes later" : ""}</small></button>`).join("") + tail;
+      `<button type="button" data-i="${i}" role="option"${r.ask ? ' class="ask-row"' : ""}><b>${esc(r.title)}</b><small>${esc(r.sub)}${r.adds ? ` · adds ${esc(r.adds)} to the map` : ""}${r.later ? " · comes later" : ""}</small></button>`).join("") + tail;
     results.hidden = false;
     results.onclick = e => {
       const b = e.target.closest("button[data-i]");
@@ -1186,17 +1238,39 @@
   async function goToResult(r) {
     clearTimeout(typeTimer); clearTimeout(streetTimer);
     if (r.lookup) { zipLookup(r.lookup); return; } // a ZIP code not in the list: looked up when its row is picked
+    if (r.ask) { askFrom(r.ask); return; } // the words read as a question
+    if (r.find) { runSearch(r.find, "place"); return; }
     const seq = ++searchSeq; // a suggestion or a search still on its way no longer shows
     results.hidden = true;
     input.value = r.title;
     input.blur();
+    r = await onLand(r);
+    if (seq !== searchSeq) return;
     if (r.refine && !r.later) { // a house number on a street Photon knows only as a street (not asked where the state comes later)
       const h = await houseAt(r).catch(() => null);
       if (seq !== searchSeq) return; // something else was typed or picked meanwhile
       if (h) r = { ...r, ...h };
       else U.toast(`House number ${r.refine.house} was not found on ${r.refine.street}: the map shows the street.`, 5000);
     }
-    if (await ensureState(r.lat, r.lon)) selectSite(r.lat, r.lon, { zoom: r.zoom || 14, place: r.place || r.title });
+    if (await ensureState(r.lat, r.lon)) { selectSite(r.lat, r.lon, { zoom: r.zoom || 14, place: r.place || r.title }); if (r.moved) U.toast(`The listed point is on water: the map shows the nearest land point, near ${r.moved}.`, 6000); }
+  }
+  /* The middle the Census gives a town or a county can lie on water (San Francisco's in the ocean, Corpus Christi's in its
+     bay: 67 of the 35,138 listed), where no point can be opened: the middle one of its own ZIP code areas then, else the
+     nearest one in its state, and the reader is told. A county takes the areas of the town of its name only where the two are
+     one place (San Francisco; "Knox County, ME" is not the town of Knox), else the nearest one. From the app's own lists. */
+  const ZIP_1 = ["CT MA ME NH NJ RI VT", "DE NY PA", "DC MD NC SC VA WV", "AL FL GA MS TN", "IN KY MI OH", "IA MN MT ND SD WI", "IL KS MO NE", "AR LA OK TX", "AZ CO ID NM NV UT WY", "CA OR WA"]; // the states by the first digit of their ZIP codes
+  async function onLand(r) {
+    const d = r.listed ? ZIP_1.findIndex(x => x.includes(r.st)) : -1, rec = d < 0 || !canLive(r.st) ? null : await loadState(r.st).catch(() => null);
+    if (!rec || inPolys(rec.polys, r.lat, r.lon)) return r;
+    const all = (await WG.places.zips(String(d), ASSET_V, 1e5).catch(() => [])).filter(z => z.st === r.st && inPolys(rec.polys, z.lat, z.lon));
+    const same = s => s.toLowerCase().replace(/ (?:county|parish|town)$/, ""), county = / (?:county|parish)$/i.test(r.listed);
+    // a county and a town of its name are one place only where they hold the same people (San Francisco)
+    const people = n => { const p = WG.places.loaded() && WG.places.find(`${n}, ${r.st}`, { here: new Set([r.st]), states: stateNames, limit: 20 }).find(x => x.name.toLowerCase() === n.toLowerCase() && x.st === r.st); return p ? p.people : 0; };
+    const one = !county || !!people(r.listed) && people(r.listed) === people(r.listed.replace(/ (?:county|parish)$/i, ""));
+    const own = one ? all.filter(z => same(z.town) === same(r.listed)) : [], L = own.length ? own : all;
+    const mid = own.length ? { lat: own.reduce((s, z) => s + z.lat, 0) / own.length, lon: own.reduce((s, z) => s + z.lon, 0) / own.length } : r, far = z => Math.hypot(z.lat - mid.lat, (z.lon - mid.lon) * Math.cos((mid.lat * Math.PI) / 180));
+    const z = L.reduce((m, x) => (!m || far(x) < far(m) ? x : m), null);
+    return z ? { ...r, lat: z.lat, lon: z.lon, listed: null, moved: own.length ? null : z.town } : r;
   }
   /* the house's own point from Nominatim, asked once when the street is picked (US house numbers come from the Census
      TIGER ranges there); null if it has no such number on that street near Photon's point */
@@ -1229,12 +1303,12 @@
     const x = STATE_OF[p.st], n = p.people;
     const ppl = n >= 1000 ? `about ${Number(n.toPrecision(2)).toLocaleString("en-US")} people` : n ? `${n} people` : "";
     return { title: `${p.name}, ${p.st}`, sub: [x.n, p.kind, ppl].filter(Boolean).join(" · "), lat: p.lat, lon: p.lon,
-      zoom: p.county ? 10 : 13, adds: region.codes.includes(p.st) || !canLive(p.st) ? null : x.n, later: !canLive(p.st), exact: p.exact };
+      zoom: p.county ? 10 : 13, adds: region.codes.includes(p.st) || !canLive(p.st) ? null : x.n, later: !canLive(p.st), exact: p.exact, st: p.st, listed: p.name }; // listed: its name in the list (onLand)
   }
   async function suggest() {
     const q = input.value, t = q.trim(), seq = ++searchSeq;
     clearTimeout(streetTimer);
-    const c = U.parseCoords(q);
+    const asks = reads(t), c = coordsIn(q, asks);
     if (c) { showResults([{ title: `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`, sub: "Go to coordinates", lat: c.lat, lon: c.lon, zoom: 14 }]); return; }
     if (t.length < 2) { results.hidden = true; return; }
     const zip = WG.places.zipOf(t);
@@ -1248,7 +1322,9 @@
       else showResults(zs.map(zipItem), `No ZIP code starts with ${zip} in the 48 contiguous states. ${ENTER_HINT}.`);
       return;
     }
-    const addr = WG.places.looksAddress(t);
+    let both = null; // a question, or a business or a landmark: the places found stand first, then the question
+    if (asks) { const yes = await isQuestion(t); if (seq !== searchSeq) return; if (yes && !named(t)) { showResults(askRows(t)); return; } if (yes) both = askRows(t); }
+    const addr = WG.places.looksAddress(t) || !!both;
     let items = [];
     if (!/^\d/.test(t)) { // a house number starts no town's name
       await WG.places.load(ASSET_V).catch(() => {}); // without the list, the streets may still be found
@@ -1257,7 +1333,7 @@
     }
     // plain words that name a town stay with the towns; a street, an address or words no town matches ask Photon too
     // Photon only from 4 characters (fewer would ask its fair-use server for every short guess)
-    if (t.length < 4 || (!addr && items.length)) { showResults(items, addr && !items.length ? "Keep typing: a house number and street" : `No town, city or county starts with "${t}". ${ENTER_HINT}.`, items.length ? ENTER_HINT : ""); return; }
+    if (t.length < 4 || (!addr && (items.length || halfAsked(t)))) { showResults(items, addr && !items.length ? "Keep typing: a house number and street" : `No town, city or county starts with "${t}". ${ENTER_HINT}.`, items.length ? ENTER_HINT : ""); return; }
     showResults(items, WAIT, items.length ? WAIT : "", true);
     // about 350 ms after the last key (80 ms went before this): Photon is asked once typing pauses, not for every letter
     streetTimer = setTimeout(async () => {
@@ -1271,7 +1347,7 @@
         found = (here.length ? [...here, ...can.slice(0, here.length < 2 ? 1 : 0)] : can.length ? can : later.slice(0, 2)).slice(0, 5);
       } catch (e) { failed = e; }
       if (seq !== searchSeq) return;
-      const all = [...items, ...found];
+      const all = [...items, ...found, ...(both || [])];
       if (failed) showResults(all, `The street search (Photon) did not answer: ${failed.message || failed}. ${ENTER_HINT}.`, all.length ? `The street search did not answer. ${ENTER_HINT}.` : "");
       else showResults(all, `No town, street or address matches "${t}". ${ENTER_HINT}.`, found.length ? CREDIT : ENTER_HINT);
     }, 270);
@@ -1286,6 +1362,8 @@
   input.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" && !results.hidden && rowsShown().length) { e.preventDefault(); rowsShown()[0].focus(); }
     else if (e.key === "Escape" && !results.hidden) { e.preventDefault(); results.hidden = true; }
+    // the form has three boxes and no submit button, so a browser does not submit it on Enter by itself
+    else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (input.value.trim()) submitted(); }
   });
   results.addEventListener("keydown", e => {
     const list = rowsShown(), i = list.indexOf(document.activeElement);
@@ -1297,7 +1375,9 @@
     } else if (e.key === "Escape") { e.preventDefault(); results.hidden = true; input.focus(); }
   });
 
-  async function runSearch(q) {
+  /* as: "place", the words of a question looked for as a name; "both", words that may be either: with no place of that name,
+     they are asked. In both, streets and landmarks from Photon where Nominatim has none */
+  async function runSearch(q, as) {
     const c = U.parseCoords(q);
     if (c) {
       showResults([{ title: `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`, sub: "Go to coordinates", lat: c.lat, lon: c.lon, zoom: 14 }]);
@@ -1313,6 +1393,14 @@
       const found = rows.filter(r => { const x = st(r); return x ? x.l48 && (!region.codes.includes(x.c) || inRegion(+r.lat, +r.lon)) : inRegion(+r.lat, +r.lon); });
       const own = found.length || !WG.places.loaded() ? [] : findPlaces(q, 8);
       if (own.length) { showResults(own, "", "OpenStreetMap found nothing more"); return; }
+      if (!found.length && as) {
+        // Photon answers with likely names too: only those with a word of this name's own ("Harlingen", not "Irrigation District")
+        const its = (q.toLowerCase().match(/[a-z0-9\u00c0-\u024f]{3,}/g) || []).filter(w => !Q_KIND.test(w) && !Q_WORDS.test(w));
+        const more = (await streetsFor(q.trim()).catch(() => [])).map(streetItem).filter(x => !its.length || its.some(w => `${x.title} ${x.sub}`.toLowerCase().includes(w))).slice(0, 5);
+        if (seq !== searchSeq) return;
+        if (more.length || as === "place") { showResults(as === "both" ? [...more, askRows(q)[0]] : more, "No place of that name was found", more.length ? CREDIT : ""); return; }
+        askFrom(q.trim()); return;
+      }
       showResults(found.map(r => {
         const x = st(r), a = r.address || {}, road = a.road && (a.house_number ? `${a.house_number} ${a.road}` : a.road);
         // an address has no name: its number and street, then its town, state and ZIP (not "720" over the rest)
@@ -1322,7 +1410,7 @@
           lat: +r.lat, lon: +r.lon, adds: x && !region.codes.includes(x.c) && canLive(x.c) ? x.n : null, later: !!x && !canLive(x.c), place: !r.name && road && town ? `${road}, ${town}` : title,
           zoom: r.type === "county" || r.addresstype === "county" ? 10 : r.place_rank < 16 ? 11 : r.place_rank >= 26 ? 17 : 14,
         };
-      }));
+      }).concat(as === "both" ? [askRows(q.trim())[0]] : []));
     } catch (e) {
       // a failed search is not "no matches": say so, and that coordinates still work
       if (seq === searchSeq) showResults([], `The place search (OpenStreetMap) did not answer: ${e.message || e}. Try again in a moment, or enter lat, lon.`);
@@ -1347,9 +1435,17 @@
     if (items.length === 1 && !items[0].later) goToResult(items[0]);
     else showResults(items, `ZIP ${zip} is neither in the ZIP list nor known to OpenStreetMap. Try a town name, or enter lat, lon.`);
   }
-  $("#searchForm").addEventListener("submit", e => {
-    e.preventDefault();
+  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); submitted(); });
+  function submitted() {
     clearTimeout(typeTimer); clearTimeout(streetTimer);
+    const asks = reads(input.value);
+    if (!asks || coordsIn(input.value, asks)) { enter(); return; }
+    const seq = ++searchSeq, q = input.value.trim();
+    isQuestion(q).then(yes => { if (seq !== searchSeq) return; if (yes && named(q)) runSearch(q, "both"); else if (yes) askFrom(q); else enter(); });
+  }
+  // a question from the box goes to the Ask box, and leaves this one free for the next place
+  function askFrom(q) { searchSeq++; results.hidden = true; input.value = ""; openAsk(q); }
+  function enter() {
     const c = U.parseCoords(input.value);
     if (c) { results.hidden = true; input.blur(); ensureState(c.lat, c.lon).then(ok => ok && selectSite(c.lat, c.lon, { zoom: 14 })); return; }
     // a whole ZIP code goes there (the ZIP list, no server); one not in it asks OpenStreetMap
@@ -1359,7 +1455,7 @@
     const top = WG.places.loaded() && findPlaces(input.value, 1)[0];
     if (top && top.exact) { goToResult(top); return; }
     runSearch(input.value);
-  });
+  }
   document.addEventListener("click", e => {
     if (!e.target.closest("#searchForm")) { results.hidden = true; $("#coordForm").hidden = true; }
   });
@@ -1385,19 +1481,22 @@
   $("#coordGo").addEventListener("click", goCoords);
   $$("#coordForm input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); goCoords(); } }));
 
-  $("#locateBtn").addEventListener("click", () => {
-    if (!navigator.geolocation) return U.toast("Location is not available in this browser");
+  // true once the place is open, false when there is none (a message says why)
+  const locate = () => new Promise(res => {
+    if (!navigator.geolocation) { U.toast("Location is not available in this browser"); res(false); return; }
     const b = $("#locateBtn");
     b.classList.add("busy");
     navigator.geolocation.getCurrentPosition(p => {
       b.classList.remove("busy");
-      ensureState(p.coords.latitude, p.coords.longitude).then(ok => ok && selectSite(p.coords.latitude, p.coords.longitude, { zoom: 15 }));
+      ensureState(p.coords.latitude, p.coords.longitude).then(ok => { if (ok) selectSite(p.coords.latitude, p.coords.longitude, { zoom: 15 }); res(!!ok); }, () => res(false));
     }, err => {
       b.classList.remove("busy");
       U.toast(err.code === 1 ? "Location is blocked for this site. Allow it in the browser, or search for a town or address." // 2026-12-22: what to do, not the browser's own words
         : err.code === 3 ? "No location yet. Try again, or search for a town or address." : "Your location could not be read. Try again, or search for a town or address.", 6000);
+      res(false);
     }, { enableHighAccuracy: true, timeout: 15000 });
   });
+  $("#locateBtn").addEventListener("click", locate);
 
   /* ============ LAYOUT ============ */
   function setLayout(mode) {
@@ -1695,6 +1794,71 @@
   const fmtC = v => fmt(v, Number.isInteger(+v) || v >= 10 ? 0 : 1);
   WG.fmtC = fmtC;
   WG.region = { inRegion, stateAt, countyC, tableC, codes: () => region.codes.slice(), recs: () => region.recs.slice(), site: () => state.siteState || null };
+
+  /* ============ THE ASK BOX ============ */
+  /* Questions in plain language, answered from the app's own cards (js/ask.js; docs/PLAN_ask.md). Its files are loaded the
+     first time it is used. Its frame is made here, so that it opens at once and can say when the files did not come. */
+  const ASK_FILES = ["askparse", "ask_plan", "ask_place", "ask"], askHere = new Set();
+  let askLib = null, askFor = null, askBack = null;
+  function askBox() {
+    let b = $("#askBox");
+    if (b) return b;
+    b = document.createElement("section");
+    b.id = "askBox"; b.className = "ask"; b.hidden = true; b.tabIndex = -1;
+    b.setAttribute("role", "dialog"); b.setAttribute("aria-labelledby", "askTitle");
+    b.innerHTML = `<div class="ask-h">${$("#askBtn svg").outerHTML}<h2 id="askTitle">Ask</h2><span class="ask-hx"></span><button type="button" class="icon-btn" data-ask-x title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ask-b" id="askBody"></div>`;
+    b.addEventListener("click", e => { if (e.target.closest("[data-ask-x]")) showAsk(false); else if (e.target.closest("[data-ask-load]")) openAsk(askFor); });
+    // Esc, heard in the box itself, so that it closes no sheet of the app's as well (js/ask.js takes it first for its own lists)
+    b.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); showAsk(false); } });
+    $(".topbar").after(b); // the next stop for Tab after the button
+    return b;
+  }
+  // shown or put away; closed, the focus goes back to what opened it (stay: it is moved elsewhere, to a card)
+  function showAsk(on, stay) {
+    const b = askBox(), was = !b.hidden;
+    if (on && !was) {
+      askBack = document.activeElement;
+      if (document.body.classList.contains("area-open")) $("#areaClose").click(); // the area's panel stands in the same place
+    }
+    b.hidden = !on;
+    $("#askBtn").setAttribute("aria-expanded", String(on));
+    document.body.classList.toggle("ask-open", on);
+    if (on || !was) return;
+    if (WG.ask && WG.ask.closed) WG.ask.closed();
+    const back = askBack && askBack !== document.body && askBack.isConnected && askBack.getClientRects().length ? askBack : $("#askBtn");
+    askBack = null;
+    if (!stay) back.focus({ preventScroll: true });
+  }
+  const askLoad = () => (askLib = askLib || Promise.all(ASK_FILES.filter(f => !askHere.has(f)).map(f => new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = `js/${f}.js?v=${ASSET_V}`; s.async = false; // in the order above, whichever comes first
+    s.onload = () => { askHere.add(f); res(); };
+    s.onerror = () => { s.remove(); rej(new Error(f)); };
+    document.head.appendChild(s);
+  }))).catch(e => { askLib = null; throw e; })); // forgotten, so that Try again asks for what is missing
+  async function openAsk(q) {
+    q = typeof q === "string" ? q : "";
+    if (WG.ask && askHere.size === ASK_FILES.length) { WG.ask.open(q); return; }
+    const b = askBox(), body = $("#askBody");
+    showAsk(true);
+    askFor = q;
+    body.innerHTML = '<p class="ask-lead">Opening…</p>';
+    b.focus({ preventScroll: true });
+    try { await askLoad(); } catch (e) {
+      console.warn("ask", e);
+      body.innerHTML = '<p class="ask-lead" role="alert">Ask could not be loaded. Check the connection.</p><button type="button" class="btn small" data-ask-load>Try again</button>';
+      return;
+    }
+    if (!b.hidden && askFor === q) WG.ask.open(q); // not when it was closed meanwhile
+  }
+  $("#askBtn").addEventListener("click", () => {
+    const q = input.value.trim();
+    if (reads(q)) isQuestion(q).then(yes => (yes ? askFrom(q) : openAsk())); // a question typed in the search box
+    else if (!askBox().hidden) showAsk(false);
+    else openAsk();
+  });
+  WG.app.ask = { v: ASSET_V, live: LIVE48, stateNames: Object.fromEntries(SI.list.map(x => [x.c, x.n])), box: askBox, show: showAsk, phone, bar,
+    setTheme, showTab, selectSite, ensureState, goToResult, onLand, findPlaces, placeItem, zipItem, locate, raisePanel, pane };
 
   /* Map clicks and pin drags: refuse points on a building, road or water body (area.js asks USA Structures, Census
      TIGER and USGS NHD; if they are slow the point is accepted). The point's soil survey and elevation, the slowest
@@ -2255,8 +2419,8 @@
     renderRiskScale(notSoil ? 0 : r.level);
     const est = !r.cSrc.startsWith("NRCS"), ap = est ? "≈ " : "", tDp = UN.sym("soilLoss") === "t/ha/yr" ? 1 : 0;
     /* the answer first: one plain sentence under the level and its scale, then the soil and the two facts that give the
-       number its meaning (what this soil can lose, and how many times that it is: 2026-12-22); the factors under plain
-       names, and the formulas, wait under the card's More, which prints */
+       number its meaning (what this soil can lose, and how many times that it is: 2026-12-22), then the factors under plain
+       names (the owner, 2026-12-23); the formulas wait under the card's More, which prints */
     const plain = notSoil ? `The soil survey maps this point as ${dom.compname || "a miscellaneous area"}, not farm soil, so a wind-erosion rate does not apply here (Wind Erodibility Group 8, I = 0). For a field nearby, tap it on the map, or enter its soil test on the Soil tab.`
       : r.I === 0 ? "This soil is in Wind Erodibility Group 8 (I = 0): stony, gravelly or wet ground that the wind does not move, so bare ground here rates no loss."
       : `Bare, smooth, unsheltered ground here could lose ${r.E < 0.5 ? `under ${UN.fmt("soilLoss", 0.5, 1)}` : `about ${E}`} of soil to wind, ${r.level === 5 ? "an" : "a"} ${lv.toLowerCase()} risk; cover, residue, roughness and barriers can cut that by 80–99%.`;
@@ -2270,11 +2434,10 @@
       soilFact(),
       r.T ? ["Tolerable loss (T)", UN.fmt("soilLoss", r.T, tDp), "the most this soil can lose each year (NRCS)"] : null,
       r.EI ? ["Erodibility index", `${ap}${fmt(r.EI, 1)}`, r.EI >= 8 ? `${fmt(r.EI, 0)} times the tolerable loss; 8 or more is highly erodible land (NRCS)` : "below 8: not highly erodible land (NRCS)"] : null,
-    ])}<div class="risk-more" id="riskMore"${riskMoreOpen ? "" : " hidden"}><div class="facts">${facts([
       ["Soil erodibility (I)", UN.fmt("soilLoss", r.I, 0), "how easily this soil blows when bare"],
       ["Wind factor (C)", `${ap}${fmtC(r.C)}`, `${est ? "estimated" : "NRCS"} · windier and drier places score higher`],
       ["Erodibility group (WEG)", r.weg || "—", "1 most erodible, 8 least"],
-    ])}</div>${more.map(t => `<p>${esc(t)}</p>`).join("")}</div><button type="button" class="risk-more-tg" aria-controls="riskMore" aria-expanded="${riskMoreOpen}">${riskMoreOpen ? "Less" : "More"}</button>`;
+    ])}<div class="risk-more" id="riskMore"${riskMoreOpen ? "" : " hidden"}>${more.map(t => `<p>${esc(t)}</p>`).join("")}</div><button type="button" class="risk-more-tg" aria-controls="riskMore" aria-expanded="${riskMoreOpen}">${riskMoreOpen ? "Less" : "More"}</button>`;
     $("#riskUnit").textContent = "";
     $("#riskText").textContent = "";
   }
@@ -2912,7 +3075,7 @@
     ];
     const table = `<div class="table-wrap"><table class="grid"><thead><tr>${cols.map(c => `<th>${c[0]}${c[2] ? `<small>${c[2]}</small>` : ""}</th>`).join("")}</tr></thead>
       <tbody>${layers.map(l => `<tr>${cols.map((c, i) => `<td class="${i === 2 ? "l" : ""}">${c[1](l)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    const P = (k, v) => `<div><span>${esc(k)}</span><b>${v}</b></div>`;
+    const P = (k, v, row) => `<div${row ? ` data-row="${row}"` : ""}><span>${esc(k)}</span><b>${v}</b></div>`; // row: the Ask box finds it by this
     const e = state.elev;
     const params = [
       P("Soil order", esc(d.taxorder || "—")), P("Great group", esc(d.taxgrtgroup || "—")), P("Subgroup", esc(d.taxsubgrp || "—")),
@@ -2922,10 +3085,10 @@
       P("Elevation", e ? UN.fmt("elev", e.z) : (d.elev_r ? UN.fmt("elev", d.elev_r) : "—")),
       P("Soil depth", site.depth ? UN.fmt("depth", site.depth) : "—"),
       P("Restrictive layer", site.restriction ? `${esc(site.restriction.kind)} at ${UN.fmt("depth", site.restriction.depth)}` : "none reported"),
-      P("Drainage class", esc(site.drainage || "—")), P("Hydrologic group", esc(site.hydgrp || "—")), P("Surface runoff", esc(site.runoff || "—")),
+      P("Drainage class", esc(site.drainage || "—")), P("Hydrologic group", esc(site.hydgrp || "—"), "hsg"), P("Surface runoff", esc(site.runoff || "—")),
       P("Dry albedo", f(site.albedo, 2)), P("Stage-1 evaporation limit", site.u !== null && site.u !== undefined ? UN.fmt("waterDepth", site.u) : "—"), P("Drainage rate", site.drainRate !== null ? `${f(site.drainRate, 2)} /day` : "—"),
-      P("Runoff curve number", f(site.cn, 0)), P(`Avail. water 0–${UN.fmt("depth", 150)}`, site.aws150 !== null ? UN.fmt("waterDepth", site.aws150 * 10) : "—"),
-      P("T factor (tolerable loss)", site.tfact !== null ? UN.fmt("soilLoss", site.tfact, UN.sym("soilLoss") === "t/ha/yr" ? 1 : 0) : "—"), P("Kw (surface)", f(site.kw, 2)),
+      P("Runoff curve number", f(site.cn, 0)), P(`Avail. water 0–${UN.fmt("depth", 150)}`, site.aws150 !== null ? UN.fmt("waterDepth", site.aws150 * 10) : "—", "aws"),
+      P("T factor (tolerable loss)", site.tfact !== null ? UN.fmt("soilLoss", site.tfact, UN.sym("soilLoss") === "t/ha/yr" ? 1 : 0) : "—", "t"), P("Kw (surface)", f(site.kw, 2), "kw"),
       P(`WEG / I (${UN.range("soilLoss", 0, 310, 0)})`, surf ? `${esc(surf.weg || "—")} / ${surf.wei !== null && surf.wei !== undefined ? esc(UN.fmt("soilLoss", surf.wei, 0)) : "—"}` : "—"),
       P("Capability class (dry / irr.)", `${esc(site.lcc || "—")} / ${esc(site.lccIrr || "—")}`),
       P("Climatic factor C", (cf => cf ? `${cf.src.startsWith("NRCS") ? "" : "≈ "}${fmtC(cf.C)}` : "—")(soilC(s))), P("Rainfall factor R", s.rFactor ? fmt(s.rFactor, 0) : "—"),
