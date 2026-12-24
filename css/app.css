@@ -1691,7 +1691,8 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [role="tab"]:
 /* Field plan, layout round 2: text size, the target date's verdict and tiles, folds */
 [data-fp-size="1"] { zoom: 1.12; }
 [data-fp-size="2"] { zoom: 1.25; }
-.tab:is([data-fp-size="1"], [data-fp-size="2"]) select { text-overflow: ellipsis; }
+.tab select { text-overflow: ellipsis; }
+.sel-full { font-size: 12.5px; font-weight: 400; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; } /* a list's chosen words in full, where the list cuts them (js/fold.js) */
 .tab:is([data-fp-size="1"], [data-fp-size="2"]):not(#tab-fieldplan) { container-type: inline-size; } /* its cards lay out by the room the larger text leaves */
 .fp-zoom { display: inline-flex; align-items: flex-end; gap: 2px; margin-left: auto; }
 .fp-zoom button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 6px; padding: 0 6px; min-width: 26px; height: 26px; line-height: 1; font-weight: 650; cursor: pointer; }
@@ -2209,7 +2210,8 @@ p.fp-hint { margin: 0 0 8px; }
 @container (min-width: 480px) {
   .fp-row:has(> label > input + .fp-hint) { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 10px; }
   .fp-row:has(> label > input + .fp-hint) > label { grid-row: span 3; grid-template-rows: subgrid; align-items: end; }
-  .fp-row:has(> label > input + .fp-hint) > label > .fp-hint { align-self: start; }
+  .fp-row:has(> label > input + .fp-hint) > label > :is(.fp-hint, .sel-full) { align-self: start; }
+  .fp-row:has(> label > input + .fp-hint) > label:has(> .sel-full ~ .fp-hint:not([hidden])) { grid-row: span 4; }
 }
 .fp-water { flex: 1 1 100%; min-width: 0; } /* a row of its own: the other water choices have their names above them */
 .fp-water .seg { flex-wrap: nowrap; }

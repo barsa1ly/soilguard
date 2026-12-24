@@ -75,7 +75,7 @@
       if (!scopeOf(sm) || sm.closest("[data-nofold]")) { sm.classList.remove("tf-hint", "fold-show"); return; }
       const t = (sm.textContent || "").trim();
       if (!sm.classList.contains("tf-hint")) {
-        if (t.length <= 70 || sm.matches(".bs-warn, [data-bs-cnote], [data-bs-pnote], [role=alert], [data-nofold]") || KEEP.test(t)) return;
+        if (t.length <= 70 || sm.matches(".sel-full, .bs-warn, [data-bs-cnote], [data-bs-pnote], [role=alert], [data-nofold]") || KEEP.test(t)) return;
         sm.classList.add("tf-hint");
       }
       add(sm);
@@ -94,13 +94,38 @@
       if (b.getAttribute("aria-expanded") !== String(on)) b.setAttribute("aria-expanded", String(on));
     });
   }
+  /* The chosen words of a drop-down list, in full under it, where the list is too narrow for them (a phone, larger text): a
+     closed list shows one line and cannot wrap. Only for a list in its own label (.toolbar's sit in a row), and not where the
+     Field plan's own line already says it in full ([data-fp-full], a choice with a shortened name). Read out once:
+     the line is hidden from screen readers, which read the list itself. Measured when a list's own width changes (drawn,
+     shown, the text size, the window) and when its choice does, so a scan alone reads no layout */
+  const pen = document.createElement("canvas").getContext("2d"), ARROW = 20, was = new WeakMap();
+  const chosen = s => { const o = s.selectedOptions[0]; return o ? o.text.trim() : ""; };
+  const fullLine = s => {
+    const lab = s.parentElement, t = chosen(s), next = s.nextElementSibling, m = next && next.classList.contains("sel-full") ? next : null;
+    was.set(s, t);
+    if (!s.clientWidth || !lab || lab.tagName !== "LABEL" || lab.closest(".toolbar")) return;
+    const c = getComputedStyle(s);
+    pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+    if (lab.querySelector("[data-fp-full]:not([hidden])") || pen.measureText(t).width <= s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - ARROW) { if (m) m.remove(); return; }
+    if (m) { if (m.textContent !== t) m.textContent = t; return; }
+    const line = document.createElement("small");
+    line.className = "sel-full"; line.setAttribute("aria-hidden", "true"); line.textContent = t;
+    s.after(line);
+  };
+  const sizes = window.ResizeObserver ? new ResizeObserver(list => list.forEach(e => fullLine(e.target))) : null;
+  const lists = () => body.querySelectorAll("label > select").forEach(s => {
+    if (!was.has(s)) { was.set(s, chosen(s)); if (sizes) sizes.observe(s); else fullLine(s); }
+    else if (was.get(s) !== chosen(s)) fullLine(s);
+  });
+  body.addEventListener("change", e => { if (e.target.matches && e.target.matches("label > select")) setTimeout(() => fullLine(e.target)); }); // after the card's own answer to it
   // before the next frame, or within 100 ms where frames wait (a page in the background); a scan's own button wakes it
   // once more and finds nothing to change
   let due = false;
   const soon = () => {
     if (due) return;
     due = true;
-    const go = () => { if (due) { due = false; scan(); } };
+    const go = () => { if (due) { due = false; scan(); lists(); } };
     requestAnimationFrame(go);
     setTimeout(go, 100);
   };
@@ -115,5 +140,6 @@
     scan();
   });
   scan();
-  WG.fold = { scan };
+  lists();
+  WG.fold = { scan, fullLine }; // fullLine: also for a check in a page that draws no frames
 })();
