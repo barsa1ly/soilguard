@@ -51,14 +51,22 @@ WG.practices = (function () {
   const rate = parts => parts.map(x => (typeof x === "string" ? x : L(`${[].concat(x).join("–")} lb/ac`, null, { n: 1 }))).join("");
   const AREA_WORD = { ac: "acre", ha: "hectare", "km²": "square kilometer", "mi²": "square mile" };
 
+  // the land uses; ic: its picture on the button, lines on a 24 px square as the app's other icons (css .lu .ic)
   const LU = [
-    { id: "cropland", ic: "🌾", name: "Cropland", sub: "cotton, sorghum, wheat, peanuts" },
-    { id: "rangeland", ic: "🌿", name: "Rangeland", sub: "native grassland grazing" },
-    { id: "shrubland", ic: "🌵", name: "Shrubland", sub: "mesquite, shinnery, creosote" },
-    { id: "pasture", ic: "🐄", name: "Pasture / hay", sub: "introduced or native forage" },
-    { id: "crp", ic: "🌱", name: "CRP / go-back", sub: "conservation cover, old fields" },
-    { id: "disturbed", ic: "🛢️", name: "Disturbed land", sub: "pads, pipelines, construction" },
-    { id: "barren", ic: "🏜️", name: "Bare sand / dunes", sub: "blowouts, active sand" },
+    { id: "cropland", name: "Cropland", sub: "cotton, sorghum, wheat, peanuts", // an ear of wheat
+      ic: "M12 21.5V8.2M12 2.5c1.8 1.8 1.8 4 0 5.7-1.8-1.7-1.8-3.9 0-5.7ZM12 12.6c0-2.5 1.7-4.1 4.3-4.1 0 2.5-1.7 4.1-4.3 4.1ZM12 12.6c0-2.5-1.7-4.1-4.3-4.1 0 2.5 1.7 4.1 4.3 4.1ZM12 17.4c0-2.5 1.7-4.1 4.3-4.1 0 2.5-1.7 4.1-4.3 4.1ZM12 17.4c0-2.5-1.7-4.1-4.3-4.1 0 2.5 1.7 4.1 4.3 4.1Z" },
+    { id: "rangeland", name: "Rangeland", sub: "native grassland grazing", // a bunch of grass
+      ic: "M3 20.5h18M12 20.5V5M12 20.5c0-5.5-1.5-9.5-5.3-12.5M12 20.5c0-5.5 1.5-9.5 5.3-12.5M9.3 20.5c-.4-3-2-5.2-5.3-6.2M14.7 20.5c.4-3 2-5.2 5.3-6.2" },
+    { id: "shrubland", name: "Shrubland", sub: "mesquite, shinnery, creosote", // a shrub on several stems
+      ic: "M4 20.5h16M12 20.5V11M12 20.5 8.5 13M12 20.5 15.5 13M7 16.2a3.7 3.7 0 0 1-1.4-7.1A4.3 4.3 0 0 1 10.5 5a4.8 4.8 0 0 1 7.5 2.9 4.2 4.2 0 0 1-1 8.3" },
+    { id: "pasture", name: "Pasture / hay", sub: "introduced or native forage", // a round bale
+      ic: "M9 6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13h6.5a6.5 6.5 0 0 1 0 13H9M9 13.2a1.1 1.1 0 0 1 1.7-1.5c1.3 1.5 0 4.2-2.2 4.1-2.6-.2-3.6-3.3-2-5.2M2.5 19.5h19" },
+    { id: "crp", name: "CRP / go-back", sub: "conservation cover, old fields", // a young plant coming up
+      ic: "M4 20.5h16M12 20.5v-10M12 14.5c0-3.8-2.6-6-7.2-6 0 3.9 2.7 6 7.2 6ZM12 10.8c0-4.2 2.8-6.8 7.7-6.8 0 4.4-2.9 6.8-7.7 6.8Z" },
+    { id: "disturbed", name: "Disturbed land", sub: "pads, pipelines, construction", // a digger
+      ic: "M4.5 16.5h7.5a2 2 0 0 1 0 4H4.5a2 2 0 0 1 0-4ZM4 16.5V10h4.5l3 3.5v3M9.8 11.5 14.3 4.5l5.7 5.8M20 10.3l1.3 4.4c-1.6 1.3-3.7 1.1-4.7-.6Z" },
+    { id: "barren", name: "Bare sand / dunes", sub: "blowouts, active sand", // a dune with its slip face
+      ic: "M2.5 19.5c5-.8 6.2-9.5 11-9.5 3.2 0 3.5 7 8 9.5ZM13.5 10c-2.8 2.6.2 5.8-2.7 9.5M20.5 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM3 12.5c1.3-.9 2.6-.9 4 0" },
   ];
 
   const NLCD_TO_LU = { 82: "cropland", 81: "pasture", 71: "rangeland", 52: "shrubland", 31: "barren",
@@ -1058,7 +1066,7 @@ WG.practices = (function () {
     const sugg = st.nlcd && NLCD_TO_LU[st.nlcd.code];
     o.suggestTag.textContent = st.nlcd && st.nlcd.name ? `Map shows: ${st.nlcd.name}` : "";
     o.grid.innerHTML = lus.map(l => `<button class="lu ${st.landUse === l.id ? "active" : ""}" data-lu="${l.id}">
-      ${sugg === l.id ? '<span class="sugg">map</span>' : ""}<span class="ic">${l.ic}</span><b>${esc(l.name)}</b><small>${esc(l.sub)}</small></button>`).join("");
+      ${sugg === l.id ? '<span class="sugg">map</span>' : ""}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${l.ic}"/></svg><b>${esc(l.name)}</b><small>${esc(l.sub)}</small></button>`).join("");
     o.grid.onclick = e => {
       const b = e.target.closest("[data-lu]");
       if (!b) return;

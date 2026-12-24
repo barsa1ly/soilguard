@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/app.css?v=171">
+  <link rel="stylesheet" href="css/app.css?v=172">
 </head>
 <body>
 <div id="app" class="app">
 
   <!-- ============ MAP ============ -->
   <section class="map-pane" aria-label="Map">
-    <div id="map" role="application" aria-label="Map. Arrow keys move it, plus and minus zoom."></div>
+    <div id="map" role="application" aria-label="Map. Arrow keys move it, plus and minus zoom, Enter opens the point in the middle."></div>
 
     <div class="topbar">
       <button type="button" class="brand" id="brandBtn" title="SoilGuard: back to the start view (Satellite with place names, no data layers)" aria-label="SoilGuard: back to the start view">
@@ -123,6 +123,8 @@
         <div class="site-sub"><span id="siteCoords">—</span><span id="siteElev"></span></div>
       </div>
       <div class="head-actions">
+        <!-- the text size of every tab, one choice for the app (js/fieldplan.js textSize) -->
+        <span class="fp-zoom" role="group" aria-label="Text size"><button type="button" class="z0 on" data-fp-zoom="0" aria-pressed="true" title="Text size: normal" aria-label="Text size: normal">A</button><button type="button" class="z1" data-fp-zoom="1" aria-pressed="false" title="Text size: larger" aria-label="Text size: larger">A</button><button type="button" class="z2" data-fp-zoom="2" aria-pressed="false" title="Text size: largest" aria-label="Text size: largest">A</button></span>
         <!-- the address already holds the place, the theme and the tab: a phone's own share sheet, else copied (js/app.js; 2026-12-22, in place of a second download button: the DOWNLOAD tab is right below) -->
         <button id="shareBtn" class="icon-btn" title="Share: a link to this place and page (it holds the point's location)" aria-label="Share a link to this place and page">
           <svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M7 11.5H5V20h14v-8.5h-2"/></svg>
@@ -531,41 +533,41 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="js/config.js?v=171"></script>
-<script src="data/states.js?v=171"></script>
-<script src="js/util.js?v=171"></script>
-<script src="js/units.js?v=171"></script>
-<script src="js/export.js?v=171"></script>
-<script src="js/soil.js?v=171"></script>
-<script src="js/wind.js?v=171"></script>
-<script src="js/charts.js?v=171"></script>
-<script src="js/practices.js?v=171"></script>
-<script src="js/methods.js?v=171"></script>
-<script src="js/timemap.js?v=171"></script>
-<script src="js/h5range.js?v=171"></script>
-<script src="js/weather.js?v=171"></script>
-<script src="js/soilmaps.js?v=171"></script>
-<script src="js/soilmoisture.js?v=171"></script>
-<script src="js/basins.js?v=171"></script>
-<script src="js/fieldplan.js?v=171"></script>
-<script src="js/landcover.js?v=171"></script>
-<script src="js/shares.js?v=171"></script>
-<script src="js/timeslider.js?v=171"></script>
-<script src="js/places.js?v=171"></script>
-<script src="js/maplabels.js?v=171"></script>
-<script src="js/app.js?v=171"></script>
-<script src="js/fold.js?v=171"></script>
-<script src="js/downloads.js?v=171"></script>
-<script src="js/models.js?v=171"></script>
-<script src="js/writers.js?v=171"></script>
-<script src="js/century.js?v=171"></script>
-<script src="js/daycent.js?v=171"></script>
-<script src="js/preview.js?v=171"></script>
-<script src="js/templates.js?v=171"></script>
-<script src="js/datasheet.js?v=171"></script>
-<script src="js/area.js?v=171"></script>
-<script src="js/gridfiles.js?v=171"></script>
-<script src="js/grid.js?v=171"></script>
-<script src="js/stats.js?v=171"></script>
+<script src="js/config.js?v=172"></script>
+<script src="data/states.js?v=172"></script>
+<script src="js/util.js?v=172"></script>
+<script src="js/units.js?v=172"></script>
+<script src="js/export.js?v=172"></script>
+<script src="js/soil.js?v=172"></script>
+<script src="js/wind.js?v=172"></script>
+<script src="js/charts.js?v=172"></script>
+<script src="js/practices.js?v=172"></script>
+<script src="js/methods.js?v=172"></script>
+<script src="js/timemap.js?v=172"></script>
+<script src="js/h5range.js?v=172"></script>
+<script src="js/weather.js?v=172"></script>
+<script src="js/soilmaps.js?v=172"></script>
+<script src="js/soilmoisture.js?v=172"></script>
+<script src="js/basins.js?v=172"></script>
+<script src="js/fieldplan.js?v=172"></script>
+<script src="js/landcover.js?v=172"></script>
+<script src="js/shares.js?v=172"></script>
+<script src="js/timeslider.js?v=172"></script>
+<script src="js/places.js?v=172"></script>
+<script src="js/maplabels.js?v=172"></script>
+<script src="js/app.js?v=172"></script>
+<script src="js/fold.js?v=172"></script>
+<script src="js/downloads.js?v=172"></script>
+<script src="js/models.js?v=172"></script>
+<script src="js/writers.js?v=172"></script>
+<script src="js/century.js?v=172"></script>
+<script src="js/daycent.js?v=172"></script>
+<script src="js/preview.js?v=172"></script>
+<script src="js/templates.js?v=172"></script>
+<script src="js/datasheet.js?v=172"></script>
+<script src="js/area.js?v=172"></script>
+<script src="js/gridfiles.js?v=172"></script>
+<script src="js/grid.js?v=172"></script>
+<script src="js/stats.js?v=172"></script>
 </body>
 </html>

@@ -310,7 +310,8 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     else if (W.cuts && ks.includes("N")) L.push(`For ${W.cuts} ${W.cuts > 1 ? "cuttings" : "cutting"} a season.`);
     if (set && (!/cutting/.test(g.unit) || /cut|corte/i.test(W.p.goal.txt || "")) && unitWord(g.unit) !== W.p.goal.unit) L.push(`${W.p.goal.txt} is ${goalTxt() || `${goalNum(pl)} ${uTxt(g.unit)}`} on the card.`);
     if (set && !goalTxt()) L.push("The rates here do not change with the yield goal.");
-    if (g && !set && !g.typed && goalTxt()) L.push(`The yield goal is ${goalFrom(g.from)}${g.allFields && pl.water !== "flooded" ? ", irrigated and dryland fields together" : ""}. Set your own on the card.`);
+    if (g && !set && !g.typed && goalTxt() && g.allFields && pl.water === "dryland") L.unshift(`That goal is ${goalFrom(g.from)} of all fields, irrigated ones too. Set your own dryland goal on the card.`);
+    else if (g && !set && !g.typed && goalTxt()) L.push(`The yield goal is ${goalFrom(g.from)}${g.allFields && pl.water !== "flooded" ? ", irrigated and dryland fields together" : ""}. Set your own on the card.`);
     const lab = /\(((?:above|below) the lab's [^;]+; that row is used)/.exec(hero);
     if (lab && !other) L.push(`The goal is ${lab[1]}.`);
     const gw = words(q("#fpFert .fp-goalw")).replace(/^Yield goal: /, "");
@@ -325,7 +326,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
         const t = low(cut(c.label).replace(/;.*$/, "").replace(/^[^:]*\b(?:corn|wheat|cotton|sorghum|soybeans?|hay|pasture|alfalfa|potato(?:es)?|silage|sunflower)\b[^:]*: /i, "")).replace(/P2O5/g, "P₂O₅").replace(/K2O/g, "K₂O"), v = low(cut(c.onLabel).split(/[:;]/)[0]);
         return /^[\d.,$]+$/.test(v) ? t : `${t} (${v})`; // a price ratio by its name alone: its number is on another card
       };
-      L.push(`The card counts on ${ch.slice(0, 3).map(say).join("; ")}${ch.length > 3 ? "; and more" : ""}. Change what differs.`);
+      L.push(`The card counts on ${say(ch[0])}${ch.length > 1 ? `, and ${ch.length - 1} more choice${ch.length > 2 ? "s" : ""}` : ""}. Change what differs there.`);
       // the crop before, as the question names it: the card's own choice of it, or the reader's to make there
       const prev = (p.unused || []).find(x => /^(?:after|behind|following|despu[eé]s)\b/i.test(x)), pc = prev && ch.find(c => /previous crop/i.test(c.label)), kind = pc && /soy|corn|wheat|cotton|sorghum|milo|alfalfa|potato|sunflower|peanut|rice/i.exec(prev);
       if (kind && new RegExp(kind[0].replace(/milo/i, "sorghum"), "i").test(pc.onLabel)) W.took = [prev]; else if (pc) L.push("Choose the crop before on the card: it changes the rate.");
@@ -403,7 +404,9 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     if (none) return none;
     const pl = W.pl, box = () => qa("#fpBuy input[data-fp-sel]"), on = () => box().filter(i => i.checked).map(i => i.dataset.fpSel);
     if (!box().length) return { ...no(`The plan for ${who(pl)} here asks for no fertilizer to buy.`), src: org(pl), notes: fertNotes(W, []) };
-    const asked = prods(W.p), had = on(), need = k => (rateOf(pl, k) || {}).lb > 0;
+    const asked = prods(W.p), had = on(), HEAP = /\b(?:litter|manure|compost|biosolids|esti[eé]rcol|gallinaza)\b/i, heapQ = HEAP.exec(said(W.p));
+    // litter or manure is what is asked for, and the reader has none of their own on the card: no rate, and what to do
+    if (heapQ && !asked.length && !qa("#fpBuy .fp-own-pick").some(x => HEAP.test(words(x)))) return { ...no(`The app has no rate for ${/^(?:esti|gall)/i.test(heapQ[0]) ? "manure" : heapQ[0].toLowerCase()}: what is in it changes from load to load. Have it tested, then add it on this card as your own product, with its test.`), src: "", notes: [] }; need = k => (rateOf(pl, k) || {}).lb > 0;
     const want = asked.length ? asked : had.length ? had : [need("N") && "urea", need("P₂O₅") && "map", need("K₂O") && "mop"].filter(Boolean);
     live(ctx);
     // each tick draws the card again, so each box is looked up anew; not by a click, whose change would pass for the reader's own
@@ -417,7 +420,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     const parts = [`For ${who(pl)} here: `, ...buy.flatMap((r, i) => [i ? ", " : "", { b: amt(r) }, ` of ${kind(r)}${r.vol ? ` (${r.vol})` : ""}`]).filter(Boolean), "."];
     const ups = ["P₂O₅", "K₂O"].filter(k => need(k) && rateOf(pl, k).up).map(k => NUT[k][0]), left = /Not yet covered: ([^:]+): tick/.exec(words(q("#fpBuy .card > p.fine[data-nofold]")));
     // litter or manure asked for: no product of the list, but the card takes one as the reader's own
-    const heap = /\b(?:litter|manure|compost|biosolids|esti[eé]rcol|gallinaza)\b/i.exec(said(W.p)), noHeap = heap && !buy.some(r => /litter|manure|compost|biosolid/i.test(r.name)) ? `No ${/^(?:esti|gall)/i.test(heap[0]) ? "manure" : heap[0].toLowerCase()} in these: add yours on the card as your own product, with its test.` : "";
+    const heap = heapQ, noHeap = heap && !buy.some(r => /litter|manure|compost|biosolid/i.test(r.name)) ? `No ${/^(?:esti|gall)/i.test(heap[0]) ? "manure" : heap[0].toLowerCase()} in these: add yours on the card as your own product, with its test.` : "";
     const notes = [noHeap, asked.length || had.length ? "" : "These are common products, as an example: tick your own on the card.", zero.length && !norate.length ? `Not needed: ${and(zero.map(kind))}.` : "", norate.length ? `The guide here has no ${and([...new Set(norate.map(id => NUT[ofNut(id)][0]))])} rate for ${crowd(pl)}, so no amount for it.` : "", left ? `Not covered by these: ${left[1]}.` : "",
       ups.length ? `No soil test on the card for ${and(ups)}: the amounts are the most the crop could need.` : "", ...fertNotes(W, ["N"], true).filter(x => !/^The card counts on/.test(x))];
     return { parts, src: org(pl), notes, took };
@@ -494,7 +497,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     // "this week", "in July", "per day": the card has the season's sum alone
     const un = W.p.unused || [], each = /\b(?:a|per|each|every|al|por) (day|week|month|d[ií]a|semana|mes)\b/i.exec(said(W.p)), span = (W.p.period || {}).txt || un.find(x => /\b(?:week|month|day|today|semana|mes)\b/i.test(x) && !/\d/.test(x)) || (each && `a ${{ d: "day", w: "week", s: "week", m: "month" }[each[1][0].toLowerCase()]}`);
     if (/\b(?:(?:how )?much (?:more|longer)|more water|(?:is |water )left|remaining|rest of|un ?till?|the finish|finish (?:it|out|the)|so far|cu[aá]nta m[aá]s|hasta)\b/i.test(said(W.p)) && !/pound|\blbs?\b/i.test(said(W.p))) notes.unshift("This is for the whole season, not for what is left of it.");
-    else if (span && !/season|year|temporada|a[nñ]o/i.test(span)) { took.push(...un.filter(x => x === span)); notes.unshift(`This is for the whole season, not for ${span.replace(/^(?:in|for|en|de) /i, "")}.`); }
+    else if (span && !/season|year|temporada|a[nñ]o/i.test(span)) { took.push(...un.filter(x => x === span)); notes.unshift(`This is for the whole season, not for ${span.replace(/^(?:in|for|en|de) /i, "").replace(/^(?:esta|la) semana.*/i, "this week").replace(/^hoy.*/i, "today").replace(/^(?:este|el) mes.*/i, "this month").replace(/^ma[nñ]ana.*/i, "tomorrow")}.`); }
     return { parts, src: wxSrc(), when: `${w.y0}–${w.y1}`, took, notes: notes.concat(loam(pl)) };
   }
   // the critical stages: the card's rows after the whole season's; the most sensitive have the full mark
@@ -549,6 +552,8 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     const parts = [`For ${crowd(pl)} ${pl.hay ? "from green-up on" : "planted"} ${when ? when[1] : pl.plant.text} here: `, ...L.flatMap((r, i) => [i ? "; " : "", `${stageName(r.name)} ${/^\d/.test(r.at) && !r.past ? "about " : ""}`, { b: r.at }, heat && g0(r) ? ` (${g0(r)} GDD ${UN.gddF ? "°F" : "°C"})` : ""]).filter(Boolean), "."];
     const run = SOFAR.test(said(W.p)) || /\bnow\b|\btoday\b/i.test(said(W.p)) ? /^([\d,.]+ GDD) \([^()]*\) from (.+? to \d+ \w+(?: \d{4})?)(?:, this season's days|\.|,)/.exec(says.find(t => /^[\d,.]+ GDD/.test(t)) || "") : null;
     if (heat && run) parts.unshift({ b: `${run[1]} ${UN.gddF ? "°F" : "°C"}` }, ` so far, from ${run[2]}. `);
+    // one stage, and the heat of the season does not reach it: a sentence of its own
+    if (L.length === 1 && !heat && /^not (?:before winter|within a year)/.test(L[0].at)) { const n = stageName(L[0].name), who1 = crowd(pl); parts.splice(0, parts.length, `${who1.charAt(0).toUpperCase()}${who1.slice(1)} planted ${when ? when[1] : pl.plant.text} here ${/^(?:ready|mature)/.test(n) ? "is" : "does"} `, { b: `not ${/^(?:ready|mature)/.test(n) ? "" : "reach "}${n} ${/within/.test(L[0].at) ? "within a year" : "before winter"}` }, " in a normal year: the heat units run out first."); }
     const M = q('#fpStages select[data-fp-g="opt"]'), mat = says.find(t => /^(Expected crop maturity|Crop maturity)/.test(t)) || "", nbw = L.some(r => /not before winter/.test(r.at));
     // the hybrid's days of the question, when the card stands on just those
     const crm = M && /about (\d+) CRM/.exec(M.selectedOptions[0].textContent), took = crm ? (W.p.unused || []).filter(x => new RegExp(`^${crm[1]}[ -]?days?`, "i").test(x)) : [];

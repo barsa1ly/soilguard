@@ -14,7 +14,7 @@ WG.ask = (function () {
   const has = (a, x) => Array.isArray(a) && a.includes(x);
   const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
   const KEPT = "fg.askKept"; // the questions the reader keeps on this device (Not right?)
-  const HELP = "fg.askHelper", HELPER = (WG.config || {}).askApi || ""; // the reader's word on the AI helper, "yes" or "no" (none yet: asked first); its address
+  const HELP = "fg.askHelper.2", HELPER = (WG.config || {}).askApi || ""; // the reader's word on the AI helper, "yes" or "no" (none yet: asked first); its address
   const SVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const PIN = SVG('<path d="M12 21s-6.5-5.7-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/>'), DOWN = SVG('<path d="m7 10 5 5 5-5"/>');
 
@@ -130,7 +130,7 @@ WG.ask = (function () {
     if (!helpFits(turn)) return said;
     if (turn.offer !== at && (at !== "mean" || helpWord())) return `${said}<p class="ask-n">${link("help", said ? "Ask it again" : "Ask the AI helper")}</p>`;
     if (!turn.offerAt) turn.offerAt = Date.now();
-    return `<div class="ask-help" role="group" aria-labelledby="askHelp${turn.id}" tabindex="-1"><p class="ask-n" id="askHelp${turn.id}">An AI at Cloudflare can read your question. Only the words you typed are sent. Later questions the app does not understand go there too, until you stop it. The app still works out every number.</p><div class="ask-os">${opt("send", "Yes, send it")}${opt("nosend", "No")}</div></div>`;
+    return `<div class="ask-help" role="group" aria-labelledby="askHelp${turn.id}" tabindex="-1"><p class="ask-n" id="askHelp${turn.id}">An AI at Cloudflare can read your question. Only the words you typed are sent. Later questions the app has no answer for go there too, until you stop it. The app still works out every number.</p><div class="ask-os">${opt("send", "Yes, send it")}${opt("nosend", "No")}</div></div>`;
   }
   // words no list of the app knows, as they were typed: said first, before what the question could have meant
   const strangeOf = turn => ((turn.p && turn.p.unknown) || []).map(w => { const i = turn.q.toLowerCase().indexOf(w); return i < 0 ? w : turn.q.slice(i, i + w.length); });
@@ -141,29 +141,39 @@ WG.ask = (function () {
   }
   const NOKEEP = "Could not be kept: this browser blocks storage.";
   const keepLine = turn => (turn.keptNow === false ? `<div class="ask-k"><p class="ask-n">${NOKEEP}</p></div>` : turn.keptNow ? `<div class="ask-k">${link("list", `See the list (${kepts().length})`)}<p class="ask-n">Kept on this device.</p></div>` : `<div class="ask-k">${link("keep", "Keep this question")}<p class="ask-n">On this device, to copy and send on.</p></div>`);
+  /* an answer is a line of talk: the sentence, one short remark, where it is from, and one button that opens its card. What was
+     read of the question, the other remarks and the ways to put it right open with Not right? */
+  function said2(a) {
+    const N = (a.notes || []).filter(Boolean), show = [];
+    let n = 0;
+    for (const x of N) { if (show.length && (show.length > 1 || n + x.length > 150)) break; show.push(x); n += x.length; }
+    return { show, rest: N.slice(show.length) };
+  }
   function wrongHTML(turn, it, i) {
     if (!it.wrong) return "";
-    const t = T()[it.key] || {}, used = (it.a && it.a.used) || {}, more = (t.uses || []).filter(k => KIND[k] && !words(k, used[k]) && !(k === "sys" && used.water && used.water.v === "dryland")), o = others(turn, it, 4);
-    return `<div class="ask-x">${it.state !== "fail" && chips(turn, it) ? '<p class="ask-n">Tap a choice above to change it.</p>' : ""}${more.length && !(it.a && it.a.none) ? `<div class="ask-os">${more.map(k => opt("pick", `+ ${KIND[k]}`, ` data-k="${k}"`)).join("")}</div>` : ""}${o.length ? `<p class="ask-n">Or did you mean:</p><div class="ask-os">${o.map(k => opt("topic", nameOf(k), ` data-k="${esc(k)}"`)).join("")}</div>` : ""}${helpHTML(turn, i)}${keepLine(turn)}</div>`;
+    const t = T()[it.key] || {}, used = (it.a && it.a.used) || {}, more = (t.uses || []).filter(k => KIND[k] && !words(k, used[k]) && !(k === "sys" && used.water && used.water.v === "dryland")), o = others(turn, it, 4), c = it.state === "fail" ? "" : chips(turn, it), rest = it.a ? said2(it.a).rest : [];
+    return `<div class="ask-x">${c ? `<p class="ask-n">I read it as ${esc(low1(nameOf(it.key)))}, with these. Tap one to change it.</p>${c}${picker(it)}` : ""}${more.length && !(it.a && it.a.none) ? `<div class="ask-os">${more.map(k => opt("pick", `+ ${KIND[k]}`, ` data-k="${k}"`)).join("")}</div>${c ? "" : picker(it)}` : ""}${o.length ? `<p class="ask-n">Or did you mean:</p><div class="ask-os">${o.map(k => opt("topic", nameOf(k), ` data-k="${esc(k)}"`)).join("")}</div>` : ""}${rest.length ? `<p class="ask-n">${rest.map(esc).join(" ")}</p>` : ""}${helpHTML(turn, i)}${keepLine(turn)}</div>`;
   }
+  const low1 = s => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
   function itemHTML(turn, it, i) {
     if (it.state === "none") return ""; // not begun: the place is still asked for
-    const head = `<div class="eyebrow">${esc(nameOf(it.key))}</div>`;
-    const back = kept && kept.item === it ? `<div class="ask-back"><span>Your plan now shows ${esc(planWords((it.a && it.a.used) || {}))}.</span>${link("back", "Put it back")}</div>` : it.said ? `<div class="ask-back"><span>${esc(it.said)}</span></div>` : "";
+    const back = kept && kept.item === it ? `<p class="ask-n ask-back">Your plan now shows ${esc(planWords((it.a && it.a.used) || {}))}. ${link("back", "Put it back")}</p>` : it.said ? `<p class="ask-n ask-back">${esc(it.said)}</p>` : "";
+    const wrong = it.key === "help.hello" ? "" : link("wrong", "Not right?", ` aria-expanded="${!!it.wrong}"`);
     let h;
-    if (it.state === "wait") h = `${head}<p class="ask-wait"><i aria-hidden="true"></i><span>${esc(it.wait || "Reading the app's numbers…")}</span></p>`;
-    else if (it.state === "stop") h = `${head}<p class="ask-n">${esc(it.why || "Stopped.")} ${link("again", "Ask it again")}</p>${back}`;
-    else if (it.state === "fail") h = `${head}<p class="ask-a">This could not be read just now. Try again in a few minutes.</p>${back}<div class="ask-act">${link("again", "Try again")}${link("wrong", "Not right?", ` aria-expanded="${!!it.wrong}"`)}</div>${wrongHTML(turn, it, i)}`;
+    if (it.state === "wait") h = `<p class="ask-wait"><i aria-hidden="true"></i><span>${esc(it.wait || "Reading the app's numbers…")}</span></p>`;
+    else if (it.state === "stop") h = `<p class="ask-n">${esc(it.why || "Stopped.")} ${link("again", "Ask it again")}</p>${back}`;
+    else if (it.state === "fail") h = `<p class="ask-a">This could not be read just now. Try again in a few minutes.</p>${back}<div class="ask-act">${link("again", "Try again")}${wrong}</div>${wrongHTML(turn, it, i)}`;
     else {
-      const a = it.a || {}, src = [a.src, a.when].filter(Boolean).map(esc).join(" · ");
-      h = `${head}${chips(turn, it)}${picker(it)}<p class="ask-a">${partsHTML(a.parts || [])}</p>`
-        + (a.notes || []).filter(Boolean).map(n => `<p class="ask-n">${esc(n)}</p>`).join("")
+      const a = it.a || {}, S2 = said2(a), at = st.site && has((T()[it.key] || {}).needs, "place") && !a.none ? placeName(turn) : "", src = [at, a.src, a.when].filter(Boolean).map(esc).join(" · ");
+      const go = a.failed ? link("again", "Try again") : a.act ? `<button type="button" class="ask-go" data-ask="act">${esc(a.act.name)} →</button>` : a.card ? `<button type="button" class="ask-go" data-ask="card" aria-label="${esc(`Open the card: ${nameOf(it.key)}`)}">${esc(nameOf(it.key))} →</button>` : "";
+      h = `<p class="ask-a">${partsHTML(a.parts || [])}</p>`
+        + (S2.show.length ? `<p class="ask-n">${S2.show.map(esc).join(" ")}</p>` : "")
         + (a.first ? `<p class="ask-n">${/first estimate/i.test((a.notes || []).join(" ")) ? "" : "A first estimate: a better one is still being read. "}${link("again", "Read it again")}</p>` : "")
         + (src ? `<p class="ask-src">${src}</p>` : "")
         + back
-        + `<div class="ask-act">${a.failed ? link("again", "Try again") : ""}${a.act ? link("act", `${esc(a.act.name)} →`) : a.card && !a.failed ? link("card", "See the card →") : ""}${link("wrong", "Not right?", ` aria-expanded="${!!it.wrong}"`)}</div>${wrongHTML(turn, it, i)}`;
+        + `${go || wrong ? `<div class="ask-act">${go}${wrong}</div>` : ""}${it.key === "no.other" && !it.wrong && !(it.p && it.p.harm) ? helpHTML(turn, i) : ""}${wrongHTML(turn, it, i)}`;
     }
-    return `<div class="card ask-card" data-i="${i}">${h}</div>`;
+    return `<div class="ask-card" data-i="${i}">${h}</div>`;
   }
   // "cotton, irrigated, 2 bales/ac, planted 5 May": the crop and the water, and what the question changed besides
   const planWords = u => [u.crop && words("crop", u.crop), u.water && words("water", u.water), ...["sys", "goal", "date"].map(k => u[k] && u[k].from !== "plan" && words(k, u[k]).replace(/^Goal /, ""))].filter(Boolean).map((w, i) => (i || !/^[A-Z]/.test(w) ? w.replace(/^./, c => c.toLowerCase()) : w.toLowerCase())).join(", ") || plan() && planWords({ crop: { v: plan().crop, txt: plan().name }, water: { v: plan().water } }) || "other choices";
@@ -179,15 +189,15 @@ WG.ask = (function () {
     if (left.length) notes.push(`<p class="ask-n">I did not use: ${esc(left.join(", "))}.</p>`);
     if (turn.items.length && turn.ask !== "read" && restNames(turn).length) notes.push(`<div class="ask-alt"><p class="ask-n">Also in your question:</p><div class="ask-os">${(turn.rest || []).map((x, i) => opt("rest", restName(turn, x), ` data-n="${i}"`)).join("")}${turn.two ? opt("two", turn.two.title) : ""}</div></div>`);
     let mid = "";
-    if (turn.ask === "read") mid = `<div class="card ask-card"><p class="ask-wait"><i aria-hidden="true"></i><span>${esc(turn.wait || "Reading your question…")}</span></p></div>`;
-    else if (turn.ask === "where") mid = `<div class="card ask-card">${where(`${turn.lead ? `${esc(turn.lead)} ` : ""}Tap the map, or type a place.`)}</div>`;
-    else if (turn.ask === "say") mid = `<div class="card ask-card"><p class="ask-a">${esc(turn.lead)}</p>${where("")}</div>`;
-    else if (turn.ask === "old") mid = `<div class="card ask-card"><p class="ask-n">${turn.lead ? `${esc(turn.lead)} ` : ""}${link("reask", "Ask it again")}</p></div>`;
+    if (turn.ask === "read") mid = `<div class="ask-card"><p class="ask-wait"><i aria-hidden="true"></i><span>${esc(turn.wait || "Reading your question…")}</span></p></div>`;
+    else if (turn.ask === "where") mid = `<div class="ask-card">${where(`${turn.lead ? `${esc(turn.lead)} ` : ""}Tap the map, or type a place.`)}</div>`;
+    else if (turn.ask === "say") mid = `<div class="ask-card"><p class="ask-a">${esc(turn.lead)}</p>${where("")}</div>`;
+    else if (turn.ask === "old") mid = `<div class="ask-card"><p class="ask-n">${turn.lead ? `${esc(turn.lead)} ` : ""}${link("reask", "Ask it again")}</p></div>`;
     else if (turn.ask === "mean") {
       const n = nearOf(turn), un = turn.cut ? "" : unknownOf(turn);
-      mid = `<div class="card ask-card"><p class="ask-a">${esc(turn.cut ? `${CUT} ` : un ? `${un} ` : "")}${n.length ? "Did you mean:" : turn.cut ? "Try a shorter question." : `${un ? "" : "I did not understand that. "}Try other words, or one of these:`}</p><div class="ask-os">${n.length ? n.map(k => opt("mean", nameOf(k), ` data-k="${esc(k)}"`)).join("") : examples().slice(0, 3).map(q => opt("ex", q)).join("")}</div>${turn.cut && n.length ? '<p class="ask-n">Or ask a shorter question.</p>' : n.length === 1 ? '<p class="ask-n">Or try other words.</p>' : ""}${helpHTML(turn, "mean")}${keepLine(turn)}</div>`;
-    } else if (turn.ask === "either") mid = `<div class="card ask-card"><p class="ask-a">${esc(EITHER[turn.either.kind])}</p><div class="ask-os">${turn.either.list.map((v, i) => opt("either", eitherName(turn.either.kind, v), ` data-n="${i}"`)).join("")}</div></div>`;
-    return `<h3 class="ask-q">${esc(turn.q)}${turn.cut ? "…" : ""}</h3>${turn.es ? '<p class="ask-n" lang="es">Entiendo preguntas en español, pero las respuestas están en inglés.</p>' : ""}${mid}${turn.items.map((it, i) => itemHTML(turn, it, i)).join("")}${notes.join("")}${turn.helped && turn.items.length && !mid ? `<p class="ask-n">The AI helper read this question. ${helpWord() === "yes" ? link("nohelp", "Stop using it") : "It is off now."}</p>` : ""}`;
+      mid = `<div class="ask-card"><p class="ask-a">${esc(turn.cut ? `${CUT} ` : un ? `${un} ` : "")}${n.length ? "Did you mean:" : turn.cut ? "Try a shorter question." : `${un ? "" : "I did not understand that. "}Try other words, or one of these:`}</p><div class="ask-os">${n.length ? n.map(k => opt("mean", nameOf(k), ` data-k="${esc(k)}"`)).join("") : examples().slice(0, 3).map(q => opt("ex", q)).join("")}</div>${turn.cut && n.length ? '<p class="ask-n">Or ask a shorter question.</p>' : n.length === 1 ? '<p class="ask-n">Or try other words.</p>' : ""}${helpHTML(turn, "mean")}${keepLine(turn)}</div>`;
+    } else if (turn.ask === "either") mid = `<div class="ask-card"><p class="ask-a">${esc(EITHER[turn.either.kind])}</p><div class="ask-os">${turn.either.list.map((v, i) => opt("either", eitherName(turn.either.kind, v), ` data-n="${i}"`)).join("")}</div></div>`;
+    return `<h3 class="ask-q"><span>${esc(turn.q)}${turn.cut ? "…" : ""}</span></h3>${turn.es ? '<p class="ask-n" lang="es">Entiendo preguntas en español, pero las respuestas están en inglés.</p>' : ""}${mid}${turn.items.map((it, i) => itemHTML(turn, it, i)).join("")}${notes.join("")}${turn.helped && turn.items.length && !mid ? `<p class="ask-n">The AI helper read this question. ${helpWord() === "yes" ? link("nohelp", "Stop using it") : "It is off now."}</p>` : ""}`;
   }
   const CUT = "Only the first part of your question was read.", nearOf = turn => (turn.p.near || []).filter(k => own(T(), k) && k !== "unclear").slice(0, 4);
   /* two values where one is needed ("40 to 50 bushels", "hay"): the reader picks, before anything is set */
@@ -241,7 +251,7 @@ WG.ask = (function () {
   const keepList = a => { try { if (a.length) localStorage.setItem(KEPT, JSON.stringify(a.slice(-100))); else localStorage.removeItem(KEPT); return true; } catch (e) { return false; } };
   function listHTML() {
     const a = kepts();
-    return `<div class="card ask-card"><h3 class="ask-lt" tabindex="-1">Questions you kept</h3>${a.length ? `<ul class="ask-l">${a.map(x => `<li>${esc(x.q)}</li>`).join("")}</ul>` : '<p class="ask-n">None.</p>'}<p class="ask-n">On this device only.</p><div class="ask-act">${a.length ? link("copy", "Copy all") + link("wipe", "Clear the list") : ""}${link("unlist", "Close the list")}</div></div>`;
+    return `<div class="ask-card"><h3 class="ask-lt" tabindex="-1">Questions you kept</h3>${a.length ? `<ul class="ask-l">${a.map(x => `<li>${esc(x.q)}</li>`).join("")}</ul>` : '<p class="ask-n">None.</p>'}<p class="ask-n">On this device only.</p><div class="ask-act">${a.length ? link("copy", "Copy all") + link("wipe", "Clear the list") : ""}${link("unlist", "Close the list")}</div></div>`;
   }
   function drawAll() {
     $('[data-ask="clear"]', box).hidden = !turns.length || listOn;
@@ -455,7 +465,7 @@ WG.ask = (function () {
     if (u) last = { ...u, tok: st.token };
     const left = unusedOf(turn), more = restNames(turn);
     if (left.length) heard.push(`I did not use: ${left.join(", ")}.`);
-    if (kept && items.includes(kept.item)) heard.push(`Your plan now shows ${planWords((kept.item.a && kept.item.a.used) || {})}. The Put it back button is after the answer.`);
+    if (kept && items.includes(kept.item)) heard.push(`Your plan now shows ${planWords((kept.item.a && kept.item.a.used) || {})}. Put it back is after the answer.`);
     if (more.length) heard.push(`Also in your question: ${more.join(", ")}.`);
     say(heard.join(" "));
   }
@@ -557,8 +567,9 @@ WG.ask = (function () {
     q.unused = (p.unused || []).filter(x => !took.concat(left).some(t => String(t).toLowerCase().includes(String(x).toLowerCase()))).concat(left.filter((x, i) => left.indexOf(x) === i && !(q.place && String(q.place.txt).toLowerCase().includes(x.toLowerCase()))));
     return q;
   }
+  const NO_RATE = /^(?:fert|fertig|plant|water|stage|crops)\./; // what a question the script has no answer for never becomes
   // the question sent, and what comes back put in the script's place; an answer already there stays, if nothing better comes
-  async function byHelper(turn, at) { // at: the card it was asked from
+  async function byHelper(turn, at, own1) { // at: the card it was asked from; own1: the script's own answer to go back to ("the app does not have that")
     const my = ++seq, was = turn.items, tok = st.token;
     // back to what stood there, with the reason in the card it was asked from
     const stay = (why, ask) => { turn.items = was; turn.ask = was.length ? null : ask; turn.lead = why; turn.helpSaid = why; turn.helpAt = at; draw(turn); };
@@ -570,7 +581,8 @@ WG.ask = (function () {
     turn.wait = "";
     if (my !== seq) { stay(halt || "Another question came first.", "old"); return; }
     if (tok !== st.token) { stay("Another place was opened.", "old"); say(turn.lead); return; } // the reader's own move: the map stays there
-    let topics = r.read && Array.isArray(r.read.topics) ? r.read.topics.filter((k, i, L) => own(T(), k) && k !== "unclear" && L.indexOf(k) === i).slice(0, 3) : [], p = null;
+    if (own1 && !(r.read && Array.isArray(r.read.topics) && r.read.topics.some(k => own(T(), k) && !NO_RATE.test(k) && !/^(?:no\.|unclear)/.test(k)))) { turn.noHelp = !r.error || r.error === "limit"; await answer(turn, own1, null); return; }
+    let topics = r.read && Array.isArray(r.read.topics) ? r.read.topics.filter((k, i, L) => own(T(), k) && k !== "unclear" && L.indexOf(k) === i && !(own1 && (NO_RATE.test(k) || /^no\./.test(k)))).slice(0, 3) : [], p = null;
     /* a word the app does not know, which may be a product: no rate, whatever the helper made of it, and for a name put on a
        crop ("Zorvex") no date and no water either: the reader picks */
     const W = strangeOf(turn), nameLike = PUTS.test(turn.q) || W.some(w => /\d/.test(w) || /^\p{Lu}/u.test(w) && turn.q.indexOf(w) > 0);
@@ -627,6 +639,7 @@ WG.ask = (function () {
       say(`${turn.cut ? `${CUT} ` : strange ? `${unknownOf(turn)} ` : ""}${nearOf(turn).length ? `Did you mean: ${nearOf(turn).map(nameOf).join(", or ")}?` : `${strange ? "" : "I did not understand that. "}Try other words.`}${helpFits(turn) ? " Or let an AI helper read it." : ""}`);
       return turn;
     }
+    if (known.length === 1 && known[0] === "no.other" && !turn.p.harm && !(turn.p.unknown || []).length && helpWord() === "yes" && helpFits(turn)) { await byHelper(turn, "mean", known); return turn; }
     await answer(turn, known, was);
     return turn;
   }

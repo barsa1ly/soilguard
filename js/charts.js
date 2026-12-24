@@ -31,6 +31,25 @@ WG.charts = (function () {
     Chart.defaults.plugins.tooltip.backgroundColor = "rgba(28,36,32,.92)";
     Chart.defaults.plugins.tooltip.padding = 8;
     Chart.defaults.animation.duration = 350;
+    /* a tab at a larger text size is scaled (css/app.css data-fp-size): the chart takes its box's width as laid out, not
+       as it looks on the screen, which would run it out of its card; and the pointer's place is taken in the same measure,
+       so that the note names the month pointed at */
+    const DP = Chart.platforms && Chart.platforms.DomPlatform && Chart.platforms.DomPlatform.prototype;
+    if (DP) {
+      const size = DP.getMaximumSize, listen = DP.addEventListener;
+      DP.getMaximumSize = function (el, w, h, ratio) {
+        const box = w === undefined && el.parentElement;
+        return box && box.clientWidth ? size.call(this, el, box.clientWidth, box.clientHeight, ratio) : size.call(this, el, w, h, ratio);
+      };
+      const place = (e, chart) => {
+        const n = e && e.native, at = n && (n.touches && n.touches[0] || n), b = chart.canvas && chart.canvas.getBoundingClientRect(), k = b ? b.width / chart.canvas.clientWidth : 1;
+        if (at && at.clientX !== undefined && k > 1.02) { e.x = (at.clientX - b.left) / k; e.y = (at.clientY - b.top) / k; }
+        return e;
+      };
+      DP.addEventListener = function (chart, type, f) {
+        return listen.call(this, chart, type, /^(resize|attach|detach)$/.test(type) ? f : e => f(place(e, chart)));
+      };
+    }
   }
 
   /* build() returns a fresh configuration each call (on screen now, off screen for a download). */

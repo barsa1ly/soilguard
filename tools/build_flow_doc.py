@@ -1445,7 +1445,7 @@ CODE = [
     ("js/soilmoisture.js", "soil moisture in the Soil maps theme, Soil moisture tab: SMAP, NWM, SPoRT and GRACE layers, stations, "
      "models by depth, SMAP at the cell, NWM on request, nearest stations, charts, CSV"),
     ("js/daycent.js", "DayCent weather and site files"),
-    ("js/askparse.js, js/ask_plan.js, js/ask_place.js, js/ask.js", "the Ask box, loaded on its first use: what a question "
+    ("js/askparse.js, js/askwords.js, js/ask_plan.js, js/ask_place.js, js/ask.js", "the Ask box, loaded on its first use: what a question "
      "asks, the Field plan's answers, the soil, wind, weather and help answers, and the window with the AI helper's offer"),
     ("js/stats.js", "visitor counting (Cloudflare Web Analytics), only on the published site; the page views shown come "
      "from the Field plan's review service"),

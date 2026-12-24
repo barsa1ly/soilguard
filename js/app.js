@@ -146,20 +146,32 @@
     onRemove(m) { m.getContainer().classList.remove("plain-base"); },
     bringToBack() { return this; },
   });
-  // its picker thumb: an outline on the blank background (single quotes outside, %22 inside: it goes into a style="…")
-  const PLAIN_THUMB = "#fcfbf8 url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 40%22%3E%3Cpath d=%22M9 9h21l3 5h11l7 9-5 9H31l-5-5H14l-5-8z%22 fill=%22none%22 stroke=%22%2333403a%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E') center / auto 82% no-repeat";
+  /* the pictures of the base maps in Layers, drawn here (no file, no tile asked for): fields from above with a center
+     pivot, a road and a creek; contour lines, woods and a stream; a state's outline on the blank background */
+  const basePic = d => `<svg viewBox="0 0 150 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}</svg>`;
+  const BASE_PIC = {
+    sat: basePic(`<path fill="#c9bc94" d="M0 0h150v44H0z"/><path fill="#6b7d47" d="M0 0h33v20.5H0z"/><path fill="#a08a5e" d="M0 22.5h33V44H0z"/><path fill="#7c6749" d="M35 0h44v44H35z"/><path fill="#93794f" d="M81 0h31v20.5H81z"/><path fill="#5a7340" d="M81 22.5h31V44H81z"/><path fill="#87905a" d="M114 0h36v44h-36z"/>
+      <circle cx="57" cy="22" r="20.5" fill="#4b7437"/><path fill="#86a04e" d="M57 22V1.5A20.5 20.5 0 0 1 74.8 32.2z"/><path fill="none" stroke="#d9dfb8" stroke-width=".8" d="M57 22 40 10.5"/>
+      <path fill="none" stroke="#000" stroke-opacity=".14" d="M0 4.5h33M0 8.5h33M0 12.5h33M0 16.5h33M85 0v20.5M89 0v20.5M93 0v20.5M97 0v20.5M101 0v20.5M105 0v20.5M109 0v20.5M81 27h31M81 31h31M81 35h31M81 39h31"/><path fill="none" stroke="#fff" stroke-opacity=".16" d="M4 22.5V44M9 22.5V44M14 22.5V44M19 22.5V44M24 22.5V44M29 22.5V44"/>
+      <path fill="none" stroke="#38502f" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 5.5" d="M145-2c-9 6-5 13-13 17s-3 15-13 31"/><path fill="none" stroke="#5f8088" stroke-width="2" d="M145-2c-9 6-5 13-13 17s-3 15-13 31"/>`),
+    topo: basePic(`<path fill="#f4f0e2" d="M0 0h150v44H0z"/><path fill="#cfe2b6" d="M0 0h30c4 8-3 13-10 15S6 24 0 24zM100 44c-1-9 7-11 13-16s12-3 18-9 9-9 19-9v34z"/>
+      <path fill="none" stroke="#b58553" stroke-width=".9" d="M46 19c1-5 9-7 13-4s3 9-3 10-11-1-10-6zM30 21C29 8 46 2 62 5s17 21 1 28-32 1-33-12zM14 46C10 22 26-5 52-4M84-2c10 12 6 34-14 48M118 30c1-5 8-7 12-4s2 8-3 9-10-1-9-5zM104 46c-3-16 12-28 26-27s20 12 14 27"/>
+      <path fill="none" stroke="#a06f3f" stroke-width="1.7" d="M38 20c0-9 13-13 22-9s7 16-3 19-19-2-19-10zM22 46C15 18 34-1 56 0s26 24 5 46M111 30c1-8 12-13 20-9s6 16-3 19-18-2-17-10z"/>
+      <path fill="none" stroke="#4d8fc4" stroke-width="1.8" stroke-linecap="round" d="M97-2c-4 9 5 13 1 22s-7 13-5 26M98 20c5-3 6-9 13-12"/>`),
+    plain: basePic(`<path fill="#fcfbf8" d="M0 0h150v44H0z"/><path fill="none" stroke="#33403a" stroke-width="1.5" stroke-linejoin="round" d="M65.6 3.5 74.7 3.5 74.7 10.3 77.1 11.2 80.4 11.9 83.1 12.8 86.7 13 91.2 13.7 92.6 13.8 92.6 19.3 94 22.1 93.6 25.9 93.1 27.3 90.6 28.4 87 31.2 83.4 34 82.5 36.8 83.2 40.4 80.1 40.1 77.4 38.9 76.2 35 73.8 32.2 70.5 27.1 67.8 26.7 66.6 27.3 65.1 29.8 61.2 27.7 60 24.2 54.9 20 54.9 19.3 65.5 19.3Z"/>`),
+  };
 
   /* labels: the place names come on with the base (Satellite), the roads only if a base change took them off; both go
      off with a base that has its own (Topographic) or none (Plain); setBase. USGS imagery + topo was taken out on
      2026-12-14: its tile service (USGSImageryTopo) answers HTTP 404. */
   const bases = {
-    sat: { name: "Satellite", thumb: "#3d4a3a",
+    sat: { name: "Satellite", pic: BASE_PIC.sat,
       layer: L.tileLayer(esri("World_Imagery"), { maxZoom: 19, maxNativeZoom: 19, attribution: "Imagery © Esri, Maxar, USDA FSA, USGS" }),
       labels: true },
-    topo: { name: "Topographic", thumb: "#dfe3cf",
+    topo: { name: "Topographic", pic: BASE_PIC.topo,
       layer: L.tileLayer(usgs("USGSTopo"), { maxZoom: 19, maxNativeZoom: 16, attribution: "USGS The National Map" }),
       labels: false },
-    plain: { name: "Plain (no base map)", thumb: PLAIN_THUMB, blank: true, layer: new PlainBase(), labels: false },
+    plain: { name: "Plain (no base map)", pic: BASE_PIC.plain, blank: true, layer: new PlainBase(), labels: false },
   };
 
   map.createPane("thematic").style.zIndex = 350;
@@ -495,7 +507,7 @@
   /* ---------- layer sheet ---------- */
   function buildLayerSheet() {
     $("#baseGrid").innerHTML = Object.entries(bases).map(([k, b]) =>
-      `<button data-base="${k}" class="${k === baseKey ? "on" : ""}"><i${b.blank ? ' class="blank"' : ""} style="background:${b.thumb}"></i>${esc(b.name)}</button>`).join("");
+      `<button data-base="${k}" class="${k === baseKey ? "on" : ""}" aria-pressed="${k === baseKey}"><i${b.blank ? ' class="blank"' : ""}>${b.pic}</i>${esc(b.name)}</button>`).join("");
     const toggle = (group, key, item, swatch) => `<label class="toggle"><input type="checkbox" data-group="${group}" data-key="${key}" ${item.on ? "checked" : ""}>
       <span>${esc(item.name || item.meta.title)}<small>${esc(item.sub || (item.meta && (group === "themes" ? legendText(key, item.meta).unit : item.meta.unit)) || "")}</small></span>${swatch || ""}</label>`;
     $("#refToggles").innerHTML = Object.entries(refs).map(([k, r]) => toggle("refs", k, r)).join("");
@@ -1221,12 +1233,14 @@
   /* the list's buttons are type="button": inside the form, a plain button would submit it and search again for the name
      picked. wait: the last line (the note, or the hint under the items) turns while the streets are looked up. */
   function showResults(items, note, hint, wait) {
-    const say = $("#searchSay");
-    if (say) say.textContent = items.length && items[0].ask ? "Press Enter to ask this question" : items.length ? `${items.length} ${items.length === 1 ? "place" : "places"} found` : note || "No matches";
+    const say = $("#searchSay"), past = !!(items.length && items[0].recent), head = past ? '<p class="sr-head" role="presentation">Recent places</p>' : "";
+    results.classList.toggle("recent", past);
+    results.setAttribute("aria-label", past ? "Recent places" : "Places found");
+    if (say) say.textContent = past ? `Recent places: ${items.length - 1}` : items.length && items[0].ask ? "Press Enter to ask this question" : items.length ? `${items.length} ${items.length === 1 ? "place" : "places"} found` : note || "No matches";
     const tail = hint ? `<button type="button" class="enter-hint${wait ? " sr-wait" : ""}" disabled>${esc(hint)}</button>` : "";
     if (!items.length) { results.innerHTML = `<button type="button"${wait ? ' class="enter-hint sr-wait"' : ""} disabled>${esc(note || "No matches in the 48 contiguous states")}</button>${tail}`; results.hidden = false; return; }
-    results.innerHTML = items.map((r, i) =>
-      `<button type="button" data-i="${i}" role="option"${r.ask ? ' class="ask-row"' : ""}><b>${esc(r.title)}</b><small>${esc(r.sub)}${r.adds ? ` · adds ${esc(r.adds)} to the map` : ""}${r.later ? " · comes later" : ""}</small></button>`).join("") + tail;
+    results.innerHTML = head + items.map((r, i) => r.clear ? `<button type="button" data-i="${i}" role="option" class="clear-row">${esc(r.title)}</button>`
+      : `<button type="button" data-i="${i}" role="option"${r.ask ? ' class="ask-row"' : ""}><b>${esc(r.title)}</b><small>${esc(r.sub)}${r.adds ? ` · adds ${esc(r.adds)} to the map` : ""}${r.later ? " · comes later" : ""}</small></button>`).join("") + tail;
     results.hidden = false;
     results.onclick = e => {
       const b = e.target.closest("button[data-i]");
@@ -1240,9 +1254,10 @@
     if (r.lookup) { zipLookup(r.lookup); return; } // a ZIP code not in the list: looked up when its row is picked
     if (r.ask) { askFrom(r.ask); return; } // the words read as a question
     if (r.find) { runSearch(r.find, "place"); return; }
+    if (r.clear) { clearRecent(); return; }
     const seq = ++searchSeq; // a suggestion or a search still on its way no longer shows
     results.hidden = true;
-    input.value = r.title;
+    input.value = r.recent ? "" : r.title; // after a recent place the box is left empty, so that it lists them again
     input.blur();
     r = await onLand(r);
     if (seq !== searchSeq) return;
@@ -1252,7 +1267,38 @@
       if (h) r = { ...r, ...h };
       else U.toast(`House number ${r.refine.house} was not found on ${r.refine.street}: the map shows the street.`, 5000);
     }
-    if (await ensureState(r.lat, r.lon)) { selectSite(r.lat, r.lon, { zoom: r.zoom || 14, place: r.place || r.title }); if (r.moved) U.toast(`The listed point is on water: the map shows the nearest land point, near ${r.moved}.`, 6000); }
+    if (await ensureState(r.lat, r.lon)) { selectSite(r.lat, r.lon, { zoom: r.zoom || 14, place: r.recent ? r.place : r.place || r.title }); if (r.moved) U.toast(`The listed point is on water: the map shows the nearest land point, near ${r.moved}.`, 6000); }
+  }
+  /* The last five places opened, listed newest first in the search box while it is empty, with a row that clears them.
+     Kept in this browser only (fg.recent): name, latitude, longitude and state. A place within about 1 km of a newer one
+     goes; one with no name yet (a tap, coordinates) is given the name the place search finds for it. */
+  const RECENT = "fg.recent", RECENT_N = 5;
+  function recentAll() {
+    try { return JSON.parse(localStorage.getItem(RECENT) || "[]").filter(x => x && Number.isFinite(x.lat) && Number.isFinite(x.lon) && STATE_OF[x.st]).slice(0, RECENT_N); } catch (e) { return []; }
+  }
+  const keepRecent = list => { try { localStorage.setItem(RECENT, JSON.stringify(list.slice(0, RECENT_N))); } catch (e) { /* storage off */ } };
+  const near1km = (a, lat, lon) => Math.hypot(a.lat - lat, (a.lon - lon) * Math.cos((lat * Math.PI) / 180)) < 0.009;
+  const at5 = x => +x.toFixed(5);
+  function addRecent(lat, lon, st, name) {
+    keepRecent([{ name: name && !U.parseCoords(name) ? name : "", lat: at5(lat), lon: at5(lon), st }, ...recentAll().filter(x => !near1km(x, lat, lon))]);
+  }
+  function nameRecent(lat, lon, name) {
+    const list = recentAll(), x = list.find(r => !r.name && r.lat === at5(lat) && r.lon === at5(lon));
+    if (x) { x.name = name; keepRecent(list); }
+  }
+  function showRecent() {
+    if (input.value.trim() || !results.hidden || !$("#coordForm").hidden) return;
+    const items = recentAll().filter(x => STATE_OF[x.st].l48 && canLive(x.st)).map(x => {
+      const at = `${x.lat.toFixed(4)}, ${x.lon.toFixed(4)}`, st = STATE_OF[x.st].n;
+      return { recent: true, title: x.name || at, sub: !x.name ? st : x.name.includes(st) ? at : `${st} · ${at}`, lat: x.lat, lon: x.lon, st: x.st, place: x.name || null, adds: addsOf(x.st) };
+    });
+    if (items.length) showResults([...items, { clear: true, title: "Clear recent places" }]);
+  }
+  function clearRecent() {
+    try { localStorage.removeItem(RECENT); } catch (e) { /* storage off */ }
+    input.focus({ preventScroll: true });
+    results.hidden = true; results.innerHTML = "";
+    U.toast("Recent places cleared.", 2500);
   }
   /* The middle the Census gives a town or a county can lie on water (San Francisco's in the ocean, Corpus Christi's in its
      bay: 67 of the 35,138 listed), where no point can be opened: the middle one of its own ZIP code areas then, else the
@@ -1310,7 +1356,7 @@
     clearTimeout(streetTimer);
     const asks = reads(t), c = coordsIn(q, asks);
     if (c) { showResults([{ title: `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`, sub: "Go to coordinates", lat: c.lat, lon: c.lon, zoom: 14 }]); return; }
-    if (t.length < 2) { results.hidden = true; return; }
+    if (t.length < 2) { results.hidden = true; if (document.activeElement === input) showRecent(); return; }
     const zip = WG.places.zipOf(t);
     if (zip) { // ZIP codes from the first 3 digits; fewer could still be a house number
       if (zip.length < 3) { showResults([], "Keep typing: a ZIP code, or a house number and street"); return; }
@@ -1356,7 +1402,11 @@
   input.addEventListener("focus", () => {
     WG.places.load(ASSET_V).catch(() => {}); // read once, so it is ready by the first letters
     if (input.value.trim().length >= 2 && results.hidden && $("#coordForm").hidden) suggest();
+    showRecent();
   });
+  input.addEventListener("click", showRecent); // the box already had the focus, its list closed
+  // the recent places, which open without a letter typed, close when the keyboard goes on past the box
+  $("#searchForm").addEventListener("focusout", e => { if (results.classList.contains("recent") && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) results.hidden = true; });
   // the arrow keys move through the list (Enter or Space picks), Escape closes it
   const rowsShown = () => [...results.querySelectorAll("button[data-i]")];
   input.addEventListener("keydown", e => {
@@ -1372,7 +1422,7 @@
       e.preventDefault();
       const j = i + (e.key === "ArrowDown" ? 1 : -1);
       (j < 0 ? input : list[Math.min(j, list.length - 1)]).focus();
-    } else if (e.key === "Escape") { e.preventDefault(); results.hidden = true; input.focus(); }
+    } else if (e.key === "Escape") { e.preventDefault(); input.focus(); results.hidden = true; } // the focus first: it would open the list again
   });
 
   /* as: "place", the words of a question looked for as a name; "both", words that may be either: with no place of that name,
@@ -1766,6 +1816,31 @@
   /* ============ SITE SELECTION ============ */
   let marker = null;
   map.on("click", e => { if (pickerTap) { pickerTap = false; return; } if (!(WG.area && WG.area.drawing())) pickSite(e.latlng.lat, e.latlng.lng, { keepZoom: true }); });
+  /* The keyboard on the map: while the map itself has the focus, a small cross stands where Enter opens a point, as a tap
+     there does: the middle of what is left free (covered: a phone's bars and slider), the spot an opened place is put at.
+     After the mouse or a finger on the map the cross is gone, and the next key brings it back before Enter opens a point. */
+  {
+    const el = map.getContainer(), cross = L.DomUtil.create("div", "map-cross", el);
+    cross.setAttribute("aria-hidden", "true");
+    cross.innerHTML = '<svg viewBox="0 0 32 32"><path d="M16 3v9M16 20v9M3 16h9M20 16h9"/><path d="M16 3v9M16 20v9M3 16h9M20 16h9"/><circle cx="16" cy="16" r="1.6"/></svg>';
+    const aim = () => { const { top, foot } = covered(), s = map.getSize(); return L.point(s.x / 2, s.y / 2 + (top || foot ? (top - foot) / 2 + 20 : 0)); };
+    const place = () => { if (el.classList.contains("by-key")) { const p = aim(); cross.style.left = `${p.x}px`; cross.style.top = `${p.y}px`; } };
+    const byKey = on => { el.classList.toggle("by-key", on); place(); };
+    let tapped = -1e4; // Leaflet gives the map the focus on a tap by script, which a browser may take for the keyboard's
+    el.addEventListener("focus", () => byKey(performance.now() - tapped > 800 && el.matches(":focus-visible")));
+    el.addEventListener("blur", () => byKey(false));
+    el.addEventListener("pointerdown", () => { tapped = performance.now(); byKey(false); }, true);
+    map.on("resize moveend", place);
+    el.addEventListener("keydown", e => {
+      if (e.target !== el || e.ctrlKey || e.altKey || e.metaKey || ["Tab", "Shift", "Escape"].includes(e.key)) return;
+      const shown = el.classList.contains("by-key");
+      byKey(true);
+      if (e.key !== "Enter" || e.repeat || !shown || (WG.area && WG.area.drawing())) return;
+      e.preventDefault();
+      const ll = map.containerPointToLatLng(aim());
+      pickSite(ll.lat, ll.lng, { keepZoom: true });
+    });
+  }
   // not-allowed cursor outside the outline, so the limit shows before a click
   map.on("mousemove", e => map.getContainer().classList.toggle("off-tx", !inRegion(e.latlng.lat, e.latlng.lng)));
   map.on("mouseout", () => map.getContainer().classList.remove("off-tx"));
@@ -1798,7 +1873,7 @@
   /* ============ THE ASK BOX ============ */
   /* Questions in plain language, answered from the app's own cards (js/ask.js; docs/PLAN_ask.md). Its files are loaded the
      first time it is used. Its frame is made here, so that it opens at once and can say when the files did not come. */
-  const ASK_FILES = ["askparse", "ask_plan", "ask_place", "ask"], askHere = new Set();
+  const ASK_FILES = ["askparse", "askwords", "ask_plan", "ask_place", "ask"], askHere = new Set();
   let askLib = null, askFor = null, askBack = null;
   function askBox() {
     let b = $("#askBox");
@@ -1833,7 +1908,7 @@
     const s = document.createElement("script");
     s.src = `js/${f}.js?v=${ASSET_V}`; s.async = false; // in the order above, whichever comes first
     s.onload = () => { askHere.add(f); res(); };
-    s.onerror = () => { s.remove(); rej(new Error(f)); };
+    s.onerror = () => { s.remove(); if (f === "askwords") { askHere.add(f); res(); } else rej(new Error(f)); }; // without the word model the rules still answer
     document.head.appendChild(s);
   }))).catch(e => { askLib = null; throw e; })); // forgotten, so that Try again asks for what is missing
   async function openAsk(q) {
@@ -1902,6 +1977,7 @@
     state.token++;
     state.soil = null; state.edits = null; state.wind = null; state.windRaw = null; state.windSets = null; state.windStation = null; state.windAirport = null; state.windTower = null; state.windSkipped = []; state.nlcd = null; state.elev = null; state.elevErr = null;
     state.place = opts.place || null;
+    addRecent(lat, lon, here.code, state.place);
     WG.say(state.place ? `Loading ${state.place}` : "Loading this location");
 
     const ll = L.latLng(lat, lon);
@@ -1992,7 +2068,7 @@
     const live = () => tok === state.token;
 
     const jobs = [
-      reverseGeocode(lat, lon).then(p => { if (live() && p && !state.place) { state.place = p; renderHeader(); } }).catch(() => {}),
+      reverseGeocode(lat, lon).then(p => { if (p) nameRecent(lat, lon, p); if (live() && p && !state.place) { state.place = p; renderHeader(); } }).catch(() => {}),
       fetchElevation(lat, lon).then(({ e, later }) => {
         const use = x => { if (x && live()) { state.elev = x; renderHeader(); renderSoilDetail(); } };
         use(e);

@@ -1367,7 +1367,6 @@ WG.fieldplan = (function () {
 
   Wx.RENDER.fieldplan = async (el, live) => {
     const { lat, lon } = WG.state.site, tok = WG.state.token;
-    el.dataset.fpSize = String(mem.zoom || 0); // the reader's text size (Your field card)
     el.setAttribute("data-nofold", ""); // its notes sit in the (i), a fold or the sources, not behind the panel's automatic More
     /* one plan, three tabs (the owner's choices of 2026-12-15): Fertilizer shows the soil test, the fertilizer and what
        to buy, Irrigation the water answer and the crop stages, Fertigation the N through the water (data-fp-for "fert",
@@ -1492,8 +1491,7 @@ WG.fieldplan = (function () {
     }
     // the jumps of the tab on show (data-fp-for, as the parts: css/app.css hides the other tabs'): Fertilizer: crop, planting date, soil test, fertilizer; Irrigation: crop, planting date, water, stages; Fertigation: crop, planting date, N through the water
     const jump = `<nav class="fp-jump" aria-label="Go to a part of the plan">${[["fpCrop", "Crop"], ["fpDate", "Planting date"], ["fpTest", "Soil test", "fert"], ["fpFert", "Fertilizer", "fert"], ["fpOut", "Water", "water"], ["fpStages", "Stages", "water"], ["fpFertig", "N through the water", "fertig"]].map(([id, t, f]) => `<button type="button" data-fp-jump="${id}"${f ? ` data-fp-for="${f}"` : ""}>${t}</button>`).join("")}</nav>`;
-    const z = mem.zoom || 0, size = `<span class="fp-zoom" role="group" aria-label="Text size">${["normal", "larger", "largest"].map((t, k) => `<button type="button" class="z${k}${z === k ? " on" : ""}" data-fp-zoom="${k}" aria-pressed="${z === k}" title="Text size: ${t}">A</button>`).join("")}</span>`;
-    el.innerHTML = `<div class="risk-card fp-hero fp-field"><div class="fp-hero-top"><div><div class="eyebrow">Your field${h.st ? ` · ${esc(h.stName || h.st)}` : ""}</div><div class="risk-level">${h.county ? esc(h.county.name) : "This place"}</div></div><span class="fp-hero-r">${rvLink("Soil")}${size}</span></div>
+    el.innerHTML = `<div class="risk-card fp-hero fp-field"><div class="fp-hero-top"><div><div class="eyebrow">Your field${h.st ? ` · ${esc(h.stName || h.st)}` : ""}</div><div class="risk-level">${h.county ? esc(h.county.name) : "This place"}</div></div><span class="fp-hero-r">${rvLink("Soil")}</span></div>
       <table class="fp-kv">${rows.map(([k, x, f]) => `<tr${f ? ` data-fp-for="${f}"` : ""}><th>${k}</th><td>${x}</td></tr>`).join("")}</table>${frz}
       ${revLine(K_FIELD, C, inl)}${C.list()}
       ${h.failed ? `<p class="fine">${h.failed} of this state's crop and planting files could not be read just now. ${RETRY}</p>` : !h.crops ? `<p class="fine">This state's crop lists and planting dates are not built yet: the crops below are all those in the crop table, and the water and stages still work here.</p>` : ""}${jump}</div>`;
@@ -2970,6 +2968,7 @@ WG.fieldplan = (function () {
        N, "unsaid"), and not for a split for an input (P.input: the N is the test's, whatever the timing chosen) */
     const nChP = ncWant && ncOn.id !== nc.id && !(ncUn && rChoice(RC, ncUn).id === nc.unless.id) && !P.input && ok(N) && N > 0 && (wSum > 0 || unsN + partN > 0)
       ? `<p class="fine">This N is worked out for “${esc(ncOn.label)}”.</p>${setBtn(`c:${ncCh.key}`, nc.id, `Use “${esc(ncWant.label)}” instead`, ` title="${esc(labelFor(ncCh, crop))}, on the Fertilizer tab"`)}` : "";
+    const nChU = ncUn && nc.unless.text && ncOn && rChoice(RC, ncUn).id === nc.unless.id && !P.input && ok(N) && N > 0 && (wSum > 0 || unsN + partN > 0) ? `<p class="fine">${esc(nc.unless.text)}${ct(nc.unless.src)}</p>` : "";
     // the choices: the guide's split (a crop with more than one), the season and the hybrid (the Irrigation tab's Crop stages part's own: data-fp-g)
     const sel = (attr, label, opts, on) => `<label>${label}<select ${attr}>${opts.map(([val, t]) => `<option value="${esc(String(val))}" ${String(val) === String(on) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const hay = HAY.has(crop), word = hay ? "Green-up" : "Planted";
@@ -3040,7 +3039,7 @@ WG.fieldplan = (function () {
       : R && o.wErr ? `<p class="fine">This season's days could not be read${srcW} (${eTxt(o.wErr)}): every date below is expected from the normals instead. ${RETRY}</p>`
       : R && o.nErr ? `<p class="fine">The 1991–2020 normals could not be read (${eTxt(o.nErr)}), so stages after ${last !== null ? dl(last) : "the last day read"} cannot be dated. ${RETRY}</p>` : "";
     return `${hero}<div class="card" id="fpFertigCard">${o.head}
-      ${lead ? `<p class="fp-say" data-nofold>${lead}</p>` : ""}${minP}${unlP}${capP}${nChP}${missP}${sysV}${err}
+      ${lead ? `<p class="fp-say" data-nofold>${lead}</p>` : ""}${minP}${unlP}${capP}${nChP}${nChU}${missP}${sysV}${err}
       ${choices.length ? `<div class="fp-row">${choices.join("")}</div>` : ""}
       ${table}
       <details class="fp-more fp-fold" ${keep("fgHow")}><summary>How the guide splits it: dates, systems, gallons</summary>${lastP}${withinP}${sysP}${galP}${dervP}${sayP}${crP}${sayS}${how.map(t => `<p class="fine">${t}</p>`).join("")}${caution}</details>
@@ -4218,13 +4217,23 @@ WG.fieldplan = (function () {
        as its card comes on the screen: the focus to the card's heading */
     if (t && (b.dataset.goto || b.classList.contains("fp-ans-bar"))) WG.util.focusHead(t);
   });
-  // the text size of the tab (kept on this device): its box is scaled, so every card grows alike
+  /* the text size of every tab (A A A in the results' head, index.html; one choice for the app since 2026-12-23, kept on
+     this device): each tab's box is scaled (css/app.css), so its cards grow alike. The card at the top of the results
+     stays there */
+  const textSize = () => {
+    const z = mem.zoom || 0;
+    document.querySelectorAll("#panelBody > .tab").forEach(t => { t.dataset.fpSize = String(z); });
+    document.querySelectorAll("button[data-fp-zoom]").forEach(x => { const on = +x.dataset.fpZoom === z; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+  };
+  textSize();
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("button[data-fp-zoom]");
-    if (!b || !view || !view.el.contains(b)) return;
+    if (!b) return;
+    const pb = $("#panelBody"), top = pb.getBoundingClientRect().top, was = pb.scrollTop;
+    const card = was && [...pb.querySelectorAll(".tab:not([hidden]) :is(.card, .risk-card)")].find(c => c.getBoundingClientRect().bottom > top), r = card && card.getBoundingClientRect();
     mem.zoom = +b.dataset.fpZoom || 0; keepMem();
-    view.el.dataset.fpSize = String(mem.zoom);
-    view.el.querySelectorAll("button[data-fp-zoom]").forEach(x => { const on = +x.dataset.fpZoom === mem.zoom; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    textSize();
+    if (r) { const now = card.getBoundingClientRect(); pb.scrollTop += r.top < top ? now.top - top + (top - r.top) / r.height * now.height : now.top - r.top; }
   });
   // the soil test: its toggle, its numbers (as typed: only the answer is drawn again, so the field keeps its focus) and its choices
   document.addEventListener("click", e => {

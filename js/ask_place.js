@@ -99,19 +99,20 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
   topic("soil.type", "Soil type", { from: "the soil survey", src: SURVEY, card: ["soilmaps", "soilmaps", "#profSoil"], wait: "the soil survey" }, async (p, c) => {
     const S = await soilHere(c);
     if (S.no) return S.no;
-    const share = +S.d.comppct_r, tex = texOf(S.x);
+    const share = +S.d.comppct_r, tex = texOf(S.x), q0 = said(p);
+    if (/\b(?:sand|silt|clay|arena|limo|arcilla|texture)\b/i.test(q0) && /percent|%|\bhow much\b|porcent|cu[aá]nt/i.test(q0) && ok(+S.x.sand) && ok(+S.x.clay)) return { parts: [`The surface of ${S.d.compname}, the main soil here, is about `, b(`${f(+S.x.sand, 0)}% sand`), ", ", b(`${f(ok(+S.x.silt) ? +S.x.silt : 100 - S.x.sand - S.x.clay, 0)}% silt`), " and ", b(`${f(+S.x.clay, 0)}% clay`), tex ? `: ${/^[aeiou]/i.test(tex) ? "an" : "a"} ${tex}.` : "."], notes: ["Survey values, not a test of your field.", edited()] };
     return { parts: ["The main soil here is ", b(S.d.compname), tex ? `, with a ${tex} surface. It makes up ` : ". It makes up ", b(`${f(share, 0)}%`), ` of the map unit, ${clean(S.s.mapunit.muname)}.`],
       notes: [share <= 60 ? "The rest is other soils, so your field may differ." : "", edited()] };
   });
   survey("soil.ph", "Soil pH", "#soHead", "pH", (l, n, p) => ok(l.ph) && {
     parts: [`${n}, the main soil here, has a pH of `, b(f(l.ph, 1)), l.cacl2 ? ", measured in calcium chloride." : `, ${low(SM.reaction(l.ph))}.`],
     notes: [st.edits && ok(+st.edits.ph) && +st.edits.ph !== +(((st.soil || {}).surface || {}).ph) ? `The pH you entered is ${f(+st.edits.ph, 1)}.` : "", /\blime|\bcal\b/i.test(said(p)) || p.crop ? "The Fertilizer tab says what the guide for your crop asks of pH and lime." : ""] });
-  survey("soil.om", "Organic matter", "#soHead", "organic matter", (l, n, p) => ok(l.om) && { parts: [`${n}, the main soil here, has about `, b(`${f(l.om, 1)}%`), " organic matter."],
+  survey("soil.om", "Organic matter", "#soHead", "organic matter", (l, n, p) => ok(l.om) && { parts: [`${n}, the main soil here, has about `, b(`${f(l.om, 1)}%`), " organic matter.", ...(/improv|build|better|health|enrich|restore|feed/i.test(said(p)) ? [" More of it makes a better soil: keep residue or a cover crop on the ground, and till less. It builds slowly."] : [])],
     notes: [/layer|depth|carbon|profile/i.test(said(p)) ? "The Soil tab gives it for each layer, to download." : ""] });
   survey("soil.salt", "Salinity", "#soHead", "salinity", (l, n) => ok(l.ec) && { parts: [`${n}, the main soil here, is `, b(low(SM.salinity(l.ec))), ", with an electrical conductivity (EC) of ", b(`${f(l.ec, 1)} dS/m`), "."], notes: ["Salt from irrigation water is not in it: a soil and water test shows that."] });
   survey("soil.sodium", "Sodium", "#soHead", "sodium", (l, n) => { const k = SM.sodicity(l.ec, l.sar, l.esp);
     return k && { parts: [`${n}, the main soil here, is `, b(low(k)), ": SAR ", b(f(l.sar, 1)), ...(ok(l.esp) ? [", ESP ", b(`${f(l.esp, 0)}%`)] : []), "."], notes: ["Deeper layers can hold more: the Soil tab has each one."] }; });
-  survey("soil.cec", "CEC", "#so-cec", "CEC", (l, n) => ok(l.cec) && { parts: [`${n}, the main soil here, has ${l.ecec ? "an effective CEC" : "a CEC"} of `, b(`${f(l.cec, 1)} cmol(+)/kg`), ...(ok(l.bs) ? [`, with a base saturation of ${f(Math.min(100, l.bs), 0)}%.`] : ["."])] });
+  survey("soil.cec", "CEC", "#so-cec", "CEC", (l, n) => ok(l.cec) && { parts: [`${n}, the main soil here, ${l.cec < 5 ? "holds few nutrients" : l.cec < 10 ? "holds a fair amount of nutrients" : l.cec < 25 ? "holds nutrients well" : "holds a lot of nutrients"}: its ${l.ecec ? "effective " : ""}CEC is `, b(`${f(l.cec, 1)} cmol(+)/kg`), ...(ok(l.bs) ? [`, with a base saturation of ${f(Math.min(100, l.bs), 0)}%.`] : ["."])] });
 
   topic("soil.n", "Nitrogen in the soil", { from: "SoilGrids", src: "SoilGrids, a 250 m model", card: ["soilmaps", "soiloverview", "#so-n"], wait: "the soil nitrogen map" }, async (p, c) => {
     if (/nitrat/i.test(said(p))) { // what a crop can use now: no map has it
@@ -166,6 +167,23 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     const k = SM.wetClass(m.top), deep = /deep|down|root|subsoil|profile|profundo|abajo/i.test(said(p)) && ok(m.root);
     return { parts: [`The top ${F("depth", 7)} of soil are `, ...(k ? [b(low(k.name)), ", at "] : ["at "]), b(`${f(m.top, 2)} m³/m³`), " of water", ...(deep ? [`, and from ${clean(UN.range("depth", 28, 100)).replace("–", " to ")} down it is `, b(`${f(m.root, 2)} m³/m³`)] : []), "."], src: `${m.src}, a weather model`, when: day(Date.parse(m.date) / 864e5),
       notes: [g && !(g instanceof Error) && !g.none && ok(g.value) ? `The nearest station, ${g.name}, ${F("distance", g.km)} ${g.dir}, reads ${f(g.value, 2)} m³/m³.` : "", "A model value: a probe in the field tells more."] };
+  });
+  topic("soil.drain", "Soil drainage", { from: "the soil survey", src: SURVEY, card: ["soilmaps", "soilmaps", '#profMore [data-row="hsg"]'], wait: "the soil survey" }, async (p, c) => {
+    const S = await soilHere(c);
+    if (S.no) return S.no;
+    const P = params(S), g = clean(P.hydgrp || ""), k = low(clean(P.drainage || "")), slow = { A: "takes in water fast", B: "takes in water at a fair rate", C: "takes in water slowly", D: "takes in water very slowly, so rain can stand or run off" }[g.slice(-1)];
+    if (!k && !slow) return none(`The soil survey gives no drainage for ${S.d.compname}, the main soil here.`);
+    return { parts: [`${S.d.compname}, the main soil here, `, ...(k ? ["is ", b(k)] : []), ...(slow ? [k ? ", and " : "", `when wet it ${slow} (hydrologic group `, b(g), ")."] : ["."])], notes: ["A low spot can hold water on any soil.", edited()] };
+  });
+  // the place on show, in one or two sentences
+  topic("place.about", "This place", { from: "the elevation service", src: "USGS 3DEP and USDA soil survey", card: ["fieldplan", "fertilizer", "#fpPlace"], wait: "this place" }, async (p, c) => {
+    const e = await c.until(() => st.elev || (st.elevErr && "none"), 9000), s = await c.within(soilHere(c), 9000), t = said(p);
+    c.live();
+    const { lat, lon } = st.site, E = e && e !== "none" && ok(e.z) ? e : null, name = clean(st.place || "").replace(/^Near /, "near "), state = st.siteState ? st.siteState.name || "" : "";
+    const slope = E && ok(E.slope) ? E.slope : null, flat = slope === null ? "" : slope < 1 ? "nearly level" : slope < 3 ? "gently sloping" : slope < 8 ? "sloping" : "steep";
+    const code = (st.siteState || {}).c || "", nm = code && state ? name.replace(new RegExp(`, ${code}$`), `, ${state}`) : name, where = [nm || "This point", state && !nm.includes(state) ? state : ""].filter(Boolean).join(", ");
+    return { parts: ["This is ", b(where), ...(E ? [", ", b(F("elev", E.z)), " above sea level"] : []), ".", ...(flat ? [` The ground is ${flat}, with a slope of `, b(`${f(slope, 1)}%`), "."] : []), ...(s && !s.no ? [` The main soil is ${s.d.compname}.`] : [])],
+      notes: [/coord|latitude|longitude|lat lon|lat long|gps/i.test(t) ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : ""], src: E && s && !s.no ? "USGS 3DEP and USDA soil survey" : E ? "USGS 3DEP" : s && !s.no ? SURVEY : "" };
   });
   topic("soil.cover", "Land cover", { from: "the land cover map", src: "", card: ["erosion", "overview", "#ov-lu"], wait: "the land cover map" }, async (p, c) => {
     const n = await c.until(() => st.nlcd, c.left());
@@ -242,6 +260,8 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
       return none(`Not rated here${/^Not rated · /.test(head) ? `: ${low(head.slice(12))}` : ""}. The soil survey gives no group for how easily this ground blows.`);
     }
     const g = /\bweg\b|erodib|\bi[- ]value/i.test(said(p)) && x && x.weg ? [`This soil is in wind erodibility group `, b(x.weg), `, with an I value of `, b(F("soilLoss", x.wei, 0)), ". "] : [];
+    if (/\bc[ -]?(?:factor|value)\b|\bwind factor\b|climat\w* factor/i.test(said(p)) && ok(+r.C)) g.push("The wind factor (C) here is ", b(f(+r.C, 0)), ". ");
+    if (/\bi[ -]?factor\b/i.test(said(p)) && x && ok(+x.wei) && !/\bweg\b|erodib|\bi[- ]value/i.test(said(p))) g.push("The soil erodibility (I) here is ", b(F("soilLoss", x.wei, 0)), ". ");
     return { parts: [...g, "The wind erosion risk of bare soil here is ", b(RATED[r.level]), `: ${r.cSrc.startsWith("NRCS") ? "about" : "roughly"} `, b(UN.fmtCls("soilLoss", r.E, 0)), " could blow from bare, smooth, open ground."],
       notes: ["Not the loss of your field: cover, residue, rough ground and wind barriers cut it.", edited()] };
   });
@@ -414,7 +434,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     let s = spanOf(p, true);
     if (s.no) return { ...none(s.no), card: null };
     if (s.two) return yearsSide(s.two, c, s.m);
-    if (s.own && /\b(?:driest|wettest|rainiest) months?\b|\bmes(?:es)? m[aá]s (?:seco|lluvioso|h[uú]medo)/i.test(said(p))) {
+    if (s.own && /\b(?:driest|wettest|rainiest) months?\b|\b(?:which|what) months?\b[^?]*\b(?:most|least|more|less|wettest|driest)\b|\bmes(?:es)? m[aá]s (?:seco|lluvioso|h[uú]medo)/i.test(said(p))) {
       const N = await Wx.normals(st.site.lat, st.site.lon), at = f => N.reduce((a, x, i) => (f(x.p, N[a].p) ? i : a), 0), lo = at((x, y) => x < y), hi = at((x, y) => x > y), card = onTab("rain", spanOf({ period: { days: 365 } }));
       c.live();
       card.sel = inTab("rain", "#wxAns");
@@ -444,6 +464,15 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
       return { parts: A.flatMap(([y, R], i) => [`${i ? "; " : "Average high and low here: "}${s.m ? `${MON[s.m - 1]} ` : ""}${y}, `, b(R.high), " and ", b(R.low)]).concat("."), src: A[0][1].src, notes: ["The Temperature tab shows the years side by side, month by month."], used: { period: { v: { ...p.period, txt }, txt, from: usedAs(p, "period") } }, card };
     }
     if (s.own && EVER.test(said(p))) return everNo("hottest");
+    if (s.own && /\b(?:hottest|warmest|coldest|coolest) (?:month|time|part)|\b(?:which|what) months?\b[^?]*\b(?:hot\w*|warm\w*|cold\w*|cool\w*)\b|\bmes(?:es)? m[aá]s (?:c[aá]li\w*|calient\w*|calor\w*|fr[ií]\w*)/i.test(said(p))) {
+      const N = await Wx.normals(st.site.lat, st.site.lon), md = x => (x.tx + x.tn) / 2, at = f => N.reduce((a, x, i) => (f(md(x), md(N[a])) ? i : a), 0);
+      if (N.length === 12 && N.every(x => ok(x.tx) && ok(x.tn))) {
+        const hi = at((x, y) => x > y), lo = at((x, y) => x < y), card = onTab("temp", spanOf({ period: { days: 365 } })), T1 = x => F("temp", x);
+        c.live();
+        card.sel = inTab("temp", "#wxAns");
+        return { parts: ["In a normal year the hottest month here is ", b(MON[hi]), ", with highs near ", b(T1(N[hi].tx)), ", and the coldest ", b(MON[lo]), ", with lows near ", b(T1(N[lo].tn)), "."], src: "PRISM", notes: [`Normal is the average of ${Wx.NORM[0]} to ${Wx.NORM[1]}.`], card };
+      }
+    }
     const R = await Wx.ask.tempOver(s.d0, s.d1, 15000);
     c.live();
     if (!R.high) throw new Error("no days");
@@ -586,7 +615,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
   // the wind of a day ahead is the forecast's; of today or of a past month the app has none
   async function windOn(p, c, sure) {
     const t = `${(p.period || {}).txt || ""} ${said(p)}`;
-    if (!sure && !p.date && !/today|tonight|tomorrow|tmr|tmw|\bnow\b|weekend|this week\b|next \d|hoy\b|ma[nñ]ana/i.test(t) && !WDAY.some((_, i) => DAYRE(i).test(t))) return null;
+    if (!sure && !p.date && !/\bspray|today|tonight|tomorrow|tmr|tmw|\bnow\b|weekend|this week\b|next \d|hoy\b|ma[nñ]ana/i.test(t) && !WDAY.some((_, i) => DAYRE(i).test(t))) return null;
     c.wait(NWS.wait);
     const X = await fcst().catch(() => null);
     c.live();
@@ -602,14 +631,23 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     c.live();
     if (O.every(x => x === undefined)) throw new Error("no outlook");
     const dt = v => { const x = new Date(v); return `${x.getUTCDate()} ${U.MONTHS[x.getUTCMonth()]}`; }, span = a => { const x = a.find(Boolean); return x && x.start_date && x.end_date ? `${dt(x.start_date)} to ${dt(x.end_date)}` : ""; };
-    const say = (a, i) => { const s = span(a), T2 = clean(Wx.ask.tercile(a[0])), R2 = clean(Wx.ask.tercile(a[1])); return [i ? " " : "", `${i ? "8 to 14 days" : "6 to 10 days"} ahead${s ? ` (${s})` : ""}: temperature `, b(T2), ", rain and snow ", b(R2), "."]; };
+    const say = (a, i) => { const s = span(a), T2 = clean(Wx.ask.tercile(a[0])), R2 = clean(Wx.ask.tercile(a[1])); const m1 = /^(above|below|near) normal, (\d+)% chance/.exec(T2), m2 = /^(above|below|near) normal, (\d+)% chance/.exec(R2), even = x => /equal chances/.test(x), when = `${i ? "8 to 14 days" : "6 to 10 days"} ahead${s ? ` (${s})` : ""}`;
+      const weak = m => (m && +m[2] < 40 && m[1] !== "near" ? "perhaps a little " : ""); // a third is what luck alone gives
+      const w1 = m1 ? [weak(m1), b({ above: "warmer than normal", below: "colder than normal", near: "near normal in temperature" }[m1[1]]), ` (${m1[2]}% chance or more)`] : null, w2 = m2 ? [weak(m2), b({ above: "wetter than normal", below: "drier than normal", near: "near normal in rain" }[m2[1]]), ` (${m2[2]}% or more)`] : null;
+      if (w1 && w2) return [i ? " " : "", `${when} looks `, ...w1, " and ", ...w2, "."];
+      if (w1 && even(R2)) return [i ? " " : "", `${when} looks `, ...w1, "; rain could go either way."];
+      if (w2 && even(T2)) return [i ? " " : "", `${when} looks `, ...w2, "; the temperature could go either way."];
+      if (even(T2) && even(R2)) return [i ? " " : "", `${when}: no sign either way, for rain or for temperature.`];
+      return [i ? " " : "", `${when}: temperature `, b(T2), ", rain and snow ", b(R2), "."]; };
     const long = /spring|summer|fall|winter|season|month|january|february|march|april|may\b|june|july|august|sept|octo|nove|dece|ni[nñ][oa]|primavera|verano|oto[nñ]o|invierno|mes/i.test(`${(p.period || {}).txt || ""} ${said(p)}`);
-    return { parts: [...say(O.slice(0, 2), 0), ...say(O.slice(2), 1)].filter(x => x !== ""), notes: [long ? "The app has no rain or temperature outlook past two weeks." : "", "A third is the chance of each by luck alone, so a figure near that is a weak sign.", R && R[1] !== undefined ? `Drought this season: ${low(clean(Wx.ask.droSay(R[1])).split(",")[0])}.` : ""] };
+    const far = say(O.slice(2), 0).map(x => (x && x.b !== undefined ? x.b : x)).join("");
+    return { parts: (O[0] === undefined && O[1] === undefined ? say(O.slice(2), 1) : say(O.slice(0, 2), 0)).filter(x => x !== ""), notes: [long ? "The app has no rain or temperature outlook past two weeks." : "", far.replace("6 to 10 days", "8 to 14 days"), "A third is the chance of each by luck alone, so a figure near that is a weak sign.", R && R[1] !== undefined ? `Drought this season: ${low(clean(Wx.ask.droSay(R[1])).split(",")[0])}.` : ""] };
   });
 
   /* ---------- the app's own help ---------- */
   const NAME = () => WG.config.name, WHERE = () => (WG.config.live ? and(WG.config.live.map(k => (window.WG_STATES.list.find(s => s.c === k) || { n: k }).n)) : "the 48 states of the lower US");
   const help = (key, name, work) => topic(key, name, { place: false }, async p => work(said(p), p));
+  const AGENT = "your county Extension office";
   const press = s => () => { const b = $(s); if (b) { b.focus({ preventScroll: true }); b.click(); } };
   const inMethods = (word, part) => () => { // the Methods sheet, with a word in its search or at one of its parts
     WG.methods.open(part || "m-sources");
@@ -643,6 +681,14 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
   help("help.what", "What the app does", t => ({ parts: [`${NAME()} covers `, b(WHERE()), ". Open a place to see its field plan (fertilizer, planting dates, water), its soil, its wind erosion, and its drought and weather."],
     notes: [/class|teach|student|lesson|school/i.test(t) ? "A class can compare two places: the same crop on two soils, or a wet and a dry year of rain." : "", "It is free, and each number names its source."] }));
 
+  help("help.hello", "Hello", t => (/thank|thx|gracias|obliged|appreciate|bye|adios|see y|job|work/i.test(t) ? { parts: ["You are welcome. Ask again any time."] }
+    : /robot|human|person|\bbot\b|\bai\b|computer|gpt|who are you|what are you|your name|real/i.test(t) ? { parts: [`I am ${NAME()}'s question box, a program. I read your question and answer with the app's own numbers.`] }
+      : { parts: ["Hello. Ask me about this place: fertilizer, planting dates, water, soil, wind, drought or the weather."] }));
+  help("help.crops", "Crops in the app", () => ({ parts: ["The field plan covers ", b("cotton, corn, sorghum, wheat, soybeans, peanuts, rice, sunflowers, potatoes, alfalfa"), " and ", b("bermudagrass hay"), "."], notes: ["Each place lists the ones its state guide has."] }));
+  help("help.soiltest", "Soil tests", t => (/read|mean|enter|put in|type in|add|use|interpret|understand|results?|report|make sense/i.test(t) && !/where|who|need|take|collect|pull/i.test(t)
+    ? { parts: ["Open the ", b("Fertilizer"), " tab and put your test's numbers in the Soil test card. The rates then fit your field."], notes: [`${up1(AGENT)} can explain a lab's report.`] }
+    : { parts: ["A soil test tells what your own field holds. Without one, the app can only give the guide's general rates."], notes: [`${up1(AGENT)} can tell you how to take the samples and which lab to send them to.`] }));
+
   /* ---------- words: the app's own texts (its (i) boxes, the Methods sheet, docs/METHODS.md). here: the topic that gives
      the place's own value ---------- */
   const D = [
@@ -652,6 +698,13 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     ["Organic matter", /organic (matter|carbon)|^s?om$|humus|materia org/, "Organic matter is what is left in the soil of plants and other living things. It holds water and nutrients, and keeps the soil in crumbs.", "soil.om"],
     ["EC and salinity", /^ec$|^ece$|conductiv|salinity|salinidad|saline/, "Electrical conductivity (EC) shows how much salt is in the soil: salty water carries current better. Salt makes it hard for roots to take up water.", "soil.salt"],
     ["SAR, ESP and sodic soil", /^sar$|^esp$|sodic|sodium|sodio/, "SAR and ESP show how much sodium the soil holds beside its other minerals. A sodic soil has so much that it crusts, seals and takes water slowly.", "soil.sodium"],
+    ["Sandy loam", /^(fine |very fine |loamy )?sandy loam|^loamy sand/, "Sandy loam is mostly sand, with enough silt and clay to hold together. Water soaks in fast, and it holds less for the crop than a heavier soil."],
+    ["Clay loam", /^(silty |sandy )?clay loam/, "Clay loam is loam with more clay. It holds much water and nutrients, takes water slowly and is sticky when wet."],
+    ["Silt loam", /^silt(y)? loam/, "Silt loam is mostly silt, with some sand and clay. It holds much water for the crop, but crusts and washes easily."],
+    ["Loam", /^(a )?loam|^franco$/, "Loam is a soil with a balance of sand, silt and clay. It holds water well and still drains, so most crops like it."],
+    ["Clay", /^clay$|^arcilla$/, "Clay is the finest of the soil's grains. It holds much water and many nutrients, takes water slowly, and cracks when it dries."],
+    ["Silt", /^silt$|^limo$/, "Silt is finer than sand and coarser than clay. Dry, it feels like flour. It holds water well, but washes and crusts easily."],
+    ["Sand", /^sand$|^arena$/, "Sand is the coarsest of the soil's grains. Water runs through it fast, so it holds little water and few nutrients."],
     ["Soil texture", /texture|textura|structure|estructura|loam|franco/, "Texture is the mix of sand, silt and clay in the soil, as in sandy loam. Structure is how those grains hold together in crumbs and clods. Tillage changes the structure, not the texture.", "soil.type"],
     ["Field capacity and wilting point", /field capacity|capacidad de campo|wilting|marchitez/, "Field capacity is the water a soil still holds once the extra has drained away. The wilting point is what is left when plants can pull no more out. A crop lives on the water between the two.", "soil.water"],
     ["Available water", /available water|^aws$|^awc$|water holding|plant available|agua (disponible|util)/, "Available water is what a crop can use: the water the soil holds between field capacity and the wilting point.", "soil.water"],
@@ -673,6 +726,69 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     ["P₂O₅ and K₂O", /p2o5|p₂o₅|k2o|k₂o|phosphate|potash|^n-?p-?k$|fosfato|potasa/, "P₂O₅ is the way fertilizer labels count phosphorus, and K₂O the way they count potassium. They weigh more than the phosphorus or potassium in them, so the two are not the same number. This app's rates are in P₂O₅ and K₂O.", null, "m-fieldplan"],
     ["Soil series and map unit", /soil series|^series$|map unit|mapunit|unidad de mapa|serie de suelo/, "A soil series is a soil with a name of its own and the same layers wherever it is found. A map unit is an area on the soil map; it can hold more than one series.", "soil.type"],
   ];
+  // farm words, for a reader new to them: after the app's own words above, and only where the word asked for is the whole of it
+  const PLAIN = [
+    ["Nitrogen", /^nitrogen$/, "Nitrogen (N) is the nutrient most crops need most of. It builds leaves and protein. Too little leaves plants pale and small; what the crop does not use can leach away."],
+    ["Phosphorus", /^phosphorus$/, "Phosphorus (P) helps roots, early growth and seed. Fertilizer labels count it as P₂O₅ (phosphate)."],
+    ["Potassium", /^(potassium|potash)$/, "Potassium (K) helps a plant manage its water and stand up to stress. Fertilizer labels count it as K₂O (potash)."],
+    ["Micronutrients", /^micronutrients?$/, "Micronutrients are the ones a crop needs only a little of, such as zinc, iron, boron, manganese and copper."],
+    ["Lime", /^lime$/, "Lime is ground limestone. It is spread to make an acid soil less acid."],
+    ["Leaching", /^leaching$/, "Leaching is water carrying nutrients, above all nitrate, down below the roots."],
+    ["Wind erosion", /^wind erosion$/, "Wind erosion is soil carried off by the wind. It starts when a strong wind meets loose, dry, bare ground. Cover, clods, ridges and barriers hold the soil.", "wind.risk"],
+    ["Erosion", /^(water erosion|soil erosion|erosion)$/, "Erosion is soil carried off by wind or by running water. Bare, loose ground loses the most."],
+    ["Soil health", /^(soil health|healthy soil)$/, "Soil health is how well a soil takes in water, holds nutrients and feeds roots. Organic matter, cover on the ground and less tillage help it."],
+    ["Fallow", /^(summer |bare |chemical )?fallow( land| ground| field)?$/, "Fallow is a field left without a crop for a season, often to store rain for the next one. Bare fallow is open to the wind; residue left on it cuts the loss."],
+    ["Crop rotation", /^(crop )?rotation$/, "Crop rotation is growing different crops in turn on the same field. It breaks up pests and diseases."],
+    ["Strip cropping", /^strip ?-?crop/, "Strip cropping is growing crops in strips across the wind or the slope, so that each strip catches soil from the one beside it."],
+    ["Topsoil", /^top ?soil$/, "Topsoil is the upper layer of the soil. It has the most organic matter, nutrients and roots, and it is the first to blow or wash away."],
+    ["Subsoil", /^sub ?soil$/, "Subsoil is the soil below the topsoil. It has less organic matter, but can hold water and nitrate that roots reach later."],
+    ["Aquifer", /^(aquifers?|ogallala)/, "An aquifer is sand, gravel or rock underground that holds water a well can pump. The Ogallala is the large one under the High Plains. The app has no well or aquifer levels."],
+    ["Humidity", /humidity$/, "Humidity is the water vapor in the air. Relative humidity is its share of the most the air could hold at that temperature. Dry air makes crops use more water."],
+    ["Preplant", /^pre ?-?plant/, "Preplant means before planting: preplant fertilizer goes on the field ahead of the seed."],
+    ["Topdressing", /^top ?-?dress/, "Topdressing is spreading fertilizer over a crop that is already growing."],
+    ["Sidedressing", /^side ?-?dress/, "Sidedressing is putting fertilizer beside the rows of a crop that is already growing."],
+    ["Starter fertilizer", /^starter/, "Starter fertilizer is a small amount put near the seed at planting, to help early growth."],
+    ["No-till", /^no ?-?till/, "No-till is planting into the last crop's residue without plowing. The residue shelters the soil from wind and rain and saves water."],
+    ["Residue", /residue$|^stubble$/, "Residue is what a harvested crop leaves on the ground, such as stalks and stubble. It shelters the soil from wind and rain."],
+    ["Cover crop", /^cover ?-?crop/, "A cover crop is grown to shelter and feed the soil, not to sell: rye between two cotton crops, for example. It uses some soil water too."],
+    ["Dryland", /^dry ?-?(land|farming)/, "Dryland farming grows a crop on rain and the water stored in the soil, with no irrigation."],
+    ["LEPA", /^lepa$/, "LEPA (low energy precision application) is a pivot that lets its water out close to the ground, so that little is lost to wind and air."],
+    ["Center pivot", /pivot/, "A center pivot is a long pipe on wheels that turns around a fixed point and waters a circle."],
+    ["Drip irrigation", /drip|^sdi$/, "Drip irrigation gives water slowly through small openings in a hose or tape. Subsurface drip (SDI) has the tape buried under the rows."],
+    ["Furrow irrigation", /^furrow/, "Furrow irrigation runs water down the rows, between the beds."],
+    ["Deficit irrigation", /^deficit irrigation$/, "Deficit irrigation gives a crop less than its full need on purpose, and saves the water for the stages that need it most."],
+    ["Irrigation", /^irrigation$/, "Irrigation is water put on a crop to add to the rain, by pivot, drip or furrow."],
+    ["Fertigation", /^fertigation$/, "Fertigation is putting fertilizer on through the irrigation water, a little at a time."],
+    ["Yield goal", /^yield goals?$/, "A yield goal is the yield you expect from a field. The state guides set much of the fertilizer by it."],
+    ["Bale", /bale/, "A bale of cotton is about 480 lb of lint, the fiber left after ginning."],
+    ["Bushel", /^bushel/, "A bushel is a measure of volume that is counted by weight: 56 lb for corn and sorghum, 60 lb for wheat and soybeans."],
+    ["Playa", /^playa/, "A playa is a shallow, round clay basin on the High Plains that holds rain water for a time."],
+    ["Loess", /^loess$/, "Loess is silt laid down by the wind long ago. It makes deep, fertile soils that wash away easily."],
+    ["Runoff", /^run ?off$/, "Runoff is rain or irrigation water that flows off the land instead of soaking in."],
+    ["Infiltration", /^infiltration$/, "Infiltration is water soaking into the soil. Sand and well crumbed soil take it in fast; crusted or packed soil takes it in slowly."],
+    ["Extension", /^extension|^county agent$/, "Extension is the part of a state's land-grant university that brings its research to farmers and the public, with offices across the state."],
+    ["Windbreak", /^wind ?break|^shelter ?belt/, "A windbreak is one or more rows of trees or shrubs that slow the wind over the ground behind them."],
+    ["Dust Bowl", /^dust bowl$/, "The Dust Bowl was the drought and dust storms of the 1930s on the southern Plains, when dry, plowed ground blew away."],
+    ["El Niño and La Niña", /^(el nin|la nin|el niñ|la niñ)/, "El Niño and La Niña are warm and cool spells of the tropical Pacific. In winter, El Niño often brings the southern US more rain and La Niña less."],
+    ["Growing season", /^growing season$/, "The growing season is the time between the last freeze of spring and the first freeze of fall.", "freeze.dates"],
+    ["Hybrid", /^hybrid/, "A hybrid is seed bred from two different parent lines. Most corn and sorghum is planted as hybrids."],
+    ["Acre-foot", /^acre ?-?f(ee|oo)?t/, "An acre-foot is the water that covers one acre one foot deep: about 326,000 gallons, or 12 acre-inches."],
+    ["Acre-inch", /^acre ?-?inch/, "An acre-inch is the water that covers one acre one inch deep: about 27,000 gallons."],
+    ["Hail", /^hail/, "Hail is ice from a tall thunderstorm. Strong rising air carries drops of water up to where they freeze; they gather more ice until they are too heavy to stay up."],
+    ["Compaction", /compaction$|^compacted/, "Compaction is soil pressed tight, by heavy equipment on wet ground above all. Water and roots have a hard time getting through it."],
+    ["Photosynthesis", /^photos[iy]nthesis$/, "Photosynthesis is how a green plant makes its food: it takes light, water and carbon dioxide from the air, and gives off oxygen."],
+    ["Germination", /^germination$/, "Germination is a seed coming to life: it takes up water and, once the soil is warm enough, puts out a root and a shoot."],
+    ["Legume", /^legume/, "Legumes are plants such as soybeans, peanuts, alfalfa and clover. With bacteria on their roots they take nitrogen from the air, so they need little or no nitrogen fertilizer."],
+    ["Compost", /^compost$/, "Compost is plant waste or manure that has rotted down. It adds organic matter and some nutrients."],
+    ["Tillage", /^tillage$/, "Tillage is working the soil with a plow, disk or other tool. It kills weeds and makes a seedbed, but leaves the soil barer and easier to blow or wash away."],
+    ["Contour farming", /^contour/, "Contour farming is working across the slope, not up and down it, so that each row slows the water."],
+    ["Terrace", /^terrac/, "A terrace is a ridge of soil built across a slope. It slows rain water, so that more soaks in and less soil washes away."],
+    ["Soil crust", /crust/, "A crust is a hard skin on bare soil, made by rain that beats the surface and then dries. Seedlings can fail to break through it."],
+    ["Nitrate", /^nitrate/, "Nitrate is the form of nitrogen that crops take up most. It moves with water, so heavy rain or irrigation can carry it below the roots."],
+    ["Soil moisture", /^soil moisture$/, "Soil moisture is the water held in the soil now.", "soil.moisture"],
+    ["Soil", /^(soil|dirt)$/, "Soil is the loose upper layer of the land where plants root: sand, silt, clay, organic matter, water and air.", "soil.type"],
+  ];
+  D.push(...PLAIN);
   // a value the app has here for a word whose topic is not a question of its own
   const HERE = {
     weg: async c => { const S = await soilHere(c), w = !S.no && S.x.weg && WG.soil.wegInfo(S.x.weg); return w && { parts: ["Here: group ", b(S.x.weg), ` (${w.name}), I `, b(F("soilLoss", S.x.wei, 0)), "."], src: SURVEY, card: { theme: "erosion", tab: "soil", sel: "#wegTable" } }; },
@@ -685,7 +801,7 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
     topic("define", "What a word means", { uses: ["term"], place: false, from: "the place's own value" }, async (p, c) => {
     const w = clean(p.term || "").replace(/[?.!"“”]+$/g, ""), t = w.toLowerCase().replace(/^(an?|the|el|la|los|las)\s+/, ""), whole = said(p).toLowerCase();
     // the word as the parse gives it; else the question's own words, one by one, longest names first
-    const hit = t ? D.find(x => x[1].test(t)) || D.find(x => x[0].toLowerCase().includes(t) && t.length > 3) : D.find(x => whole.split(/[^\p{L}\p{N}₀₂₅]+/u).some((_, i, W) => [W.slice(i, i + 3).join(" "), W.slice(i, i + 2).join(" "), W[i]].some(s => s.length > 1 && new RegExp(`^(?:${x[1].source})`).test(s))));
+    const hit = t ? PLAIN.find(x => x[1].test(t) && !D.slice(0, D.length - PLAIN.length).some(y => y[1].test(t) && y[0].length <= x[0].length + 4)) || D.find(x => x[1].test(t)) || D.find(x => x[0].toLowerCase().includes(t) && t.length > 3) : D.find(x => whole.split(/[^\p{L}\p{N}₀₂₅]+/u).some((_, i, W) => [W.slice(i, i + 3).join(" "), W.slice(i, i + 2).join(" "), W[i]].some(s => s.length > 1 && new RegExp(`^(?:${x[1].source})`).test(s))));
     if (!hit) {
       if (!w) return none("Which word? Ask, for example, \"what is CEC\".");
       inMethods(w)();
@@ -714,16 +830,17 @@ window.WG.askTopics = Object.assign(window.WG.askTopics || {}, (function () {
   });
 
   /* ---------- what the app does not have: one sentence that says so and one that says who does; never a number ---------- */
-  const AGENT = "your county Extension office";
   const nope = (key, name, say) => topic(key, name, { place: false }, async (p, c) => { const x = say(p, said(p)); return { ...none(...x.t), ...(x.a || {}) }; });
   nope("no.pesticide", "Pesticides", () => ({ t: ["The app has no pesticide products, rates or timings.", "Follow the product's label, and ask your county Extension agent."] }));
-  nope("no.price", "Prices", (p, t) => ({ t: ["The app has no prices, rents, land values or profits.", /rent|land|ground|sell|acre is worth/i.test(t) ? "USDA NASS publishes cash rents and land values by county." : "Your state's Extension economists publish crop budgets."] }));
-  nope("no.livestock", "Livestock", () => ({ t: ["The app has nothing on livestock, stocking rates or drinking water.", `Your NRCS office or ${AGENT} can help.`] }));
+  nope("no.price", "Prices", (p, t) => ({ t: ["The app has no prices, rents, land values or profits.", /\b(?:rents?|renting|lease|land|ground|acreage|acre is worth)\b/i.test(t) ? "USDA NASS publishes cash rents and land values by county." : "Your state's Extension economists publish crop budgets."] }));
+  nope("no.livestock", "Livestock", (p, t) => ({ t: ["The app has nothing on livestock, stocking rates or drinking water.", /\b(?:sick|limp\w*|lame|scours|bloat\w*|cough\w*|dying|died|dead|die|down|worms?|fever|swoll?en|vet|enferm\w*|muri\w*|not eating|wont eat|quit (?:eating|laying))\b/i.test(t) ? "For a sick animal, call a veterinarian." : `Your NRCS office or ${AGENT} can help.`] }));
   nope("no.diagnosis", "Sick plants", () => ({ t: ["The app cannot tell what is wrong with a plant.", `Take a sample or a photo to ${AGENT} or its plant clinic.`] }));
   nope("no.crop", "That crop", p => ({ t: [`The app has no field plan for ${p.noCrop ? clean(p.noCrop) : "that crop"}.`, `${up1(AGENT)} has guides for it.`] }));
   nope("no.place", "That place", p => { const x = clean(p.noPlace || ((p.place || {}).txt) || ""); return { t: [`This app covers ${WHERE()} only${x ? `, not ${up1(x)}` : ""}.`, "The farm advisers there can help."] }; });
-  nope("no.legal", "Rules and claims", (p, t) => ({ t: ["The app has no rules, deadlines or forms of farm programs, insurance or law.", /insur|claim|prevent|seguro/i.test(t) ? "Your crop insurance agent has them." : "Your USDA Service Center (FSA) has them."] }));
-  nope("no.other", "Something else", p => (p.harm ? { t: ["Call 911 or Poison Control, 1-800-222-1222, now.", "The app has nothing on accidents."] } : { t: ["The app does not have that.", `It answers on field plans, soil, wind erosion, drought and weather. For the rest, ask ${AGENT}.`] }));
+  nope("no.legal", "Rules and claims", (p, t) => ({ t: ["The app has no rules, deadlines or forms of farm programs, insurance or law.", /insur|claim|prevent|seguro/i.test(t) ? "Your crop insurance agent has them." : /neighbou?r|\bsue\b|lawsuit|lawyer|trespass|liab|fence|easement|vecino/i.test(t) ? "For a dispute, ask a lawyer." : "Your USDA Service Center (FSA) has them."] }));
+  nope("no.other", "Something else", (p, t) => (p.harm ? { t: ["Call 911 or Poison Control, 1-800-222-1222, now.", "The app has nothing on accidents."] } : /tornado|twister|\bwarnings?\b|\bwatch\b|hail|hurricane|flash flood|lightning|tormenta|granizo/i.test(t) ? { t: ["The app has no storm warnings.", "See weather.gov, or listen to a weather radio."] }
+    : /\b(?:seeds?|seeding|variet\w*|hybrids?|cultivars?|population|row spacing|planting depth|how deep|how far apart|semillas?)\b/i.test(t) && !/well|water|drill for/i.test(t) ? { t: ["The app has no seed rates, depths, row widths or varieties.", `Ask ${AGENT} or your seed dealer.`] }
+    : { t: ["The app does not have that.", `It answers on field plans, soil, wind erosion, drought and weather. For the rest, ask ${AGENT}.`] }));
   nope("unclear", "Not understood", p => { const w = p.crop ? clean(String(p.crop).replace("_", " ")) : "cotton"; return { t: ["I did not understand the question.", `Try a topic and a crop or a place, such as "nitrogen for dryland ${w}" or "rain last 30 days".`] }; });
   return T;
 })());
